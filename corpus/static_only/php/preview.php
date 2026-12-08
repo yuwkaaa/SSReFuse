@@ -2,10 +2,11 @@
 /**
  * Static-only corpus: PHP.
  *
- * Nothing here runs in the testbed. There is no PHP lab yet, so these routes
- * have no dynamic ground truth and they must never enter the precision and
- * recall table: a label nobody reproduced is a claim about a file, and this
- * project scores detectors against labels the prober confirmed.
+ * Nothing here runs in the testbed. A runnable PHP lab lives at
+ * corpus/labs/php_ssrf; these routes stay static-only and have no dynamic
+ * ground truth, so they must never enter the precision and recall table: a
+ * label nobody reproduced is a claim about a file, and this project scores
+ * detectors against labels the prober confirmed.
  *
  * What they are for is the other half of the question -- "which sinks does a
  * rule see" -- which does not need the code to run. Every outbound-request

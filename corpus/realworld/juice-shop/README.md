@@ -99,6 +99,16 @@ proof.
 Do not publish this lab or run it on a network with untrusted peers. Juice Shop
 is intentionally vulnerable; the only safe place for it is an isolated lab.
 
+## Static-detector note
+
+The route uses the deprecated `request` package (`request.get(url)`). The
+repository's JavaScript inventory currently lists `fetch`, `http.get`, `axios`,
+`got`, `superagent`, `needle` and the curl subprocess, but not `request`. This
+real-world route is therefore a static false negative for the current rules.
+The dynamic proof is independent of that; adding `request` to the inventory is
+a concrete next step for the detector, and the gap is reported rather than
+hidden.
+
 ## What this adds to the paper
 
 It is a real-world example of the same class the corpus measures: a user URL

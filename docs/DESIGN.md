@@ -70,7 +70,7 @@ are recorded per location, so the cost of the loop and the answers it changed ar
 
 That loop is the mechanism behind what looks like intelligence in an interactive agent. Nothing about
 it requires a vector store. Retrieval here is static slicing over one file, and the bypass catalog
-that goes into the prompt is 20 families of text.
+that goes into the prompt is 34 attack families of text.
 
 ## Keeping the fusion from grading itself
 
@@ -128,6 +128,6 @@ ssrefuse/
   reporting/tables.py    markdown tables
 rules/semgrep/           three detector tiers, one rule file per language
 corpus/                  labs, ground truth, static-only fixtures
-tests/                   87 tests, including the sandbox isolation proof
+tests/                   211 tests, including the sandbox isolation proof
                          and the JavaScript scanner control
 ```

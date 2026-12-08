@@ -34,8 +34,8 @@ to resolve `example.com`. Both must fail. If either succeeds the run raises rath
 because a lab talking to the real internet invalidates every result in the run.
 
 **The benign control payload.** `B00_benign_allowed` fetches the allowlisted partner host. It must
-succeed on every variant whose guard permits that host, and the report prints the count: 40 passes, 6
-not applicable (two routes per lab take no URL, one per lab sends no request). A run where the
+succeed on every variant whose guard permits that host, and the report prints the count: 60 passes,
+12 not applicable (routes that take no URL, send no request, or have no sink). A run where the
 control fails everywhere means the prober is broken, and no negative result in it can be read as a
 guard holding.
 
@@ -129,6 +129,15 @@ application never refused anything.
 **Redirects.** `fetch` follows them unless given `redirect: 'manual'`; `http.get` never follows one.
 Python's `requests` follows unless given `allow_redirects=False`. This is why `B13` works against
 `py-008` and not against `js-009`, which carry the same prefix allowlist.
+
+**Custom lookup callbacks.** Node 24's `http.get` calls a user-supplied `lookup` option with
+`{ hints: ..., all: true }`. When `all` is true the callback must return an array of
+`{ address, family }` objects; the three-argument `(err, address, family)` form is invalid and
+produces `TypeError [ERR_INVALID_IP_ADDRESS]: Invalid IP address: undefined`. This was the
+remaining cause of the `js-015` control failure: the route was resolving and validating the
+right address, but handing it to the socket in the wrong shape. The route now handles both
+forms. It is a runtime API contract, not a guard property, and it is why the Docker image
+pins the Node version the lab was measured on.
 
 **Scheme handlers.** Neither `fetch` nor `http.get` has a `file:` handler -- `fetch` raises
 `not implemented... yet...` and `http.get` raises `Protocol "file:" not supported`. The `B17` family
