@@ -298,6 +298,7 @@ def ablation_table(arms, corpus, runs, dyn) -> str:
             "tin": client.get("tokens_in", 0),
             "tout": client.get("tokens_out", 0),
             "think": client.get("reasoning_tokens", 0),
+            "think_chars": client.get("reasoning_chars", 0),
             # Older payloads predate the flag and did come from a transport
             # that accounted for itself, so absent means reported here.
             "usage_reported": client.get("usage_reported", True),
@@ -413,7 +414,12 @@ def ablation_table(arms, corpus, runs, dyn) -> str:
     for r in rows:
         secs = f"{r['seconds']:.0f}" if r["seconds"] else "not recorded"
         if r["usage_reported"]:
-            tin, tout, think = f"{r['tin']:,}", f"{r['tout']:,}", f"{r['think']:,}"
+            tin, tout = f"{r['tin']:,}", f"{r['tout']:,}"
+            think = f"{r['think']:,}"
+            if r["think"] == 0 and r["think_chars"]:
+                # The provider returned the chain of thought but no separate
+                # reasoning-token count; characters are the evidence we have.
+                think = f"{r['think_chars']:,} chars"
         else:
             tin = tout = think = "n/a"
         lines.append(f"| `{r['effort']}` | `{r['transport']}` | {r['calls']} | {tin} "

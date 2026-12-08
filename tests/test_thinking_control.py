@@ -41,6 +41,46 @@ def test_the_thinking_arm_passes_when_it_thought():
     assert thinking_control("high", 319095, usage_reported=True)["status"] == "pass"
 
 
+def test_the_thinking_arm_passes_on_reasoning_text_without_a_token_count():
+    """DeepSeek returns `reasoning_content` but not always a separate
+    reasoning-token count. An absent count is not evidence that the arm did not
+    think; the text is."""
+    result = thinking_control("high", 0, usage_reported=True, reasoning_chars=28090)
+    assert result["status"] == "pass"
+    assert result["reasoning_chars"] == 28090
+    assert "characters of reasoning" in result["detail"]
+
+
+def test_the_off_arm_fails_on_reasoning_text_without_a_token_count():
+    result = thinking_control("off", 0, usage_reported=True, reasoning_chars=17)
+    assert result["status"] == "FAILED"
+
+
+def test_a_cached_reasoning_answer_counts_for_the_control(tmp_path):
+    """A cache hit is still the answer this run is scored on. If its reasoning
+    text is not counted, a fully cached high arm looks like an arm that never
+    thought."""
+    from ssrefuse.llm.cache import ResponseCache, cache_key
+    from ssrefuse.llm.client import LLMClient
+
+    client = LLMClient(provider="deepseek", model="deepseek-flash",
+                       reasoning_effort="high",
+                       cache=ResponseCache(directory=tmp_path))
+    prompt, system = "p", "s"
+    key = cache_key(client.provider, client.model, prompt, client.temperature,
+                    system + "|effort=high")
+    client.cache.put(key, {
+        "text": '{"verdict": "safe"}', "model": client.model,
+        "provider": client.provider, "usage": {}, "is_mock": False,
+        "reasoning": "x" * 10, "json_mode_refused": False,
+        "usage_reported": True,
+    })
+    completion = client.complete(prompt, system=system)
+    assert completion.cached is True
+    assert client.reasoning_chars == 10
+    assert thinking_control("high", 0, True, client.reasoning_chars)["status"] == "pass"
+
+
 def test_none_claims_nothing_so_there_is_nothing_to_fail():
     """`none` sends no parameter and takes the provider's default, which was
     measured to be thinking ON. Either count is consistent with that, so

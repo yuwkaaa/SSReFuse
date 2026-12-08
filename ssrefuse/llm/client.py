@@ -144,7 +144,7 @@ THINKING_CLAIM = {
 
 
 def thinking_control(effort: str, reasoning_tokens: int,
-                     usage_reported: bool) -> dict:
+                     usage_reported: bool, reasoning_chars: int = 0) -> dict:
     """Did the arm run at the budget its name claims?
 
     Three outcomes, and the third is the one worth having. A transport that
@@ -154,7 +154,7 @@ def thinking_control(effort: str, reasoning_tokens: int,
     """
     if not usage_reported:
         return {"status": "not_checked", "effort": effort,
-                "reasoning_tokens": None,
+                "reasoning_tokens": None, "reasoning_chars": reasoning_chars,
                 "detail": "the transport reported no token usage, so the "
                           "thinking budget this arm actually ran at is "
                           "unknown. It is not zero."}
@@ -162,16 +162,25 @@ def thinking_control(effort: str, reasoning_tokens: int,
     if claim is None:
         return {"status": "no_claim", "effort": effort,
                 "reasoning_tokens": reasoning_tokens,
+                "reasoning_chars": reasoning_chars,
                 "detail": "`none` sends no parameter and takes the provider's "
                           "default, so it claims nothing about the budget and "
                           "there is nothing here to contradict."}
-    spent = reasoning_tokens > 0
+    # The provider may return the chain of thought in `reasoning_content`
+    # without a separate reasoning-token count. A non-empty reasoning text is
+    # evidence that the arm thought; treating the absent token count as zero
+    # would fail a thinking arm that did think. The token count is preferred
+    # when it exists because it is the provider's own accounting.
+    spent = reasoning_tokens > 0 or reasoning_chars > 0
     expected = effort != "off"
     if spent is expected:
+        detail = f"arm `{effort}` {claim}: {reasoning_tokens} reasoning token(s)"
+        if reasoning_tokens == 0 and reasoning_chars > 0:
+            detail += f" ({reasoning_chars} characters of reasoning; the provider reported no token count)"
         return {"status": "pass", "effort": effort,
                 "reasoning_tokens": reasoning_tokens,
-                "detail": f"arm `{effort}` {claim}: {reasoning_tokens} "
-                          f"reasoning token(s)."}
+                "reasoning_chars": reasoning_chars,
+                "detail": detail + "."}
     return {"status": "FAILED", "effort": effort,
             "reasoning_tokens": reasoning_tokens,
             "detail": (f"arm `{effort}` is supposed to have {claim} and spent "
@@ -286,6 +295,7 @@ class LLMClient:
         self.tokens_in = 0
         self.tokens_out = 0
         self.reasoning_tokens = 0
+        self.reasoning_chars = 0
         self.json_mode_refusals = 0
         # Answers, and how many of them came with no accounting attached.
         # A count rather than a flag: "47 answers, 47 without usage" and
@@ -320,6 +330,11 @@ class LLMClient:
         self.answers += 1
         if not completion.usage_reported:
             self.answers_missing_usage += 1
+        # Count the reasoning evidence for every answer, cached or live. A
+        # cached answer is still the answer this run is scored on, and the
+        # thinking control must see the chain of thought it carries.
+        self.reasoning_tokens += completion.reasoning_tokens
+        self.reasoning_chars += len(completion.reasoning)
         return completion
 
     @property
@@ -355,12 +370,13 @@ class LLMClient:
         capabilities = self.capabilities
         reported = self.usage_reported and capabilities["usage_reported"]
         thinking = thinking_control(self.reasoning_effort, self.reasoning_tokens,
-                                    reported)
+                                    reported, self.reasoning_chars)
         return {"provider": self.provider, "model": self.model,
                 "transport": self.transport,
                 "temperature": self.temperature, "is_mock": self.is_mock,
                 "reasoning_effort": self.reasoning_effort,
                 "reasoning_tokens": self.reasoning_tokens,
+                "reasoning_chars": self.reasoning_chars,
                 "json_mode_refusals": self.json_mode_refusals,
                 "calls": self.calls, "tokens_in": self.tokens_in,
                 "tokens_out": self.tokens_out, "cache": self.cache.stats(),
@@ -555,7 +571,6 @@ class LLMClient:
             self.calls += 1
             self.tokens_in += counts["input"]
             self.tokens_out += counts["output"]
-            self.reasoning_tokens += counts["reasoning"]
             self.cache.put(key, {"text": text, "model": self.model,
                                  "provider": self.provider, "usage": usage,
                                  "is_mock": False, "reasoning": reasoning,
