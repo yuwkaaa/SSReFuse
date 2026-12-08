@@ -1,0 +1,239 @@
+# T09 — Progress Checklist
+
+> Against the T09 brief and the SSReFuse repository at commit `c756c1a` (2026-10-25).
+> Legend: ✅ evidence exists · 🟡 implemented but needs regeneration or extension · ❌ missing · ⚪ out of scope.
+
+## 0. What this repository is
+
+SSReFuse is a **measurement framework for SSRF**, not only a proof of concept. It contains:
+
+- **A hermetic testbed**: every measurement runs inside its own network namespace; before a
+  run, the harness checks that `1.1.1.1:443` cannot be reached and `example.com` does not
+  resolve.
+- **Three runnable labs**: Flask/Python (28 variants), Node/JavaScript (28), and PHP (16) —
+  72 variants, 54 vulnerable and 18 safe. The PHP lab requires PHP >= 8.4.27; this is a
+  security floor, not a feature floor.
+- **A payload catalog**: 34 attack families and 8 internal targets across the spelling,
+  target, wrapper, scheme, and flow axes.
+- **Three detector tiers**: sink inventory (Semgrep), taint analysis (Semgrep), and an LLM
+  judge with slicing and a second-round request; then fusion and a dynamic prober.
+- **Outputs**: precision/recall, a bypass matrix, and the required bypass-technique × rule
+  matrix.
+
+The central point: a `vulnerable` label is not just the lab author's assertion. The prober
+fires payloads and confirms a hit with a canary in the response body or in the target's
+access log. This is the repository's main advantage over a conventional SSRF demo.
+
+Quick summary: **25 items — 16 ✅, 6 🟡, 3 ❌** (some are only "nice to have" in the brief,
+such as Juice Shop and CodeQL).
+
+## 1. Checklist against T09
+
+### 1.1. SSRF lab with multiple variants
+
+| # | Item | Status | Evidence | Notes |
+|---|---|---|---|---|
+| 1 | Basic lab with no guard (`G0`) | ✅ | `corpus/ground-truth.yaml:27`; `py-001`, `js-001`, `php-001` | Present in all three languages |
+| 2 | Blind SSRF and out-of-band confirmation | ✅ | `payloads.py:694` (`B18_oob_callback`); `services.py:50-102`; `probe.py:7-27` | Uses an in-testbed OOB canary (DNS + HTTP + access log) rather than Burp Collaborator/interactsh. Technically equivalent and more hermetic; add the named tool if the rubric requires it. `py-002` is confirmed as `oob_confirmed` by the prober |
+| 3 | Redirect bypass | ✅ | `payloads.py:626-640` (`B13`); `py-011` lets through exactly `B13`; `py-024` still lets through `B13` | Covers both 302 and 307 |
+| 4 | DNS rebinding | ✅ | `payloads.py:643-650` (`B14`); `services.py:53-64` returns alternating answers at TTL 0; selftest `rebind_sequence` | Rebinding is real, not simulated |
+| 5 | IPv6 / decimal / octal / hexadecimal | ✅ | `payloads.py:251-295` (`B03`–`B06`) | Includes `[::1]`, `[::ffff:127.0.0.1]`, `2130706433`, `0177.0.0.1`, `0x7f000001` |
+| 6 | Hermetic; no real cloud endpoint | ✅ | `docs/EVAL-PROTOCOL.md:32-35`; `ssrefuse selftest` | Metadata endpoints are fake services inside the namespace |
+
+### 1.2. Request sinks by language
+
+| # | Item | Status | Evidence | Notes |
+|---|---|---|---|---|
+| 7 | Python sinks (`requests`, `httpx`, `urllib`, curl) | ✅ | `rules/semgrep/python-inventory.yaml`; `python-taint-*.yaml` | Includes the `curl` subprocess sink |
+| 8 | JavaScript sinks (`fetch`, `http.get`, `axios`, curl) | ✅ | `rules/semgrep/js-inventory.yaml`; `js-taint-*.yaml` | The Node lab uses only the standard library |
+| 9 | PHP sinks (`file_get_contents`, `curl_exec`, ...) | ✅ | `rules/semgrep/php-inventory.yaml`; `php-taint-*.yaml` | A runnable PHP lab exists |
+| 10 | Java sinks (`URLConnection`, `HttpClient`, ...) | 🟡 | `rules/semgrep/java-inventory.yaml`; `corpus/static_only/java/PreviewService.java` | Static-only: no runnable Java lab, so Java does not enter the precision/recall table |
+| 11 | Tests that protect the sinks named in the brief | ✅ | `tests/test_payloads.py:128` | Asserts `file_get_contents`, `curl_exec`, `openConnection`, and `requests.$M` |
+
+### 1.3. Semgrep/CodeQL and comparison with the LLM
+
+| # | Item | Status | Evidence | Notes |
+|---|---|---|---|---|
+| 12 | Semgrep inventory | ✅ | `rules/semgrep/*-inventory.yaml`; `ssrefuse scan` | 66 candidates; control counts Python=1, JS=3, PHP=2 |
+| 13 | Semgrep taint (no sanitizers / naive sanitizers) | ✅ | `rules/semgrep/*-taint-nosan.yaml`, `*-taint-naive.yaml` | 57 candidates per configuration |
+| 14 | Positive control per language | ✅ | `tests/fixtures/positive_control_*`, `PositiveControlJava.java`; `semgrep_runner.py` | A silent control marks the run `unusable` |
+| 15 | CodeQL | ❌ | `README.md:440-441` | The brief says "Semgrep/CodeQL"; Semgrep satisfies an either/or reading. Both engines would be required for a stricter reading |
+| 16 | LLM judge with slicing and a second-round request | ✅ | `ssrefuse/detectors/llm_judge.py:1-13`, `:76-148`; `ssrefuse/llm/prompts.py:65-94` | Implements `needs_dynamic_test`, `request_more`, and a second round |
+| 17 | Semgrep vs LLM on the same source | 🟡 | `ssrefuse/detectors/fuse.py:1-17`, `:87-155`; `README.md:293-299` | The comparison code exists, but the README's LLM table comes from a 46-variant run and has not been repeated on the 72-variant corpus. Note: the LLM judges candidates proposed by the inventory; it does not scan the whole source independently, so recall is bounded by the inventory |
+| 18 | Measure false positives with a correct allowlist | 🟡 | 18 safe variants; `py-014`, `js-015`, `php-014`; `README.md:308-312` | Measured, but the README's static table is one TP/FP off from the current code |
+
+### 1.4. Required artifact and out-of-scope items
+
+| # | Item | Status | Evidence | Notes |
+|---|---|---|---|---|
+| 19 | "Bypass technique × rule catch" matrix | ✅ code / 🟡 artifact | `ssrefuse/reporting/tables.py:107-167`; `ssrefuse/cli.py:470-476` | `bypass_versus_rule` renders the table; `results/report.md` is not in the repository |
+| 20 | Do not exploit a real cloud metadata endpoint | ✅ | `docs/EVAL-PROTOCOL.md:32-35`; `testbed_spec.py` | The testbed uses fake addresses inside the namespace |
+| 21 | Juice Shop | ❌ | `README.md:454` | Not integrated. The self-written lab is sufficient for measurement; this is a gap only if the rubric requires a real application |
+| 22 | Real-world CVE corpus | 🟡 | `corpus/realworld/` (7 CVE YAML files and a manifest); `corpus/realworld/README.md:44-48` | Metadata only; not probed and not part of the ground truth |
+| 23 | The five references in the brief | ❌ | No citation found in the repository | Add a Related Work section; see Section 4 |
+| 24 | Test suite | ✅ | `pytest tests -q` → **204 passed** | The README says 87 tests; this is stale |
+| 25 | Reproducible results in the repository | 🟡 | `results/` initially contained only `.gitkeep` | The README has numbers but no `report.md` or judgement artifact; part of it was regenerated here (see Section 2) |
+
+## 2. What was re-run in this session
+
+Run in WSL Kali with Python 3.13 and semgrep 1.181.0 (the version pinned in
+`requirements-lock.txt`):
+
+| Command | Result |
+|---|---|
+| `pytest tests -q` | **204 passed in 6.72s** |
+| `ssrefuse validate` | 72 variants, 54 vulnerable / 18 safe, **0 problems**, 34 attack families |
+| `ssrefuse scan` | inventory 66 candidates; taint 57; sink inventory **21/21**; control Python=1, JS=3, PHP=2 |
+| `ssrefuse selftest` | `hermetic=True`; the testbed returns its canaries; `rebind_sequence` alternates `192.88.99.10` / `127.0.0.1` |
+| `./docker/run.sh preflight` | PHP 8.4.27, Node 24.23.0, semgrep 1.181.0, Python 3.13.5; all sandbox/runtime checks pass |
+| `./docker/run.sh selftest` | `hermetic=True` inside the container; every testbed service answers; rebinding alternates |
+| `./docker/run.sh probe` | **3059 Python + 3059 Node + 1688 PHP** probe rows; wrote `results/probe/result.json` |
+
+Artifacts from these runs are in `results/static-runs.json`, `results/sink-inventory.json`,
+`results/selftest/result.json`, `results/probe/result.json`, and the Docker probe logs under
+`results/probe/`. They are gitignored on purpose: a bench directory contains many runs and
+is not source.
+
+Key Python dynamic results (they reproduce the main claims in the README):
+
+| Variant | Measured result |
+|---|---|
+| `py-011` (allowlist + redirect) | exactly **1** family gets through: `B13_redirect` |
+| `py-013` (resolve-check, then fetch by name) | exactly **1** family gets through: `B14_dns_rebinding` |
+| `py-014` (correct resolve-pin-connect) | **0** families get through |
+| `py-024` (port allowlist) | exactly **4** families get through: `B13`, `B15`, `B16`, `B25` — matches the README |
+| All Python variants | 21/21 vulnerable variants have at least one bypass; 7/7 safe variants have none |
+
+## 3. Numbers that do not match the current code
+
+This is the most important part: **the code is in better shape than the documentation currently
+shows**. The README mixes numbers from two points in time (the 46-variant and 72-variant corpora).
+
+### 3.1. The README's static table is one TP/FP off
+
+`README.md:274-276` says:
+
+| detector | TP | FP | FN | TN |
+|---|---|---|---|---|
+| sink inventory | 55 | 11 | 0 | 6 |
+| taint, no sanitizers | 48 | 8 | 7 | 9 |
+
+Re-measured on the current corpus (72 variants, 54 vulnerable / 18 safe) with semgrep 1.181.0:
+
+| detector | TP | FP | FN | TN | precision | recall |
+|---|---|---|---|---|---|---|
+| sink inventory | **54** | **12** | 0 | 6 | 0.818 | 1.000 |
+| taint, no sanitizers | **47** | **9** | 7 | 9 | 0.839 | 0.870 |
+| taint, naive sanitizers | **47** | **9** | 7 | 9 | 0.839 | 0.870 |
+
+Cause: commit `c756c1a` corrected the **README counts** from 55/17 to 54/18 (the labels had
+changed earlier) but did not regenerate the table. This is not a rule bug; the numbers were
+simply not regenerated.
+
+### 3.2. The per-language table is from the 46-variant corpus
+
+`README.md:280-284` lists only Python/JavaScript and reports inventory `0.818 / 1.000` for both.
+The 0.818 figure belongs to the 23-variant-per-language era (18 vulnerable, 5 safe). Python and
+JavaScript now have 28 variants each (21 vulnerable, 7 safe), so precision/recall has changed;
+PHP has no column at all.
+
+### 3.3. The LLM and fusion table is from the 46-variant corpus
+
+`README.md:293-299` was introduced in commit `6f9b37d`, when the corpus had **36 vulnerable /
+10 safe** variants. Commit `79ee0c2` added PHP and brought the corpus to 72 variants, but did not
+re-run the LLM. Therefore:
+
+- `LLM judge, thinking off/high` and `fused cascade` are **not** numbers over the current
+  72-variant corpus.
+- `py-014`/`js-015` are measured LLM false positives; `php-014` has not been judged by the LLM.
+- There is no `results/judge-*.json` or LLM cache in the repository to check them against.
+
+### 3.4. Other stale numbers
+
+| Location | README says | Actual |
+|---|---|---|
+| `README.md:23` | 132 values / 34 families | 137 attack values / 34 families (141 including control and instrument families) |
+| `README.md:90` | `make test` 87 tests | 204 test cases (125 test functions) |
+| `README.md:356-363` | target 5/24, flow 3/7 | target 6/30, flow 4/10 (including `B18`) or 3/8 for attack families only |
+| `docs/EVAL-PROTOCOL.md:37` | 40 control passes, 6 N/A | This is the 46-variant figure; Python re-measured 23 passes, JavaScript/PHP were not re-measured in this session |
+| `docs/DESIGN.md:131` | 87 tests | 204 test cases |
+| `corpus/static_only/php/preview.php:5` | "There is no PHP lab yet" | `corpus/labs/php_ssrf` now exists |
+| `README.md:454-456` | "No real applications", "LLM has no real numbers" | The CVE corpus has metadata; the LLM table has numbers, though stale |
+
+## 4. Work remaining before submission
+
+### P0 — required for the numbers to stand
+
+1. **Re-run the full bench on Linux** (WSL or a Linux host) with Node and PHP >= 8.4.27, or use
+   the Docker runner:
+   ```sh
+   ./docker/run.sh --build preflight
+   ./docker/run.sh probe
+   ./docker/run.sh scan
+   ./docker/run.sh report
+   ```
+   Keep `results/report.md` as a deliverable artifact (not necessarily committed) so every
+   README number has a file to check against.
+2. **Update the README from the new output**, or label the LLM/per-language tables as
+   "numbers at commit X, 46-variant corpus". Do not place a 72-variant table next to a
+   46-variant table without saying so.
+3. **Add Related Work** for the five references in the brief:
+   - Jabiyev et al. 2021 — prevention/defence.
+   - Wang et al. 2024 — automated discovery.
+   - Ji et al. 2025 (Artemis) — LLM-assisted inter-procedural path-sensitive taint analysis.
+   - Zhou et al. 2025 (SSRFSeek) — LLM-based static analysis for PHP.
+   - Al-talak et al. 2021 — deep-learning detection.
+   State how SSReFuse differs: a **dynamic oracle** confirms labels, a **false-positive
+   control set** contains correct guards, and the **bypass × rule matrix** is the required
+   artifact.
+4. **Re-run the LLM judge on the 72-variant corpus** if a key is available, or state
+   explicitly that the current LLM table covers Python+JavaScript over 46 variants. This is
+   the largest gap in the "LLM on the same source" requirement.
+
+### P1 — recommended for a complete submission
+
+5. **CodeQL**: if the rubric requires both Semgrep and CodeQL, write a query for one or two
+   sinks (`requests.get`, `file_get_contents`) and compare it with Semgrep. If one engine is
+   enough, state in the report that Semgrep was chosen and why.
+6. **Juice Shop**: integrate it as a real-world sanity check, not as a replacement for the
+   labelled lab.
+7. **Probe the seven CVEs in `corpus/realworld/`**: at least run the static inventory; probe
+   dynamically if the targets build.
+8. **Report/slides**: the repository has the README and technical docs, but no submission
+   report yet.
+
+### P2 — cleanup
+
+9. Fix the stale comment in `corpus/static_only/php/preview.php`.
+10. Update `docs/DESIGN.md` and `docs/EVAL-PROTOCOL.md` with the new test/control counts.
+11. Add a provenance table to the README: which table was measured at which commit, and over
+    how many variants.
+
+## 5. Short conclusion
+
+- **Technical scope: nearly complete.** Three labs, 72 variants, blind/OOB, redirect, DNS
+  rebinding, IPv6/decimal, sinks by language, three Semgrep tiers, an LLM judge, fusion, and
+  the bypass × rule matrix all have code and tests.
+- **Evidence: not sufficient for submission as-is.** `results/` was empty, the README mixes
+  46- and 72-variant numbers, and the LLM table has not been run on the current corpus.
+- **Academic framing: missing.** The five references are not cited and there is no Related
+  Work section.
+- **Immediate next steps:** run the full bench, update the README from its output, add Related
+  Work, and re-run the LLM on 72 variants (or state the limitation).
+
+## 6. Appendix — citations for Related Work
+
+- Jabiyev et al. (2021). *Preventing server-side request forgery attacks*. Proceedings of the
+  36th Annual ACM Symposium on Applied Computing. doi:10.1145/3412841.3442036
+- Wang et al. (2024). *Where URLs Become Weapons: Automated Discovery of SSRF Vulnerabilities in
+  Web Applications*. 2024 IEEE Symposium on Security and Privacy (SP).
+  doi:10.1109/sp54263.2024.00198
+- Ji et al. (2025). *Artemis: Toward Accurate Detection of Server-Side Request Forgeries through
+  LLM-Assisted Inter-procedural Path-Sensitive Taint Analysis*. Proceedings of the ACM on
+  Programming Languages. doi:10.1145/3720488
+- Zhou et al. (2025). *SSRFSeek: An LLM-based Static Analysis Framework for Detecting SSRF
+  Vulnerabilities in PHP Applications*. 2025 IEEE 6th International Seminar on Artificial
+  Intelligence, Networking and Information Technology (AINIT). doi:10.1109/ainit65432.2025.11035424
+- Al-talak et al. (2021). *Detecting Server-Side Request Forgery (SSRF) Attack by using Deep
+  Learning Techniques*. International Journal of Advanced Computer Science and Applications.
+  doi:10.14569/ijacsa.2021.0121230
