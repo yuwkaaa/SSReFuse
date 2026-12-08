@@ -513,7 +513,16 @@ app.get('/preview/resolve-pin', async (req, res) => {
   }
   const pinned = (_hostname, options, callback) => {
     const done = typeof options === 'function' ? options : callback;
-    done(null, address, net.isIPv6(address) ? 6 : 4);
+    const family = net.isIPv6(address) ? 6 : 4;
+    // Node 24's http.get calls the lookup with { all: true }; that form must
+    // return an array of { address, family }, not the three-argument form.
+    // Returning the three-argument form here produced "Invalid IP address:
+    // undefined" and was the real cause of the js-015 control failure.
+    if (options && typeof options === 'object' && options.all) {
+      done(null, [{ address, family }]);
+    } else {
+      done(null, address, family);
+    }
   };
   const result = await new Promise((resolve, reject) => {
     const request = http.get(url, { timeout: TIMEOUT_MS, lookup: pinned },
