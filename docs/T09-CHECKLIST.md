@@ -24,7 +24,7 @@ The central point: a `vulnerable` label is not just the lab author's assertion. 
 fires payloads and confirms a hit with a canary in the response body or in the target's
 access log. This is the repository's main advantage over a conventional SSRF demo.
 
-Quick summary: **25 items — 18 ✅, 6 🟡, 1 ❌** (the remaining ❌ is CodeQL; some 🟡 items
+Quick summary: **25 items — 19 ✅, 5 🟡, 1 ❌** (the remaining ❌ is CodeQL; some 🟡 items
 are only "nice to have" in the brief).
 
 ## 1. Checklist against T09
@@ -59,7 +59,7 @@ are only "nice to have" in the brief).
 | 14 | Positive control per language | ✅ | `tests/fixtures/positive_control_*`, `PositiveControlJava.java`; `semgrep_runner.py` | A silent control marks the run `unusable` |
 | 15 | CodeQL | ❌ | `README.md:440-441` | The brief says "Semgrep/CodeQL"; Semgrep satisfies an either/or reading. Both engines would be required for a stricter reading |
 | 16 | LLM judge with slicing and a second-round request | ✅ | `ssrefuse/detectors/llm_judge.py:1-13`, `:76-148`; `ssrefuse/llm/prompts.py:65-94` | Implements `needs_dynamic_test`, `request_more`, and a second round |
-| 17 | Semgrep vs LLM on the same source | 🟡 | `ssrefuse/detectors/fuse.py:1-17`, `:87-155`; `README.md` current-numbers section | The `off` arm now runs over the 72-variant corpus and the report exits 0; the `high` arm is still running, so the final ablation table is pending. Note: the LLM judges candidates proposed by the inventory; it does not scan the whole source independently, so recall is bounded by the inventory |
+| 17 | Semgrep vs LLM on the same source | ✅ | `ssrefuse/detectors/fuse.py:1-17`, `:87-155`; `README.md` current-numbers section | Both arms run over the 72-variant corpus and the report exits 0. `llm_only` is 0.897/0.963/0.929 at `off` and 0.980/0.926/0.952 at `high`; the judge-decided cascade is 0.897/1.000/0.945 and 0.980/1.000/0.990. Note: the LLM judges candidates proposed by the inventory; it does not scan the whole source independently, so recall is bounded by the inventory |
 | 18 | Measure false positives with a correct allowlist | 🟡 | 18 safe variants; `py-014`, `js-015`, `php-014`; `README.md:308-312` | Measured, but the README's static table is one TP/FP off from the current code |
 
 ### 1.4. Required artifact and out-of-scope items
@@ -88,8 +88,9 @@ Run in WSL Kali with Python 3.13 and semgrep 1.181.0 (the version pinned in
 | `./docker/run.sh preflight` | PHP 8.4.27, Node 24.19.0, semgrep 1.181.0, Python 3.13.5; all sandbox/runtime checks pass |
 | `./docker/run.sh selftest` | `hermetic=True` inside the container; every testbed service answers; rebinding alternates |
 | `./docker/run.sh probe` | **3059 Python + 3059 Node + 1688 PHP** probe rows; wrote `results/probe/result.json`; **60 control passes, 12 N/A, 0 failures** |
-| `./docker/run.sh report` | **exit 0**; inventory 54/12/0/6, taint 47/9/7/9; `js-015` control reaches the benign host |
-| `judge --effort off` | 66 locations: 59 vulnerable, 6 safe, 1 needs_dynamic_test; 4 JSON answers repaired; thinking control pass |
+| `./docker/run.sh report` | **exit 0**; inventory 54/12/0/6, taint 47/9/7/9; `js-015` control reaches the benign host; both judge arms present |
+| `judge --effort off` | 66 locations: 59 vulnerable, 6 safe, 1 needs_dynamic_test; 4 JSON answers repaired; thinking control pass; `llm_only` 0.897/0.963/0.929 |
+| `judge --effort high` | 66 locations: 52 vulnerable, 11 safe, 3 needs_dynamic_test; 6 second rounds; 2 JSON answers repaired; 529,676 reasoning tokens; thinking control pass; `llm_only` 0.980/0.926/0.952 |
 | `./corpus/realworld/juice-shop/run.sh` | **SSRF CONFIRMED**; canary saw `172.x /ssrf-proof ua='node'`; official 6-star `ssrfChallenge` solved |
 
 The `js-015` failure had two causes, and both are now fixed. The testbed answered AAAA
@@ -102,10 +103,10 @@ form, which produced `Invalid IP address: undefined`. The pinned callback now ha
 forms (`corpus/labs/node_ssrf/app.js`). `py-014` and `php-014` remain the other clean
 "correct guard" examples.
 
-The LLM judge also had a parser failure: four answers stopped after closing the last nested
-object but before closing the outer one. `_extract_json` now closes a brace deficit of up to
-three and records the repair in the judgement note; the four affected answers are recovered
-as `vulnerable` instead of being discarded as unparsable. Three tests in
+The LLM judge also had parser failures: four `off` answers and two `high` answers stopped
+after closing the last nested object but before closing the outer one. `_extract_json` now
+closes a brace deficit of up to three and records the repair in the judgement note; the
+affected answers are recovered instead of being discarded as unparsable. Three tests in
 `tests/test_llm_parse.py` pin the repair and its limit.
 
 Artifacts from these runs are in `results/static-runs.json`, `results/sink-inventory.json`,
@@ -159,20 +160,22 @@ The 0.818 figure belongs to the 23-variant-per-language era (18 vulnerable, 5 sa
 JavaScript now have 28 variants each (21 vulnerable, 7 safe), and PHP has 16; the table has been
 replaced with the three-language P/R table from the current report.
 
-### 3.3. The LLM and fusion table is still the 46-variant one
+### 3.3. The LLM and fusion table was the 46-variant one
 
-`README.md` still carries the LLM table introduced in commit `6f9b37d`, when the corpus had
+`README.md` used to carry the LLM table introduced in commit `6f9b37d`, when the corpus had
 **36 vulnerable / 10 safe** variants. Commit `79ee0c2` added PHP and brought the corpus to 72
-variants. The current `results/report.md` now has a 72-variant `off` arm; the `high` arm is
-still running. Therefore:
+variants. The README table has now been replaced with the 72-variant `off`/`high` run:
 
-- The README's `LLM judge, thinking off/high` and `fused cascade` rows are **not** numbers over
-  the current 72-variant corpus; they must be replaced after the high arm.
-- In the current `off` arm, `py-014`, `js-015`, `php-014` are measured LLM false positives;
-  `js-013`, `php-008` and `py-012` are also called vulnerable. `py-003` and `py-004` are the
-  declined locations.
-- `results/judge/*.json` and `.cache/llm` now exist locally but are gitignored; the paper
-  needs them in its replication package.
+- `off`: 59 vulnerable, 6 safe, 1 needs_dynamic_test; false positives `js-013`, `js-015`,
+  `php-008`, `php-014`, `py-012`, `py-014`; declined `py-003`, `py-004`; `llm_only`
+  0.897/0.963/0.929.
+- `high`: 52 vulnerable, 11 safe, 3 needs_dynamic_test; false positive `php-016`; declined
+  `js-003`, `js-004`, `js-020`, `py-020`; `llm_only` 0.980/0.926/0.952; 529,676 reasoning
+  tokens.
+- The high arm decides the Python interprocedural pair and still declines the JavaScript pair,
+  plus the two second-order stored flows; the prober settles those four locations.
+- `results/judge/*.json` and `.cache/llm` exist locally but are gitignored; the paper needs
+  them in its replication package.
 
 ### 3.4. Other stale numbers
 
@@ -231,22 +234,23 @@ still running. Therefore:
 
 ### P2 — cleanup
 
-9. Fix the stale comment in `corpus/static_only/php/preview.php`.
-10. Update `docs/DESIGN.md` and `docs/EVAL-PROTOCOL.md` with the new test/control counts.
+9. The stale comment in `corpus/static_only/php/preview.php` is fixed.
+10. `docs/DESIGN.md` and `docs/EVAL-PROTOCOL.md` are updated with the new test/control counts.
 11. Add a provenance table to the README: which table was measured at which commit, and over
     how many variants.
 
 ## 5. Short conclusion
 
-- **Technical scope: nearly complete.** Three labs, 72 variants, blind/OOB, redirect, DNS
-  rebinding, IPv6/decimal, sinks by language, three Semgrep tiers, an LLM judge, fusion, and
-  the bypass × rule matrix all have code and tests.
-- **Evidence: not sufficient for submission as-is.** `results/` was empty, the README mixes
-  46- and 72-variant numbers, and the LLM table has not been run on the current corpus.
+- **Technical scope: complete for the brief.** Three labs, 72 variants, blind/OOB, redirect,
+  DNS rebinding, IPv6/decimal, sinks by language, three Semgrep tiers, both LLM arms, fusion,
+  the bypass × rule matrix, and a real Juice Shop SSRF proof all have code and tests.
+- **Evidence: the scored run is green.** The report exits 0, the README tables are updated
+  from it, and the only reproducibility caveat is that `results/` is gitignored and needs a
+  replication package.
 - **Academic framing: started.** `docs/RELATED-WORK.md` positions the five references; the
   paper still needs its own narrative and the final numbers.
-- **Immediate next steps:** finish the `high` arm and the final report, update the README
-  from that output, and assemble a replication package.
+- **Immediate next steps:** decide whether CodeQL is required, probe or explicitly defer the
+  CVE corpus, assemble the replication package, and write the paper.
 
 ## 6. Appendix — citations for Related Work
 

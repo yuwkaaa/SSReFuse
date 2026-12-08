@@ -20,7 +20,7 @@ ask. Everything below is an attempt to measure where that line actually stops.
 
 A rule that reports "SSRF here" is a hypothesis. Whether it holds is settled by sending a request.
 So the labels in this project are not the end of the evidence chain. A prober fires every applicable
-payload value at every route -- 132 values across 34 families -- and reads the canary string out of
+payload value at every route -- 137 values across 34 attack families -- and reads the canary string out of
 the response body, or out of the target's own access log when the body is discarded. `corpus/ground-truth.yaml` states which routes are vulnerable; the
 prober states which payloads reached an internal target; the evaluator prints both and flags every
 disagreement. Where the two differ, either the lab or the catalog is wrong, and the report says so
@@ -87,7 +87,7 @@ make selftest    # build the sandbox and print the evidence that it is hermetic
 make probe       # fire the whole catalog at every variant
 make scan        # run the static detectors with their positive control
 make report      # score what has been measured
-make test        # 87 tests
+make test        # 214 tests
 ```
 
 `make probe --apps flask_ssrf` (or `node_ssrf`) measures one lab on its own.
@@ -169,8 +169,11 @@ neither arm can be served the other's answers.
 The ablation's whole claim is that its two arms ran at different budgets, and
 nothing in the verdict columns shows whether they did -- an arm labelled `off`
 that thought anyway returns a complete, plausible table. So the budget is
-checked against the provider's own token accounting, both ways: `off` must
+checked against the provider's own accounting, both ways: `off` must
 have spent no reasoning tokens, and `low`/`high`/`max` must have spent some.
+When the provider returns the chain of thought in `reasoning_content` without a
+separate reasoning-token count, the non-empty reasoning text is the evidence; the
+report records both the token count (when present) and the character count.
 A failure exits non-zero and the report leaves that arm out of the comparison
 and names it, because a thinking arm that did not think makes the ablation one
 arm measured twice. `none` claims nothing and is checked for nothing. On a
@@ -288,69 +291,85 @@ Variant boundaries are not stored as line numbers. They are read from `@ssrefuse
 source, so editing a lab cannot silently invalidate a label. The loader cross-checks both directions
 and prints every mismatch.
 
+### Real-world sanity check
+
+`corpus/realworld/juice-shop/` runs the pinned OWASP Juice Shop v20.1.1 in an
+internal Docker network and proves SSRF through `POST /profile/image/url`: the
+server fetches an unpublished canary, and the official 6-star `ssrfChallenge`
+is solved. It is deliberately not part of the 72-variant table, which requires
+a label a prober reproduced for every variant.
+
 ## Current numbers
 
 Over all 72 variants, scored against the declared labels:
 
 | detector | TP | FP | FN | TN | precision | recall |
 |---|---|---|---|---|---|---|
-| sink inventory | 55 | 11 | 0 | 6 | 0.833 | 1.000 |
-| taint, no sanitizers | 48 | 8 | 7 | 9 | 0.857 | 0.873 |
-| taint, naive sanitizers | 48 | 8 | 7 | 9 | 0.857 | 0.873 |
+| sink inventory | 54 | 12 | 0 | 6 | 0.818 | 1.000 |
+| taint, no sanitizers | 47 | 9 | 7 | 9 | 0.839 | 0.870 |
+| taint, naive sanitizers | 47 | 9 | 7 | 9 | 0.839 | 0.870 |
 
 Split by language, because a single row would hide which half carries which error:
 
-| detector | Python P / R | JavaScript P / R |
-|---|---|---|
-| sink inventory | 0.818 / 1.000 | 0.818 / 1.000 |
-| taint, no sanitizers | 0.833 / 0.833 | 0.842 / 0.889 |
-| taint, naive sanitizers | 0.833 / 0.833 | 0.842 / 0.889 |
+| detector | Python P / R | JavaScript P / R | PHP P / R |
+|---|---|---|---|
+| sink inventory | 0.840 / 1.000 | 0.840 / 1.000 | 0.750 / 1.000 |
+| taint, no sanitizers | 0.850 / 0.810 | 0.857 / 0.857 | 0.800 / 1.000 |
+| taint, naive sanitizers | 0.850 / 0.810 | 0.857 / 0.857 | 0.800 / 1.000 |
 
-Declaring the sanitizers a reviewer would reach for changes nothing in either language. That is the
+Declaring the sanitizers a reviewer would reach for changes nothing in any language. That is the
 measurement, not an oversight: `new URL(u).hostname` and `urlparse(u).hostname` sanitise the
-hostname, and the value that reaches the sink is the URL.
+hostname, and the value that reaches the sink is the URL. PHP's `parse_url` does not canonicalise
+the authority either, which is why its hostname denylist falls to the spelling families.
 
-The LLM judge, run for real against `deepseek-flash` over the same candidate set, with the
+The LLM judge, run for real against `deepseek-flash` over the 72-variant candidate set, with the
 thinking budget as the only thing that moves between arms:
 
 | tier | P | R | F1 |
 |---|---|---|---|
 | sink inventory | 0.818 | 1.000 | 0.900 |
-| taint analysis | 0.838 | 0.861 | 0.849 |
-| LLM judge, thinking off | 0.882 | 0.833 | 0.857 |
-| LLM judge, thinking high | 0.943 | 0.917 | 0.930 |
-| **fused cascade, judge-decided cells only** | **0.943** | **1.000** | **0.971** |
+| taint analysis | 0.839 | 0.870 | 0.855 |
+| LLM judge, thinking off | 0.897 | 0.963 | 0.929 |
+| LLM judge, thinking high | 0.980 | 0.926 | 0.952 |
+| **fused cascade, judge-decided, off** | **0.897** | **1.000** | **0.945** |
+| **fused cascade, judge-decided, high** | **0.980** | **1.000** | **0.990** |
 
 Three things in that table are worth more than the ranking.
 
-**Thinking costs twelve times the output tokens for seven points of F1.** 28k output tokens
-against 345k, of which 319k is reasoning, and eight times the wall clock. Whether that trade is
-worth taking is a decision, and the report prints both halves of it rather than only the half that
-flatters the model.
+**Thinking buys precision, not recall, and it costs 529,676 reasoning tokens.** The high arm made
+39 live calls, spent 118,785 input tokens, 348,168 output tokens and 529,676 reasoning tokens, and
+took 1,796 seconds. The off arm was served from cache in the final run, so its 0-call row is not a
+free arm; its cost is in the run that filled the cache. Against the off arm, high changed the
+vulnerable count by -7 and moved `llm_only` F1 from 0.929 to 0.952 and the judge-decided cascade
+from 0.945 to 0.990. The report prints both sides.
 
-**The one false positive neither arm gives up is the same one: the correct guard.** `py-014` and
-`js-015` resolve the hostname once, validate the address, and connect to that address. Both arms
-call them vulnerable. A model that cannot be convinced a correct pin-and-connect is correct is a
-specific, nameable failure, and it is the failure that matters most for a tool meant to reduce
-review load.
+**Thinking removes the correct-guard false positives.** The off arm calls `py-014`, `js-015` and
+`php-014` vulnerable, plus `js-013`, `php-008` and `py-012`; the high arm calls only `php-016`. A
+model that can be convinced a correct pin-and-connect is correct is exactly what the high arm does,
+and the off arm cannot. The high arm still declines four locations (`js-003`, `js-004`, `js-020`,
+`py-020`), which the prober settles; those cells are why the cascade's overall row is circular and
+the judge-decided row is the one that says something about the model.
 
-**Thinking helped the Python interprocedural slices and not the JavaScript ones.** With thinking
-off, the judge declined `py-003`, `py-004`, `js-003` and `js-004`; with it on, it decided the
-Python pair and still declined the JavaScript one. That is the documented weakness of the
-character-scanner slicer showing up as a measurement rather than as a caveat.
+**Thinking helped the Python interprocedural slices and not the JavaScript ones.** The off arm
+declined `py-003`, `py-004`, `js-003` and `js-004`; the high arm decided the Python pair and still
+declined the JavaScript pair, plus the two second-order stored flows `js-020` and `py-020`. That is
+the documented weakness of the character-scanner slicer showing up as a measurement rather than as
+a caveat.
 
-The interesting rows are the ones the table does not have: six variants on which all three static detectors
-are wrong, `py-012`, `py-014`, `py-023` and their JavaScript twins. All six have guards of the right
-shape; `py-014` and `js-015` are correct, the rest are correct within what was measured. Pattern
-matching cannot separate a guard that has the right shape from a guard that has an effect, because
-the real question is whether the value that was checked is the value that gets fetched. That
-question is what the LLM judge is given.
+The interesting rows are the ones the table does not have: both static tiers flag nine safe routes
+(`js-013`, `js-015`, `js-023`, `php-008`, `php-014`, `php-016`, `py-012`, `py-014`, `py-023`); the
+inventory adds three more (`js-022`, `php-015`, `py-022`) whose URL is a module constant or absent.
+The nine have guards of the right shape; `py-014`, `js-015` and `php-014` are correct, the rest are
+correct within what was measured. Pattern matching cannot separate a guard that has the right shape from a
+guard that has an effect, because the real question is whether the value that was checked is the
+value that gets fetched. That question is what the LLM judge is given.
 
-Taint analysis misses the two interprocedural variants in each lab, and `py-020`, where one request
-stores the URL and another fetches it. It catches `js-020`, the same second-order flow, for the
-wrong reason: the job id is also request-controlled, so the taint reaches the sink line through the
-lookup key rather than through the stored URL. Sink inventory catches all 36 and pays for it on
-`py-022` and `js-022`, routes whose URL is a module constant.
+Taint analysis misses the interprocedural variants (`py-003`, `py-004`, `js-003`, `js-004`),
+`py-020` (a stored URL), and `py-026`/`js-027` (webhook/SSO flows). It catches `js-020`, the same
+second-order flow, for the wrong reason: the job id is also request-controlled, so the taint
+reaches the sink line through the lookup key rather than through the stored URL. Sink inventory
+catches all 54 vulnerable routes and pays for it on 12 safe routes, including `py-022`/`js-022`
+(module constants) and `php-015`/`php-016` (no URL).
 
 ## Bypass matrix
 
@@ -359,7 +378,7 @@ lookup key rather than through the stored URL. Sink inventory catches all 36 and
 - `py-011`, exact hostname allowlist with redirects followed: one family gets through, the redirect.
 - `py-013`, resolve and classify then fetch by hostname: only DNS rebinding gets through, and only
   inside a bounded window. The prober retries up to six times and records how many it used.
-- `py-007`, denylist over the parsed hostname: 13 families get through, including decimal, octal, hex,
+- `py-007`, denylist over the parsed hostname: 14 families get through, including decimal, octal, hex,
   IPv6, a trailing dot, CGNAT space and a name that resolves internally.
 - `py-014`: nothing gets through.
 
@@ -379,11 +398,12 @@ named axes and publish the size of each:
 | axis | what it varies | families | values |
 |---|---|---|---|
 | spelling | the same internal address, written differently | 9 | 46 |
-| target | a different internal service to reach | 5 | 24 |
+| target | a different internal service to reach | 6 | 30 |
 | wrapper | the allowlisted name present without being the authority | 12 | 44 |
 | scheme | a handler other than http | 4 | 9 |
-| flow | the request changes destination after the guard ran | 3 | 7 |
+| flow | the request changes destination after the guard ran | 4 | 10 |
 | control | must succeed; not an attack | 1 | 2 |
+| **total** | | **36** | **141** |
 
 Adding a payload is one line in `ssrefuse/harness/payloads.py`, under the axis it belongs to. One
 that fits no axis is the signal to add an axis rather than to append it somewhere convenient.
@@ -464,7 +484,8 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
   engine would strengthen the comparison and is not required by it.
 - The PHP lab's declared bypasses are claims until the prober reproduces them. The report lists
   every declaration that has not reproduced, by variant, rather than reporting a coverage figure
-  that counts them as met.
+  that counts them as met. In the current 72-variant run every declared bypass reproduced; the
+  report still prints any that do not.
 - Java has sink-inventory fixtures and no runnable lab, so its findings answer "which sinks does the
   rule see" and never enter the scored table. That separation is in the code, not only in prose.
 - The escalation column in the report is written down, not executed. Reaching the Docker API is
@@ -474,9 +495,12 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
   without a package tree. It is backed by a fixture whose expected output is written down, and
   everything it cannot resolve travels into the prompt, but it is weaker than the Python slicer and
   a construct the scanner has not seen is a construct it may split wrongly.
-- No real applications yet. Juice Shop and a CVE-backed corpus are planned, not done.
-- The LLM tier is wired and tested through the mock provider, and has no real numbers yet because it
-  has not been run against an API key.
+- Real applications are limited to the Juice Shop sanity check in
+  `corpus/realworld/juice-shop/`; the CVE-backed corpus is metadata only and is
+  not probed.
+- The LLM tier has real 72-variant numbers in the current run: both arms of the thinking
+  ablation are complete. The high arm's cost and the cache-warm `off` arm are in
+  `results/report.md`; a fully cached arm is not a free arm.
 - In `fuse_cascade`, a `needs_dynamic_test` answer is settled by the prober. On those cells the verdict
   and the label come from the same measurement, so the report scores the judge-decided subset
   separately. Read that row, not the total.
@@ -488,3 +512,5 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 - `docs/DESIGN.md`: architecture, and why the pipeline is fused instead of handing a repository to a model
 - `docs/EVAL-PROTOCOL.md`: how ground truth is established, which controls run, which numbers were measured
 - `docs/THREAT-MODEL.md`: STRIDE over the feature "the application fetches a user-supplied URL"
+- `docs/RELATED-WORK.md`: the five references in the brief and the gap SSReFuse targets
+- `docs/REPRODUCING.md`: versions, commands, and the files to package for a submission
