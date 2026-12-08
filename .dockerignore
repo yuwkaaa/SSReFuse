@@ -1,0 +1,7 @@
+# Keep the build context to the two files the image actually needs. In
+# particular .env, results/, .git/ and corpus/realworld/_src/ never reach the
+# Docker daemon.
+*
+!docker/
+!docker/entrypoint.sh
+!requirements-lock.txt

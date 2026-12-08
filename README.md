@@ -92,6 +92,29 @@ make test        # 87 tests
 
 `make probe --apps flask_ssrf` (or `node_ssrf`) measures one lab on its own.
 
+### Docker
+
+If the host has Docker but not the three runtimes, the bench runs in a
+networkless container with PHP 8.4.27, Node 24.19.0 and semgrep 1.181.0 pinned:
+
+```sh
+./docker/run.sh --build preflight
+./docker/run.sh selftest
+./docker/run.sh probe
+./docker/run.sh scan
+./docker/run.sh report
+```
+
+The LLM judge is the only phase that needs the network, because it calls the
+provider; it does not start a lab:
+
+```sh
+./docker/run.sh --network judge --provider deepseek --effort off --rounds 2
+./docker/run.sh report
+```
+
+The isolation model and the one seccomp relaxation are in `docker/README.md`.
+
 ### Running the whole thing somewhere else
 
 `make bench` is one measurement from start to finish, for a machine that is not
