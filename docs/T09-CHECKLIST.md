@@ -24,7 +24,7 @@ The central point: a `vulnerable` label is not just the lab author's assertion. 
 fires payloads and confirms a hit with a canary in the response body or in the target's
 access log. This is the repository's main advantage over a conventional SSRF demo.
 
-Quick summary: **25 items — 19 ✅, 5 🟡, 1 ❌** (the remaining ❌ is CodeQL; some 🟡 items
+Quick summary: **25 items — 20 ✅, 4 🟡, 1 ❌** (the remaining ❌ is CodeQL; some 🟡 items
 are only "nice to have" in the brief).
 
 ## 1. Checklist against T09
@@ -60,7 +60,7 @@ are only "nice to have" in the brief).
 | 15 | CodeQL | ❌ | `README.md:440-441` | The brief says "Semgrep/CodeQL"; Semgrep satisfies an either/or reading. Both engines would be required for a stricter reading |
 | 16 | LLM judge with slicing and a second-round request | ✅ | `ssrefuse/detectors/llm_judge.py:1-13`, `:76-148`; `ssrefuse/llm/prompts.py:65-94` | Implements `needs_dynamic_test`, `request_more`, and a second round |
 | 17 | Semgrep vs LLM on the same source | ✅ | `ssrefuse/detectors/fuse.py:1-17`, `:87-155`; `README.md` current-numbers section | Both arms run over the 72-variant corpus and the report exits 0. `llm_only` is 0.897/0.963/0.929 at `off` and 0.980/0.926/0.952 at `high`; the judge-decided cascade is 0.897/1.000/0.945 and 0.980/1.000/0.990. Note: the LLM judges candidates proposed by the inventory; it does not scan the whole source independently, so recall is bounded by the inventory |
-| 18 | Measure false positives with a correct allowlist | 🟡 | 18 safe variants; `py-014`, `js-015`, `php-014`; `README.md:308-312` | Measured, but the README's static table is one TP/FP off from the current code |
+| 18 | Measure false positives with a correct allowlist | ✅ | 18 safe variants; `py-014`, `js-015`, `php-014`; `README.md` current-numbers section | Measured; the README static table is now 54/12 and 47/9. The off arm still calls the correct guards vulnerable; the high arm calls only `php-016` among the safe routes |
 
 ### 1.4. Required artifact and out-of-scope items
 
