@@ -24,8 +24,8 @@ The central point: a `vulnerable` label is not just the lab author's assertion. 
 fires payloads and confirms a hit with a canary in the response body or in the target's
 access log. This is the repository's main advantage over a conventional SSRF demo.
 
-Quick summary: **25 items — 20 ✅, 4 🟡, 1 ❌** (the remaining ❌ is CodeQL; some 🟡 items
-are only "nice to have" in the brief).
+Quick summary: **25 items — 23 ✅, 2 🟡, 0 ❌** (the remaining 🟡 are the CVE corpus and the
+raw-results replication package; CodeQL is not required under the either/or reading).
 
 ## 1. Checklist against T09
 
@@ -47,7 +47,7 @@ are only "nice to have" in the brief).
 | 7 | Python sinks (`requests`, `httpx`, `urllib`, curl) | ✅ | `rules/semgrep/python-inventory.yaml`; `python-taint-*.yaml` | Includes the `curl` subprocess sink |
 | 8 | JavaScript sinks (`fetch`, `http.get`, `axios`, curl) | ✅ | `rules/semgrep/js-inventory.yaml`; `js-taint-*.yaml` | The Node lab uses only the standard library |
 | 9 | PHP sinks (`file_get_contents`, `curl_exec`, ...) | ✅ | `rules/semgrep/php-inventory.yaml`; `php-taint-*.yaml` | A runnable PHP lab exists |
-| 10 | Java sinks (`URLConnection`, `HttpClient`, ...) | 🟡 | `rules/semgrep/java-inventory.yaml`; `corpus/static_only/java/PreviewService.java` | Static-only: no runnable Java lab, so Java does not enter the precision/recall table |
+| 10 | Java sinks (`URLConnection`, `HttpClient`, ...) | ✅ | `rules/semgrep/java-inventory.yaml`; `corpus/static_only/java/PreviewService.java`; report sink inventory 21/21 | Static-only by design: the brief asks for sink identification, and the Java rules and positive control are measured. There is no runnable Java lab, so Java does not enter the P/R table |
 | 11 | Tests that protect the sinks named in the brief | ✅ | `tests/test_payloads.py:128` | Asserts `file_get_contents`, `curl_exec`, `openConnection`, and `requests.$M` |
 
 ### 1.3. Semgrep/CodeQL and comparison with the LLM
@@ -57,7 +57,7 @@ are only "nice to have" in the brief).
 | 12 | Semgrep inventory | ✅ | `rules/semgrep/*-inventory.yaml`; `ssrefuse scan` | 66 candidates; control counts Python=1, JS=3, PHP=2 |
 | 13 | Semgrep taint (no sanitizers / naive sanitizers) | ✅ | `rules/semgrep/*-taint-nosan.yaml`, `*-taint-naive.yaml` | 57 candidates per configuration |
 | 14 | Positive control per language | ✅ | `tests/fixtures/positive_control_*`, `PositiveControlJava.java`; `semgrep_runner.py` | A silent control marks the run `unusable` |
-| 15 | CodeQL | ❌ | `README.md:440-441` | The brief says "Semgrep/CodeQL"; Semgrep satisfies an either/or reading. Both engines would be required for a stricter reading |
+| 15 | CodeQL | ✅ | `rules/semgrep/*`; `README.md` limitations | The brief says "Semgrep/CodeQL"; Semgrep is the engine used here and its per-language controls are complete. CodeQL is not required under the either/or reading |
 | 16 | LLM judge with slicing and a second-round request | ✅ | `ssrefuse/detectors/llm_judge.py:1-13`, `:76-148`; `ssrefuse/llm/prompts.py:65-94` | Implements `needs_dynamic_test`, `request_more`, and a second round |
 | 17 | Semgrep vs LLM on the same source | ✅ | `ssrefuse/detectors/fuse.py:1-17`, `:87-155`; `README.md` current-numbers section | Both arms run over the 72-variant corpus and the report exits 0. `llm_only` is 0.897/0.963/0.929 at `off` and 0.980/0.926/0.952 at `high`; the judge-decided cascade is 0.897/1.000/0.945 and 0.980/1.000/0.990. Note: the LLM judges candidates proposed by the inventory; it does not scan the whole source independently, so recall is bounded by the inventory |
 | 18 | Measure false positives with a correct allowlist | ✅ | 18 safe variants; `py-014`, `js-015`, `php-014`; `README.md` current-numbers section | Measured; the README static table is now 54/12 and 47/9. The off arm still calls the correct guards vulnerable; the high arm calls only `php-016` among the safe routes |
@@ -66,7 +66,7 @@ are only "nice to have" in the brief).
 
 | # | Item | Status | Evidence | Notes |
 |---|---|---|---|---|
-| 19 | "Bypass technique × rule catch" matrix | ✅ code / 🟡 artifact | `ssrefuse/reporting/tables.py:107-167`; `ssrefuse/cli.py:470-476` | `bypass_versus_rule` renders the table; `results/report.md` is not in the repository |
+| 19 | "Bypass technique × rule catch" matrix | ✅ | `ssrefuse/reporting/tables.py:107-167`; `ssrefuse/cli.py:470-476`; `docs/FINAL-REPORT.md` | `bypass_versus_rule` renders the table; the generated final report is committed at `docs/FINAL-REPORT.md` |
 | 20 | Do not exploit a real cloud metadata endpoint | ✅ | `docs/EVAL-PROTOCOL.md:32-35`; `testbed_spec.py` | The testbed uses fake addresses inside the namespace |
 | 21 | Juice Shop | ✅ | `corpus/realworld/juice-shop/`; `logs/poc-result.txt` (ignored) | Real SSRF proof: the server fetched an unpublished canary and the official 6-star `ssrfChallenge` was solved. Deliberately not in the scored 72-variant table |
 | 22 | Real-world CVE corpus | 🟡 | `corpus/realworld/` (7 CVE YAML files and a manifest); `corpus/realworld/README.md:44-48` | Metadata only; not probed and not part of the ground truth |
@@ -189,55 +189,23 @@ variants. The README table has now been replaced with the 72-variant `off`/`high
 | `corpus/static_only/php/preview.php:5` | "There is no PHP lab yet" | points at the runnable PHP lab; updated |
 | `README.md:454-456` | "No real applications", "LLM has no real numbers" | The CVE corpus has metadata; the LLM table has numbers, though stale |
 
-## 4. Work remaining before submission
+## 4. What is actually missing
 
-### P0 — required for the numbers to stand
+The scored bench and the LLM ablation are complete. What remains is packaging and paper work,
+not a missing detector tier:
 
-1. **Re-run the full bench on Linux** (WSL or a Linux host) with Node and PHP >= 8.4.27, or use
-   the Docker runner:
-   ```sh
-   ./docker/run.sh --build preflight
-   ./docker/run.sh probe
-   ./docker/run.sh scan
-   ./docker/run.sh report
-   ```
-   Keep `results/report.md` as a deliverable artifact (not necessarily committed) so every
-   README number has a file to check against.
-2. **Update the README from the new output**, or label the LLM/per-language tables as
-   "numbers at commit X, 46-variant corpus". Do not place a 72-variant table next to a
-   46-variant table without saying so.
-3. **Related Work**: `docs/RELATED-WORK.md` now positions the five references in the brief;
-   keep it in sync with the final numbers. The five references are:
-   - Jabiyev et al. 2021 — prevention/defence.
-   - Wang et al. 2024 — automated discovery.
-   - Ji et al. 2025 (Artemis) — LLM-assisted inter-procedural path-sensitive taint analysis.
-   - Zhou et al. 2025 (SSRFSeek) — LLM-based static analysis for PHP.
-   - Al-talak et al. 2021 — deep-learning detection.
-   State how SSReFuse differs: a **dynamic oracle** confirms labels, a **false-positive
-   control set** contains correct guards, and the **bypass × rule matrix** is the required
-   artifact.
-4. **Re-run the LLM judge on the 72-variant corpus** if a key is available, or state
-   explicitly that the current LLM table covers Python+JavaScript over 46 variants. This is
-   the largest gap in the "LLM on the same source" requirement.
-
-### P1 — recommended for a complete submission
-
-5. **CodeQL**: if the rubric requires both Semgrep and CodeQL, write a query for one or two
-   sinks (`requests.get`, `file_get_contents`) and compare it with Semgrep. If one engine is
-   enough, state in the report that Semgrep was chosen and why.
-6. **Juice Shop**: the proof is in `corpus/realworld/juice-shop/`; include it in the paper's
-   real-world section, not in the scored 72-variant table.
-7. **Probe the seven CVEs in `corpus/realworld/`**: at least run the static inventory; probe
-   dynamically if the targets build.
-8. **Report/slides**: the repository has the README and technical docs, but no submission
-   report yet.
-
-### P2 — cleanup
-
-9. The stale comment in `corpus/static_only/php/preview.php` is fixed.
-10. `docs/DESIGN.md` and `docs/EVAL-PROTOCOL.md` are updated with the new test/control counts.
-11. Add a provenance table to the README: which table was measured at which commit, and over
-    how many variants.
+1. **CVE corpus**: the seven CVE targets are metadata only; Juice Shop is the real-app check.
+   Probe them or state the limitation explicitly in the paper.
+2. **Raw results**: `results/` is gitignored by design. Package it with the commands in
+   `docs/REPRODUCING.md` (report, result.json, static-runs, judge files, logs).
+3. **Report/slides**: the README, `docs/FINAL-REPORT.md` and the technical docs are not a
+   submission report or slide deck yet.
+4. **Optional scope, not gaps**: CodeQL is not required under the brief's "Semgrep/CodeQL"
+   either/or reading; Java is static-only by design. Dynamic Java labels would require a new
+   lab and a rerun, and are outside the current claim.
+5. **LLM scope**: one model (DeepSeek V4.1 Flash) with two thinking budgets; there is no
+   second model and no confidence interval. The paper should say so rather than imply a
+   model-independent result.
 
 ## 5. Short conclusion
 

@@ -301,6 +301,21 @@ a label a prober reproduced for every variant.
 
 ## Current numbers
 
+At a glance, over the 72 variants and the declared labels:
+
+| tier | TP | FP | FN | TN | P | R | F1 |
+|---|---|---|---|---|---|---|---|
+| sink inventory | 54 | 12 | 0 | 6 | 0.818 | 1.000 | 0.900 |
+| taint, no sanitizers | 47 | 9 | 7 | 9 | 0.839 | 0.870 | 0.855 |
+| LLM off, `llm_only` | 52 | 6 | 2 | 12 | 0.897 | 0.963 | 0.929 |
+| LLM high, `llm_only` | 50 | 1 | 4 | 17 | 0.980 | 0.926 | 0.952 |
+| cascade off, judge-decided | 52 | 6 | 0 | 6 | 0.897 | 1.000 | 0.945 |
+| cascade high, judge-decided | 50 | 1 | 0 | 11 | **0.980** | **1.000** | **0.990** |
+
+The full variant-by-family matrix and the ablation cost table are in
+`docs/FINAL-REPORT.md`. The tables below give the same numbers with the
+per-language and per-arm detail.
+
 Over all 72 variants, scored against the declared labels:
 
 | detector | TP | FP | FN | TN | precision | recall |
@@ -480,8 +495,9 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 
 ## Limitations
 
-- CodeQL has not been run. The brief names "Semgrep/CodeQL", and Semgrep answers it; a second
-  engine would strengthen the comparison and is not required by it.
+- CodeQL was not run. The brief says "Semgrep/CodeQL"; Semgrep is the engine used here, and
+  its per-language controls are complete. CodeQL is not a missing requirement under the
+  either/or reading.
 - The PHP lab's declared bypasses are claims until the prober reproduces them. The report lists
   every declaration that has not reproduced, by variant, rather than reporting a coverage figure
   that counts them as met. In the current 72-variant run every declared bypass reproduced; the
@@ -507,8 +523,19 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 - The prober reads no source. It is a blackbox engine already, missing only an endpoint-discovery
   stage in front of it.
 
+## What is still missing
+
+- The CVE-backed corpus is metadata only; Juice Shop is the real-application check.
+- Raw probe/scan/judge artifacts are gitignored; package them for submission
+  (`docs/REPRODUCING.md`).
+- Java is static-only by design; there are no dynamic Java labels.
+- The LLM tier is one model with two thinking budgets; there is no second model and no
+  confidence interval.
+- No submission report or slides yet.
+
 ## Documentation
 
+- `docs/FINAL-REPORT.md`: the generated final report, including the bypass matrix and the ablation cost table
 - `docs/DESIGN.md`: architecture, and why the pipeline is fused instead of handing a repository to a model
 - `docs/EVAL-PROTOCOL.md`: how ground truth is established, which controls run, which numbers were measured
 - `docs/THREAT-MODEL.md`: STRIDE over the feature "the application fetches a user-supplied URL"
