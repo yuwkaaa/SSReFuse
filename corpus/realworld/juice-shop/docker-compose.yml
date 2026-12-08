@@ -1,0 +1,56 @@
+name: ssrefuse-juice-shop
+
+# The image is pinned by digest, not by tag. The digest was checked against
+# Docker Hub, the OCI labels, and the GitHub release v20.1.1 (commit f915bdd).
+# It is the official OWASP Juice Shop image published by the project lead.
+services:
+  juice-shop:
+    image: bkimminich/juice-shop@sha256:cd58d79c5cb4d82f22fbaf616f9ff43bbd04ba630cd6b448a9ed99cf652fcebf
+    networks: [lab]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 1g
+    # Juice Shop writes its SQLite database and profile uploads under
+    # /juice-shop, so the container filesystem stays writable. It runs as
+    # uid 65532 in the image, not as root.
+
+  canary:
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    command: ["python", "-u", "/app/canary.py"]
+    volumes:
+      - ./canary.py:/app/canary.py:ro
+      - ./logs:/logs
+    networks: [lab]
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 64
+    mem_limit: 128m
+
+  poc:
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    command: ["python", "-u", "/app/poc.py"]
+    volumes:
+      - ./poc.py:/app/poc.py:ro
+      - ./logs:/logs
+    networks: [lab]
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 64
+    mem_limit: 128m
+    depends_on:
+      - juice-shop
+      - canary
+
+networks:
+  lab:
+    internal: true

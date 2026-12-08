@@ -1,7 +1,8 @@
 # Real-world corpus
 
-Targets taken from published CVEs, kept apart from `corpus/labs/` because the
-two answer different questions.
+Targets taken from published CVEs, plus one intentionally vulnerable real
+application (OWASP Juice Shop), kept apart from `corpus/labs/` because the two
+answer different questions.
 
 `corpus/labs/` is written here, after the fact, against a guard taxonomy. Every
 variant has a label a prober reproduced, so precision and recall mean something
@@ -17,8 +18,9 @@ answer on its own.
 
 ## Layout
 
-    cve2026/manifest.csv      the index: one row per target
+    cve2026/manifest.csv      the index: one row per CVE target
     cve2026/<CVE>.yaml        per-target metadata, quoted from the CVE record
+    juice-shop/               a self-contained real-app SSRF proof
     _src/                     checked-out vulnerable sources, gitignored
 
 `_src/` does not exist in a fresh clone and is created on demand. The whole
@@ -41,8 +43,26 @@ Anything not in the CVE record is marked as such. "Chains to RCE" is a claim
 about two bugs together, and where the record does not say it, the YAML says
 who did.
 
-## Running them
+## Juice Shop
 
-Nothing here is probed yet. These targets are not in `corpus/ground-truth.yaml`
+`juice-shop/` is a real application, not a CVE entry. It is a self-contained
+Docker lab: the pinned official image, an internal canary, and a PoC that makes
+the Juice Shop server fetch `http://canary:8080/ssrf-proof` through
+`POST /profile/image/url`. The canary is not published to the host, so the log
+line is proof that the server, not the client, made the request. The run also
+solves the official 6-star `ssrfChallenge`.
+
+The image is pinned by digest and was checked against its OCI labels, the
+official Juice Shop README and the GitHub `v20.1.1` release before it was used.
+See `juice-shop/README.md` for the provenance, isolation model and expected
+output.
+
+Juice Shop is a sanity check, not a scored corpus member: it has no per-variant
+ground truth, so it does not enter the precision/recall table.
+
+## Running the CVE targets
+
+The CVE targets are not probed yet. They are not in `corpus/ground-truth.yaml`
 and no number in `results/` comes from them, so a reader can tell the measured
-corpus from the planned one without reading the code.
+corpus from the planned one without reading the code. Juice Shop is the
+exception described above.
