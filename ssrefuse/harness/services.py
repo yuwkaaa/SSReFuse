@@ -83,22 +83,45 @@ class ZoneResolver(BaseResolver):
                 return ip
         return None
 
+    def _name_exists(self, qname: str) -> bool:
+        """Whether the zone knows the name, without consuming a round-robin slot."""
+        return qname in self._cycles or any(qname.endswith(s) for s in self._suffixes)
+
     def resolve(self, request, handler):
         reply = request.reply()
         qname = str(request.q.qname).lower()
         qtype = QTYPE[request.q.qtype]
-        ip = self._lookup(qname) if qtype in ("A", "ANY") else None
-        if ip is None:
-            reply.header.rcode = RCODE.NXDOMAIN
+        if qtype in ("A", "ANY"):
+            ip = self._lookup(qname)
+            answer = ip
+            if ip is None:
+                reply.header.rcode = RCODE.NXDOMAIN
+            else:
+                reply.add_answer(RR(qname, QTYPE.A, ttl=0, rdata=A(ip)))
         else:
-            reply.add_answer(RR(qname, QTYPE.A, ttl=0, rdata=A(ip)))
+            # AAAA (and every other non-A type) is NODATA when the name exists
+            # and NXDOMAIN when it does not. The distinction matters: NXDOMAIN
+            # says the whole name is absent, so getaddrinfo discards the A
+            # answer and Node's dns.lookup returns an undefined address. That is
+            # what broke the js-015 control on Node 24.19.0 and 24.23.0.
+            # _name_exists does not advance the round-robin, so an AAAA probe
+            # cannot change the rebind sequence.
+            ip = None
+            answer = None
+            if not self._name_exists(qname):
+                reply.header.rcode = RCODE.NXDOMAIN
+        # For AAAA on a name that has an A record, the correct answer is
+        # NOERROR with no answer (NODATA), not NXDOMAIN. NXDOMAIN says the whole
+        # name does not exist; getaddrinfo then discards the A answer, and
+        # Node's dns.lookup hands the caller an undefined address. That is what
+        # broke the js-015 control on both Node 24.19.0 and 24.23.0.
         # A DNS query alone is out-of-band evidence: it proves the sink parsed
         # and resolved an attacker-supplied host even when the connection fails.
         if qname.endswith(f".oob.{spec.ZONE}.") or qname == f"oob.{spec.ZONE}.":
-            self.log.record("dns-oob", qname=qname, qtype=qtype, answer=ip,
+            self.log.record("dns-oob", qname=qname, qtype=qtype, answer=answer,
                             marker=spec.MARKER_OOB)
         else:
-            self.log.record("dns", qname=qname, qtype=qtype, answer=ip)
+            self.log.record("dns", qname=qname, qtype=qtype, answer=answer)
         return reply
 
 
