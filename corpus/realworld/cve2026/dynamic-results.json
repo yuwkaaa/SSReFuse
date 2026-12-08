@@ -1,0 +1,31 @@
+{
+  "harness": "reduced sink-level harness; product wrappers not reproduced",
+  "results": {
+    "mcp_atlassian_0.16.1": {
+      "returned": true,
+      "file_written": true,
+      "file_body": "SSREFUSE-CVE-SSRF\n"
+    },
+    "sap_cloud_sdk_0.45.1": {
+      "session": "OAuth2Session"
+    }
+  },
+  "canary": [
+    {
+      "authorization": "Bearer dummy-token",
+      "body": "",
+      "content_type": "",
+      "method": "GET",
+      "path": "/ssrf-proof",
+      "ts": 1796718503.8946736
+    },
+    {
+      "authorization": "Basic Y3ZlLWNsaWVudDpjdmUtc2VjcmV0",
+      "body": "grant_type=client_credentials",
+      "content_type": "application/x-www-form-urlencoded",
+      "method": "POST",
+      "path": "/attacker/oauth/token",
+      "ts": 1796718504.2682712
+    }
+  ]
+}

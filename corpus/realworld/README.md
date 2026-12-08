@@ -20,6 +20,9 @@ answer on its own.
 
     cve2026/manifest.csv      the index: one row per CVE target
     cve2026/<CVE>.yaml        per-target metadata, quoted from the CVE record
+    cve2026/results.md        what was statically and dynamically measured
+    cve2026/static_bench.py   Semgrep smoke test over the fetched sources
+    cve2026/dynamic_bench.py  reduced canary harness for the two Python targets
     juice-shop/               a self-contained real-app SSRF proof
     _src/                     checked-out vulnerable sources, gitignored
 
@@ -62,7 +65,13 @@ ground truth, so it does not enter the precision/recall table.
 
 ## Running the CVE targets
 
-The CVE targets are not probed yet. They are not in `corpus/ground-truth.yaml`
-and no number in `results/` comes from them, so a reader can tell the measured
-corpus from the planned one without reading the code. Juice Shop is the
-exception described above.
+The seven CVE targets now have a static smoke test over the fetched sources and
+two reduced dynamic harnesses; see `cve2026/results.md`. The static result is a
+set of real-world false negatives for the current sink inventory: the rules see
+the lab's `requests.get`/`fetch`/`http.get` shapes, not the session-method,
+OAuth-token, Playwright-navigation or proxy-hop shapes these products use.
+Firecrawl, Next.js, WSO2 and Plex are blocked as described in that file; Juice
+Shop is the real-app dynamic check described above.
+
+The CVE targets are not in `corpus/ground-truth.yaml`, and no number in the
+scored 72-variant table comes from them.

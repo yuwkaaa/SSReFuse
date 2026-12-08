@@ -1,0 +1,254 @@
+[
+  {
+    "cve": "CVE-2026-27826/27825",
+    "version": "mcp-atlassian 0.16.1",
+    "lang": "python",
+    "config": "python-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "mcp-atlassian-0.16.1/mcp_atlassian/confluence/attachments.py",
+      "mcp-atlassian-0.16.1/mcp_atlassian/jira/attachments.py",
+      "mcp-atlassian-0.16.1/mcp_atlassian/servers/main.py"
+    ],
+    "sink_file": "mcp-atlassian-0.16.1/mcp_atlassian/confluence/attachments.py",
+    "sink_line": 194,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-27826/27825",
+    "version": "mcp-atlassian 0.16.1",
+    "lang": "python",
+    "config": "python-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "mcp-atlassian-0.16.1/mcp_atlassian/confluence/attachments.py",
+      "mcp-atlassian-0.16.1/mcp_atlassian/jira/attachments.py",
+      "mcp-atlassian-0.16.1/mcp_atlassian/servers/main.py"
+    ],
+    "sink_file": "mcp-atlassian-0.16.1/mcp_atlassian/confluence/attachments.py",
+    "sink_line": 194,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-27826/27825",
+    "version": "mcp-atlassian 0.17.0",
+    "lang": "python",
+    "config": "python-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "mcp-atlassian-0.17.0/mcp_atlassian/confluence/attachments.py",
+      "mcp-atlassian-0.17.0/mcp_atlassian/jira/attachments.py",
+      "mcp-atlassian-0.17.0/mcp_atlassian/servers/main.py"
+    ],
+    "sink_file": "mcp-atlassian-0.17.0/mcp_atlassian/confluence/attachments.py",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-27826/27825",
+    "version": "mcp-atlassian 0.17.0",
+    "lang": "python",
+    "config": "python-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "mcp-atlassian-0.17.0/mcp_atlassian/confluence/attachments.py",
+      "mcp-atlassian-0.17.0/mcp_atlassian/jira/attachments.py",
+      "mcp-atlassian-0.17.0/mcp_atlassian/servers/main.py"
+    ],
+    "sink_file": "mcp-atlassian-0.17.0/mcp_atlassian/confluence/attachments.py",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-89111",
+    "version": "sap-cloud-sdk 0.45.1",
+    "lang": "python",
+    "config": "python-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "sap-cloud-sdk-0.45.1/sap_cloud_sdk/agent_memory/_http_transport.py"
+    ],
+    "sink_file": "sap-cloud-sdk-0.45.1/sap_cloud_sdk/agent_memory/_http_transport.py",
+    "sink_line": 191,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-89111",
+    "version": "sap-cloud-sdk 0.45.1",
+    "lang": "python",
+    "config": "python-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "sap-cloud-sdk-0.45.1/sap_cloud_sdk/agent_memory/_http_transport.py"
+    ],
+    "sink_file": "sap-cloud-sdk-0.45.1/sap_cloud_sdk/agent_memory/_http_transport.py",
+    "sink_line": 191,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-89111",
+    "version": "sap-cloud-sdk 0.45.2",
+    "lang": "python",
+    "config": "python-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "sap-cloud-sdk-0.45.2/sap_cloud_sdk/agent_memory/_http_transport.py"
+    ],
+    "sink_file": "sap-cloud-sdk-0.45.2/sap_cloud_sdk/agent_memory/_http_transport.py",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-89111",
+    "version": "sap-cloud-sdk 0.45.2",
+    "lang": "python",
+    "config": "python-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "sap-cloud-sdk-0.45.2/sap_cloud_sdk/agent_memory/_http_transport.py"
+    ],
+    "sink_file": "sap-cloud-sdk-0.45.2/sap_cloud_sdk/agent_memory/_http_transport.py",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-116066",
+    "version": "firecrawl v2.11.585",
+    "lang": "javascript",
+    "config": "js-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts"
+    ],
+    "sink_file": "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts",
+    "sink_line": 299,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-116066",
+    "version": "firecrawl v2.11.585",
+    "lang": "javascript",
+    "config": "js-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts"
+    ],
+    "sink_file": "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts",
+    "sink_line": 299,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-116066",
+    "version": "firecrawl v2.11.586",
+    "lang": "javascript",
+    "config": "js-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts"
+    ],
+    "sink_file": "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-116066",
+    "version": "firecrawl v2.11.586",
+    "lang": "javascript",
+    "config": "js-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts"
+    ],
+    "sink_file": "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-44578",
+    "version": "next.js 15.5.15",
+    "lang": "javascript",
+    "config": "js-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "next-15.5.15/dist/server/lib/router-server.js",
+      "next-15.5.15/dist/server/lib/router-utils/proxy-request.js"
+    ],
+    "sink_file": "next-15.5.15/dist/server/lib/router-server.js",
+    "sink_line": 628,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-44578",
+    "version": "next.js 15.5.15",
+    "lang": "javascript",
+    "config": "js-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "next-15.5.15/dist/server/lib/router-server.js",
+      "next-15.5.15/dist/server/lib/router-utils/proxy-request.js"
+    ],
+    "sink_file": "next-15.5.15/dist/server/lib/router-server.js",
+    "sink_line": 628,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-44578",
+    "version": "next.js 15.5.16",
+    "lang": "javascript",
+    "config": "js-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "next-15.5.16/dist/server/lib/router-server.js",
+      "next-15.5.16/dist/server/lib/router-utils/proxy-request.js"
+    ],
+    "sink_file": "next-15.5.16/dist/server/lib/router-server.js",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-44578",
+    "version": "next.js 15.5.16",
+    "lang": "javascript",
+    "config": "js-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "next-15.5.16/dist/server/lib/router-server.js",
+      "next-15.5.16/dist/server/lib/router-utils/proxy-request.js"
+    ],
+    "sink_file": "next-15.5.16/dist/server/lib/router-server.js",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  }
+]

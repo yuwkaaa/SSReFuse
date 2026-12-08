@@ -299,6 +299,13 @@ server fetches an unpublished canary, and the official 6-star `ssrfChallenge`
 is solved. It is deliberately not part of the 72-variant table, which requires
 a label a prober reproduced for every variant.
 
+The seven CVE targets in `corpus/realworld/cve2026/` have a separate smoke
+test: a static scan of five fetched vulnerable sources and reduced dynamic
+harnesses for mcp-atlassian and SAP. The current rules miss all five fetched
+real-world sink shapes; the table and the blockers are in
+`corpus/realworld/cve2026/results.md`. That is reported as a false-negative
+result, not averaged away.
+
 ## Current numbers
 
 At a glance, over the 72 variants and the declared labels:
@@ -511,9 +518,9 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
   without a package tree. It is backed by a fixture whose expected output is written down, and
   everything it cannot resolve travels into the prompt, but it is weaker than the Python slicer and
   a construct the scanner has not seen is a construct it may split wrongly.
-- Real applications are limited to the Juice Shop sanity check in
-  `corpus/realworld/juice-shop/`; the CVE-backed corpus is metadata only and is
-  not probed.
+- Real applications: Juice Shop is the dynamic real-app check; the seven CVE
+  targets have a static smoke test and two reduced dynamic harnesses. The CVE
+  targets are not a full build of every product.
 - The LLM tier has real 72-variant numbers in the current run: both arms of the thinking
   ablation are complete. The high arm's cost and the cache-warm `off` arm are in
   `results/report.md`; a fully cached arm is not a free arm.
@@ -525,7 +532,9 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 
 ## What is still missing
 
-- The CVE-backed corpus is metadata only; Juice Shop is the real-application check.
+- The CVE smoke test is static for five fetched sources and reduced-dynamic for
+  two (mcp-atlassian, SAP); Firecrawl, Next.js, WSO2 and Plex are not fully
+  built. See `corpus/realworld/cve2026/results.md`.
 - Raw probe/scan/judge artifacts are gitignored; package them for submission
   (`docs/REPRODUCING.md`).
 - Java is static-only by design; there are no dynamic Java labels.

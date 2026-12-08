@@ -72,6 +72,35 @@ reader who reruns the commands should get the same labels; the LLM answers are
 served from the cache when the cache is included, and are resampled when it is
 not.
 
+## CVE smoke test
+
+The seven CVE targets have their own harness under `corpus/realworld/cve2026/`:
+
+```sh
+# fetch the pinned sources into corpus/realworld/_src (gitignored)
+# then run the static smoke test in the bench image
+docker run --rm --network none --user 1000:1000 --cap-drop ALL \
+  --security-opt seccomp=unconfined --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=512m \
+  -v "$PWD/corpus/realworld/_src:/src:ro" \
+  -v "$PWD/ssrefuse:/work/ssrefuse:ro" \
+  -v "$PWD/rules:/work/rules:ro" \
+  -v "$PWD/tests:/work/tests:ro" \
+  -v "$PWD/corpus/realworld/cve2026:/work/corpus/realworld/cve2026:ro" \
+  -v "$PWD/results:/work/results:rw" \
+  -w /work -e PYTHONPATH=/work ssrefuse-bench:local \
+  python /work/corpus/realworld/cve2026/static_bench.py
+
+python3.13 -m venv /tmp/cve-venv
+/tmp/cve-venv/bin/pip install mcp-atlassian==0.16.1 sap-cloud-sdk==0.45.1
+/tmp/cve-venv/bin/python corpus/realworld/cve2026/dynamic_bench.py
+```
+
+The table and the blocked targets are in `corpus/realworld/cve2026/results.md`.
+The static zeros are rule misses, not a clean result: the current inventory does
+not name the session-method, OAuth-token, Playwright-navigation or proxy-hop
+sink shapes.
+
 ## Real-world check
 
 ```sh

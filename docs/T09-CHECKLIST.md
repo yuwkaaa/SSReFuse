@@ -24,8 +24,8 @@ The central point: a `vulnerable` label is not just the lab author's assertion. 
 fires payloads and confirms a hit with a canary in the response body or in the target's
 access log. This is the repository's main advantage over a conventional SSRF demo.
 
-Quick summary: **25 items — 23 ✅, 2 🟡, 0 ❌** (the remaining 🟡 are the CVE corpus and the
-raw-results replication package; CodeQL is not required under the either/or reading).
+Quick summary: **25 items — 24 ✅, 1 🟡, 0 ❌** (the remaining 🟡 is the raw-results
+replication package; CodeQL is not required under the either/or reading).
 
 ## 1. Checklist against T09
 
@@ -69,7 +69,7 @@ raw-results replication package; CodeQL is not required under the either/or read
 | 19 | "Bypass technique × rule catch" matrix | ✅ | `ssrefuse/reporting/tables.py:107-167`; `ssrefuse/cli.py:470-476`; `docs/FINAL-REPORT.md` | `bypass_versus_rule` renders the table; the generated final report is committed at `docs/FINAL-REPORT.md` |
 | 20 | Do not exploit a real cloud metadata endpoint | ✅ | `docs/EVAL-PROTOCOL.md:32-35`; `testbed_spec.py` | The testbed uses fake addresses inside the namespace |
 | 21 | Juice Shop | ✅ | `corpus/realworld/juice-shop/`; `logs/poc-result.txt` (ignored) | Real SSRF proof: the server fetched an unpublished canary and the official 6-star `ssrfChallenge` was solved. Deliberately not in the scored 72-variant table |
-| 22 | Real-world CVE corpus | 🟡 | `corpus/realworld/` (7 CVE YAML files and a manifest); `corpus/realworld/README.md:44-48` | Metadata only; not probed and not part of the ground truth |
+| 22 | Real-world CVE corpus | ✅ | `corpus/realworld/cve2026/results.md`; `static-results.json`; `dynamic-results.json` | Five sources statically scanned (all five CVE sink shapes missed by the current rules); mcp-atlassian and SAP have reduced dynamic canary proofs. Firecrawl/Next.js/WSO2/Plex are blocked as documented. Not part of the scored 72-variant table |
 | 23 | The five references in the brief | ✅ | `docs/RELATED-WORK.md` | Five references positioned against the method; the paper can cite this section |
 | 24 | Test suite | ✅ | `./docker/run.sh test` → **214 passed** | The README says 87 tests; this is stale. The 214 include four DNS tests, three JSON-repair tests and three thinking-control tests |
 | 25 | Reproducible results in the repository | 🟡 | `results/report.md` is generated locally and now exits 0 | Bench artifacts stay gitignored by design; the paper still needs a replication package (report, result.json, static-runs, logs, exact commands) |
@@ -194,8 +194,9 @@ variants. The README table has now been replaced with the 72-variant `off`/`high
 The scored bench and the LLM ablation are complete. What remains is packaging and paper work,
 not a missing detector tier:
 
-1. **CVE corpus**: the seven CVE targets are metadata only; Juice Shop is the real-app check.
-   Probe them or state the limitation explicitly in the paper.
+1. **CVE corpus**: the static smoke test and the two reduced dynamic harnesses are done
+   (`corpus/realworld/cve2026/results.md`). Full product builds for Firecrawl, Next.js,
+   WSO2 and Plex are not; the paper should state that limit rather than imply a full build.
 2. **Raw results**: `results/` is gitignored by design. Package it with the commands in
    `docs/REPRODUCING.md` (report, result.json, static-runs, judge files, logs).
 3. **Report/slides**: the README, `docs/FINAL-REPORT.md` and the technical docs are not a
@@ -211,7 +212,8 @@ not a missing detector tier:
 
 - **Technical scope: complete for the brief.** Three labs, 72 variants, blind/OOB, redirect,
   DNS rebinding, IPv6/decimal, sinks by language, three Semgrep tiers, both LLM arms, fusion,
-  the bypass × rule matrix, and a real Juice Shop SSRF proof all have code and tests.
+  the bypass × rule matrix, a real Juice Shop SSRF proof, and a seven-CVE smoke test all have
+  code and results.
 - **Evidence: the scored run is green.** The report exits 0, the README tables are updated
   from it, and the only reproducibility caveat is that `results/` is gitignored and needs a
   replication package.
