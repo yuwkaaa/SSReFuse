@@ -300,11 +300,18 @@ is solved. It is deliberately not part of the 72-variant table, which requires
 a label a prober reproduced for every variant.
 
 The seven CVE targets in `corpus/realworld/cve2026/` have a separate smoke
-test: a static scan of five fetched vulnerable sources and reduced dynamic
-harnesses for mcp-atlassian and SAP. The current rules miss all five fetched
-real-world sink shapes; the table and the blockers are in
-`corpus/realworld/cve2026/results.md`. That is reported as a false-negative
-result, not averaged away.
+test: a static scan of five fetched vulnerable sources, reduced dynamic
+harnesses for mcp-atlassian and SAP, and two extensions over the same sources.
+The base rules miss all five fetched real-world sink shapes; a recall-oriented
+rule file finds all eight sink rows (both sides of each pair, because the fixed
+source still contains the sink). The patch-differential test then holds the
+model, prompt and thinking budget constant and gives each revision its own
+guard code: it flags all four vulnerable revisions and calls three of the four
+fixed revisions safe (SAP, Firecrawl, Next.js). The mcp-atlassian fix validates
+the exact URL but resolves DNS at check time and again at fetch time, so the
+judge keeps B14 open and will not call it safe. The table, the reasoning and
+the blockers are in `corpus/realworld/cve2026/results.md`. That is reported as
+a false-negative and a residual-risk result, not averaged away.
 
 ## Current numbers
 
@@ -519,8 +526,8 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
   everything it cannot resolve travels into the prompt, but it is weaker than the Python slicer and
   a construct the scanner has not seen is a construct it may split wrongly.
 - Real applications: Juice Shop is the dynamic real-app check; the seven CVE
-  targets have a static smoke test and two reduced dynamic harnesses. The CVE
-  targets are not a full build of every product.
+  targets have static, sink-extension and patch-differential results, but not a
+  full build of every product.
 - The LLM tier has real 72-variant numbers in the current run: both arms of the thinking
   ablation are complete. The high arm's cost and the cache-warm `off` arm are in
   `results/report.md`; a fully cached arm is not a free arm.
@@ -533,8 +540,10 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 ## What is still missing
 
 - The CVE smoke test is static for five fetched sources and reduced-dynamic for
-  two (mcp-atlassian, SAP); Firecrawl, Next.js, WSO2 and Plex are not fully
-  built. See `corpus/realworld/cve2026/results.md`.
+  two (mcp-atlassian, SAP); the sink extension and patch-differential judgement
+  cover the four pairs that have both revisions. Firecrawl and Next.js are still
+  not fully built, and WSO2/Plex are blocked. See
+  `corpus/realworld/cve2026/results.md`.
 - Raw probe/scan/judge artifacts are gitignored; package them for submission
   (`docs/REPRODUCING.md`).
 - Java is static-only by design; there are no dynamic Java labels.

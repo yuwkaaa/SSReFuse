@@ -23,6 +23,9 @@ answer on its own.
     cve2026/results.md        what was statically and dynamically measured
     cve2026/static_bench.py   Semgrep smoke test over the fetched sources
     cve2026/dynamic_bench.py  reduced canary harness for the two Python targets
+    cve2026/extension_bench.py  recall check for four real-world sink shapes
+    cve2026/patch_diff.py     LLM judgement of vulnerable vs fixed revisions
+    cve2026/patch-diff-results.json  the raw patch-differential judgements
     juice-shop/               a self-contained real-app SSRF proof
     _src/                     checked-out vulnerable sources, gitignored
 
@@ -66,12 +69,27 @@ ground truth, so it does not enter the precision/recall table.
 ## Running the CVE targets
 
 The seven CVE targets now have a static smoke test over the fetched sources and
-two reduced dynamic harnesses; see `cve2026/results.md`. The static result is a
-set of real-world false negatives for the current sink inventory: the rules see
-the lab's `requests.get`/`fetch`/`http.get` shapes, not the session-method,
-OAuth-token, Playwright-navigation or proxy-hop shapes these products use.
-Firecrawl, Next.js, WSO2 and Plex are blocked as described in that file; Juice
-Shop is the real-app dynamic check described above.
+two reduced dynamic harnesses; see `cve2026/results.md`. The base static result
+is a set of real-world false negatives for the current sink inventory: the
+rules see the lab's `requests.get`/`fetch`/`http.get` shapes, not the
+session-method, OAuth-token, Playwright-navigation or proxy-hop shapes these
+products use.
+
+Two extensions use the same sources. A recall-oriented rule file
+(`rules/semgrep/realworld-inventory.yaml`) finds all eight sink rows, on both
+sides of each pair, because the fixed source still contains the sink. The
+patch-differential harness then asks the question the inventory cannot: with
+the model, prompt and thinking budget held constant, does the judge call the
+vulnerable revision vulnerable and the fixed revision safe? It does for SAP,
+Firecrawl and Next.js (3/4). The mcp-atlassian fix validates the exact URL and
+blocks direct internal addresses, but resolves once and fetches later, so the
+judge keeps the B14 rebinding condition open and will not call it safe. That is
+a residual in the fix, not a slicing failure; see `cve2026/results.md` for the
+table and the reasoning.
+
+Full builds of Firecrawl and Next.js are not done; WSO2 and Plex are blocked as
+described in that file. Juice Shop is the real-app dynamic check described
+above.
 
 The CVE targets are not in `corpus/ground-truth.yaml`, and no number in the
 scored 72-variant table comes from them.

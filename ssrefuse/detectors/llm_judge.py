@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from ssrefuse.corpus import REPO_ROOT, Corpus
 from ssrefuse.detectors.base import Candidate
@@ -37,6 +38,10 @@ class Judgement:
     bypass_families: list[str] = field(default_factory=list)
     reasoning: str = ""
     unknowns: list[str] = field(default_factory=list)
+    destination_expression: str = ""
+    source_chain: list[str] = field(default_factory=list)
+    attacker_controls_authority: bool | None = None
+    validated_expression: str = ""
     same_value_validated_and_fetched: bool | None = None
     guard_survives: dict = field(default_factory=dict)
     rounds: int = 0
@@ -98,7 +103,17 @@ class LLMJudge:
         self.strip_comments = strip_comments
 
     def judge_location(self, file: str, line: int, detector: str,
-                       hint: dict | None = None) -> Judgement:
+                       hint: dict | None = None,
+                       context: list[dict] | None = None) -> Judgement:
+        """Judge one location.
+
+        ``context`` optionally adds code from other files in the same revision,
+        such as an imported guard. A single-file slice cannot answer whether a
+        guard constrains the fetched value when the guard lives in another
+        module, and refusing to guess is correct but not useful. Each item is
+        ``{"path": ..., "line": ..., "label": ...}``, with the line inside the
+        guard definition.
+        """
         hint = dict(hint or {})
         judgement = Judgement(file=file, line=line, detector=detector,
                               provider=self.client.provider, model=self.client.model,
@@ -108,6 +123,19 @@ class LLMJudge:
         extra_values: list[str] = []
         previous: dict | None = None
 
+        context_blocks: list[tuple[str, str]] = []
+        context_lines = 0
+        for item in context or []:
+            context_path = Path(str(item["path"]))
+            if not context_path.is_absolute() and not str(item["path"]).startswith("/"):
+                context_path = REPO_ROOT / context_path
+            context_slice = slice_source(
+                context_path, int(item["line"]), depth=self.slice_depth,
+                strip=self.strip_comments)
+            label = str(item.get("label") or item["path"])
+            context_blocks.append((label, context_slice.render()))
+            context_lines += context_slice.line_count()
+
         for round_number in range(1, self.max_rounds + 1):
             code_slice = slice_source(
                 REPO_ROOT / file if not str(file).startswith("/") else file,
@@ -116,14 +144,15 @@ class LLMJudge:
             hint["unresolved_calls"] = code_slice.unresolved_calls
             hint["slice_notes"] = code_slice.notes
             hint["detector"] = detector
-            prompt = build_prompt(code_slice.render(), hint, round_number, previous)
+            prompt = build_prompt(code_slice.render(), hint, round_number, previous,
+                                  context=context_blocks)
             judgement.lang = str(hint.get("lang", ""))
 
             completion = self.client.complete(prompt, system=SYSTEM)
             answer, parse_note = _extract_json(completion.text)
 
             judgement.rounds = round_number
-            judgement.slice_lines = code_slice.line_count()
+            judgement.slice_lines = code_slice.line_count() + context_lines
             judgement.raw = completion.text
             judgement.cached = completion.cached
             judgement.reasoning_effort = self.client.reasoning_effort
@@ -148,6 +177,14 @@ class LLMJudge:
             judgement.bypass_families = [str(f) for f in families if isinstance(f, (str, int))]
             judgement.reasoning = str(answer.get("reasoning", ""))[:1200]
             judgement.unknowns = [str(u) for u in (answer.get("unknowns") or [])][:10]
+            judgement.destination_expression = str(
+                answer.get("destination_expression") or "")
+            judgement.source_chain = [
+                str(x) for x in (answer.get("source_chain") or [])][:12]
+            judgement.attacker_controls_authority = answer.get(
+                "attacker_controls_authority")
+            judgement.validated_expression = str(
+                answer.get("validated_expression") or "")
             judgement.same_value_validated_and_fetched = answer.get(
                 "same_value_validated_and_fetched")
             judgement.guard_survives = answer.get("guard_survives") or {}

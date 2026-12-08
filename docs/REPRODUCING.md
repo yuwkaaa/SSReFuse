@@ -96,10 +96,37 @@ python3.13 -m venv /tmp/cve-venv
 /tmp/cve-venv/bin/python corpus/realworld/cve2026/dynamic_bench.py
 ```
 
+Two more harnesses build on the same sources:
+
+```sh
+# recall-oriented sink inventory over the same files (no network)
+docker run --rm --network none --user 1000:1000 --cap-drop ALL \
+  --security-opt seccomp=unconfined --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=512m \
+  -v "$PWD/corpus/realworld/_src:/src:ro" \
+  -v "$PWD/ssrefuse:/work/ssrefuse:ro" \
+  -v "$PWD/rules:/work/rules:ro" \
+  -v "$PWD/tests:/work/tests:ro" \
+  -v "$PWD/corpus/realworld/cve2026:/work/corpus/realworld/cve2026:ro" \
+  -v "$PWD/results:/work/results:rw" \
+  -w /work -e PYTHONPATH=/work ssrefuse-bench:local \
+  python /work/corpus/realworld/cve2026/extension_bench.py
+
+# patch-differential LLM judgement: vulnerable vs fixed line, same prompt
+python corpus/realworld/cve2026/patch_diff.py
+```
+
+`patch_diff.py` uses the repository's own Python environment (with `ssrefuse`
+importable and `DEEPSEEK_API_KEY` in `.env`), not the bench container, because
+the judge tier is the only phase that needs the network. It writes
+`results/patch-diff.json`.
+
 The table and the blocked targets are in `corpus/realworld/cve2026/results.md`.
-The static zeros are rule misses, not a clean result: the current inventory does
-not name the session-method, OAuth-token, Playwright-navigation or proxy-hop
-sink shapes.
+The base static zeros are rule misses, not a clean result: the base inventory
+does not name the session-method, OAuth-token, Playwright-navigation or
+proxy-hop sink shapes. The extension finds all of them, but finds them in the
+fixed versions too; only the patch-differential judgement separates vulnerable
+from fixed.
 
 ## Real-world check
 

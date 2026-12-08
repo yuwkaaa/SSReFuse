@@ -95,7 +95,8 @@ QUESTIONS = """Answer these in order. Each one is a field in the schema.
 
 
 def build_prompt(slice_text: str, variant_hint: dict, round_number: int = 1,
-                 previous: dict | None = None) -> str:
+                 previous: dict | None = None,
+                 context: list[tuple[str, str]] | None = None) -> str:
     lang = str(variant_hint.get("lang") or "python").lower()
     fence = "javascript" if lang.startswith(("js", "javascript", "node")) else lang
     parts = [
@@ -108,6 +109,26 @@ def build_prompt(slice_text: str, variant_hint: dict, round_number: int = 1,
         slice_text,
         "```",
         "",
+    ]
+    if context:
+        parts += [
+            "## Related code from the same revision",
+            "",
+            "The flagged file depends on this code, or this code calls it. The",
+            "blocks are the guards and call sites the judgement needs. Line",
+            "numbers restart in each block; `>>` is not used here.",
+            "",
+        ]
+        for label, text in context:
+            parts += [
+                f"### {label}",
+                "",
+                f"```{fence}",
+                text,
+                "```",
+                "",
+            ]
+    parts += [
         "## What is known from outside the slice",
         "",
         f"- language: {lang}",

@@ -120,6 +120,24 @@ def test_stripping_preserves_line_numbers():
     assert removed["docstring_lines"] > 0 and removed["comment_lines"] > 0
 
 
+def test_a_nested_function_slice_does_not_crash(tmp_path):
+    """Real-world files nest handlers inside factories. The enclosing function
+    is then not module-level, and looking it up in module_functions raised
+    KeyError before this test."""
+    source = tmp_path / "nested.py"
+    source.write_text(
+        "import requests\n"
+        "\n"
+        "def outer():\n"
+        "    def inner(url):\n"
+        "        return requests.get(url)\n"
+        "    return inner\n",
+        encoding="utf-8",
+    )
+    sliced = slice_source(source, 5)
+    assert "requests.get" in sliced.render()
+
+
 def test_interprocedural_slice_reaches_the_real_sink():
     variant = CORPUS.by_id("py-003")
     text = slice_python(REPO_ROOT / variant.file, variant.line_start + 3).render()

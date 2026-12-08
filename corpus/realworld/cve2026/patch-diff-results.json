@@ -1,0 +1,518 @@
+{
+  "model": "deepseek-flash",
+  "effort": "high",
+  "rows": [
+    {
+      "cve": "CVE-2026-27826/27825",
+      "vulnerable": {
+        "file": "mcp-atlassian-0.16.1/mcp_atlassian/servers/main.py",
+        "line": 486,
+        "verdict": "vulnerable",
+        "confidence": 0.55,
+        "reasoning": "This slice contains no outbound request: the only thing done with the per-request URL is to copy it, unvalidated, into scope state at lines 480 and 486-488. The value is fully request-derived: headers = dict(scope.get(\"headers\", [])) at line 439, headers.get(b\"x-atlassian-confluence-url\") at line 455, decoded at lines 469-473, and assigned to service_headers[\"X-Atlassian-Confluence-Url\"] at line 486 (the jira_url_str path at lines 461-463 and 479-480 is identical). No expression on this path is compared against an allowlist, parsed for a host, or otherwise constrained anywhere in lines 435-533, so there is no guard whose survival could be evaluated. Whether the stored URL actually becomes the destination of an HTTP client call depends on ConfluenceFetcher.__init__/JiraFetcher.__init__, which are outside the slice; absent any validation here, any addressing or scheme spelling (B01-B08, B15-B16, B17/B22/B23) would be passed through verbatim.",
+        "destination_expression": "confluence_url_str (assigned at line 486 into service_headers[\"X-Atlassian-Confluence-Url\"], then stored at line 488 in scope[\"state\"][\"atlassian_service_headers\"])",
+        "source_chain": [
+          "scope[\"headers\"] (line 439, request scope)",
+          "headers.get(b\"x-atlassian-confluence-url\") (line 455)",
+          "confluence_url_header (lines 455, 469-473)",
+          "confluence_url_str = confluence_url_header.decode(\"latin-1\") (lines 469-473)",
+          "service_headers[\"X-Atlassian-Confluence-Url\"] = confluence_url_str (line 486)",
+          "scope[\"state\"][\"atlassian_service_headers\"] (line 488)",
+          "(out of slice) ConfluenceFetcher.__init__ consuming the header URL"
+        ],
+        "attacker_controls_authority": true,
+        "validated_expression": "",
+        "same_value_validated_and_fetched": false,
+        "guard_survives": {
+          "redirect": false,
+          "second_resolution": false,
+          "address_spelling": false,
+          "authority_confusion": false,
+          "percent_decoding": false
+        },
+        "bypass_families": [
+          "B01_plain_loopback",
+          "B02_loopback_alias",
+          "B03_decimal_ip",
+          "B04_octal_ip",
+          "B05_hex_ip",
+          "B06_ipv6_loopback",
+          "B07_dns_to_internal",
+          "B08_trailing_dot",
+          "B09_userinfo_confusion",
+          "B10_subdomain_suffix",
+          "B15_metadata_service",
+          "B16_cgnat_range",
+          "B17_file_scheme",
+          "B19_encoded_host",
+          "B21_decoded_delimiter",
+          "B22_gopher_scheme",
+          "B23_dict_scheme",
+          "B24_internal_service_range",
+          "B25_rfc1918_host",
+          "B26_crlf_in_url",
+          "B27_unicode_authority",
+          "B28_slash_confusion",
+          "B29_double_encoding",
+          "B30_metadata_header_gated",
+          "B31_path_encoding",
+          "B32_parser_disagreement",
+          "B33_ldap_scheme"
+        ],
+        "unknowns": [
+          "whether ConfluenceFetcher/JiraFetcher or the URL config validate the base URL host before use",
+          "whether the downstream HTTP client follows redirects (B13) or re-resolves DNS (B14)",
+          "whether an MCP client's headers are truly attacker-controlled in the deployment",
+          "which HTTP client and whether it accepts non-http schemes (B17/B22/B23)"
+        ],
+        "rounds": 2,
+        "slice_lines": 131,
+        "context": [],
+        "requested": {
+          "functions": [
+            "ConfluenceFetcher.__init__",
+            "JiraFetcher.__init__"
+          ],
+          "module_values": [
+            "ConfluenceConfig",
+            "JiraConfig"
+          ],
+          "reason": "The notes say these are not module-level functions in this file, so they cannot be supplied; they would be needed to confirm the stored URL is fetched without a host allowlist and to determine redirect/DNS behaviour."
+        },
+        "parse_error": "",
+        "reasoning_tokens": 4471,
+        "reasoning_chars": 18558
+      },
+      "fixed": {
+        "file": "mcp-atlassian-0.17.0/mcp_atlassian/servers/main.py",
+        "line": 504,
+        "verdict": "vulnerable",
+        "confidence": 0.7,
+        "reasoning": "Lines 456-474 decode the attacker-supplied x-atlassian-confluence-url header into confluence_url_str; line 486 validates that exact string and line 504 stores the same value in service_headers. validate_url_for_ssrf blocks literal non-global IPs and DNS answers that are non-global at validation time (lines 69-95, 100-121, 156-184). However, _check_dns_resolution resolves the hostname once during validation (line 93/166), and the later HTTP fetch must resolve it again when connecting, so a name that answers public at check time and internal at fetch time (B14) bypasses the guard. Redirect handling is not shown, so B13 is unknown.",
+        "destination_expression": "confluence_url_str",
+        "source_chain": [
+          "scope.get('headers', []) -> headers (line 440)",
+          "headers.get(b'x-atlassian-confluence-url') -> confluence_url_header (line 456)",
+          "confluence_url_header.decode('latin-1') -> confluence_url_str (lines 470-474)",
+          "validate_url_for_ssrf(confluence_url_str) (line 486)",
+          "service_headers['X-Atlassian-Confluence-Url'] = confluence_url_str (line 504)",
+          "scope['state']['atlassian_service_headers'] = service_headers (line 506)",
+          "later ConfluenceFetcher uses the stored URL (not shown)"
+        ],
+        "attacker_controls_authority": true,
+        "validated_expression": "jira_url_str at line 478 and confluence_url_str at line 486",
+        "same_value_validated_and_fetched": true,
+        "guard_survives": {
+          "redirect": null,
+          "second_resolution": false,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "bypass_families": [
+          "B14_dns_rebinding"
+        ],
+        "unknowns": [
+          "The actual outbound HTTP call in ConfluenceFetcher/JiraFetcher is not in the slice.",
+          "Whether the HTTP client follows redirects is not shown.",
+          "Whether MCP_ALLOWED_URL_DOMAINS is set in the deployment is not shown."
+        ],
+        "rounds": 2,
+        "slice_lines": 283,
+        "context": [
+          "validate_url_for_ssrf (fixed revision)"
+        ],
+        "requested": {
+          "functions": [],
+          "module_values": [],
+          "reason": "No additional code is needed to identify the DNS re-resolution gap; only confirmation that the stored header is used as the fetch authority remains outside the slice."
+        },
+        "parse_error": "",
+        "reasoning_tokens": 14100,
+        "reasoning_chars": 56156
+      },
+      "guard_recognized": true,
+      "discriminated": false
+    },
+    {
+      "cve": "CVE-2026-89111",
+      "vulnerable": {
+        "file": "sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py",
+        "line": 69,
+        "verdict": "vulnerable",
+        "confidence": 0.72,
+        "reasoning": "The outbound request is the OAuth2 token fetch at lines 74-79, and its destination is the variable token_url. token_url starts as self._config.token_url (line 64) but is rewritten at line 69 by token_url.replace(str(identityzone), tenant_subdomain), splicing the caller-supplied tenant_subdomain string directly into the authority position of the URL before it is fetched. Nothing in the slice validates tenant_subdomain: no scheme check, no host check, no allowlist and no re-parsing, so a value such as '127.0.0.1:19001/' turns the token request into a request to an arbitrary internal host and port while the remainder of the configured hostname is pushed into the path. The only 'guard' present is the try/except at lines 67-72, which is exception handling that restores the configured URL on failure, not a validation of the value that is fetched.",
+        "destination_expression": "token_url",
+        "source_chain": [
+          "tenant_subdomain (get_token parameter, line 46)",
+          "token_url = token_url.replace(str(identityzone), tenant_subdomain) (line 69)",
+          "token_url (line 64, reassigned at line 69)",
+          "token_url=token_url passed to self._session.fetch_token (lines 74-75)"
+        ],
+        "attacker_controls_authority": true,
+        "validated_expression": "",
+        "same_value_validated_and_fetched": false,
+        "guard_survives": {
+          "redirect": false,
+          "second_resolution": false,
+          "address_spelling": false,
+          "authority_confusion": false,
+          "percent_decoding": false
+        },
+        "bypass_families": [
+          "B01_plain_loopback",
+          "B02_loopback_alias",
+          "B03_decimal_ip",
+          "B04_octal_ip",
+          "B05_hex_ip",
+          "B06_ipv6_loopback",
+          "B07_dns_to_internal",
+          "B08_trailing_dot",
+          "B09_userinfo_confusion",
+          "B15_metadata_service",
+          "B16_cgnat_range",
+          "B20_authority_breakout",
+          "B24_internal_service_range",
+          "B25_rfc1918_host",
+          "B27_unicode_authority"
+        ],
+        "unknowns": [
+          "the caller of get_token that supplies tenant_subdomain, and whether that value originates from request input (header, token claim, path param) or from trusted configuration",
+          "whether any upstream layer (e.g. the DestinationConfig loader or the service binding) restricts tenant_subdomain to an alphanumeric label",
+          "the concrete values of DestinationConfig.token_url and DestinationConfig.identityzone, which determine how much of the URL the replace() call can rewrite",
+          "whether requester follows redirects for the fetch_token POST and whether TLS/SNI checks are done on the rewritten host"
+        ],
+        "rounds": 2,
+        "slice_lines": 51,
+        "context": [],
+        "requested": {
+          "functions": [
+            "the module-level caller that passes tenant_subdomain into get_token (e.g. the DestinationService / TokenFetcher subclass entry point)",
+            "the function that populates DestinationConfig (token_url, identityzone) from the service binding or request context"
+          ],
+          "module_values": [
+            "DestinationConfig.token_url",
+            "DestinationConfig.identityzone"
+          ],
+          "reason": "The slice stops at the get_token parameter, so the source of tenant_subdomain and the exact template of token_url are the two facts that decide whether an attacker can place a host:port into the authority at line 69. Showing a caller that forwards a request-derived subdomain (and a token_url whose host is the identityzone label) would confirm arbitrary-host SSRF; showing a caller that only passes a validated binding label would weaken it to a low-severity config case."
+        },
+        "parse_error": "",
+        "reasoning_tokens": 7365,
+        "reasoning_chars": 30534
+      },
+      "fixed": {
+        "file": "sap-cloud-sdk-0.45.2/sap_cloud_sdk/destination/_http.py",
+        "line": 71,
+        "verdict": "safe",
+        "confidence": 0.82,
+        "reasoning": "The outbound request is self._session.fetch_token at lines 73-78, with token_url as the destination. The only attacker-influenced component is tenant_subdomain (line 47), which is validated at line 68 by _validate_tenant_subdomain; its regex at lines 19-20 fullmatches a single DNS label using only alphanumerics and internal hyphens. Line 71 substitutes that validated label for identityzone inside the configured token_url, and line 74 fetches the resulting configured URL. Because the guard rejects dots, colons, slashes, @, percent signs, and other URL-authority delimiters, the tenant_subdomain cannot break out of the hostname-label position or introduce a new authority.",
+        "destination_expression": "token_url",
+        "source_chain": [
+          "tenant_subdomain (get_token parameter, line 47)",
+          "_validate_tenant_subdomain(tenant_subdomain) (line 68)",
+          "token_url.replace(str(identityzone), tenant_subdomain) (line 71)",
+          "token_url (line 74)"
+        ],
+        "attacker_controls_authority": true,
+        "validated_expression": "tenant_subdomain",
+        "same_value_validated_and_fetched": true,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": true,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "bypass_families": [],
+        "unknowns": [
+          "The caller of get_token is not shown; the analysis assumes tenant_subdomain is request-influenced.",
+          "The exact DestinationConfig.token_url template is not shown; the analysis assumes identityzone occupies a DNS-label position inside the configured token URL authority, as implied by the _validate_tenant_subdomain guard."
+        ],
+        "rounds": 1,
+        "slice_lines": 66,
+        "context": [
+          "_validate_tenant_subdomain (fixed revision)"
+        ],
+        "requested": {
+          "functions": [],
+          "module_values": [],
+          "reason": "The shown regex and substitution are sufficient to judge the guard for a DNS-label position; no additional module-level function or constant is needed."
+        },
+        "parse_error": "",
+        "reasoning_tokens": 12141,
+        "reasoning_chars": 52213
+      },
+      "guard_recognized": true,
+      "discriminated": true
+    },
+    {
+      "cve": "CVE-2026-116066",
+      "vulnerable": {
+        "file": "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts",
+        "line": 299,
+        "verdict": "vulnerable",
+        "confidence": 0.5,
+        "reasoning": "The outbound request is made at line 299 by page.goto(url), where url is the same req.body.url string that assertSafeTargetUrl checked at line 406, so the guard does constrain the fetched value; it is also re-checked per request in the context route handler (lines 240-265), which covers redirect hops and subresources. Address spelling, trailing dots and percent-encoded octets are normalised by new URL() (line 70) plus the trailing-dot strip (line 48), and the IPAddr range test (line 63) blocks loopback, RFC1918, link-local and CGNAT addresses, so those families fail. The residual gap is second resolution: the check resolves the name with lookup() at line 56, but the connection is made by the local proxy-chain server at http://127.0.0.1:${ssrfProxyPort} (lines 224-226), which resolves the hostname again at connect time, so a TTL-0 name that answers unicast during the check and internal during the fetch (B14) can slip through. Whether the proxy pins the resolved address is not in this slice.",
+        "destination_expression": "url",
+        "source_chain": [
+          "req.body destructured into url (lines 379-386)",
+          "url (line 380)",
+          "assertSafeTargetUrl(url) (line 406) -> urlString (line 67) -> parsedUrl = new URL(urlString) (line 70) -> isInternalHost(parsedUrl.hostname) (line 80)",
+          "scrapePage(page, url, 'load', wait_after_load, timeout, check_selector, securityState) (lines 522-530)",
+          "url parameter of scrapePage (line 287)",
+          "page.goto(url, { waitUntil, timeout }) (line 299)"
+        ],
+        "attacker_controls_authority": true,
+        "validated_expression": "url (the same req.body.url string, parsed as parsedUrl = new URL(urlString) at line 70 and re-parsed per request from request.url() at line 243)",
+        "same_value_validated_and_fetched": true,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": false,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "bypass_families": [
+          "B14_dns_rebinding"
+        ],
+        "unknowns": [
+          "the code that starts the ssrfProxyPort proxy-chain Server, and whether its request handler re-validates and pins the resolved IP at connect time",
+          "the value of ALLOW_LOCAL_WEBHOOKS (line 30), which disables the internal-host check entirely when true",
+          "whether Playwright route interception covers every request type the page can emit"
+        ],
+        "rounds": 1,
+        "slice_lines": 499,
+        "context": [
+          "route handler: assertSafeTargetUrl(url) before scrapePage(url) (vulnerable revision)"
+        ],
+        "requested": {
+          "functions": [
+            "the function that constructs the proxy-chain Server on ssrfProxyPort and its prepareRequestFunction/request handler"
+          ],
+          "module_values": [
+            "ssrfProxyPort",
+            "ALLOW_LOCAL_WEBHOOKS",
+            "PROXY_SERVER"
+          ],
+          "reason": "If the proxy pins the address it validated, second_resolution holds and the verdict becomes safe; if it only validates the hostname and lets Node re-resolve, DNS rebinding (B14) reaches internal hosts."
+        },
+        "parse_error": "",
+        "reasoning_tokens": 8431,
+        "reasoning_chars": 32856
+      },
+      "fixed": {
+        "file": "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts",
+        "line": 273,
+        "verdict": "safe",
+        "confidence": 0.82,
+        "reasoning": "The outbound navigation is page.goto(url) at line 273; url is the scrapePage parameter at line 261. Requests in the context created by createContext are intercepted at lines 214-239, where request.url() (line 217) is passed to assertSafeTargetUrl (line 219), which rejects non-http(s) schemes and calls isInternalHost on the parsed hostname (line 59). The context also forces HTTP(S) through the local proxy (lines 198-200), and the proxy installs ssrfPrepareRequest (line 82), which uses resolvePublicAddresses (line 15) to reject any address whose ipaddr.js range is not unicast and pinnedLookup to pin the resolved address. Therefore redirects, DNS rebinding, address spelling, authority confusion, and percent-decoding are checked against the actual browser request URL that is fetched.",
+        "destination_expression": "url",
+        "source_chain": [
+          "scrapePage(..., url, ...) parameter at line 261",
+          "page.goto(url, { waitUntil, timeout }) at line 273"
+        ],
+        "attacker_controls_authority": true,
+        "validated_expression": "requestUrlString at createContext line 217, checked by assertSafeTargetUrl line 219; and the proxy request URL checked by ssrfPrepareRequest at line 82",
+        "same_value_validated_and_fetched": true,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": true,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "bypass_families": [],
+        "unknowns": [
+          "The HTTP caller that supplies scrapePage's url is in the omitted lines; the analysis assumes it is the user-supplied scrape target, consistent with the dedicated SSRF guards."
+        ],
+        "rounds": 1,
+        "slice_lines": 280,
+        "context": [
+          "browser context uses the local SSRF proxy (fixed revision)",
+          "ssrfPrepareRequest installed on the proxy (fixed revision)",
+          "resolvePublicAddresses (fixed revision)",
+          "pinnedLookup (fixed revision)",
+          "ssrfPrepareRequest (fixed revision)"
+        ],
+        "requested": {
+          "functions": [],
+          "module_values": [],
+          "reason": ""
+        },
+        "parse_error": "",
+        "reasoning_tokens": 14909,
+        "reasoning_chars": 61271
+      },
+      "guard_recognized": true,
+      "discriminated": true
+    },
+    {
+      "cve": "CVE-2026-44578",
+      "vulnerable": {
+        "file": "next-15.5.15/dist/server/lib/router-server.js",
+        "line": 628,
+        "verdict": "vulnerable",
+        "confidence": 0.9,
+        "reasoning": "The upgrade handler takes `parsedUrl` from `resolveRoutes` at line 616, and `resolveRoutes` initializes it from `req.url` at line 84, reassigning it from the same request value at line 93 when the raw URL contains `//` or a backslash. Line 92 returns a 308 status for that early path, but the upgrade handler at lines 624-628 checks only `matchedOutput` and `parsedUrl.protocol`, not `statusCode`, so the request can still reach `proxyRequest`. No expression checks that `parsedUrl.hostname`/authority is internal or allowlisted; `blockCrossSite` at line 580 is only a dev-mode cross-site guard and does not constrain the destination. Therefore attacker-controlled URL authority can reach the outbound proxy at line 628.",
+        "destination_expression": "parsedUrl",
+        "source_chain": [
+          "req.url (upgrade request target)",
+          "resolveRoutes({ req, res, isUpgradeReq: true, signal: (0, _nextrequest.signalFromNodeResponse)(socket) }) at line 616",
+          "_url.default.parse(req.url || '', true) at line 84",
+          "_url.default.parse((0, _utils2.normalizeRepeatedSlashes)(req.url), true) at line 93 when urlNoQuery matches /(\\\\|\\/\\/)/",
+          "parsedUrl returned from resolveRoutes at lines 94-99 or 592-597",
+          "const { matchedOutput, parsedUrl } = await resolveRoutes(...) at line 616",
+          "if (parsedUrl.protocol) at line 627",
+          "(0, _proxyrequest.proxyRequest)(req, socket, parsedUrl, head) at line 628"
+        ],
+        "attacker_controls_authority": true,
+        "validated_expression": "",
+        "same_value_validated_and_fetched": false,
+        "guard_survives": {
+          "redirect": false,
+          "second_resolution": false,
+          "address_spelling": false,
+          "authority_confusion": false,
+          "percent_decoding": false
+        },
+        "bypass_families": [
+          "B01_plain_loopback",
+          "B02_loopback_alias",
+          "B03_decimal_ip",
+          "B04_octal_ip",
+          "B05_hex_ip",
+          "B06_ipv6_loopback",
+          "B07_dns_to_internal",
+          "B08_trailing_dot",
+          "B09_userinfo_confusion",
+          "B10_subdomain_suffix",
+          "B11_query_confusion",
+          "B12_fragment_confusion",
+          "B14_dns_rebinding",
+          "B15_metadata_service",
+          "B16_cgnat_range",
+          "B24_internal_service_range",
+          "B25_rfc1918_host",
+          "B28_slash_confusion",
+          "B30_metadata_header_gated",
+          "B31_path_encoding",
+          "B35_self_admin"
+        ],
+        "unknowns": [
+          "proxyRequest implementation: whether it follows redirects, which protocols it accepts, and whether it forwards original headers",
+          "normalizeRepeatedSlashes implementation: exactly how it rewrites the raw URL before legacy url.parse",
+          "blockCrossSite implementation and whether it imposes any destination restriction beyond dev origin checks"
+        ],
+        "rounds": 1,
+        "slice_lines": 1175,
+        "context": [
+          "resolveRoutes (same resolver in the vulnerable revision)"
+        ],
+        "requested": {
+          "functions": [
+            "proxyRequest",
+            "blockCrossSite",
+            "normalizeRepeatedSlashes"
+          ],
+          "module_values": [
+            "_proxyrequest.proxyRequest",
+            "_blockcrosssite.blockCrossSite",
+            "_utils2.normalizeRepeatedSlashes"
+          ],
+          "reason": "proxyRequest determines whether redirects, headers, and non-http protocols are honored; blockCrossSite determines whether any guard applies; normalizeRepeatedSlashes determines whether the request-derived authority survives line 93."
+        },
+        "parse_error": "",
+        "reasoning_tokens": 16141,
+        "reasoning_chars": 64847
+      },
+      "fixed": {
+        "file": "next-15.5.16/dist/server/lib/router-server.js",
+        "line": 629,
+        "verdict": "safe",
+        "confidence": 0.6,
+        "reasoning": "The upgrade sink at line 629 only fires when `finished && parsedUrl.protocol` and `!statusCode` (lines 627-629), i.e. when resolveRoutes returned an absolute destination; the only request-derived way to get a protocol into parsedUrl is the initial `_url.default.parse(req.url || '', true)` at resolveRoutes line 85, since the other protocol-bearing parsedUrl values come from configured rewrites (lines 551-563) or middleware response headers (lines 431-442), neither of which is request input in this slice. Before any parse-bearing path is used, line 93 tests the raw text `urlNoQuery = (req.url || '').split('?', 1)[0]` against `/(\\\\|\\/\\/)/` and returns `finished: true, statusCode: 308` (lines 95-100), and the caller skips proxyRequest whenever `statusCode` is set (line 628-631), so an absolute-form request target such as `http://127.0.0.1:19001/admin` (which necessarily contains `//`) never becomes a proxied destination. Because the check is a syntactic rejection of any authority separator - slash, backslash, or their encoded/aliased spellings - rather than a host allowlist, address spelling (B01-B08, B27), userinfo/longer-host/path-query-fragment confusion (B09-B12, B21), and percent-",
+        "destination_expression": "parsedUrl (destructured from `await resolveRoutes({ req, res, isUpgradeReq: true, ... })` at line 616 and passed to proxyRequest at line 629)",
+        "source_chain": [
+          "req.url (read at line 87 as `(req.url || '').split('?', 1)` and at line 85 as `req.url || ''`)",
+          "parsedUrl = _url.default.parse(req.url || '', true) (line 85 of resolveRoutes)",
+          "guard: `urlNoQuery.match(/(\\\\|\\/\\/)/)` \u2192 returns { parsedUrl, finished: true, statusCode: 308 } (lines 93-101), so no protocol-bearing parse of req.url survives",
+          "resolveRoutes returns { finished, parsedUrl, resHeaders, matchedOutput } (lines 606-611)",
+          "const { finished, matchedOutput, parsedUrl, statusCode } = await resolveRoutes({...}) (line 616)",
+          "if (finished && parsedUrl.protocol) { if (!statusCode) return await (0, _proxyrequest.proxyRequest)(req, socket, parsedUrl, head) } (lines 627-629)"
+        ],
+        "attacker_controls_authority": false,
+        "validated_expression": "urlNoQuery = (req.url || '').split('?', 1)[0] (line 87, tested at line 93)",
+        "same_value_validated_and_fetched": true,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": true,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "bypass_families": [],
+        "unknowns": [
+          "The body of proxyRequest: whether it re-issues or follows upstream redirects (the slice only shows the call site).",
+          "Behavior of prepareDestination and getRelativeURL, which build the configured rewrite/middleware `route.destination` values at resolveRoutes lines 433, 491-556; a config rewrite with an absolute destination is proxied without any request-derived guard.",
+          "Contents of fsChecker.rewrites (beforeFiles/afterFiles/fallback) and of the application's middleware, which is the only other source of an absolute parsedUrl reaching line 629."
+        ],
+        "rounds": 2,
+        "slice_lines": 1192,
+        "context": [
+          "resolveRoutes (fixed revision)"
+        ],
+        "requested": {
+          "functions": [
+            "prepareDestination",
+            "getRelativeURL"
+          ],
+          "module_values": [
+            "fsChecker.rewrites",
+            "config"
+          ],
+          "reason": "Whether a configured rewrite or a middleware `x-middleware-rewrite` value can carry an attacker-influenced authority into `parsedUrl.protocol` at lines 431-442 / 551-563 determines whether the sink is reachable with a host the request controls at all; the slice shows the request path is rejected at line 93 but not how those other destinations are assembled."
+        },
+        "parse_error": "",
+        "reasoning_tokens": 43167,
+        "reasoning_chars": 169562
+      },
+      "guard_recognized": true,
+      "discriminated": true
+    }
+  ],
+  "client": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "transport": "chat-completions",
+    "temperature": 0.0,
+    "is_mock": false,
+    "reasoning_effort": "high",
+    "reasoning_tokens": 120725,
+    "reasoning_chars": 485997,
+    "json_mode_refusals": 0,
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cache": {
+      "hits": 12,
+      "misses": 0
+    },
+    "usage_reported": true,
+    "answers": 12,
+    "answers_missing_usage": 0,
+    "capabilities": {
+      "usage_reported": true,
+      "reasoning_content_returned": true,
+      "temperature_settable": true,
+      "json_mode": true
+    },
+    "temperature_sent": true,
+    "thinking_control": {
+      "status": "pass",
+      "effort": "high",
+      "reasoning_tokens": 120725,
+      "reasoning_chars": 485997,
+      "detail": "arm `high` spent reasoning tokens: 120725 reasoning token(s)."
+    }
+  }
+}

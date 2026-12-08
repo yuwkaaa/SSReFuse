@@ -1,0 +1,61 @@
+# Real-world sink inventory, kept separate from the scored lab rules.
+#
+# The CVE smoke test showed that the base inventory knows the lab's
+# requests.get / fetch / http.get shapes but not four sink shapes that appear in
+# shipped code: a session-object method, an OAuth token request, a Playwright
+# navigation, and a proxy hop. This file adds those shapes as a recall-oriented
+# inventory. It does not reason about guards; the patch-differential test and
+# the LLM judge are for that.
+rules:
+  - id: ssrefuse-realworld-python-session-get
+    languages: [python]
+    severity: INFO
+    message: >-
+      A session-object GET reaches here. The destination may be request
+      controlled; this inventory rule does not decide that.
+    metadata:
+      ssrefuse-detector: realworld-inventory
+      ssrefuse-lang: python
+    patterns:
+      - pattern: $SESSION.get($URL, ...)
+      - metavariable-regex:
+          metavariable: $SESSION
+          regex: (?i).*(_session|session)$
+      - focus-metavariable: $URL
+
+  - id: ssrefuse-realworld-python-oauth-fetch-token
+    languages: [python]
+    severity: INFO
+    message: >-
+      An OAuth2 token request reaches here. The token URL may be derived from a
+      request-controlled tenant value.
+    metadata:
+      ssrefuse-detector: realworld-inventory
+      ssrefuse-lang: python
+    pattern: $OAUTH.fetch_token(...)
+
+  - id: ssrefuse-realworld-js-playwright-goto
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      A Playwright navigation reaches here. The URL may be request controlled;
+      this inventory rule does not decide that.
+    metadata:
+      ssrefuse-detector: realworld-inventory
+      ssrefuse-lang: javascript
+    patterns:
+      - pattern: $PAGE.goto($URL, ...)
+      - focus-metavariable: $URL
+
+  - id: ssrefuse-realworld-js-http-proxy
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      An HTTP proxy is constructed or used here. The destination is carried by
+      the request rather than by a direct URL argument.
+    metadata:
+      ssrefuse-detector: realworld-inventory
+      ssrefuse-lang: javascript
+    pattern-either:
+      - pattern: new HttpProxy(...)
+      - pattern: $PROXY.web(...)

@@ -38,8 +38,85 @@ The current rules do not see these real-world sink shapes:
 
 That is a real-world false-negative result, and it is the useful part of this
 smoke test: the lab corpus measures the guards the project wrote, while these
-files show sink shapes it did not write. The LLM tier was not run over these
-targets; the static result is the measured claim.
+files show sink shapes it did not write. The base static result is the measured
+claim above; the two sections below add a recall extension and an LLM
+patch-differential.
+
+## Sink inventory extension
+
+The zero above measures the base inventory, not the approach. A separate,
+recall-oriented rule file (`rules/semgrep/realworld-inventory.yaml`) adds the
+four missing shapes: a session-object method, an OAuth token request, a
+Playwright navigation, and a proxy hop. `extension_bench.py` runs it over the
+same files, with one Python and one TypeScript control.
+
+| CVE | version | sinks found (line) |
+|---|---|---|
+| CVE-2026-27826 / 27825 | mcp-atlassian 0.16.1 | `_session.get` (194) |
+| CVE-2026-27826 / 27825 | mcp-atlassian 0.17.0 | `_session.get` (198) |
+| CVE-2026-89111 | sap-cloud-sdk 0.45.1 | `fetch_token` (74) |
+| CVE-2026-89111 | sap-cloud-sdk 0.45.2 | `fetch_token` (73) |
+| CVE-2026-116066 | firecrawl v2.11.585 | `page.goto` (299) |
+| CVE-2026-116066 | firecrawl v2.11.586 | `page.goto` (273) |
+| CVE-2026-44578 | next.js 15.5.15 | proxy hop (26) |
+| CVE-2026-44578 | next.js 15.5.16 | proxy hop (26) |
+
+All eight rows hit, including both sides of each pair. That is the expected
+result for an inventory rule: the fixed source still contains the sink, and
+only the guard around it changed. The extension is a recall check, not a
+vulnerability verdict; the patch-differential test below is what asks whether
+the guard holds. `extension-results.json` has the raw rows.
+
+## Patch-differential judgement
+
+The inventory measures whether a sink exists. This test measures whether the
+judge can tell the vulnerable revision from the fixed one, with everything else
+held constant: the same model (`deepseek-flash`), prompt and high thinking
+budget on both sides. Each side is judged at the line the patch touches — or at
+the fetch it guards — with related code from its own revision. The vulnerable
+side gets its check-then-fetch call site; the fixed side gets the guard it
+added. The extra code is not a label: the judge still has to decide whether the
+guard constrains the value that is fetched.
+
+| CVE | vulnerable | fixed | guard seen on fetched value | discriminated |
+|---|---|---|---|---|
+| CVE-2026-27826 / 27825 (mcp-atlassian) | vulnerable | vulnerable | yes | no |
+| CVE-2026-89111 (SAP Cloud SDK) | vulnerable | safe | yes | **yes** |
+| CVE-2026-116066 (Firecrawl) | vulnerable | safe | yes | **yes** |
+| CVE-2026-44578 (Next.js) | vulnerable | safe | yes | **yes** |
+
+All four vulnerable revisions are flagged. Three of the four fixed revisions are
+called safe, each for a different guard shape:
+
+- **SAP 0.45.2** replaces a bare `str.replace` with `_validate_tenant_subdomain`,
+  an RFC-1123 label regex on exactly the substituted value. No separator that
+  could move the authority survives the regex.
+- **Firecrawl 2.11.586** moves validation into a local proxy whose
+  `prepareRequestFunction` resolves the host once and passes the result to
+  `pinnedLookup`, so the socket connects to the address that was checked.
+  `page.goto` goes through that proxy.
+- **Next.js 15.5.16** only proxies an upgrade when `resolveRoutes` has
+  `finished` and no `statusCode`. The absolute-form request target returns a 308
+  before it can become a proxied destination.
+
+The miss is **mcp-atlassian 0.17.0**. The judge sees the guard on the exact
+header string (`same_value_validated_and_fetched: true`) and accepts it against
+address spelling, authority confusion and percent decoding, but
+`_check_dns_resolution` resolves once at validation and the later fetch resolves
+again, so B14 (DNS rebinding) is still open. The judge returns `vulnerable`
+rather than `safe`. That is the same second-resolution condition the lab's G7
+route is built to measure, applied to a vendor fix: the fix narrows the input
+but does not pin the connection. Whether it is exploitable depends on the
+fetcher, which is outside the slice; the testbed has the rebinding oracle, but
+the full MCP deployment was not run.
+
+The first run of this harness returned `needs_dynamic_test` on every fixed side
+because the guard lived in another file. The context above is the fix for that
+slicing limit, not a relaxation of the question. The raw judgements, including
+the guard fields and reasoning, are in `patch-diff-results.json`.
+
+Cost: 120,725 reasoning tokens for the eight judgements in this table, high
+effort.
 
 ## Dynamic proofs (reduced)
 
@@ -63,9 +140,12 @@ The dynamic result is in `dynamic-results.json`.
 ## Not built
 
 - **Firecrawl** — the Playwright service and DNS rebinding would need a full
-  scrape stack; the source was fetched and statically scanned only.
+  scrape stack; the source was fetched and statically scanned, and the sink
+  extension and patch-differential judgement ran, but the service was not built.
 - **Next.js** — a WebSocket upgrade against a self-hosted server is a different
-  request shape from the corpus; source was fetched and statically scanned only.
+  request shape from the corpus; the source was fetched and statically scanned,
+  and the sink extension and patch-differential judgement ran, but the server
+  was not built.
 - **WSO2 API Manager** — the YAML names a Docker image, not a source tag for the
   affected update level; there is no `javac` here, and the product needs a full
   deployment. Not run.
@@ -102,3 +182,7 @@ python3.13 -m venv /tmp/cve-venv
 The source packages are official PyPI releases at the versions named by the CVE
 records; the npm/GitHub sources were fetched from the official repositories.
 The `_src/` directory is gitignored, as it is third-party code.
+
+The sink extension runs in the same container as the static smoke test; the
+patch-differential judgement runs on the host with the key from `.env`. Both
+commands are in `docs/REPRODUCING.md`.

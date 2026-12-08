@@ -218,8 +218,15 @@ def slice_python(path: str | Path, line: int, depth: int = 2,
             break
 
     referenced: set[str] = set()
+    # `focus` can be a nested function, which is not in `module_functions`.
+    # The slice already includes its span; resolving its own references is the
+    # useful part, and a missing entry must not crash the slicer.
+    nodes_by_name = {focus.name: focus}
+    nodes_by_name.update(module_functions)
     for node_name in included:
-        referenced |= _referenced_names(module_functions[node_name])
+        node = nodes_by_name.get(node_name)
+        if node is not None:
+            referenced |= _referenced_names(node)
     for name in sorted(referenced & set(module_assignments)):
         astart, aend = _span(module_assignments[name])
         result.regions.append((astart, aend, f"module value {name} used by the code above"))
@@ -252,7 +259,7 @@ def slice_python(path: str | Path, line: int, depth: int = 2,
     return result
 
 
-JS_SUFFIXES = (".js", ".mjs", ".cjs", ".jsx")
+JS_SUFFIXES = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts")
 
 
 def slice_source(path: str | Path, line: int, **kwargs) -> CodeSlice:

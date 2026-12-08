@@ -1,0 +1,130 @@
+[
+  {
+    "cve": "CVE-2026-27826/27825",
+    "version": "mcp-atlassian 0.16.1",
+    "file": "mcp-atlassian-0.16.1/mcp_atlassian/confluence/attachments.py",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 194,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 194,
+        "rule": "rules.semgrep.ssrefuse-realworld-python-session-get",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-27826/27825",
+    "version": "mcp-atlassian 0.17.0",
+    "file": "mcp-atlassian-0.17.0/mcp_atlassian/confluence/attachments.py",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 194,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 198,
+        "rule": "rules.semgrep.ssrefuse-realworld-python-session-get",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-89111",
+    "version": "sap-cloud-sdk 0.45.1",
+    "file": "sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 73,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 74,
+        "rule": "rules.semgrep.ssrefuse-realworld-python-oauth-fetch-token",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-89111",
+    "version": "sap-cloud-sdk 0.45.2",
+    "file": "sap-cloud-sdk-0.45.2/sap_cloud_sdk/destination/_http.py",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 73,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 73,
+        "rule": "rules.semgrep.ssrefuse-realworld-python-oauth-fetch-token",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-116066",
+    "version": "firecrawl v2.11.585",
+    "file": "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 299,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 299,
+        "rule": "rules.semgrep.ssrefuse-realworld-js-playwright-goto",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-116066",
+    "version": "firecrawl v2.11.586",
+    "file": "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 273,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 273,
+        "rule": "rules.semgrep.ssrefuse-realworld-js-playwright-goto",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-44578",
+    "version": "next.js 15.5.15",
+    "file": "next-15.5.15/dist/server/lib/router-utils/proxy-request.js",
+    "status": "ok",
+    "candidates": 2,
+    "sink_line": 26,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 26,
+        "rule": "rules.semgrep.ssrefuse-realworld-js-http-proxy",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-44578",
+    "version": "next.js 15.5.16",
+    "file": "next-15.5.16/dist/server/lib/router-utils/proxy-request.js",
+    "status": "ok",
+    "candidates": 2,
+    "sink_line": 26,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 26,
+        "rule": "rules.semgrep.ssrefuse-realworld-js-http-proxy",
+        "sink": "requires login"
+      }
+    ]
+  }
+]
