@@ -5,8 +5,8 @@ measures, pinned so the PHP security floor is enforced rather than remembered:
 
 | runtime | version | why |
 |---|---|---|
-| PHP | 8.4.27 | the floor in `corpus/ground-truth.yaml`; below it the lab would be served by a build affected by CVE-2026-109618/109619 |
-| Node | 24.19.0 | the exact version the JavaScript lab was measured on; the lab uses only the standard library |
+| PHP | 8.4.27 (`sha256:d63e8b80...`) | the floor in `corpus/ground-truth.yaml`; below it the lab would be served by a build affected by CVE-2026-109618/109619 |
+| Node | 24.19.0 (`sha256:a9f5f7c9...`) | the exact version the JavaScript lab was measured on; the lab uses only the standard library |
 | Python | 3.13 (Debian trixie) | satisfies `pyproject.toml` and runs semgrep 1.181.0 from the lock file |
 
 ## Build and run

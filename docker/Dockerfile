@@ -16,7 +16,7 @@
 # The repository is not baked into the image. It is mounted read-only at run
 # time by docker/run.sh, which keeps source, secrets and build context apart.
 
-FROM php:8.4.27-cli AS bench
+FROM php:8.4.27-cli@sha256:d63e8b80cd4c6cfd01cfa7c910522e299cdc7ca1a2b6d6563db48df3c17e6c55 AS bench
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -35,7 +35,7 @@ RUN apt-get update \
 
 # Node's official slim image carries the binary; the lab imports nothing else.
 # Copying the binary keeps the PHP base (and its extensions/libs) intact.
-COPY --from=node:24.19.0-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df /usr/local/bin/node /usr/local/bin/node
 
 # A named user makes the container non-root by default. The run script can
 # override the uid/gid to match the host so bind-mounted results stay writable.
