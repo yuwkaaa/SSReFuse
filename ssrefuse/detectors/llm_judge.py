@@ -66,9 +66,25 @@ def _extract_json(text: str) -> tuple[dict, str]:
         pass
     match = re.search(r"\{.*\}", text, re.DOTALL)
     if match:
+        candidate = match.group(0)
         try:
-            return json.loads(match.group(0)), "answer contained prose around the JSON"
+            return json.loads(candidate), "answer contained prose around the JSON"
         except json.JSONDecodeError as exc:
+            # A model can stop after closing the last nested object but before
+            # closing the outer one. The content is still a usable answer, so
+            # close a small brace deficit and keep the repair visible in the
+            # note. A large deficit is not guessed at.
+            deficit = candidate.count("{") - candidate.count("}")
+            if 0 < deficit <= 3:
+                try:
+                    repaired = json.loads(candidate + "}" * deficit)
+                except json.JSONDecodeError:
+                    repaired = None
+                if isinstance(repaired, dict) and "verdict" in repaired:
+                    return repaired, (
+                        f"closed {deficit} missing brace(s) after a truncated "
+                        f"JSON answer"
+                    )
             return {}, f"unparsable JSON: {exc}"
     return {}, "no JSON object in the answer"
 
