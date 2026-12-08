@@ -71,7 +71,7 @@ are only "nice to have" in the brief).
 | 21 | Juice Shop | ✅ | `corpus/realworld/juice-shop/`; `logs/poc-result.txt` (ignored) | Real SSRF proof: the server fetched an unpublished canary and the official 6-star `ssrfChallenge` was solved. Deliberately not in the scored 72-variant table |
 | 22 | Real-world CVE corpus | 🟡 | `corpus/realworld/` (7 CVE YAML files and a manifest); `corpus/realworld/README.md:44-48` | Metadata only; not probed and not part of the ground truth |
 | 23 | The five references in the brief | ✅ | `docs/RELATED-WORK.md` | Five references positioned against the method; the paper can cite this section |
-| 24 | Test suite | ✅ | `./docker/run.sh test` → **211 passed** | The README says 87 tests; this is stale. The 211 include four DNS tests and three JSON-repair tests |
+| 24 | Test suite | ✅ | `./docker/run.sh test` → **214 passed** | The README says 87 tests; this is stale. The 214 include four DNS tests, three JSON-repair tests and three thinking-control tests |
 | 25 | Reproducible results in the repository | 🟡 | `results/report.md` is generated locally and now exits 0 | Bench artifacts stay gitignored by design; the paper still needs a replication package (report, result.json, static-runs, logs, exact commands) |
 
 ## 2. What was re-run in this session
@@ -81,7 +81,7 @@ Run in WSL Kali with Python 3.13 and semgrep 1.181.0 (the version pinned in
 
 | Command | Result |
 |---|---|
-| `./docker/run.sh test` | **211 passed** (four DNS tests and three JSON-repair tests included) |
+| `./docker/run.sh test` | **214 passed** (four DNS, three JSON-repair and three thinking-control tests included) |
 | `ssrefuse validate` | 72 variants, 54 vulnerable / 18 safe, **0 problems**, 34 attack families |
 | `ssrefuse scan` | inventory 66 candidates; taint 57; sink inventory **21/21**; control Python=1, JS=3, PHP=2 |
 | `ssrefuse selftest` | `hermetic=True`; the testbed returns its canaries; `rebind_sequence` alternates `192.88.99.10` / `127.0.0.1` |
@@ -179,10 +179,10 @@ still running. Therefore:
 | Location | Before | Now |
 |---|---|---|
 | `README.md:23` | 132 values / 34 families | 137 attack values / 34 families (141 including control and instrument families); README updated |
-| `README.md:90` | `make test` 87 tests | 211 test cases; README updated |
+| `README.md:90` | `make test` 87 tests | 214 test cases; README updated |
 | `README.md` axis table | target 5/24, flow 3/7 | target 6/30, flow 4/10; README updated |
 | `docs/EVAL-PROTOCOL.md:37` | 40 control passes, 6 N/A | 60 control passes, 12 N/A in the current full probe; updated |
-| `docs/DESIGN.md:131` | 87 tests | 211 test cases; updated |
+| `docs/DESIGN.md:131` | 87 tests | 214 test cases; updated |
 | `corpus/static_only/php/preview.php:5` | "There is no PHP lab yet" | points at the runnable PHP lab; updated |
 | `README.md:454-456` | "No real applications", "LLM has no real numbers" | The CVE corpus has metadata; the LLM table has numbers, though stale |
 

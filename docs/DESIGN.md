@@ -128,6 +128,6 @@ ssrefuse/
   reporting/tables.py    markdown tables
 rules/semgrep/           three detector tiers, one rule file per language
 corpus/                  labs, ground truth, static-only fixtures
-tests/                   211 tests, including the sandbox isolation proof
+tests/                   214 tests, including the sandbox isolation proof
                          and the JavaScript scanner control
 ```
