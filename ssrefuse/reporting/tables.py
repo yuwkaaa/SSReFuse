@@ -409,7 +409,7 @@ def ablation_table(arms, corpus, runs, dyn) -> str:
               "an agent transport gets its answer and no accounting with it, so the",
               "token columns are blank rather than filled with a number nobody",
               "measured. Calls and seconds are counted locally and hold either way.", "",
-              "| thinking | transport | calls | tokens in | tokens out | of which reasoning | seconds |",
+              "| thinking | transport | calls | tokens in | tokens out | reasoning tokens | seconds |",
               "|---|---|---|---|---|---|---|"]
     for r in rows:
         secs = f"{r['seconds']:.0f}" if r["seconds"] else "not recorded"
@@ -429,7 +429,8 @@ def ablation_table(arms, corpus, runs, dyn) -> str:
     # on an agent transport and one on a vendor API cannot be divided, and a
     # ratio against an unreported zero would print 0.0 and read as "free".
     base = next((r for r in rows
-                 if r["effort"] in ("off", "none") and r["usage_reported"]), None)
+                 if r["effort"] in ("off", "none") and r["usage_reported"]
+                 and r["calls"] > 0 and r["tout"] > 0), None)
     if base and len(rows) > 1:
         for r in rows:
             if r is base:
@@ -449,8 +450,9 @@ def ablation_table(arms, corpus, runs, dyn) -> str:
                       f"output tokens."]
     elif len(rows) > 1:
         lines += ["",
-                  "No arm with a token accounting ran at `off` or `none`, so there is no "
-                  "baseline to divide by and no cost ratio is printed."]
+                  "No arm with a live token accounting ran at `off` or `none`, so there is "
+                  "no baseline to divide by and no cost ratio is printed. A fully cached "
+                  "arm is not a free arm; its cost is in the run that filled the cache."]
     lines += ["", "**Split by language**, because the JavaScript slicer is a character",
               "scanner and the Python one walks an AST. A single row would hide which",
               "half carries the error.", "",
