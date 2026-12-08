@@ -59,6 +59,17 @@ if [[ $# -eq 0 ]]; then
   exit 2
 fi
 
+# Remember the phase before the short command is translated. The phase decides
+# which host path is writable: a lab that can write the whole results tree can
+# poison the static results or the report, so probe/selftest get only their own
+# subdirectory.
+RAW=("$@")
+PHASE="${RAW[0]:-}"
+if [[ "$PHASE" == "python" && "${RAW[1]:-}" == "-m" \
+      && "${RAW[2]:-}" == "ssrefuse.cli" ]]; then
+  PHASE="${RAW[3]:-}"
+fi
+
 case "${1:-}" in
   validate|preflight|selftest|probe|scan|report|judge|all)
     set -- python -m ssrefuse.cli "$@"
@@ -72,7 +83,15 @@ if [[ "$BUILD" -eq 1 ]] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   docker build -f "$REPO_ROOT/docker/Dockerfile" -t "$IMAGE" "$REPO_ROOT"
 fi
 
-mkdir -p "$REPO_ROOT/results" "$REPO_ROOT/.cache"
+mkdir -p "$REPO_ROOT/results"
+if [[ "$PHASE" == "probe" ]]; then
+  mkdir -p "$REPO_ROOT/results/probe"
+elif [[ "$PHASE" == "selftest" ]]; then
+  mkdir -p "$REPO_ROOT/results/selftest"
+fi
+if [[ "$PHASE" == "judge" ]]; then
+  mkdir -p "$REPO_ROOT/.cache"
+fi
 
 RUN_UID="${SSREFUSE_UID:-$(id -u)}"
 RUN_GID="${SSREFUSE_GID:-$(id -g)}"
@@ -92,9 +111,23 @@ MOUNTS=(
   -v "$REPO_ROOT/tests:/work/tests:ro"
   -v "$REPO_ROOT/.gitignore:/work/.gitignore:ro"
   -v "$REPO_ROOT/.env.example:/work/.env.example:ro"
-  -v "$REPO_ROOT/results:/work/results:rw"
-  -v "$REPO_ROOT/.cache:/work/.cache:rw"
 )
+
+# The phase that runs untrusted lab code gets a read-only results tree and one
+# writable subdirectory. Everything else (scan, report, judge, test) does not
+# execute a lab and can have the whole tree writable.
+if [[ "$PHASE" == "probe" || "$PHASE" == "selftest" ]]; then
+  MOUNTS+=(-v "$REPO_ROOT/results:/work/results:ro")
+  MOUNTS+=(-v "$REPO_ROOT/results/$PHASE:/work/results/$PHASE:rw")
+else
+  MOUNTS+=(-v "$REPO_ROOT/results:/work/results:rw")
+fi
+
+# The LLM cache is only needed by the judge. Not mounting it into probe keeps a
+# compromised lab from pre-seeding answers the judge would later read.
+if [[ "$PHASE" == "judge" ]]; then
+  MOUNTS+=(-v "$REPO_ROOT/.cache:/work/.cache:rw")
+fi
 for file in pyproject.toml pytest.ini; do
   if [[ -f "$REPO_ROOT/$file" ]]; then
     MOUNTS+=(-v "$REPO_ROOT/$file:/work/$file:ro")
@@ -116,11 +149,17 @@ fi
 # network, read-only root, no host Docker socket, source mounted read-only.
 exec docker run --rm \
   --name "ssrefuse-bench-$$" \
+  --init \
   --network "$NETWORK" \
   --user "$RUN_UID:$RUN_GID" \
   --cap-drop ALL \
   --security-opt seccomp=unconfined \
   --read-only \
+  --pids-limit 512 \
+  --memory 4g \
+  --memory-swap 4g \
+  --cpus 4 \
+  --ulimit nofile=4096:4096 \
   --tmpfs /tmp:rw,noexec,nosuid,size=1g \
   --tmpfs /run:rw,noexec,nosuid,size=64m \
   -e PYTHONDONTWRITEBYTECODE=1 \

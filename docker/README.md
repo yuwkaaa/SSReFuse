@@ -50,8 +50,16 @@ Two boundaries, not one:
 - `--user <host uid>:<host gid>` and `--cap-drop ALL`, so the container process
   is not root and holds no capabilities;
 - `--read-only` root filesystem, with `tmpfs` on `/tmp` and `/run`;
-- source mounted **read-only**; only `results/` and `.cache/` are writable;
+- `--init`, plus `--pids-limit`, `--memory`, `--cpus` and a file-descriptor
+  limit, so a runaway lab cannot exhaust the host;
+- source mounted **read-only**; the phase that runs a lab gets only its own
+  results subdirectory writable (`results/probe` or `results/selftest`), and
+  `.cache` is mounted only for `judge`;
 - no Docker socket, no `--privileged`, no host PID/network namespace.
+
+A compromised lab can write its own probe directory and logs. It cannot write
+`results/static-runs.json`, `results/report.md`, or the LLM cache: those paths
+are read-only or absent in the container that runs the lab.
 
 **Inner namespace.** `ssrefuse` still runs its own `unshare -r -n -m`, exactly
 as on a host: a user namespace, a network namespace with only loopback and the
@@ -78,8 +86,8 @@ benchmark does not turn a known RCE into a property of the host.
   `corpus/static_only/`, the ground-truth file, `rules/`, `tests/` and the two
   config files); this keeps `.env`, `.git/` and `corpus/realworld/_src/` out of
   both the build context and the probe container.
-- `results/` and `.cache/` are the only host paths the container can write.
-  Treat them as data, not as code.
+- The only writable host paths are the phase's results subdirectory and, for
+  `judge`, `.cache/`. Treat them as data, not as code.
 - On Linux, the results directory must be writable by the uid chosen by
   `SSREFUSE_UID`. On Docker Desktop/WSL the bind mount is world-writable, so the
   default works.
