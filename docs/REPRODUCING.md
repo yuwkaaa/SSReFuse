@@ -1,0 +1,98 @@
+# Reproducing the measurement
+
+This note is for a reader who wants to check the numbers without trusting the
+working tree. It records the versions, the commands and the files that are
+deliberately not committed.
+
+## What is pinned
+
+| component | version | where |
+|---|---|---|
+| PHP | 8.4.27 | `docker/Dockerfile` (`php:8.4.27-cli@sha256:d63e8b80...`) |
+| Node | 24.19.0 | `docker/Dockerfile` (`node:24.19.0-bookworm-slim@sha256:a9f5f7c9...`) |
+| Python | 3.13.5 (Debian trixie) | `docker/Dockerfile` |
+| semgrep | 1.181.0 | `requirements-lock.txt` |
+| Python packages | exact pins | `requirements-lock.txt` |
+| Juice Shop | v20.1.1 | `corpus/realworld/juice-shop/docker-compose.yml` (`sha256:cd58d79c...`) |
+| Juice Shop PoC Python | 3.13-slim | same compose file (`sha256:168d3a5d...`) |
+
+The Docker base images are pinned by digest. The Juice Shop image was checked
+against its OCI labels, the official project README and the GitHub `v20.1.1`
+release before use; see `corpus/realworld/juice-shop/README.md`.
+
+## Run the scored corpus
+
+```sh
+./docker/run.sh --build preflight
+./docker/run.sh validate
+./docker/run.sh selftest
+./docker/run.sh probe
+./docker/run.sh scan
+./docker/run.sh report
+```
+
+The probe is the dynamic ground truth: it fires the catalog at every route and
+writes `results/probe/result.json`. The scan writes `results/static-runs.json`
+and `results/sink-inventory.json`. The report writes `results/report.md` and
+exits non-zero if the corpus has an unresolved problem (an unproven label, a
+safe route with a bypass, or a failed control).
+
+## Run the LLM arms
+
+The judge is the only phase that needs the network. It reads source and writes
+judgements; it does not start a lab.
+
+```sh
+./docker/run.sh --network judge --provider deepseek --model deepseek-flash \
+                --effort off --rounds 2
+./docker/run.sh --network judge --provider deepseek --model deepseek-flash \
+                --effort high --rounds 2
+./docker/run.sh report
+```
+
+Put the key in `.env` as `DEEPSEEK_API_KEY=...`. `.env` is gitignored and is not
+mounted into the container; `run.sh --network` passes it with Docker's
+`--env-file`. The cache is keyed on provider, model, temperature, thinking
+budget and prompt text, so a rerun does not resample the same arm.
+
+## Package the results
+
+`results/` is gitignored on purpose: a bench directory contains many runs, and
+a paper should not make a repository clone carry every log. For a submission,
+package the run separately:
+
+```sh
+tar -czf ssrefuse-results.tar.gz results/report.md results/probe/result.json \
+    results/static-runs.json results/sink-inventory.json results/judge \
+    results/probe/access.jsonl
+```
+
+Include the exact commit hash and the versions above with that archive. A
+reader who reruns the commands should get the same labels; the LLM answers are
+served from the cache when the cache is included, and are resampled when it is
+not.
+
+## Real-world check
+
+```sh
+./corpus/realworld/juice-shop/run.sh
+```
+
+This starts the pinned Juice Shop image and an unpublished canary on an
+internal Docker network, then asks Juice Shop to fetch
+`http://canary:8080/ssrf-proof` through `POST /profile/image/url`. The proof is
+`logs/poc-result.txt`; the official 6-star `ssrfChallenge` is also solved. The
+logs are gitignored.
+
+## What can differ between machines
+
+- The testbed is hermetic and checks that `1.1.1.1:443` and `example.com` are
+  unreachable before measuring. If that check fails, the run refuses to start.
+- DNS rebinding is bounded: the prober retries up to six times and records how
+  many attempts it used.
+- The PHP runtime floor is enforced: a PHP below 8.4.27 is refused because the
+  lab is fed attacker-shaped input and older builds carry CVE-2026-109618/619.
+- The JavaScript lab is measured on Node 24.19.0. Node 24's `http.get` calls a
+  custom lookup with `{ all: true }`; the route handles both the array and the
+  three-argument callback forms. This was a real control failure and is
+  documented in `docs/EVAL-PROTOCOL.md`.
