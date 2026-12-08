@@ -71,7 +71,7 @@ such as Juice Shop and CodeQL).
 | 21 | Juice Shop | ❌ | `README.md:454` | Not integrated. The self-written lab is sufficient for measurement; this is a gap only if the rubric requires a real application |
 | 22 | Real-world CVE corpus | 🟡 | `corpus/realworld/` (7 CVE YAML files and a manifest); `corpus/realworld/README.md:44-48` | Metadata only; not probed and not part of the ground truth |
 | 23 | The five references in the brief | ❌ | No citation found in the repository | Add a Related Work section; see Section 4 |
-| 24 | Test suite | ✅ | `pytest tests -q` → **204 passed** | The README says 87 tests; this is stale |
+| 24 | Test suite | ✅ | `./docker/run.sh test` → **208 passed** | The README says 87 tests; this is stale. The 208 include four DNS tests added with the AAAA fix |
 | 25 | Reproducible results in the repository | 🟡 | `results/` initially contained only `.gitkeep` | The README has numbers but no `report.md` or judgement artifact; part of it was regenerated here (see Section 2) |
 
 ## 2. What was re-run in this session
@@ -81,13 +81,25 @@ Run in WSL Kali with Python 3.13 and semgrep 1.181.0 (the version pinned in
 
 | Command | Result |
 |---|---|
-| `pytest tests -q` | **204 passed in 6.72s** |
+| `./docker/run.sh test` | **208 passed** (including the four DNS tests added with the AAAA fix) |
 | `ssrefuse validate` | 72 variants, 54 vulnerable / 18 safe, **0 problems**, 34 attack families |
 | `ssrefuse scan` | inventory 66 candidates; taint 57; sink inventory **21/21**; control Python=1, JS=3, PHP=2 |
 | `ssrefuse selftest` | `hermetic=True`; the testbed returns its canaries; `rebind_sequence` alternates `192.88.99.10` / `127.0.0.1` |
-| `./docker/run.sh preflight` | PHP 8.4.27, Node 24.23.0, semgrep 1.181.0, Python 3.13.5; all sandbox/runtime checks pass |
+| `./docker/run.sh preflight` | PHP 8.4.27, Node 24.19.0, semgrep 1.181.0, Python 3.13.5; all sandbox/runtime checks pass |
 | `./docker/run.sh selftest` | `hermetic=True` inside the container; every testbed service answers; rebinding alternates |
-| `./docker/run.sh probe` | **3059 Python + 3059 Node + 1688 PHP** probe rows; wrote `results/probe/result.json` |
+| `./docker/run.sh probe` | **3059 Python + 3059 Node + 1688 PHP** probe rows; wrote `results/probe/result.json`; `js-015` control is still `sink_error` and remains under investigation |
+
+Node 24.19.0 is pinned because it is the version the README says the JavaScript lab was
+measured on. The `js-015` benign control failed under both 24.19.0 and 24.23.0, so the
+cause is not the Node version. The testbed answered AAAA queries for an existing name with
+NXDOMAIN (`services.py:90-92`), which is wrong; the fix in `services.py` returns
+NOERROR/NODATA for AAAA and keeps NXDOMAIN for names that do not exist, with four tests in
+`tests/test_dns.py` pinning that behaviour. That fix is correct and the tests pass, but it
+did not close the control on its own: the first probe after the change reached the benign
+host once, then a refactor reproduced the `sink_error`. The remaining failure is in the
+`js-015` route's pinned lookup / `http.get` callback, not in the DNS response alone. This is
+still a blocker for the paper; `py-014` and `php-014` are the clean "correct guard" examples
+until it is closed.
 
 Artifacts from these runs are in `results/static-runs.json`, `results/sink-inventory.json`,
 `results/selftest/result.json`, `results/probe/result.json`, and the Docker probe logs under
@@ -153,10 +165,10 @@ re-run the LLM. Therefore:
 | Location | README says | Actual |
 |---|---|---|
 | `README.md:23` | 132 values / 34 families | 137 attack values / 34 families (141 including control and instrument families) |
-| `README.md:90` | `make test` 87 tests | 204 test cases (125 test functions) |
+| `README.md:90` | `make test` 87 tests | 208 test cases |
 | `README.md:356-363` | target 5/24, flow 3/7 | target 6/30, flow 4/10 (including `B18`) or 3/8 for attack families only |
 | `docs/EVAL-PROTOCOL.md:37` | 40 control passes, 6 N/A | This is the 46-variant figure; Python re-measured 23 passes, JavaScript/PHP were not re-measured in this session |
-| `docs/DESIGN.md:131` | 87 tests | 204 test cases |
+| `docs/DESIGN.md:131` | 87 tests | 208 test cases |
 | `corpus/static_only/php/preview.php:5` | "There is no PHP lab yet" | `corpus/labs/php_ssrf` now exists |
 | `README.md:454-456` | "No real applications", "LLM has no real numbers" | The CVE corpus has metadata; the LLM table has numbers, though stale |
 
