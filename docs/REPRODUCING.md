@@ -66,15 +66,35 @@ a paper should not make a repository clone carry every log. For a submission,
 package the run separately:
 
 ```sh
-tar -czf ssrefuse-results.tar.gz results/report.md results/probe/result.json \
-    results/static-runs.json results/sink-inventory.json results/judge \
-    results/probe/access.jsonl
+{ echo "commit $(git rev-parse HEAD)"; echo "generated $(date -u +%FT%TZ)";
+  echo "python $(python3 --version 2>&1)"; echo "semgrep $(semgrep --version 2>&1)";
+  echo "node $(node --version 2>&1)"; echo "php $(php --version 2>&1 | head -1)";
+} > results/MANIFEST.txt
+tar -czf results/ssrefuse-results.tar.gz \
+    results/MANIFEST.txt results/report.md \
+    results/probe/result.json results/probe/access.jsonl \
+    results/static-runs.json results/sink-inventory.json \
+    results/llm-judgements.json results/judge \
+    results/leakage.json results/cve-static.json results/extension-results.json \
+    results/patch-diff.json results/waf-extension.json \
+    corpus/realworld/cve2026/static-results.json \
+    corpus/realworld/cve2026/dynamic-results.json \
+    corpus/realworld/cve2026/extension-results.json \
+    corpus/realworld/cve2026/patch-diff-results.json \
+    corpus/realworld/cve2026/rebind-results.json \
+    corpus/realworld/cve2026/agent-fallback-results.json \
+    corpus/robustness/results.json \
+    corpus/extensions/waf/results.json
 ```
+
+The same steps are in `./docker/package_results.sh`; it writes
+`results/ssrefuse-results.tar.gz` and its `.sha256`.
 
 Include the exact commit hash and the versions above with that archive. A
 reader who reruns the commands should get the same labels; the LLM answers are
 served from the cache when the cache is included, and are resampled when it is
-not.
+not. The archive is written under `results/` on purpose: it is a submission
+artifact, not a tracked file.
 
 ## CVE smoke test
 
