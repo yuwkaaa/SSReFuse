@@ -6,12 +6,11 @@ mkdir -p results
 
 {
   echo "commit $(git rev-parse HEAD 2>/dev/null || echo unknown)"
-  echo "dirty_files $(git status --porcelain 2>/dev/null | wc -l)"
   echo "generated $(date -u +%FT%TZ)"
   image="${SSREFUSE_IMAGE:-ssrefuse-bench:local}"
   if docker image inspect "$image" >/dev/null 2>&1; then
     echo "versions_from $image"
-    docker run --rm "$image" sh -c '
+    docker run --rm --entrypoint sh "$image" -c '
       echo "python $(python --version 2>&1)"
       echo "semgrep $(semgrep --version 2>&1)"
       echo "node $(node --version 2>&1)"
