@@ -39,8 +39,8 @@ The current rules do not see these real-world sink shapes:
 That is a real-world false-negative result, and it is the useful part of this
 smoke test: the lab corpus measures the guards the project wrote, while these
 files show sink shapes it did not write. The base static result is the measured
-claim above; the two sections below add a recall extension and an LLM
-patch-differential.
+claim above; the three sections below add a recall extension, an LLM
+patch-differential, and an agent fallback when the static rules miss.
 
 ## Sink inventory extension
 
@@ -144,6 +144,49 @@ This is a reduced proof: it calls the validator directly and then the
 attachment fetch, on the same URL; it does not start the full MCP server header
 entry point. That is the same reduction as the other dynamic CVE harnesses, and
 it is enough to settle the patch-differential question for this pair.
+
+## Arm D: LLM locator fallback when the static rules miss
+
+The base static scan returned 0/5 sink hits. Arm D isolates the two stages:
+`agent_fallback.py` first asks the guard-aware judge at the known sink line
+(the oracle), then — because Semgrep found nothing — asks the model to locate
+sinks in the same file, and judges each proposed line. If the judge declines
+and asks for a function from an imported module, the harness follows the
+relative import, finds the definition, and asks again with that code.
+
+| CVE / revision | Semgrep sink hit | oracle, first pass | locator found the sink | judge with agent context |
+|---|---|---|---|---|
+| mcp-atlassian 0.16.1 | no | vulnerable | yes (194) | vulnerable |
+| SAP Cloud SDK 0.45.1 | no | vulnerable | yes (74) | vulnerable |
+| Firecrawl 2.11.585 | no | needs_dynamic_test (299) | yes (299) | vulnerable via 263 |
+| Next.js 15.5.15 | no | needs_dynamic_test (628) | yes (628) | vulnerable after resolving imports |
+
+Summary: **Semgrep 0/4; locator 4/4 sink hits; judge (with resolved imports
+where needed) 4/4 vulnerable.** The strict oracle is 2/4, and 3/4 once the
+import-following pass is allowed. Cost: 122,460 reasoning tokens at high effort.
+
+The two caveats are part of the result:
+
+- **Firecrawl**: the oracle at `page.goto` (299) declined because the source of
+  `url` is outside the slice. The locator also proposed the route-interception
+  handler at 263, which the judge called vulnerable. The sink-line hit and the
+  vulnerable verdict are on different lines; this is a true positive through a
+  related sink, not the exact named one.
+- **Next.js**: the first pass asked for `getResolveRoutes` and `proxyRequest`.
+  The harness followed the relative imports to `router-utils/resolve-routes.js`
+  and `router-utils/proxy-request.js`, sliced the definitions, and the second
+  pass returned vulnerable. Without that context it is `needs_dynamic_test`.
+
+This is the measured answer to "if Semgrep fails, can the agent still call and
+check?": yes for candidate discovery (4/4) and yes for judgement when it can
+follow imports (4/4). It does not make Semgrep unnecessary; it removes the
+point where a missed sink was invisible to every later stage. The JSON is
+`agent-fallback-results.json`; the prompts are in `ssrefuse/llm/locator.py` and
+the judge.
+
+The harness is still reduced: it judges four CVE files, not full products, and
+the Firecrawl/Next.js dynamic builds remain unbuilt. Arm E — a non-Semgrep
+candidate generator — has not been run.
 
 ## Dynamic proofs (reduced)
 

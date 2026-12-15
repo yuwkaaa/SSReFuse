@@ -312,9 +312,13 @@ fixed revisions safe (SAP, Firecrawl, Next.js). The mcp-atlassian fix validates
 the exact URL but resolves DNS at check time and again at fetch time, so the
 judge keeps B14 open and will not call it safe; a local rebinding proof
 confirms the validator passes on a public first answer and the fetch reaches
-loopback on the second. The table, the reasoning and the blockers are in
-`corpus/realworld/cve2026/results.md`. That is reported as a false-negative and
-a residual-risk result, not averaged away.
+loopback on the second. A fourth check, arm D, starts when Semgrep finds
+nothing: the agent locates the sink itself and judges it. Base rules were 0/4
+on those files; the locator found the sink in 4/4 and the judge, following
+imports when it asked for more code, called all 4 vulnerable. The table, the
+reasoning and the blockers are in `corpus/realworld/cve2026/results.md`; the
+dependency analysis is in `docs/REVIEW-RQ1.md`. That is reported as a
+false-negative, residual-risk and fallback result, not averaged away.
 
 ## Current numbers
 
