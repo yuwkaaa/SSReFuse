@@ -32,7 +32,7 @@ usage: docker/run.sh [--build] [--network] <command> [args...]
   --network   attach a Docker bridge (needed only for `judge`, which does not
               execute the labs). Default is --network none.
   <command>   validate | preflight | selftest | probe | scan | report | judge |
-              all | test, or an explicit command such as
+              leakage | all | test, or an explicit command such as
               `python -m ssrefuse.cli validate`.
 
 Environment:
@@ -71,7 +71,7 @@ if [[ "$PHASE" == "python" && "${RAW[1]:-}" == "-m" \
 fi
 
 case "${1:-}" in
-  validate|preflight|selftest|probe|scan|report|judge|all)
+  validate|preflight|selftest|probe|scan|report|judge|leakage|all)
     set -- python -m ssrefuse.cli "$@"
     ;;
   test)
@@ -112,6 +112,12 @@ MOUNTS=(
   -v "$REPO_ROOT/.gitignore:/work/.gitignore:ro"
   -v "$REPO_ROOT/.env.example:/work/.env.example:ro"
 )
+# The robustness evidence is generated on the host because it needs the API key;
+# the report reads it when present. Do not create the path if it is absent: a
+# Docker bind mount of a missing host directory would silently create it.
+if [[ -d "$REPO_ROOT/corpus/robustness" ]]; then
+  MOUNTS+=(-v "$REPO_ROOT/corpus/robustness:/work/corpus/robustness:ro")
+fi
 
 # The phase that runs untrusted lab code gets a read-only results tree and one
 # writable subdirectory. Everything else (scan, report, judge, test) does not

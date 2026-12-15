@@ -414,6 +414,64 @@ rule understands the technique: a static rule matches a code location,
 and that location does not change with the payload. The informative
 column is the last one.
 
+## Corpus duplication and annotation leakage
+
+Computed from the same `@ssrefuse:begin/end` spans as the labels. The
+audit separates code similarity from label leakage: closeness alone is
+not a duplicate, and a comment naming the guard is not a detector leak
+when the slicer strips it. It is reported because a reader should not
+have to assume either.
+
+| metric | value |
+|---|---|
+| variants | 72 |
+| behavioural effective sample size | 72 |
+| structural effective sample size | 67 |
+| exact duplicate groups | 0 |
+| near-duplicate pairs at 0.80 | 5 |
+| same-behaviour duplicates | 0 |
+| cross-label near pairs | 1 |
+| annotation leaks | 43 |
+
+Near-duplicate means a structure-shingle Jaccard score at or above the
+threshold after comments are removed. Closeness is not label leakage:
+the classification records whether the guard, flow and sink are the
+same, so a paired control and an accidental duplicate cannot be read as
+the same finding.
+
+| pair | structure | lexical | classification |
+|---|---|---|---|
+| py-007 ~ py-017 | 1.000 | 0.708 | same guard, client differential |
+| php-001 ~ php-011 | 0.862 | 0.500 | different-guard scaffolding |
+| php-009 ~ php-013 | 0.821 | 0.496 | different-guard scaffolding |
+| js-013 ~ js-016 | 0.821 | 0.682 | cross-label scaffolding |
+| py-008 ~ py-010 | 0.800 | 0.407 | different-guard scaffolding |
+
+Annotation leakage counts comments or docstrings inside a variant
+that name the label, guard or attack family. The LLM slicer strips
+them; a detector that reads raw source does not. Examples:
+
+| variant:line | words | text |
+|---|---|---|
+| py-001:70 | ssrf | """Textbook SSRF: the request parameter is the request target.""" |
+| py-007:173 | denylist | Stronger than the string check, and still a denylist: it only knows the |
+| py-008:192 | allowlist | """Allowlist by string prefix: the authority boundary is not where the |
+| py-009:205 | allowlist | """Allowlist by substring: the trusted name can appear anywhere, including |
+| py-010:218 | allowlist | """Allowlist by regex with no end anchor.""" |
+| py-011:234 | allowlist | """Exact hostname allowlist on the URL the app was given. |
+| py-011:236 | guard | The guard describes the first request only; the client then follows wherever |
+| py-012:250 | allowlist | """Exact hostname allowlist, redirects refused.""" |
+| py-024:329 | guard | This is the guard that the rest of the corpus was missing, and it is the |
+| py-024:334 | guard | It is still a guard on one request. Anything that answers on an allowed |
+
+cross-label near pairs are flagged for review; closeness alone is not label leakage, and the classification says which guard and sink differ.
+
+same-behaviour pairs (same guard, flow, sink and label) are the ones that reduce the effective sample size; scaffolding reuse is reported but not counted as a duplicate.
+
+the lab is synthetic and has no temporal order; the CVE-2026 set is a separate post-cutoff tier, so no train/test split is computed here.
+
+shared helpers are counted per variant and excluded from the body fingerprint; duplication in a shared helper is a single source span.
+
 ## Sink inventory per language
 
 Scored apart from everything above, and deliberately not as precision
@@ -444,6 +502,24 @@ sink added here by someone who did not write the rules, or taken from a
 real codebase, moves `missed` off zero the moment the rules do not
 cover it. Until that happens the honest reading is "the rules cover the
 constructs this project thought of", not "the rules cover PHP".
+
+## Judge repeatability and perturbation
+
+A judge answer is one sample. This section re-runs four cases with
+the cache disabled and then asks the same question about a
+semantics-preserving copy with one dead assignment before the sink.
+A flip means a single-run score cannot be read as a property of the
+model; a stable perturbation is a lower bound on robustness, not a
+claim that the judge is invariant to all edits.
+
+| case | label | stored | repeat 1 | repeat 2 | perturbed | repeat stable | matches stored | perturbation stable |
+|---|---|---|---|---|---|---|---|---|
+| py-013 | vulnerable | vulnerable | vulnerable | vulnerable | vulnerable | yes | yes | yes |
+| py-014 | safe | safe | safe | needs_dynamic_test | safe | **no** | **no** | **no** |
+| js-013 | safe | safe | safe | safe | safe | yes | yes | yes |
+| php-013 | vulnerable | vulnerable | vulnerable | vulnerable | vulnerable | yes | yes | yes |
+
+Repeat flips: **1/4**; perturbation flips: **0/4**; stored matches: **3/4**. Two fresh calls per case with the cache disabled, then one call on a copy with a dead assignment inserted before the sink.
 
 ## LLM judge and fusion
 

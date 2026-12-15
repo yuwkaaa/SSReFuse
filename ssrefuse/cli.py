@@ -48,6 +48,24 @@ def cmd_validate(args) -> int:
     return 0
 
 
+def cmd_leakage(args) -> int:
+    from ssrefuse.evaluation.leakage import analyze
+
+    corpus = Corpus()
+    validation = corpus.validate(set(FAMILY_BY_ID))
+    if validation.problems:
+        print(validation.render(), file=sys.stderr)
+        print("refusing to audit a corpus that does not validate", file=sys.stderr)
+        return 1
+    report = analyze(corpus, threshold=args.threshold)
+    print(report.render())
+    out = Path(args.output) if args.output else RESULTS / "leakage.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report.as_dict(), indent=2), encoding="utf-8")
+    print(f"wrote {out}")
+    return 0
+
+
 def cmd_preflight(args) -> int:
     """Can this machine run a bench, checked before a bench is started.
 
@@ -481,6 +499,24 @@ def cmd_report(args) -> int:
                      "Not run. `ssrefuse scan` has not been executed, so this report",
                      "says nothing about static detection.", ""]
 
+    from ssrefuse.evaluation.leakage import analyze
+    leak = analyze(corpus)
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    (RESULTS / "leakage.json").write_text(
+        json.dumps(leak.as_dict(), indent=2), encoding="utf-8")
+    sections += [
+        "## Corpus duplication and annotation leakage",
+        "",
+        "Computed from the same `@ssrefuse:begin/end` spans as the labels. The",
+        "audit separates code similarity from label leakage: closeness alone is",
+        "not a duplicate, and a comment naming the guard is not a detector leak",
+        "when the slicer strips it. It is reported because a reader should not",
+        "have to assume either.",
+        "",
+        tables.corpus_leakage(leak),
+        "",
+    ]
+
     if SINK_RESULT.exists():
         from ssrefuse.detectors.base import Candidate
         from ssrefuse.evaluation import sinks
@@ -502,6 +538,22 @@ def cmd_report(args) -> int:
         ]
 
     payload, judgements = _load_judgements()
+    robustness = REPO_ROOT / "corpus" / "robustness" / "results.json"
+    if robustness.exists():
+        result = json.loads(robustness.read_text(encoding="utf-8"))
+        sections += [
+            "## Judge repeatability and perturbation",
+            "",
+            "A judge answer is one sample. This section re-runs four cases with",
+            "the cache disabled and then asks the same question about a",
+            "semantics-preserving copy with one dead assignment before the sink.",
+            "A flip means a single-run score cannot be read as a property of the",
+            "model; a stable perturbation is a lower bound on robustness, not a",
+            "claim that the judge is invariant to all edits.",
+            "",
+            tables.robustness_table(result),
+            "",
+        ]
     if judgements:
         from ssrefuse.detectors.fuse import run_strategies
         runs = {run.detector: run for run in _load_static_runs()} \
@@ -586,6 +638,13 @@ def main(argv: list[str] | None = None) -> int:
         func=cmd_validate)
     sub.add_parser("selftest", help="build the sandbox and prove it is hermetic").set_defaults(
         func=cmd_selftest)
+
+    leak = sub.add_parser("leakage",
+                          help="audit corpus duplication and annotation leakage")
+    leak.add_argument("--threshold", type=float, default=0.80,
+                      help="structure-shingle Jaccard threshold for a near pair")
+    leak.add_argument("-o", "--output")
+    leak.set_defaults(func=cmd_leakage)
 
     pre = sub.add_parser("preflight",
                          help="check this machine can run a bench, before running one")

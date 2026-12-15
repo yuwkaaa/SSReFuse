@@ -102,6 +102,7 @@ networkless container with PHP 8.4.27, Node 24.19.0 and semgrep 1.181.0 pinned:
 ./docker/run.sh selftest
 ./docker/run.sh probe
 ./docker/run.sh scan
+./docker/run.sh leakage
 ./docker/run.sh report
 ```
 
@@ -332,6 +333,15 @@ The full variant-by-family matrix and the ablation cost table are in
 `docs/FINAL-REPORT.md`. The tables below give the same numbers with the
 per-language and per-arm detail.
 
+The LLM rows are **one cached high-arm run**. A four-case repeat with the cache
+disabled flipped 1/4 (`py-014` returned `safe` once and `needs_dynamic_test`
+once at temperature 0), and a dead statement inserted before the sink flipped
+0/4. Read the precision figures as a measured point estimate, not a
+deterministic property of the model; `docs/BENCHMARK-AUDIT.md` has the cases and
+the cost. The corpus audit found 0 exact duplicates, 0 same-behaviour
+duplicates, 5 scaffolding pairs and 43 comments that name a guard or label (the
+slicer strips the last group before the prompt).
+
 Over all 72 variants, scored against the declared labels:
 
 | detector | TP | FP | FN | TN | precision | recall |
@@ -550,14 +560,22 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
   (`docs/REPRODUCING.md`).
 - Java is static-only by design; there are no dynamic Java labels.
 - The LLM tier is one model with two thinking budgets; there is no second model and no
-  confidence interval.
+  confidence interval. The four-case repeat audit found one flip, so a full 72-variant
+  three-repeat study is still missing; the current robustness result is a lower bound with one
+  perturbation kind.
+- The WAF/request-filter extension in `docs/waf-ssrf-variants.md` is designed but not implemented;
+  it is deliberately unscored so the 72-variant table is not re-baselined mid-project.
 - No submission report or slides yet.
 
 ## Documentation
 
 - `docs/FINAL-REPORT.md`: the generated final report, including the bypass matrix and the ablation cost table
+- `docs/BENCHMARK-AUDIT.md`: duplication/leakage audit, judge repeatability and perturbation, and what they change
+- `docs/waf-ssrf-variants.md`: proposed WAF/request-filter bypass extension, with coverage matrix
 - `docs/DESIGN.md`: architecture, and why the pipeline is fused instead of handing a repository to a model
 - `docs/EVAL-PROTOCOL.md`: how ground truth is established, which controls run, which numbers were measured
 - `docs/THREAT-MODEL.md`: STRIDE over the feature "the application fetches a user-supplied URL"
 - `docs/RELATED-WORK.md`: the five references in the brief and the gap SSReFuse targets
+- `docs/paper-research.md`: verified A*/A venue papers and benchmark-design takeaways
+- `docs/waf-ssrf-variants.md`: proposed WAF/request-filter bypass extension, with coverage matrix
 - `docs/REPRODUCING.md`: versions, commands, and the files to package for a submission

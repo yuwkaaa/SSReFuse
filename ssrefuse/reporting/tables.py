@@ -709,6 +709,85 @@ def strategy_table(strategies) -> str:
     return "\n".join(lines)
 
 
+def corpus_leakage(report) -> str:
+    lines = [
+        "| metric | value |",
+        "|---|---|",
+        f"| variants | {report.variants} |",
+        f"| behavioural effective sample size | {report.effective_sample_size} |",
+        f"| structural effective sample size | {report.structural_effective_sample_size} |",
+        f"| exact duplicate groups | {len(report.exact_groups)} |",
+        f"| near-duplicate pairs at {report.threshold:.2f} | {len(report.near_pairs)} |",
+        f"| same-behaviour duplicates | {len(report.behavioural_duplicates)} |",
+        f"| cross-label near pairs | {len(report.cross_label_pairs)} |",
+        f"| annotation leaks | {len(report.annotation_leaks)} |",
+        "",
+        "Near-duplicate means a structure-shingle Jaccard score at or above the",
+        "threshold after comments are removed. Closeness is not label leakage:",
+        "the classification records whether the guard, flow and sink are the",
+        "same, so a paired control and an accidental duplicate cannot be read as",
+        "the same finding.",
+    ]
+    if report.near_pairs:
+        lines += [
+            "",
+            "| pair | structure | lexical | classification |",
+            "|---|---|---|---|",
+        ]
+        for pair in report.near_pairs[:10]:
+            lines.append(f"| {pair.a} ~ {pair.b} | {pair.structure:.3f} | "
+                         f"{pair.lexical:.3f} | {pair.classification} |")
+    if report.annotation_leaks:
+        lines += [
+            "",
+            "Annotation leakage counts comments or docstrings inside a variant",
+            "that name the label, guard or attack family. The LLM slicer strips",
+            "them; a detector that reads raw source does not. Examples:",
+            "",
+            "| variant:line | words | text |",
+            "|---|---|---|",
+        ]
+        for leak in report.annotation_leaks[:10]:
+            text = leak.text.replace("|", "\\|")
+            lines.append(f"| {leak.variant}:{leak.line} | "
+                         f"{', '.join(leak.words)} | {text} |")
+    for note in report.notes:
+        lines.append(f"\n{note}.")
+    return "\n".join(lines)
+
+
+def robustness_table(result: dict) -> str:
+    rows = result.get("rows", [])
+    lines = [
+        f"| case | label | stored | repeat 1 | repeat 2 | perturbed | "
+        f"repeat stable | matches stored | perturbation stable |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for row in rows:
+        repeat = row.get("repeat", [])
+        verdicts = [run.get("verdict", "") for run in repeat]
+        while len(verdicts) < 2:
+            verdicts.append("-")
+        lines.append(
+            f"| {row['variant']} | {row['label']} | "
+            f"{row.get('stored', {}).get('verdict', '-')} | "
+            f"{verdicts[0]} | {verdicts[1]} | "
+            f"{row.get('perturbed', {}).get('verdict', '-')} | "
+            f"{'yes' if row.get('repeat_stable') else '**no**'} | "
+            f"{'yes' if row.get('matches_stored') else '**no**'} | "
+            f"{'yes' if row.get('perturbation_stable') else '**no**'} |")
+    lines += [
+        "",
+        f"Repeat flips: **{result.get('repeat_flips', 0)}/{result.get('cases', 0)}**; "
+        f"perturbation flips: **{result.get('perturbation_flips', 0)}/"
+        f"{result.get('cases', 0)}**; stored matches: "
+        f"**{result.get('stored_matches', 0)}/{result.get('cases', 0)}**. "
+        f"Two fresh calls per case with the cache disabled, then one call on a "
+        f"copy with a dead assignment inserted before the sink.",
+    ]
+    return "\n".join(lines)
+
+
 def strategy_notes(strategies) -> str:
     lines = []
     for st in strategies:

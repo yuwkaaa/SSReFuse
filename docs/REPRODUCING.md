@@ -28,12 +28,16 @@ release before use; see `corpus/realworld/juice-shop/README.md`.
 ./docker/run.sh selftest
 ./docker/run.sh probe
 ./docker/run.sh scan
+./docker/run.sh leakage
 ./docker/run.sh report
 ```
 
 The probe is the dynamic ground truth: it fires the catalog at every route and
 writes `results/probe/result.json`. The scan writes `results/static-runs.json`
-and `results/sink-inventory.json`. The report writes `results/report.md` and
+and `results/sink-inventory.json`. The leakage audit writes
+`results/leakage.json`: exact duplicates, near-duplicate pairs and annotation
+leaks, classified so scaffolding reuse is not counted as a duplicate. The
+report writes `results/report.md` and
 exits non-zero if the corpus has an unresolved problem (an unproven label, a
 safe route with a bypass, or a failed control).
 
