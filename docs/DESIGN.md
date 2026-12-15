@@ -124,10 +124,12 @@ ssrefuse/
   evaluation/
     dynamic.py           bypass matrix, label confirmation, declared vs measured
     static.py            TP/FP/FN/TN, unattributed accounting
+    leakage.py           corpus duplication, near-duplicate and annotation audit
+    robustness.py        semantics-preserving judge perturbation
   llm/                   client, cache, prompts
   reporting/tables.py    markdown tables
 rules/semgrep/           three detector tiers, one rule file per language
 corpus/                  labs, ground truth, static-only fixtures
-tests/                   214 tests, including the sandbox isolation proof
+tests/                   223 tests, including the sandbox isolation proof
                          and the JavaScript scanner control
 ```

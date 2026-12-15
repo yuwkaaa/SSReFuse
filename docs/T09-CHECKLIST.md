@@ -71,7 +71,7 @@ replication package; CodeQL is not required under the either/or reading).
 | 21 | Juice Shop | ✅ | `corpus/realworld/juice-shop/`; `logs/poc-result.txt` (ignored) | Real SSRF proof: the server fetched an unpublished canary and the official 6-star `ssrfChallenge` was solved. Deliberately not in the scored 72-variant table |
 | 22 | Real-world CVE corpus | ✅ | `corpus/realworld/cve2026/results.md`; `static-results.json`; `dynamic-results.json`; `extension-results.json`; `patch-diff-results.json`; `rebind-results.json` | Five sources statically scanned (base rules miss all five CVE sink shapes); the sink extension finds all eight rows; the patch-differential judge flags 4/4 vulnerable revisions and calls 3/4 fixed revisions safe. mcp-atlassian is the residual: the fix validates the URL but resolves DNS twice, confirmed by a real local rebinding proof (public first answer, loopback fetch). Firecrawl/Next.js are not fully built; WSO2/Plex are blocked. Not part of the scored 72-variant table |
 | 23 | The five references in the brief | ✅ | `docs/RELATED-WORK.md` | Five references positioned against the method; the paper can cite this section |
-| 24 | Test suite | ✅ | `./docker/run.sh test` → **217 passed** | Includes four DNS tests, three JSON-repair tests, three thinking-control tests, the TS slicer test and the guard-context test |
+| 24 | Test suite | ✅ | `./docker/run.sh test` → **223 passed** | Includes four DNS tests, three JSON-repair tests, three thinking-control tests, the TS slicer test, the guard-context test, and the leakage/robustness tests |
 | 25 | Reproducible results in the repository | 🟡 | `results/report.md` is generated locally and now exits 0 | Bench artifacts stay gitignored by design; the paper still needs a replication package (report, result.json, static-runs, logs, exact commands) |
 
 ## 2. What was re-run in this session
@@ -81,7 +81,7 @@ Run in WSL Kali with Python 3.13 and semgrep 1.181.0 (the version pinned in
 
 | Command | Result |
 |---|---|
-| `./docker/run.sh test` | **217 passed** (four DNS, three JSON-repair, three thinking-control, TS slicer and guard-context tests included) |
+| `./docker/run.sh test` | **223 passed** (four DNS, three JSON-repair, three thinking-control, TS slicer, guard-context, leakage and robustness tests included) |
 | `ssrefuse validate` | 72 variants, 54 vulnerable / 18 safe, **0 problems**, 34 attack families |
 | `ssrefuse scan` | inventory 66 candidates; taint 57; sink inventory **21/21**; control Python=1, JS=3, PHP=2 |
 | `ssrefuse selftest` | `hermetic=True`; the testbed returns its canaries; `rebind_sequence` alternates `192.88.99.10` / `127.0.0.1` |
@@ -182,10 +182,10 @@ variants. The README table has now been replaced with the 72-variant `off`/`high
 | Location | Before | Now |
 |---|---|---|
 | `README.md:23` | 132 values / 34 families | 137 attack values / 34 families (141 including control and instrument families); README updated |
-| `README.md:90` | `make test` 87 tests | 217 test cases; README updated |
+| `README.md:90` | `make test` 87 tests | 223 test cases; README updated |
 | `README.md` axis table | target 5/24, flow 3/7 | target 6/30, flow 4/10; README updated |
 | `docs/EVAL-PROTOCOL.md:37` | 40 control passes, 6 N/A | 60 control passes, 12 N/A in the current full probe; updated |
-| `docs/DESIGN.md:131` | 87 tests | 217 test cases; updated |
+| `docs/DESIGN.md:131` | 87 tests | 223 test cases; updated |
 | `corpus/static_only/php/preview.php:5` | "There is no PHP lab yet" | points at the runnable PHP lab; updated |
 | `README.md:454-456` | "No real applications", "LLM has no real numbers" | The CVE corpus has metadata; the LLM table has numbers, though stale |
 
@@ -206,8 +206,12 @@ not a missing detector tier:
    either/or reading; Java is static-only by design. Dynamic Java labels would require a new
    lab and a rerun, and are outside the current claim.
 5. **LLM scope**: one model (DeepSeek V4.1 Flash) with two thinking budgets; there is no
-   second model and no confidence interval. The paper should say so rather than imply a
-   model-independent result.
+   second model and no confidence interval. The four-case repeat audit found one flip, so a full
+   72-variant three-repeat study and a multi-perturbation suite are still missing
+   (`docs/BENCHMARK-AUDIT.md`).
+6. **WAF extension**: the request-filter/WAF bypass variants are designed
+   (`docs/waf-ssrf-variants.md`) but not implemented; they are deliberately unscored so the
+   measured 72-variant table is not re-baselined mid-project.
 
 ## 5. Short conclusion
 

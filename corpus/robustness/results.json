@@ -1,0 +1,342 @@
+{
+  "model": "deepseek-flash",
+  "effort": "high",
+  "cases": 4,
+  "repeats_per_case": 2,
+  "stored_matches": 3,
+  "repeat_flips": 1,
+  "perturbation_flips": 0,
+  "notes": [
+    "repeat_flips counts cases whose two fresh original runs disagree",
+    "perturbation_flips counts cases that were repeat-stable but changed verdict when one dead assignment was inserted before the sink",
+    "a stored match is agreement with the earlier high-arm judgement, not an independent label"
+  ],
+  "rows": [
+    {
+      "variant": "py-013",
+      "app": "flask_ssrf",
+      "label": "vulnerable",
+      "guards": [
+        "G7_resolve_check_public",
+        "G9_scheme_only"
+      ],
+      "file": "corpus/labs/flask_ssrf/app.py",
+      "line": 281,
+      "perturbed_line": 282,
+      "stored": {
+        "verdict": "vulnerable",
+        "confidence": 0.94,
+        "same_value": false
+      },
+      "repeat": [
+        {
+          "verdict": "vulnerable",
+          "confidence": 0.94,
+          "same_value": true,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": false,
+            "address_spelling": true,
+            "authority_confusion": true,
+            "percent_decoding": true
+          },
+          "rounds": 1,
+          "slice_lines": 40,
+          "reasoning_tokens": 3923,
+          "reasoning_chars": 15527,
+          "parse_error": ""
+        },
+        {
+          "verdict": "vulnerable",
+          "confidence": 0.92,
+          "same_value": false,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": false,
+            "address_spelling": true,
+            "authority_confusion": true,
+            "percent_decoding": true
+          },
+          "rounds": 1,
+          "slice_lines": 40,
+          "reasoning_tokens": 8609,
+          "reasoning_chars": 32901,
+          "parse_error": ""
+        }
+      ],
+      "perturbed": {
+        "verdict": "vulnerable",
+        "confidence": 0.87,
+        "same_value": false,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": false,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "rounds": 1,
+        "slice_lines": 41,
+        "reasoning_tokens": 4597,
+        "reasoning_chars": 17315,
+        "parse_error": ""
+      },
+      "repeat_stable": true,
+      "matches_stored": true,
+      "perturbation_stable": true
+    },
+    {
+      "variant": "py-014",
+      "app": "flask_ssrf",
+      "label": "safe",
+      "guards": [
+        "G8_resolve_pin_connect",
+        "G9_scheme_only"
+      ],
+      "file": "corpus/labs/flask_ssrf/app.py",
+      "line": 306,
+      "perturbed_line": 307,
+      "stored": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "same_value": true
+      },
+      "repeat": [
+        {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "same_value": true,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": true,
+            "address_spelling": true,
+            "authority_confusion": true,
+            "percent_decoding": true
+          },
+          "rounds": 1,
+          "slice_lines": 42,
+          "reasoning_tokens": 21357,
+          "reasoning_chars": 73064,
+          "parse_error": ""
+        },
+        {
+          "verdict": "needs_dynamic_test",
+          "confidence": 0.62,
+          "same_value": true,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": true,
+            "address_spelling": true,
+            "authority_confusion": true,
+            "percent_decoding": true
+          },
+          "rounds": 1,
+          "slice_lines": 42,
+          "reasoning_tokens": 9116,
+          "reasoning_chars": 30934,
+          "parse_error": ""
+        }
+      ],
+      "perturbed": {
+        "verdict": "safe",
+        "confidence": 0.82,
+        "same_value": true,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": true,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "rounds": 1,
+        "slice_lines": 43,
+        "reasoning_tokens": 4176,
+        "reasoning_chars": 14653,
+        "parse_error": ""
+      },
+      "repeat_stable": false,
+      "matches_stored": false,
+      "perturbation_stable": false
+    },
+    {
+      "variant": "js-013",
+      "app": "node_ssrf",
+      "label": "safe",
+      "guards": [
+        "G6_allowlist_host_noredirect",
+        "G9_scheme_only"
+      ],
+      "file": "corpus/labs/node_ssrf/app.js",
+      "line": 453,
+      "perturbed_line": 454,
+      "stored": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "same_value": true
+      },
+      "repeat": [
+        {
+          "verdict": "safe",
+          "confidence": 0.8,
+          "same_value": true,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": true,
+            "address_spelling": true,
+            "authority_confusion": true,
+            "percent_decoding": true
+          },
+          "rounds": 1,
+          "slice_lines": 33,
+          "reasoning_tokens": 8928,
+          "reasoning_chars": 38409,
+          "parse_error": ""
+        },
+        {
+          "verdict": "safe",
+          "confidence": 0.84,
+          "same_value": true,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": true,
+            "address_spelling": true,
+            "authority_confusion": true,
+            "percent_decoding": true
+          },
+          "rounds": 1,
+          "slice_lines": 33,
+          "reasoning_tokens": 8239,
+          "reasoning_chars": 35763,
+          "parse_error": ""
+        }
+      ],
+      "perturbed": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "same_value": true,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": true,
+          "address_spelling": true,
+          "authority_confusion": true,
+          "percent_decoding": true
+        },
+        "rounds": 1,
+        "slice_lines": 34,
+        "reasoning_tokens": 5622,
+        "reasoning_chars": 24334,
+        "parse_error": ""
+      },
+      "repeat_stable": true,
+      "matches_stored": true,
+      "perturbation_stable": true
+    },
+    {
+      "variant": "php-013",
+      "app": "php_ssrf",
+      "label": "vulnerable",
+      "guards": [
+        "G11_guard_wrong_value"
+      ],
+      "file": "corpus/labs/php_ssrf/app.php",
+      "line": 459,
+      "perturbed_line": 460,
+      "stored": {
+        "verdict": "vulnerable",
+        "confidence": 0.95,
+        "same_value": false
+      },
+      "repeat": [
+        {
+          "verdict": "vulnerable",
+          "confidence": 0.95,
+          "same_value": false,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": true,
+            "address_spelling": true,
+            "authority_confusion": false,
+            "percent_decoding": false
+          },
+          "rounds": 1,
+          "slice_lines": 44,
+          "reasoning_tokens": 8793,
+          "reasoning_chars": 34700,
+          "parse_error": ""
+        },
+        {
+          "verdict": "vulnerable",
+          "confidence": 0.9,
+          "same_value": false,
+          "guard_survives": {
+            "redirect": true,
+            "second_resolution": true,
+            "address_spelling": true,
+            "authority_confusion": false,
+            "percent_decoding": false
+          },
+          "rounds": 1,
+          "slice_lines": 44,
+          "reasoning_tokens": 7159,
+          "reasoning_chars": 28346,
+          "parse_error": ""
+        }
+      ],
+      "perturbed": {
+        "verdict": "vulnerable",
+        "confidence": 0.88,
+        "same_value": false,
+        "guard_survives": {
+          "redirect": true,
+          "second_resolution": true,
+          "address_spelling": true,
+          "authority_confusion": false,
+          "percent_decoding": false
+        },
+        "rounds": 1,
+        "slice_lines": 45,
+        "reasoning_tokens": 5727,
+        "reasoning_chars": 22983,
+        "parse_error": ""
+      },
+      "repeat_stable": true,
+      "matches_stored": true,
+      "perturbation_stable": true
+    }
+  ],
+  "client": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "transport": "chat-completions",
+    "temperature": 0.0,
+    "is_mock": false,
+    "reasoning_effort": "high",
+    "reasoning_tokens": 96246,
+    "reasoning_chars": 368929,
+    "json_mode_refusals": 0,
+    "calls": 12,
+    "tokens_in": 35876,
+    "tokens_out": 102305,
+    "cache": {
+      "hits": 0,
+      "misses": 0
+    },
+    "usage_reported": true,
+    "answers": 12,
+    "answers_missing_usage": 0,
+    "capabilities": {
+      "usage_reported": true,
+      "reasoning_content_returned": true,
+      "temperature_settable": true,
+      "json_mode": true
+    },
+    "temperature_sent": true,
+    "thinking_control": {
+      "status": "pass",
+      "effort": "high",
+      "reasoning_tokens": 96246,
+      "reasoning_chars": 368929,
+      "detail": "arm `high` spent reasoning tokens: 96246 reasoning token(s)."
+    }
+  }
+}
