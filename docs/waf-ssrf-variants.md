@@ -5,6 +5,12 @@ are traced to repository files, primary sources fetched during this session, or 
 `unverified`; a small set of URL-parser checks was run locally with Python 3.14.5,
 `requests 2.34.2`, `urllib3 2.8.0` on this Windows host (not in the Linux sandbox).
 
+**Implementation status (2026-12-15).** The first wave is now implemented as an
+unscored extension in `corpus/extensions/waf/`: the Node/Flask tab case, the
+query-vs-JSON source mismatch, and the first-vs-last duplicate parameter case.
+The extension run is 4/4 as expected. The CNAME and mixed A/AAAA cases below
+still need DNS service changes and are not implemented.
+
 ## Recommendation
 
 **Add these as a separate, unscored extension, not to the scored 72-variant corpus.** Put new

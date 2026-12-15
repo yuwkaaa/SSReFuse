@@ -342,6 +342,12 @@ the cost. The corpus audit found 0 exact duplicates, 0 same-behaviour
 duplicates, 5 scaffolding pairs and 43 comments that name a guard or label (the
 slicer strips the last group before the prompt).
 
+`llm_only` and `cascade` are **not Semgrep-free**: the candidate set still comes
+from the inventory, and `ssrefuse judge` refuses to start without a static run.
+The arm name means "no rule vote at decision time". See `docs/REVIEW-RQ1.md`
+for the dependency analysis and the candidate-generator ablation that is still
+missing.
+
 Over all 72 variants, scored against the declared labels:
 
 | detector | TP | FP | FN | TN | precision | recall |
@@ -571,6 +577,7 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 
 - `docs/FINAL-REPORT.md`: the generated final report, including the bypass matrix and the ablation cost table
 - `docs/BENCHMARK-AUDIT.md`: duplication/leakage audit, judge repeatability and perturbation, and what they change
+- `docs/REVIEW-RQ1.md`: the Semgrep dependency and the candidate-generator ablation needed to answer it
 - `docs/waf-ssrf-variants.md`: proposed WAF/request-filter bypass extension, with coverage matrix
 - `docs/DESIGN.md`: architecture, and why the pipeline is fused instead of handing a repository to a model
 - `docs/EVAL-PROTOCOL.md`: how ground truth is established, which controls run, which numbers were measured

@@ -118,6 +118,11 @@ MOUNTS=(
 if [[ -d "$REPO_ROOT/corpus/robustness" ]]; then
   MOUNTS+=(-v "$REPO_ROOT/corpus/robustness:/work/corpus/robustness:ro")
 fi
+# Unscored extensions (WAF/request-filter variants) are separate from the
+# scored labs; the runner starts its own canaries in the networkless container.
+if [[ -d "$REPO_ROOT/corpus/extensions" ]]; then
+  MOUNTS+=(-v "$REPO_ROOT/corpus/extensions:/work/corpus/extensions:ro")
+fi
 
 # The phase that runs untrusted lab code gets a read-only results tree and one
 # writable subdirectory. Everything else (scan, report, judge, test) does not
