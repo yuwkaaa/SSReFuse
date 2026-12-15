@@ -1,0 +1,105 @@
+{
+  "harness": "real local DNS in a root network namespace; fixed 0.17.0 validate_url_for_ssrf followed by the real attachment fetch",
+  "resolver": "/etc/resolv.conf bind-mounted to 127.0.0.1 inside the namespace",
+  "dns_queries": [
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 1,
+      "answer": "93.184.216.34",
+      "qtype": 1
+    },
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    },
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 2,
+      "answer": "127.0.0.1",
+      "qtype": 1
+    },
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    },
+    {
+      "host": "blocked.ssrefuse.test",
+      "n": 1,
+      "answer": "127.0.0.1",
+      "qtype": 1
+    },
+    {
+      "host": "blocked.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    },
+    {
+      "host": "loopback.ssrefuse.test",
+      "n": 1,
+      "answer": "127.0.0.1",
+      "qtype": 1
+    },
+    {
+      "host": "loopback.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    }
+  ],
+  "canary": [
+    {
+      "method": "GET",
+      "path": "/rebind-proof",
+      "ts": 1797299208.2008722
+    },
+    {
+      "method": "GET",
+      "path": "/vuln-proof",
+      "ts": 1797299213.3391402
+    }
+  ],
+  "children": {
+    "fixed_rebind": {
+      "validation_error": null,
+      "fetched": true,
+      "returned": true,
+      "file_written": true,
+      "file_body": "SSREFUSE-B14-REBIND\n",
+      "module_file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/realworld/_src/mcp-atlassian-0.17.0/mcp_atlassian/__init__.py",
+      "source_exists": true,
+      "child_returncode": 0
+    },
+    "fixed_blocked": {
+      "validation_error": "DNS for blocked.ssrefuse.test resolves to non-global IP: 127.0.0.1",
+      "fetched": false,
+      "module_file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/realworld/_src/mcp-atlassian-0.17.0/mcp_atlassian/__init__.py",
+      "source_exists": true,
+      "child_returncode": 0
+    },
+    "vuln_fetch": {
+      "validation_error": null,
+      "fetched": true,
+      "returned": true,
+      "file_written": true,
+      "file_body": "SSREFUSE-B14-REBIND\n",
+      "module_file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/realworld/_src/mcp-atlassian-0.16.1/mcp_atlassian/__init__.py",
+      "source_exists": true,
+      "child_returncode": 0
+    }
+  },
+  "conclusion": {
+    "rebind_validation_passed": true,
+    "rebind_fetch_hit_canary": true,
+    "rebind_first_answer_public": true,
+    "rebind_second_answer_loopback": true,
+    "blocked_validation_rejected": true,
+    "blocked_fetch_hit_canary": false,
+    "vuln_fetch_hit_canary": true,
+    "blocked_dns_all_loopback": true
+  }
+}

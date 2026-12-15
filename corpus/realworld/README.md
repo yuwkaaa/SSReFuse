@@ -26,6 +26,8 @@ answer on its own.
     cve2026/extension_bench.py  recall check for four real-world sink shapes
     cve2026/patch_diff.py     LLM judgement of vulnerable vs fixed revisions
     cve2026/patch-diff-results.json  the raw patch-differential judgements
+    cve2026/b14_rebind_proof.py  real local DNS-rebinding proof for mcp-atlassian 0.17.0
+    cve2026/rebind-results.json  the rebinding proof's DNS, canary and child results
     juice-shop/               a self-contained real-app SSRF proof
     _src/                     checked-out vulnerable sources, gitignored
 
@@ -82,10 +84,10 @@ patch-differential harness then asks the question the inventory cannot: with
 the model, prompt and thinking budget held constant, does the judge call the
 vulnerable revision vulnerable and the fixed revision safe? It does for SAP,
 Firecrawl and Next.js (3/4). The mcp-atlassian fix validates the exact URL and
-blocks direct internal addresses, but resolves once and fetches later, so the
-judge keeps the B14 rebinding condition open and will not call it safe. That is
-a residual in the fix, not a slicing failure; see `cve2026/results.md` for the
-table and the reasoning.
+blocks direct internal addresses, but resolves once and fetches later; a local
+rebinding proof confirms the validator passes a public first answer and the
+fetch hits loopback on the second. That is a residual in the fix, not a slicing
+failure; see `cve2026/results.md` for the table and the reasoning.
 
 Full builds of Firecrawl and Next.js are not done; WSO2 and Plex are blocked as
 described in that file. Juice Shop is the real-app dynamic check described

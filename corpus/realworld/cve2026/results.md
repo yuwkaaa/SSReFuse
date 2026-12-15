@@ -80,7 +80,7 @@ guard constrains the value that is fetched.
 
 | CVE | vulnerable | fixed | guard seen on fetched value | discriminated |
 |---|---|---|---|---|
-| CVE-2026-27826 / 27825 (mcp-atlassian) | vulnerable | vulnerable | yes | no |
+| CVE-2026-27826 / 27825 (mcp-atlassian) | vulnerable | vulnerable | yes | no (B14 confirmed) |
 | CVE-2026-89111 (SAP Cloud SDK) | vulnerable | safe | yes | **yes** |
 | CVE-2026-116066 (Firecrawl) | vulnerable | safe | yes | **yes** |
 | CVE-2026-44578 (Next.js) | vulnerable | safe | yes | **yes** |
@@ -106,9 +106,9 @@ address spelling, authority confusion and percent decoding, but
 again, so B14 (DNS rebinding) is still open. The judge returns `vulnerable`
 rather than `safe`. That is the same second-resolution condition the lab's G7
 route is built to measure, applied to a vendor fix: the fix narrows the input
-but does not pin the connection. Whether it is exploitable depends on the
-fetcher, which is outside the slice; the testbed has the rebinding oracle, but
-the full MCP deployment was not run.
+but does not pin the connection. A real local rebinding proof confirms it; see
+below. The full MCP server header entry point is still not started, so the
+result is reduced to the validator and the attachment fetch.
 
 The first run of this harness returned `needs_dynamic_test` on every fixed side
 because the guard lived in another file. The context above is the fix for that
@@ -117,6 +117,33 @@ the guard fields and reasoning, are in `patch-diff-results.json`.
 
 Cost: 120,725 reasoning tokens for the eight judgements in this table, high
 effort.
+
+### B14 rebinding proof for the mcp-atlassian fix
+
+`b14_rebind_proof.py` turns the judge's residual claim into a measurement. It
+runs in a fresh root network and mount namespace, brings up loopback, and
+bind-mounts a private `/etc/resolv.conf` onto a local DNS server. The server
+answers A queries for `rebind.ssrefuse.test` with `93.184.216.34` first and
+`127.0.0.1` second, and answers `blocked.ssrefuse.test` with `127.0.0.1` every
+time. A canary HTTP server on loopback logs the requests.
+
+| run | validation | fetch | canary |
+|---|---|---|---|
+| fixed 0.17.0, rebinding name | passes (first answer public) | resolves again, connects to loopback | GET `/rebind-proof`, file written |
+| fixed 0.17.0, blocked name | rejects: non-global IP | not attempted | no hit |
+| vulnerable 0.16.1, loopback name | no validation | connects to loopback | GET `/vuln-proof`, file written |
+
+The fixed run is the point: the real `validate_url_for_ssrf` returned `None`
+for the first answer, and the real `download_attachment` then connected to the
+second answer and wrote `SSREFUSE-B14-REBIND` from the canary. The control shows
+the same guard does reject a host that resolves directly to loopback, so the
+result is the resolution window and not a broken validator. The raw DNS
+sequence, canary hits and child results are in `rebind-results.json`.
+
+This is a reduced proof: it calls the validator directly and then the
+attachment fetch, on the same URL; it does not start the full MCP server header
+entry point. That is the same reduction as the other dynamic CVE harnesses, and
+it is enough to settle the patch-differential question for this pair.
 
 ## Dynamic proofs (reduced)
 
