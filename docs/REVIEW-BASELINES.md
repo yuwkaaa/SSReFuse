@@ -136,14 +136,54 @@ adds and what it costs.
     recall, cost, artifact availability.
 12. Put the baseline gap in Threats to Validity, not in a footnote.
 
+## Status after the P0 round (2026-12-15)
+
+CodeQL was dropped by project decision: the brief says "Semgrep/CodeQL" and
+PHP is not a CodeQL-supported language. The dependency gap is handled with
+upstream Semgrep rules and a whole-file LLM baseline, and the absence of CodeQL
+is recorded as a limitation.
+
+Measured results (full detail in `corpus/baselines/README.md`):
+
+| baseline / ablation | result |
+|---|---|
+| upstream Semgrep SSRF rules | P 0.867 / R 0.481 / F1 0.619, 45 findings, controls fire |
+| whole-file generic single-shot LLM | 52/0/0/12 on 64 inventory-covered variants; 12/0/0/12 on paired 24 sample |
+| slice + guard-aware high, same subsets | 49/1/3/11 (64) and 12/1/0/11 (24) |
+| comments kept | 12/0/0/12 on 24 sample, 152,292 reasoning tokens, 856s |
+| one-round vs two-round judge | 46/1/8/17 vs 50/1/4/17 on 72 variants |
+| context attached vs none (fixed CVEs) | 3/4 safe + mcp vulnerable vs 0/4 safe (all `needs_dynamic_test`) |
+| plain-regex generator on lab | P 0.812 / R 0.963 / F1 0.881, misses `py-018`, `js-018` |
+| prober cost and abstention | 7,806 outcomes, 105.5s; high arm abstains on 3/66 cells |
+
+What this changes in the review verdict:
+
+- The external-baseline gap is materially smaller: there is an off-the-shelf
+  rule baseline, a whole-file model baseline, round/comments/context ablations,
+  and a non-Semgrep candidate generator on the lab.
+- The reviewer's strongest remaining objection is now **the opposite of a weak
+  baseline**: the whole-file single-shot baseline matches or beats the
+  orchestrated pipeline on the lab. The paper must reposition itself as a
+  benchmark + execution oracle + audit, with the judge as a reference detector,
+  rather than claim orchestration superiority. The positive orchestration
+  results are local: ask-back recovers 4 TP, import context flips fixed-CVE
+  decisions, and comments-kept shows the leakage risk.
+- Remaining gaps that cannot be closed with local resources: human triage,
+  a second model, a full 72 x 3 repeatability study, a published-tool run, and
+  full dynamic builds of Firecrawl/Next.js. They stay in Threats to Validity.
+
 ## Short author response to the baseline objection
 
-> We agree that the current table is an ablation, not an external comparison.
-> The benchmark and the execution oracle are independent of Semgrep; the LLM
-> arm is a guard-aware judge over Semgrep candidates, and we label it as such.
-> We are adding three external baselines (CodeQL on Python/JavaScript, the
-> official Semgrep registry rules, and a whole-file single-shot LLM), plus the
-> orchestration ablations for comments, rounds, context and slicing. The
-> candidate-generator results (arms D/E) show the judge transfers to a
-> non-Semgrep generator on the CVE files; we are extending those to the
-> 72-variant lab before claiming generality.
+> We ran the external baselines and the orchestration ablations. Upstream
+> Semgrep SSRF rules reach 0.867 precision / 0.481 recall; the whole-file
+> single-shot generic LLM reaches 1.000 on the paired 24 sample and 52/0/0/12
+> on the 64 inventory-covered variants, matching or beating the sliced
+> guard-aware arm (12/1/0/11 and 49/1/3/11). We therefore do not claim
+> orchestration superiority on the lab. We reposition the contribution as the
+> benchmark, execution oracle and audit, with the judge as a reference
+> detector. The measured orchestration effects are local: ask-back recovers 4 TP
+> over one round at the same FP, import context flips fixed-CVE judgement from
+> 0/4 safe to 3/4, and keeping comments makes the sample perfect only by
+> exposing annotation leakage. CodeQL is omitted because PHP is unsupported and
+> the brief says Semgrep/CodeQL; the absence, second model and human study stay
+> in Threats to Validity.

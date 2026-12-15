@@ -354,6 +354,15 @@ The arm name means "no rule vote at decision time". See `docs/REVIEW-RQ1.md`
 for the dependency analysis and the candidate-generator ablation that is still
 missing.
 
+External and orchestration baselines are in `corpus/baselines/README.md`:
+upstream Semgrep SSRF rules reach P 0.867 / R 0.481, while a whole-file
+single-shot generic LLM prompt reaches 1.000 on the paired 24 sample and
+52/0/0/12 on the 64 inventory-covered variants — matching or beating the sliced
+guard-aware arm (12/1/0/11 and 49/1/3/11). The paper therefore positions the
+benchmark, execution oracle and audit as the contribution and the judge as a
+reference detector; the measured orchestration effects are the ask-back round
+(46 to 50 TP) and the import-context pass on fixed CVEs (0/4 to 3/4 safe).
+
 Over all 72 variants, scored against the declared labels:
 
 | detector | TP | FP | FN | TN | precision | recall |
@@ -592,6 +601,7 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 - `docs/PAPER-OUTLINE.md`: paper structure, RQs, contributions, evidence map and remaining experiments
 - `docs/PAPER-DRAFT.md`: draft Sections 3 (benchmark) and 5 (evaluation) with the measured tables
 - `docs/REVIEW-BASELINES.md`: mock Reviewer 1 critique of the baseline/orchestration gap and the P0–P2 plan
+- `corpus/baselines/README.md`: external baselines and orchestration ablations with results
 - `docs/paper-research.md`: verified A*/A venue papers and benchmark-design takeaways
 - `docs/waf-ssrf-variants.md`: proposed WAF/request-filter bypass extension, with coverage matrix
 - `docs/REPRODUCING.md`: versions, commands, and the files to package for a submission

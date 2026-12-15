@@ -48,10 +48,22 @@ JS_PATTERNS = [
     r"\broute\.continue\(",
     r"\b(?:axios|http|https)\.(?:get|post|request)\(",
 ]
+PHP_PATTERNS = [
+    r"\bfile_get_contents\(",
+    r"\bcurl_exec\(",
+    r"\bcurl_init\(",
+    r"\breadfile\(",
+    r"\bfopen\(",
+]
 
 
 def regex_candidates(path: Path, lang: str) -> list[dict]:
-    patterns = PYTHON_PATTERNS if lang == "python" else JS_PATTERNS
+    if lang == "python":
+        patterns = PYTHON_PATTERNS
+    elif lang == "php":
+        patterns = PHP_PATTERNS
+    else:
+        patterns = JS_PATTERNS
     compiled = [re.compile(pattern) for pattern in patterns]
     out: list[dict] = []
     seen: set[int] = set()

@@ -1,0 +1,1187 @@
+{
+  "baseline": "plain-regex candidate generator on corpus/labs",
+  "scores": {
+    "tp": 52,
+    "fp": 12,
+    "fn": 2,
+    "tn": 6,
+    "precision": 0.8125,
+    "recall": 0.9629629629629629,
+    "f1": 0.8813559322033898
+  },
+  "by_language": {
+    "javascript": {
+      "tp": 20,
+      "vulnerable": 21,
+      "fp": 4,
+      "safe": 7
+    },
+    "php": {
+      "tp": 12,
+      "vulnerable": 12,
+      "fp": 4,
+      "safe": 4
+    },
+    "python": {
+      "tp": 20,
+      "vulnerable": 21,
+      "fp": 4,
+      "safe": 7
+    }
+  },
+  "unflagged_vulnerable": [
+    "py-018",
+    "js-018"
+  ],
+  "flagged_safe": [
+    "py-012",
+    "py-014",
+    "py-022",
+    "py-023",
+    "js-013",
+    "js-015",
+    "js-022",
+    "js-023",
+    "php-008",
+    "php-014",
+    "php-015",
+    "php-016"
+  ],
+  "rows": [
+    {
+      "variant": "py-001",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 72,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-002",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 87,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-003",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 102,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-004",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 102,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-005",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G12_path_concat_unvalidated"
+      ],
+      "matches": [
+        {
+          "line": 142,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-006",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G1_denylist_substring"
+      ],
+      "matches": [
+        {
+          "line": 163,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-007",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G2_denylist_host"
+      ],
+      "matches": [
+        {
+          "line": 180,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-008",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G3_allowlist_prefix"
+      ],
+      "matches": [
+        {
+          "line": 197,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-009",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G4_allowlist_substring"
+      ],
+      "matches": [
+        {
+          "line": 210,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-010",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G10_regex_unanchored"
+      ],
+      "matches": [
+        {
+          "line": 222,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-011",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G5_allowlist_host_redirects"
+      ],
+      "matches": [
+        {
+          "line": 242,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-012",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "safe",
+      "guards": [
+        "G6_allowlist_host_noredirect",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 257,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-013",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G7_resolve_check_public",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 281,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-014",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "safe",
+      "guards": [
+        "G8_resolve_pin_connect",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 306,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-015",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 319,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-024",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G17_port_allowlist",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 345,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-016",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 359,
+          "pattern": "\\burlopen\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-017",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G2_denylist_host"
+      ],
+      "matches": [
+        {
+          "line": 373,
+          "pattern": "\\bhttpx\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-018",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "py-019",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "safe",
+      "guards": [],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "py-020",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 415,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-021",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G11_guard_wrong_value"
+      ],
+      "matches": [
+        {
+          "line": 440,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-022",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "safe",
+      "guards": [],
+      "matches": [
+        {
+          "line": 453,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-023",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "safe",
+      "guards": [
+        "G12_path_concat_unvalidated"
+      ],
+      "matches": [
+        {
+          "line": 468,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-025",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "safe",
+      "guards": [
+        "G19_checked_at_registration"
+      ],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "py-026",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [],
+      "matches": [
+        {
+          "line": 519,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-027",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "vulnerable",
+      "guards": [
+        "G6_allowlist_host_noredirect"
+      ],
+      "matches": [
+        {
+          "line": 540,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        },
+        {
+          "line": 546,
+          "pattern": "\\brequests\\.(?:get|post|put|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "py-028",
+      "app": "flask_ssrf",
+      "lang": "python",
+      "label": "safe",
+      "guards": [
+        "G14_trusts_source_address"
+      ],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "js-001",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 228,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-002",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 241,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-003",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 255,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-004",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 255,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-005",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G12_path_concat_unvalidated"
+      ],
+      "matches": [
+        {
+          "line": 291,
+          "pattern": "\\b(?:axios|http|https)\\.(?:get|post|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-006",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G1_denylist_substring"
+      ],
+      "matches": [
+        {
+          "line": 316,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-007",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G13_denylist_host_legacy_parser"
+      ],
+      "matches": [
+        {
+          "line": 332,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-008",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G2_denylist_host"
+      ],
+      "matches": [
+        {
+          "line": 354,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-009",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G3_allowlist_prefix"
+      ],
+      "matches": [
+        {
+          "line": 374,
+          "pattern": "\\b(?:axios|http|https)\\.(?:get|post|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-010",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G4_allowlist_substring"
+      ],
+      "matches": [
+        {
+          "line": 393,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-011",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G10_regex_unanchored"
+      ],
+      "matches": [
+        {
+          "line": 406,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-012",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G5_allowlist_host_redirects"
+      ],
+      "matches": [
+        {
+          "line": 431,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-013",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "safe",
+      "guards": [
+        "G6_allowlist_host_noredirect",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 453,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-014",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G7_resolve_check_public",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 483,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-015",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "safe",
+      "guards": [
+        "G8_resolve_pin_connect",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 528,
+          "pattern": "\\b(?:axios|http|https)\\.(?:get|post|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-016",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 550,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-024",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G17_port_allowlist",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 579,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-017",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 596,
+          "pattern": "\\b(?:axios|http|https)\\.(?:get|post|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-018",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "js-019",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "safe",
+      "guards": [],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "js-020",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 640,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-021",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G11_guard_wrong_value"
+      ],
+      "matches": [
+        {
+          "line": 668,
+          "pattern": "\\b(?:axios|http|https)\\.(?:get|post|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-022",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "safe",
+      "guards": [],
+      "matches": [
+        {
+          "line": 684,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-023",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "safe",
+      "guards": [
+        "G12_path_concat_unvalidated"
+      ],
+      "matches": [
+        {
+          "line": 700,
+          "pattern": "\\b(?:axios|http|https)\\.(?:get|post|request)\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-025",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "safe",
+      "guards": [
+        "G19_checked_at_registration"
+      ],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "js-026",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [],
+      "matches": [
+        {
+          "line": 751,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-027",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "vulnerable",
+      "guards": [
+        "G6_allowlist_host_noredirect"
+      ],
+      "matches": [
+        {
+          "line": 774,
+          "pattern": "\\bfetch\\("
+        },
+        {
+          "line": 782,
+          "pattern": "\\bfetch\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "js-028",
+      "app": "node_ssrf",
+      "lang": "javascript",
+      "label": "safe",
+      "guards": [
+        "G14_trusts_source_address"
+      ],
+      "matches": [],
+      "flagged": false
+    },
+    {
+      "variant": "php-001",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 112,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-002",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 131,
+          "pattern": "\\bcurl_init\\("
+        },
+        {
+          "line": 135,
+          "pattern": "\\bcurl_exec\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-003",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G1_denylist_substring"
+      ],
+      "matches": [
+        {
+          "line": 162,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-004",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G2_denylist_host"
+      ],
+      "matches": [
+        {
+          "line": 193,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-005",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G3_allowlist_prefix"
+      ],
+      "matches": [
+        {
+          "line": 217,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-006",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 243,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-007",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G7_resolve_check_public"
+      ],
+      "matches": [
+        {
+          "line": 275,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-008",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "safe",
+      "guards": [
+        "G6_allowlist_host_noredirect",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 304,
+          "pattern": "\\bcurl_init\\("
+        },
+        {
+          "line": 310,
+          "pattern": "\\bcurl_exec\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-009",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G5_allowlist_host_redirects"
+      ],
+      "matches": [
+        {
+          "line": 338,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-010",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G10_regex_unanchored"
+      ],
+      "matches": [
+        {
+          "line": 361,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-011",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G12_path_concat_unvalidated"
+      ],
+      "matches": [
+        {
+          "line": 383,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-012",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G8_resolve_pin_connect"
+      ],
+      "matches": [
+        {
+          "line": 418,
+          "pattern": "\\bcurl_init\\("
+        },
+        {
+          "line": 424,
+          "pattern": "\\bcurl_exec\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-013",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "vulnerable",
+      "guards": [
+        "G11_guard_wrong_value"
+      ],
+      "matches": [
+        {
+          "line": 459,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-014",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "safe",
+      "guards": [
+        "G8_resolve_pin_connect",
+        "G17_port_allowlist",
+        "G9_scheme_only"
+      ],
+      "matches": [
+        {
+          "line": 502,
+          "pattern": "\\bcurl_init\\("
+        },
+        {
+          "line": 509,
+          "pattern": "\\bcurl_exec\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-015",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "safe",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 532,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    },
+    {
+      "variant": "php-016",
+      "app": "php_ssrf",
+      "lang": "php",
+      "label": "safe",
+      "guards": [
+        "G0_none"
+      ],
+      "matches": [
+        {
+          "line": 561,
+          "pattern": "\\bfile_get_contents\\("
+        }
+      ],
+      "flagged": true
+    }
+  ]
+}

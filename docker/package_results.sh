@@ -38,8 +38,17 @@ tar -czf results/ssrefuse-results.tar.gz \
   corpus/realworld/cve2026/patch-diff-results.json \
   corpus/realworld/cve2026/rebind-results.json \
   corpus/realworld/cve2026/agent-fallback-results.json \
+  corpus/realworld/cve2026/arm-e-results.json \
   corpus/robustness/results.json \
-  corpus/extensions/waf/results.json
+  corpus/extensions/waf/results.json \
+  corpus/baselines/README.md \
+  corpus/baselines/semgrep-official-results.json \
+  corpus/baselines/whole-file-results.json \
+  corpus/baselines/whole-file-all-results.json \
+  corpus/baselines/keep-comments-results.json \
+  corpus/baselines/rounds-1-results.json \
+  corpus/baselines/context-ablation-results.json \
+  corpus/baselines/arm-e-lab-results.json
 
 sha256sum results/ssrefuse-results.tar.gz | tee results/ssrefuse-results.tar.gz.sha256
 tar -tzf results/ssrefuse-results.tar.gz | wc -l

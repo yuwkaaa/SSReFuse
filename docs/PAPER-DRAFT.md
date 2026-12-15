@@ -167,11 +167,13 @@ The static tiers are Semgrep 1.181.0 with positive controls per language. The
 LLM tier is DeepSeek V4.1 Flash (chat-completions transport, temperature 0, up
 to two rounds, comments stripped before slicing). The two thinking arms are
 `off` and `high`. The candidate set for the LLM arm is the inventory run unless
-stated otherwise; `llm_only` therefore means "no rule vote at decision time",
-not "no Semgrep in the pipeline". The cascade sends cells the judge declines
-(`needs_dynamic_test`) to the prober; we report both the full cascade and the
-subset the judge decided itself, because scoring prober-settled cells against
-prober labels would grade the fusion against itself.
+stated otherwise; the old label `llm_only` therefore means "no rule vote at
+decision time", not "no Semgrep in the pipeline". In the tables we name the
+rows `judge over inventory` to keep that distinction visible. The cascade sends
+cells the judge declines (`needs_dynamic_test`) to the prober; we report both
+the full cascade and the subset the judge decided itself, because scoring
+prober-settled cells against prober labels would grade the fusion against
+itself.
 
 Metrics are TP/FP/FN/TN, precision, recall and F1 against the declared labels
 (which the prober reproduced). We also report absolute counts, per-language
@@ -226,8 +228,8 @@ labels.
 |---|---|---|---|---|---|---|---|
 | sink inventory | 54 | 12 | 0 | 6 | 0.818 | 1.000 | 0.900 |
 | taint, no sanitizers | 47 | 9 | 7 | 9 | 0.839 | 0.870 | 0.855 |
-| LLM `off`, `llm_only` | 52 | 6 | 2 | 12 | 0.897 | 0.963 | 0.929 |
-| LLM `high`, `llm_only` | 50 | 1 | 4 | 17 | 0.980 | 0.926 | 0.952 |
+| judge over inventory, `off` | 52 | 6 | 2 | 12 | 0.897 | 0.963 | 0.929 |
+| judge over inventory, `high` | 50 | 1 | 4 | 17 | 0.980 | 0.926 | 0.952 |
 | cascade `off`, judge-decided | 52 | 6 | 0 | 6 | 0.897 | 1.000 | 0.945 |
 | cascade `high`, judge-decided | 50 | 1 | 0 | 11 | **0.980** | **1.000** | **0.990** |
 
@@ -245,6 +247,65 @@ The guard-pair result is the qualitative evidence behind the precision gain.
 validates the address and connects to it. The static tiers flag both as
 suspicious; the high arm calls `py-013` vulnerable and `py-014` safe. The same
 pattern holds for the JavaScript and PHP pairs.
+
+#### External baselines and orchestration ablations
+
+Table 5b adds the baselines a reviewer asked for: upstream Semgrep rules, a
+whole-file single-shot generic prompt (no slice, no guard schema, no ask-back,
+no prober), and component ablations. All LLM baselines use the same model, high
+thinking budget and temperature 0.
+
+| baseline | scope | TP | FP | FN | TN | P | R | F1 |
+|---|---|---|---|---|---|---|---|---|
+| upstream semgrep-rules SSRF pack (commit `bcee624`) | full 72, 45 findings | 26 | 4 | 28 | 14 | 0.867 | 0.481 | 0.619 |
+| whole-file generic LLM, high | 64 inventory-covered variants | 52 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
+| slice + guard-aware LLM, high | same 64 variants | 49 | 1 | 3 | 11 | 0.980 | 0.942 | 0.961 |
+| whole-file generic LLM, high | paired 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
+| slice + guard-aware LLM, high | same 24 sample | 12 | 1 | 0 | 11 | 0.923 | 1.000 | 0.960 |
+| slice + guard-aware, comments kept, high | same 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
+| one-round judge (no ask-back), high | 66 inventory candidates, cache replay | 46 | 1 | 8 | 17 | 0.979 | 0.852 | 0.911 |
+| plain-regex candidate generator (arm E) | 72-variant lab, variant flagged if any regex in span | 52 | 12 | 2 | 6 | 0.812 | 0.963 | 0.881 |
+
+Three results change how the method must be described.
+
+First, **the upstream rules are a weak but real external baseline**: 0.481
+recall with 45 findings across 30 variants, and all three tested rule controls
+fire. Our custom rules (0.818/1.000) are better tuned to the lab, as expected;
+the external number prevents reading the custom rule table as the state of the
+art.
+
+Second, **orchestration does not improve lab accuracy over a whole-file generic
+prompt**. On the paired 24 sample the whole-file baseline is perfect (12/12
+vulnerable, 12/12 safe); the sliced guard-aware high arm has one false positive
+(`php-016`). On the 64 inventory-covered variants the whole-file run is 52/0/0/12
+and the sliced arm is 49/1/3/11. The whole-file run is also cheaper: 64 live
+calls, 106,597 reasoning tokens and 513.8s for the full set, versus the high arm's
+39 live calls and 529,676 reasoning tokens. The paper cannot claim that AST
+slicing or the guard-aware schema raises accuracy on this lab. Their measured
+benefit is elsewhere: the ask-back round recovers 4 TP over one round (46 to 50
+in Table 5, at the same one FP), and attaching guard/import context changes the
+fixed-CVE verdicts from 0/4 safe (all `needs_dynamic_test`) to 3/4 safe plus the
+mcp-atlassian residual. On the lab, the honest statement is that the benchmark
+and oracle are the contribution and the judge is a reference detector, not a
+state-of-the-art claim over a single-call model.
+
+An additional ablation shows the same tension from the other direction. Keeping
+comments and docstrings in the sliced prompt also makes the 24-case sample
+perfect (12/0/0/12) and costs 152,292 reasoning tokens and 856s, compared with
+the comment-stripped sliced arm's 12/1/0/11 and 40,575 tokens. The lab comments
+name guard behaviour, so the improvement is a leakage signal, not a reason to
+keep them. Stripping comments is the methodologically correct choice; the
+comment-kept result measures how much the lab prose can flatter a judge when a
+detector reads it.
+
+Third, **the plain-regex generator is not tied to the CVE shapes**: on the lab
+it reaches 0.963 recall at variant level (52/54), missing only `py-018` and
+`js-018`, though with 12 false-positive variants. That is close to the custom
+inventory (54/12/0/6) and far above the upstream rules' 0.481 recall.
+
+The context ablation is in `corpus/baselines/context-ablation-results.json`; the
+round-1 run is `rounds-1-results.json`; the whole-file results are
+`whole-file-results.json` and `whole-file-all-results.json`.
 
 Table 6 tests the same judgement on real patches: the judge is given the
 vulnerable and fixed revisions of four CVE pairs at the line the fix touches,
