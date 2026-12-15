@@ -24,8 +24,8 @@ The central point: a `vulnerable` label is not just the lab author's assertion. 
 fires payloads and confirms a hit with a canary in the response body or in the target's
 access log. This is the repository's main advantage over a conventional SSRF demo.
 
-Quick summary: **25 items — 24 ✅, 1 🟡, 0 ❌** (the remaining 🟡 is the raw-results
-replication package; CodeQL is not required under the either/or reading).
+Quick summary: **25 items — 25 ✅, 0 🟡, 0 ❌** (the replication package is built by
+`docker/package_results.sh`; CodeQL is not required under the either/or reading).
 
 ## 1. Checklist against T09
 
@@ -72,7 +72,7 @@ replication package; CodeQL is not required under the either/or reading).
 | 22 | Real-world CVE corpus | ✅ | `corpus/realworld/cve2026/results.md`; `static-results.json`; `dynamic-results.json`; `extension-results.json`; `patch-diff-results.json`; `rebind-results.json`; `agent-fallback-results.json` | Five sources statically scanned (base rules miss all five CVE sink shapes); the sink extension finds all eight rows; the patch-differential judge flags 4/4 vulnerable revisions and calls 3/4 fixed revisions safe. mcp-atlassian is the residual: the fix validates the URL but resolves DNS twice, confirmed by a real local rebinding proof. Arm D: with Semgrep at 0/4, the LLM locator found the sink in 4/4 and the judge, following imports, called 4/4 vulnerable. Firecrawl/Next.js are not fully built; WSO2/Plex are blocked. Not part of the scored 72-variant table |
 | 23 | The five references in the brief | ✅ | `docs/RELATED-WORK.md` | Five references positioned against the method; the paper can cite this section |
 | 24 | Test suite | ✅ | `./docker/run.sh test` → **230 passed** | Includes four DNS tests, three JSON-repair tests, three thinking-control tests, the TS slicer test, the guard-context test, the leakage/robustness tests and the locator tests |
-| 25 | Reproducible results in the repository | 🟡 | `results/report.md` is generated locally and now exits 0 | Bench artifacts stay gitignored by design; the paper still needs a replication package (report, result.json, static-runs, logs, exact commands) |
+| 25 | Reproducible results in the repository | ✅ | `docker/package_results.sh`; `docs/REPRODUCING.md`; `results/ssrefuse-results.tar.gz` (generated locally, gitignored) | One command builds a 23-file archive with `MANIFEST.txt` (commit + versions), report, probe, static/LLM/CVE/audit results and SHA-256; bench artifacts remain gitignored by design |
 
 ## 2. What was re-run in this session
 
