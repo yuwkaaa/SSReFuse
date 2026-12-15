@@ -114,6 +114,11 @@ docker run --rm --network none --user 1000:1000 --cap-drop ALL \
 
 # patch-differential LLM judgement: vulnerable vs fixed line, same prompt
 python corpus/realworld/cve2026/patch_diff.py
+
+# real DNS-rebinding proof for the mcp-atlassian 0.17.0 fix (needs root and
+# a fresh network + mount namespace; run from WSL Kali)
+sudo unshare -nm /tmp/cve-venv/bin/python \
+  corpus/realworld/cve2026/b14_rebind_proof.py --setup
 ```
 
 `patch_diff.py` uses the repository's own Python environment (with `ssrefuse`
