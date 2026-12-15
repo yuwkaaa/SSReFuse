@@ -209,9 +209,11 @@ not a missing detector tier:
    second model and no confidence interval. The four-case repeat audit found one flip, so a full
    72-variant three-repeat study and a multi-perturbation suite are still missing
    (`docs/BENCHMARK-AUDIT.md`).
-6. **WAF extension**: the request-filter/WAF bypass variants are designed
-   (`docs/waf-ssrf-variants.md`) but not implemented; they are deliberately unscored so the
-   measured 72-variant table is not re-baselined mid-project.
+6. **WAF extension**: the first wave (tab, query-vs-JSON, HPP) is implemented
+   as an unscored extension in `corpus/extensions/waf/` with 4/4 expected
+   outcomes; the CNAME and mixed A/AAAA cases are designed but need DNS service
+   changes (`docs/waf-ssrf-variants.md`). It is deliberately not in the scored
+   72-variant table.
 
 ## 5. Short conclusion
 

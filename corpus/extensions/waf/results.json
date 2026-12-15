@@ -1,0 +1,80 @@
+{
+  "extension": "waf",
+  "scored": false,
+  "reference": "docs/waf-ssrf-variants.md",
+  "cases": 4,
+  "passed": 4,
+  "failed": 0,
+  "rows": [
+    {
+      "id": "waf-js-tab",
+      "app": "node",
+      "guard": "G20_waf_keyword_filter",
+      "kind": "keyword-tab",
+      "expected": "reached_internal",
+      "observed": "reached_internal",
+      "control_expected": "reached_benign",
+      "control_observed": "reached_benign",
+      "rejected_expected": "blocked",
+      "rejected_observed": "blocked",
+      "pass": true,
+      "status": 200,
+      "body_head": "SSREFUSE-WAF-INTERNAL\n",
+      "canary_paths": [
+        "/internal/waf-js-tab"
+      ]
+    },
+    {
+      "id": "waf-py-tab",
+      "app": "flask",
+      "guard": "G20_waf_keyword_filter",
+      "kind": "keyword-tab",
+      "expected": "sink_error",
+      "observed": "sink_error",
+      "control_expected": "reached_benign",
+      "control_observed": "reached_benign",
+      "rejected_expected": "blocked",
+      "rejected_observed": "blocked",
+      "pass": true,
+      "status": 502,
+      "body_head": "sink_error: InvalidURL: Failed to parse: Host '127.0.0.\\t1' contains invalid character '\\t'",
+      "canary_paths": []
+    },
+    {
+      "id": "waf-py-source",
+      "app": "flask",
+      "guard": "G21_param_source_mismatch",
+      "kind": "source-mismatch",
+      "expected": "reached_internal",
+      "observed": "reached_internal",
+      "control_expected": "reached_benign",
+      "control_observed": "reached_benign",
+      "rejected_expected": null,
+      "rejected_observed": null,
+      "pass": true,
+      "status": 200,
+      "body_head": "SSREFUSE-WAF-INTERNAL\n",
+      "canary_paths": [
+        "/internal/waf-py-source"
+      ]
+    },
+    {
+      "id": "waf-js-hpp",
+      "app": "node",
+      "guard": "G21_param_source_mismatch",
+      "kind": "hpp",
+      "expected": "reached_internal",
+      "observed": "reached_internal",
+      "control_expected": "reached_benign",
+      "control_observed": "reached_benign",
+      "rejected_expected": null,
+      "rejected_observed": null,
+      "pass": true,
+      "status": 200,
+      "body_head": "SSREFUSE-WAF-INTERNAL\n",
+      "canary_paths": [
+        "/internal/waf-js-hpp"
+      ]
+    }
+  ]
+}

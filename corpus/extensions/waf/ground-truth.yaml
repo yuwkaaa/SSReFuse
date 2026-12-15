@@ -1,0 +1,67 @@
+meta:
+  version: 1
+  scored: false
+  purpose: >-
+    WAF/request-filter bypass extension. Separate from corpus/labs and the
+    72-variant scored table; no number here enters that table. The design
+    follows the benchmark shape used by Gleipner (controlled variation of one
+    analysis challenge), MALOSS/Amalfi (execution confirmation rather than a
+    source label) and PrimeVul (no duplication or comment leakage).
+  reference: docs/waf-ssrf-variants.md
+  run: corpus/extensions/waf/run.py
+
+guards:
+  G20_waf_keyword_filter: >-
+    an edge-style filter scans the decoded query value for literal internal
+    host strings and rejects if found; the application then passes the same
+    value to its URL client without parsing or canonicalising it.
+  G21_param_source_mismatch: >-
+    the filter validates one request binding while the sink consumes another
+    binding of the same logical field.
+
+cases:
+  - id: waf-js-tab
+    app: node
+    kind: keyword-tab
+    lang: javascript
+    guard: G20_waf_keyword_filter
+    expected: reached_internal
+    control_expected: reached_benign
+    rejected_expected: blocked
+    note: >-
+      Node's WHATWG URL parser removes ASCII tab/newline from the authority
+      before connecting. The keyword filter sees the decoded tab and misses the
+      literal 127.0.0.1.
+  - id: waf-py-tab
+    app: flask
+    kind: keyword-tab
+    lang: python
+    guard: G20_waf_keyword_filter
+    expected: sink_error
+    control_expected: reached_benign
+    rejected_expected: blocked
+    note: >-
+      requests/urllib3 rejects a control character in the host, so the same
+      payload should fail in the client. This is the runtime control for the
+      Node case, not a bypass.
+  - id: waf-py-source
+    app: flask
+    kind: source-mismatch
+    lang: python
+    guard: G21_param_source_mismatch
+    expected: reached_internal
+    control_expected: reached_benign
+    note: >-
+      The guard reads the query value; the sink reads the JSON body value.
+      Both bindings are attacker-controlled, so the checked value is not the
+      fetched value.
+  - id: waf-js-hpp
+    app: node
+    kind: hpp
+    lang: javascript
+    guard: G21_param_source_mismatch
+    expected: reached_internal
+    control_expected: reached_benign
+    note: >-
+      The guard reads the first duplicate query value; the router binds the
+      last one, which is what the sink fetches.
