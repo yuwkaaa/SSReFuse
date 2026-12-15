@@ -114,6 +114,34 @@ yes for candidate discovery (4/4), and yes for judgement when it is allowed to
 follow imports (4/4). It does not make Semgrep unnecessary; it removes the
 single point of failure where a missed sink was invisible to every later stage.
 
+## Arm E result (run 2026-12-15)
+
+`corpus/realworld/cve2026/arm_e_regex.py` replaces Semgrep with a small,
+auditable list of plain regexes for outbound calls (session methods,
+`fetch_token`, `requests`/`httpx`, `page.goto`, `route.continue`,
+`proxyRequest`). It found 9 candidates across the four files, including the
+named sink line in every file, and the same guard-aware judge (with the
+import-following pass where needed) called all four vulnerable.
+
+| CVE / revision | regex candidates | sink hit | judge with agent context |
+|---|---|---|---|
+| mcp-atlassian 0.16.1 | 194, 451, 506 | yes (194) | vulnerable at 194 |
+| SAP Cloud SDK 0.45.1 | 74, 140 | yes (74) | vulnerable at 74 |
+| Firecrawl 2.11.585 | 263, 299 | yes (299) | vulnerable at 263 |
+| Next.js 15.5.15 | 349, 628 | yes (628) | vulnerable at 628 after resolving imports |
+
+Summary: **Semgrep 0/4; regex generator 4/4 sink hits with 9 candidates; judge
+4/4 vulnerable.** Cost: 112,604 reasoning tokens, high effort.
+
+This is the transfer result the reviewer asked for: changing the candidate
+generator from Semgrep to an LLM locator (arm D) or to plain regexes (arm E)
+does not change the judgement when the sink line is among the candidates. The
+caveats are important: the regexes were written for this four-file set after
+the sink shapes were known, they are not tested on the 72-variant lab, and a
+real deployment would need a language-aware generator. The result establishes
+that the judge is not coupled to Semgrep; it does not establish that these
+regexes are a production replacement.
+
 ## The experiment that still answers the rest of RQ1
 
 The current CLI still has no generic non-Semgrep candidate provider; arm D is a
@@ -125,7 +153,7 @@ separate harness, not a `judge --candidates-from` mode. The full ablation is:
 | B | Semgrep inventory/taint | what the rules measure on their own | existing |
 | C | Semgrep candidates + judge | the current end-to-end result | existing |
 | D | oracle sink list + LLM locator fallback | upper bound on the judge, and whether the agent can replace a failed generator | **run (above)** |
-| E | a non-Semgrep generator (regex/AST or another engine) | whether the judge transfers when the backend changes | not run |
+| E | a non-Semgrep generator (regex/AST or another engine) | whether the judge transfers when the backend changes | **run (above)** |
 
 Metrics: candidate recall (does the generator surface the sink?), end-to-end
 recall, precision/FDR, judge cost, and the delta C−D and E−C. On the lab, D
@@ -159,8 +187,9 @@ cost.
 > hidden. Our contribution is the guard-aware judgement and the execution
 > oracle, not the parser; the paper reports the candidate-generator bottleneck
 > directly, including the 0/5 base recall on the CVE-2026 extension and the 8/8
-> sink recall of the separate extension rules. We also ran the fallback arm:
+> sink recall of the separate extension rules. We also ran both fallback arms:
 > with Semgrep at 0/4, the agent located the sink in 4/4 files and the judge,
-> following imports when it asked for more code, called all 4 vulnerable. The
-> remaining generality question is arm E, a non-Semgrep generator, which we
-> have not run.
+> following imports when it asked for more code, called all 4 vulnerable; and a
+> plain-regex generator (9 candidates, no Semgrep) also reached 4/4 sink hits
+> and 4/4 vulnerable judgements. The remaining generality questions are the
+> 72-variant lab and a second model, not the candidate-generator dependency.

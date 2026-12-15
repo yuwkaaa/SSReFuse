@@ -146,6 +146,9 @@ sudo unshare -nm /tmp/cve-venv/bin/python \
 
 # arm D: known sink line, LLM locator fallback, import-following judge
 python corpus/realworld/cve2026/agent_fallback.py
+
+# arm E: same four files with a plain-regex candidate generator (no Semgrep)
+python corpus/realworld/cve2026/arm_e_regex.py
 ```
 
 `patch_diff.py` uses the repository's own Python environment (with `ssrefuse`

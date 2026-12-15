@@ -28,6 +28,8 @@ answer on its own.
     cve2026/patch-diff-results.json  the raw patch-differential judgements
     cve2026/agent_fallback.py  arm D: oracle + LLM locator + import context
     cve2026/agent-fallback-results.json  the fallback run
+    cve2026/arm_e_regex.py    arm E: plain-regex generator, no Semgrep
+    cve2026/arm-e-results.json  the regex-generator run
     cve2026/b14_rebind_proof.py  real local DNS-rebinding proof for mcp-atlassian 0.17.0
     cve2026/rebind-results.json  the rebinding proof's DNS, canary and child results
     juice-shop/               a self-contained real-app SSRF proof
@@ -96,6 +98,8 @@ the agent located one itself and judged it. Base rules were 0/4 on the four
 files; the locator found the sink in 4/4, and the judge — following imports
 when it asked for more code — called all 4 vulnerable. The harness is
 `cve2026/agent_fallback.py`; the dependency analysis is `docs/REVIEW-RQ1.md`.
+Arm E replaces the generator with plain regexes (`cve2026/arm_e_regex.py`):
+9 candidates, 4/4 sink hits, 4/4 vulnerable judgements, no Semgrep.
 
 Full builds of Firecrawl and Next.js are not done; WSO2 and Plex are blocked as
 described in that file. Juice Shop is the real-app dynamic check described
