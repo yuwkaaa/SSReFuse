@@ -123,6 +123,9 @@ python corpus/realworld/cve2026/patch_diff.py
 # a fresh network + mount namespace; run from WSL Kali)
 sudo unshare -nm /tmp/cve-venv/bin/python \
   corpus/realworld/cve2026/b14_rebind_proof.py --setup
+
+# arm D: known sink line, LLM locator fallback, import-following judge
+python corpus/realworld/cve2026/agent_fallback.py
 ```
 
 `patch_diff.py` uses the repository's own Python environment (with `ssrefuse`

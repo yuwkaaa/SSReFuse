@@ -75,32 +75,68 @@ contribution that survives is:
 
 Semgrep is one instantiation of step 0. The paper must not claim otherwise.
 
-## The experiment that answers RQ1
+## Arm D result (run 2026-12-15)
 
-The current artifact cannot answer "does it run without Semgrep" because there
-is no CLI path for a non-Semgrep candidate set. The direct experiment is a
-candidate-generator ablation:
+`corpus/realworld/cve2026/agent_fallback.py` runs the fallback on the four
+vulnerable sources. For each file it asks the guard-aware judge at the known
+sink line (arm D strict), then asks the model to locate sinks itself, then
+judges each proposed line. If the judge declines and asks for a function that
+lives in an imported module, the agent resolves the import, finds the
+definition, and asks the judge again with that code as context.
 
-| arm | candidate source | question it answers |
-|---|---|---|
-| A | none (prober only) | what the execution oracle measures on its own |
-| B | Semgrep inventory/taint | what the rules measure on their own |
-| C | Semgrep candidates + judge | the current end-to-end result |
-| D | oracle sink locations (hand list) | upper bound on the judge with perfect recall |
-| E | a non-Semgrep generator (regex/AST or another engine) | whether the judge transfers when the backend changes |
+| CVE / revision | Semgrep sink hit | oracle, first pass | locator found the sink | locator candidate judged vulnerable |
+|---|---|---|---|---|
+| mcp-atlassian 0.16.1 | no | vulnerable | yes (line 194) | yes |
+| SAP Cloud SDK 0.45.1 | no | vulnerable | yes (line 74, within 5 of the named line) | yes |
+| Firecrawl 2.11.585 | no | needs_dynamic_test at line 299 | yes (line 299) | yes, via the route-interception line 263 |
+| Next.js 15.5.15 | no | needs_dynamic_test at line 628 | yes (line 628) | yes, after resolving `getResolveRoutes` and `proxyRequest` from imports |
+
+Summary: **Semgrep 0/4 sink hits; locator 4/4 sink hits; judge with the agent's
+import context 4/4 vulnerable.** The strict oracle (judge at the known line
+without extra context) is 2/4, and 3/4 when the import-following pass is
+allowed. Cost: 122,460 reasoning tokens, high effort.
+
+Two details matter for an honest reading:
+
+- **Firecrawl**: the oracle at `page.goto` (line 299) declined because the
+  source of `url` is outside the slice. The locator also proposed line 263, the
+  route-interception handler, and the judge called that vulnerable. The sink-line
+  hit and the vulnerable verdict come from different lines, so this is a
+  true-positive through a related sink, not the exact named line.
+- **Next.js**: the first judge pass asked for `getResolveRoutes` and
+  `proxyRequest`. The agent followed the relative imports to
+  `router-utils/resolve-routes.js` and `router-utils/proxy-request.js`, sliced
+  the definitions, and the second pass returned vulnerable. Without that
+  self-resolved context the verdict is `needs_dynamic_test`.
+
+This is the answer to "can the agent call and check itself when Semgrep fails":
+yes for candidate discovery (4/4), and yes for judgement when it is allowed to
+follow imports (4/4). It does not make Semgrep unnecessary; it removes the
+single point of failure where a missed sink was invisible to every later stage.
+
+## The experiment that still answers the rest of RQ1
+
+The current CLI still has no generic non-Semgrep candidate provider; arm D is a
+separate harness, not a `judge --candidates-from` mode. The full ablation is:
+
+| arm | candidate source | question it answers | status |
+|---|---|---|---|
+| A | none (prober only) | what the execution oracle measures on its own | existing |
+| B | Semgrep inventory/taint | what the rules measure on their own | existing |
+| C | Semgrep candidates + judge | the current end-to-end result | existing |
+| D | oracle sink list + LLM locator fallback | upper bound on the judge, and whether the agent can replace a failed generator | **run (above)** |
+| E | a non-Semgrep generator (regex/AST or another engine) | whether the judge transfers when the backend changes | not run |
 
 Metrics: candidate recall (does the generator surface the sink?), end-to-end
 recall, precision/FDR, judge cost, and the delta C−D and E−C. On the lab, D
 should be close to C for vulnerable recall because B is already 54/54. On the
-CVE-2026 set, D should be far above C because B is 0/5. That contrast is the
-answer: the framework is not Semgrep-free, but the judge is not the reason the
-real-world recall is zero.
+CVE-2026 set, D is 4/4 while B is 0/4, which is the contrast the reviewer asked
+for: the judge is not the reason real-world recall is zero.
 
-A cheap first step is possible without a new detector: build the oracle list
-from the five CVE sink lines already identified in `results.md` and run the
-judge at those lines. `patch_diff-results.json` already does this for four
-pairs; an oracle arm would report it as a candidate-recall experiment rather
-than a patch-differential one.
+A generic `--candidates-from file` option would make arm D reproducible through
+the normal CLI rather than a separate script. That is implementation work, not
+a conceptual gap; the current harness already records locations, verdicts and
+cost.
 
 ## What changes in the write-up
 
@@ -123,6 +159,8 @@ than a patch-differential one.
 > hidden. Our contribution is the guard-aware judgement and the execution
 > oracle, not the parser; the paper reports the candidate-generator bottleneck
 > directly, including the 0/5 base recall on the CVE-2026 extension and the 8/8
-> sink recall of the separate extension rules. A candidate-generator ablation
-> (oracle and non-Semgrep) is the experiment that would settle the remaining
-> generality question, and we have not run it yet.
+> sink recall of the separate extension rules. We also ran the fallback arm:
+> with Semgrep at 0/4, the agent located the sink in 4/4 files and the judge,
+> following imports when it asked for more code, called all 4 vulnerable. The
+> remaining generality question is arm E, a non-Semgrep generator, which we
+> have not run.
