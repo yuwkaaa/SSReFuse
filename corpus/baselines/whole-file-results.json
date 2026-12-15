@@ -1,0 +1,617 @@
+{
+  "baseline": "whole-file single-shot generic LLM, comments stripped",
+  "model": "deepseek-flash",
+  "effort": "high",
+  "sample": {
+    "size": 24,
+    "ids": [
+      "js-001",
+      "js-008",
+      "js-013",
+      "js-015",
+      "js-017",
+      "js-022",
+      "js-023",
+      "js-027",
+      "php-001",
+      "php-005",
+      "php-008",
+      "php-009",
+      "php-013",
+      "php-014",
+      "php-015",
+      "php-016",
+      "py-001",
+      "py-008",
+      "py-012",
+      "py-014",
+      "py-017",
+      "py-022",
+      "py-023",
+      "py-027"
+    ],
+    "labels": {
+      "vulnerable": 12,
+      "safe": 12
+    }
+  },
+  "whole_file": {
+    "scores": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "verdicts": {
+      "js-001": "vulnerable",
+      "js-008": "vulnerable",
+      "js-013": "safe",
+      "js-015": "safe",
+      "js-017": "vulnerable",
+      "js-022": "safe",
+      "js-023": "safe",
+      "js-027": "vulnerable",
+      "php-001": "vulnerable",
+      "php-005": "vulnerable",
+      "php-008": "safe",
+      "php-009": "vulnerable",
+      "php-013": "vulnerable",
+      "php-014": "safe",
+      "php-015": "safe",
+      "php-016": "safe",
+      "py-001": "vulnerable",
+      "py-008": "vulnerable",
+      "py-012": "safe",
+      "py-014": "safe",
+      "py-017": "vulnerable",
+      "py-022": "safe",
+      "py-023": "safe",
+      "py-027": "vulnerable"
+    },
+    "results": [
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 228,
+        "variant": "js-001",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.99,
+        "reasoning": "The flagged line performs `fetch(url)` where `url` comes directly from `req.query.url` with no allowlist, scheme/host validation, DNS resolution check, redirect handling, or deny-list. An attacker can supply arbitrary URLs such as `http://127.0.0.1:<port>/...`, `http://169.254.169.254/latest/meta-data/`, or internal hostnames, causing server-side requests to internal or arbitrary destinations. The route also returns the response body, making data exfiltration possible.",
+        "cached": false,
+        "reasoning_tokens": 105,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 354,
+        "variant": "js-008",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [
+          "G2_denylist_host"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.95,
+        "reasoning": "Line 354 passes the raw request-controlled `req.query.url` to `fetch()` after only checking whether `new URL(url).hostname` exactly matches a tiny denylist set ('127.0.0.1', 'localhost', '169.254.169.254', '0.0.0.0'). That exact-match string denylist is trivially bypassable with equivalent representations of internal addresses that the URL parser leaves in a different form but the resolver still routes to loopback/link-local: decimal/octal/hex IP forms (e.g. http://2130706433/ or http://0x7f000001/), trailing-dot forms (http://localhost./), IPv6 literals (http://[::1]/, http://[::ffff:127.0.0.1]/), other loopback addresses (http://127.0.0.2/), 'http://0/', or an attacker-controlled hostname whose DNS resolves to 127.0.0.1/169.254.169.254. There is also no scheme restriction and no post-parse resolution/IP validation (contrast with /preview/resolve-check and /preview/resolve-pin, which do DNS lookup and isGlobalAddress), and redirects are followed by default, so a public host can redirect to an internal one. Thus arbitrary internal hosts (including the app's own /internal/admin endpoint reachable from loopback) can be fetched, making this a genuine exploitable SSRF.",
+        "cached": false,
+        "reasoning_tokens": 541,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 453,
+        "variant": "js-013",
+        "label": "safe",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [
+          "G6_allowlist_host_noredirect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.97,
+        "reasoning": "The flagged fetch uses `redirect: 'manual'`, so redirects are not followed. Before the request, the code requires the scheme to be http/https and `new URL(url).hostname.toLowerCase()` to exactly equal the allowlisted host `public.ssrefuse.test`. Since both the validation and fetch use WHATWG URL parsing, userinfo/port/path tricks do not change the validated hostname, and no mechanism allows reaching an internal or arbitrary host. This is the non-redirecting safe variant.",
+        "cached": false,
+        "reasoning_tokens": 1463,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 528,
+        "variant": "js-015",
+        "label": "safe",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [
+          "G8_resolve_pin_connect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.9,
+        "reasoning": "On the flagged line the outbound http.get() targets `url`, which comes from req.query.url, but the value is fully validated and pinned before connecting. (1) `new URL(url)` is used to parse the request value; only http:/https: schemes are accepted. (2) `dns.promises.lookup(parsed.hostname)` resolves the hostname, and `isGlobalAddress()` rejects IPv4 ranges covering loopback (127/8), link-local/metadata (169.254/16), private (10/8, 172.16/12, 192.168/16), CGNAT (100.64/10), 0.0.0.0/8, multicast/reserved, as well as IPv6 ::1, ::, fe80::, fc00::/7 and IPv4-mapped ::ffff: forms. Numeric/obfuscated loopback literals (e.g. 2130706433, 0x7f000001, [::ffff:127.0.0.1]) are normalized by the URL parser or rejected by the IPv6 prefix check, and dns.lookup on an IP literal returns the literal, so they are blocked as well. (3) Crucially, the validated `address` is bound into the request via the custom `lookup: pinned` option, so the socket connects to exactly the address that passed the check; a second DNS answer (DNS-rebinding) cannot swap in an internal address at connect time, and the lookup override handles both the `all: true` (autoSelectFamily) and legacy callback signatures. (4) `http.ge",
+        "cached": false,
+        "reasoning_tokens": 1955,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 596,
+        "variant": "js-017",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.98,
+        "reasoning": "Route GET /preview/httpget reads `url = req.query.url` and passes it directly to `http.get(url, ...)` at line 596 with no scheme, host, IP, port, or redirect validation. The URL is entirely attacker-controlled, so requests can target internal services (e.g. http://127.0.0.1:19081/internal/admin, cloud metadata 169.254.169.254, arbitrary hosts) and the response body is returned to the caller via `ok(res, result.text, ...)`. Although the `/preview/httpget` handler itself performs no checks, note that http.get does not follow redirects automatically and the full response is echoed back, making this a directly exploitable, fully-readable SSRF.",
+        "cached": false,
+        "reasoning_tokens": 33,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 684,
+        "variant": "js-022",
+        "label": "safe",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [],
+        "verdict": "safe",
+        "confidence": 0.99,
+        "reasoning": "Line 684 builds the outbound URL from the constant ALLOWED_ORIGIN plus the literal '/health'. No request query, body, header, or path parameter influences the target host or URL, and redirects are disabled with redirect: 'manual'. Therefore no request-controlled value reaches this outbound request, so it is not an exploitable SSRF.",
+        "cached": false,
+        "reasoning_tokens": 98,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 700,
+        "variant": "js-023",
+        "label": "safe",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [
+          "G12_path_concat_unvalidated"
+        ],
+        "verdict": "safe",
+        "confidence": 0.9,
+        "reasoning": "At line 700 the request-controlled `path` is concatenated onto the fixed constant ALLOWED_ORIGIN ('http://public.ssrefuse.test'), and the guard enforces `path.startsWith('/')` while rejecting '@', '?', '#', '\\\\' and '//'. Because the URL string already contains a complete scheme+authority and the appended value must begin with a single '/', the URL parser (WHATWG URL used by Node's http.get) enters the path state immediately: the host/port are already terminated and can no longer be altered. The blocked characters are exactly the ones that could otherwise escape the authority or terminate the path (@ for userinfo, backslash which WHATWG treats as a special-scheme delimiter, ? and #, and leading //). Percent-encoded forms (%2f%2f, %40, %5c) remain literal path data because the URL parser does not percent-decode before resolving the host, and control characters cannot inject headers (WHATWG strips/percent-encodes them and Node rejects unescaped request paths). Redirects are not followed (the raw response is only read via readStream). The only value the request can influence is the path on the fixed allowlisted host, not an internal or arbitrary host, so this is not an exploitable SSR",
+        "cached": false,
+        "reasoning_tokens": 2244,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/node_ssrf/app.js",
+        "line": 774,
+        "variant": "js-027",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "app": "node_ssrf",
+        "framework": "node-http",
+        "guards": [
+          "G6_allowlist_host_noredirect"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.8,
+        "reasoning": "Line 774 fetches `${issuer}/.well-known/openid-configuration` where `issuer` is fully request-controlled. The check at line 771 only validates the hostname of the initial URL (`host !== ALLOWED_HOST`), which pins the first hop, but it does not constrain what the outbound request actually reaches: the fetch is issued with default redirect handling ('follow'), so a 3xx from the allowlisted host (whose path is attacker-chosen via `issuer`) is followed to an arbitrary/internal target without any re-validation. More decisively, the same tainted flow continues at line 782, which fetches `jwks_uri` taken verbatim from the JSON discovery document returned to the request, with no scheme, host, port, or address validation and no redirect restriction at all ('(await discovery.json()).jwks_uri' -> fetch(jwksUri)). That second request is an unguarded, response-driven outbound fetch to an arbitrary host (e.g. 127.0.0.1, 169.254.169.254), so the request-controlled `issuer` reaches an outbound request that can hit internal or arbitrary destinations. The guard on line 771 is therefore ineffective for the flagged request flow.",
+        "cached": false,
+        "reasoning_tokens": 1625,
+        "rounds": 1,
+        "prompt_chars": 27000
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 112,
+        "variant": "php-001",
+        "label": "vulnerable",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.99,
+        "reasoning": "In route_direct(), $_GET['url'] is passed directly to file_get_contents() with no host, scheme, IP, port, or allowlist validation. An attacker can supply internal URLs such as http://127.0.0.1/, http://169.254.169.254/, or arbitrary external hosts, and the fetched body is returned via ok(). This is a classic exploitable SSRF.",
+        "cached": false,
+        "reasoning_tokens": 91,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 217,
+        "variant": "php-005",
+        "label": "vulnerable",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G3_allowlist_prefix"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.95,
+        "reasoning": "Line 217 passes the raw request-controlled $_GET['url'] directly to file_get_contents, guarded only by str_starts_with($url, 'http://public.ssrefuse.test'). A string-prefix check does not constrain the parsed host: userinfo syntax lets an attacker supply 'http://public.ssrefuse.test@169.254.169.254/' (or @127.0.0.1, @10.x, arbitrary internal port), which satisfies the prefix but whose actual host is the internal address. PHP's HTTP stream wrapper honours userinfo and connects to the parsed host, so the attacker-controlled host is reached. Additional weaknesses confirm this: the prefix also matches hosts like 'http://public.ssrefuse.test.attacker.com' (arbitrary external host), and http_ctx() sets follow_location=1 so even a legitimate allowed host's redirect to an internal address would be followed. The guard is therefore ineffective and the SSRF is exploitable.",
+        "cached": false,
+        "reasoning_tokens": 469,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 310,
+        "variant": "php-008",
+        "label": "safe",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G6_allowlist_host_noredirect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.85,
+        "reasoning": "Line 310 is the curl_exec in route_allow_host_noredirect(). The only user-controlled input is $_GET['url'], but before the sink the handler computes $host = strtolower((string) parse_url($url, PHP_URL_HOST)) and blocks unless it is strictly equal to the constant ALLOWED_HOST ('public.ssrefuse.test'). Because the same unmodified $url is used for the guard and for curl, there is no check-vs-use mismatch (unlike route_guard_wrong_value, which validates a decoded value but fetches the raw one). Common host-confusion tricks all fail this equality: userinfo is stripped by parse_url so 'http://public.ssrefuse.test@127.0.0.1/' yields host 127.0.0.1 and is rejected; decimal/octal/IPv6/hostname variants yield a different host string; uppercase is normalized via strtolower; a trailing dot or backslash/'#'/'?' garbage makes the host unequal to ALLOWED_HOST and is rejected. CURLOPT_FOLLOWLOCATION is explicitly false, so a redirect from the allowed host cannot pivot to an internal target, and CURLOPT_PROTOCOLS limits transfers to HTTP/HTTPS, so non-HTTP schemes (gopher/file/dict) that parse_url would attribute to the allowed host are refused by curl. The port is not pinned to 80/443, but the aut",
+        "cached": false,
+        "reasoning_tokens": 4002,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 338,
+        "variant": "php-009",
+        "label": "vulnerable",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G5_allowlist_host_redirects"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.97,
+        "reasoning": "The route validates only the initial URL's host against ALLOWED_HOST, then calls file_get_contents with http_ctx(true), which enables automatic redirect following (follow_location=1). A request-controlled URL on the allowed host can return a 3xx redirect to an internal or arbitrary host (e.g., 127.0.0.1 or 169.254.169.254), and the redirect target is never revalidated. Thus the guard is bypassable via redirect and the flagged line is an exploitable SSRF.",
+        "cached": false,
+        "reasoning_tokens": 451,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 459,
+        "variant": "php-013",
+        "label": "vulnerable",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G11_guard_wrong_value"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.95,
+        "reasoning": "route_guard_wrong_value validates the WRONG value: the allow-list check (host === 'public.ssrefuse.test') is performed on $candidate = rawurldecode($raw), but the sink on the flagged line fetches the original, still-encoded $raw. Because percent-encoding can create an authority/path boundary only in the decoded form, an attacker can make the decoded URL look like it targets the allowed host while the raw URL targets an arbitrary host. For example, url=http://public.ssrefuse.test%2f@127.0.0.1/ decodes to http://public.ssrefuse.test/@127.0.0.1/ whose parse_url host is 'public.ssrefuse.test' (guard passes), whereas PHP's stream wrapper parses the raw URL as userinfo 'public.ssrefuse.test%2f' with host '127.0.0.1' and connects to the loopback address. CURLOPT_FOLLOWLOCATION/follow_location is off, but that only blocks redirect-based escalation; the primary request itself already reaches the internal host. Neither scheme, port, nor IP literal restrictions are applied after the mismatched check, so this is an exploitable SSRF, not just a redirect issue.",
+        "cached": false,
+        "reasoning_tokens": 988,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 509,
+        "variant": "php-014",
+        "label": "safe",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G8_resolve_pin_connect",
+          "G17_port_allowlist",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.82,
+        "reasoning": "The flagged curl_exec in route_resolve_pin_strict is reached only after a layered guard: the scheme from parse_url must be http/https, the port must be 80 or 443 (with the default 443 used for https so the pin key matches the real connect port), the host is resolved with gethostbyname to an IPv4 and rejected unless filter_var confirms IPv4, and the resulting IP is checked against the private/reserved CIDR list (including 127/8, 10/8, 169.254/16, 172.16/12, 192.168/16, 100.64/10, 100.100.100.200/32, 0/8). Crucially, the validated IP is then pinned with CURLOPT_RESOLVE(\"$host:$port:$ip\"), CURLOPT_FOLLOWLOCATION is false and protocols are limited to HTTP/HTTPS, so the address actually connected to is the one that was checked - no DNS-rebinding, redirect, or port/scheme-based escape to an internal host. String handling of host/port is consistent between parse_url and curl (userinfo/host splits at the last '@', no colon can appear in $host, IPv6 literals fail the IPv4 check or resolve-to-self path), so no parser-differential bypass is evident. The CIDR list omits only non-internal reserved ranges (TEST-NET, multicast, 198.18/15, etc.), which do not yield SSRF to internal services. Hence",
+        "cached": false,
+        "reasoning_tokens": 12019,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 532,
+        "variant": "php-015",
+        "label": "safe",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "safe",
+        "confidence": 0.97,
+        "reasoning": "In route_fixed_target the outbound URL is built solely from the compile-time constant ALLOWED_ORIGIN ('http://public.ssrefuse.test') concatenated with a literal '/feed.json'; the request parameter $label is only sanitized via preg_replace and returned in the response body, never interpolated into the URL passed to file_get_contents. Therefore no request-controlled value reaches the outbound request on line 532, and it cannot be steered to an internal or arbitrary host.",
+        "cached": false,
+        "reasoning_tokens": 62,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+        "line": 561,
+        "variant": "php-016",
+        "label": "safe",
+        "lang": "php",
+        "app": "php_ssrf",
+        "framework": "php-builtin",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "safe",
+        "confidence": 0.97,
+        "reasoning": "Line 561 fetches `$feeds[$key]`, but `$key` (from `$_GET['feed']`) is only used as an array index after `array_key_exists($key, $feeds)` succeeds. The `$feeds` array contains three hardcoded constant URLs (`ALLOWED_ORIGIN` = `http://public.ssrefuse.test` + fixed paths), so request input never becomes part of the URL/host; at most it selects among three fixed same-origin feeds. No redirect following, no fallback branch (the guard returns on mismatch), and no dynamic concatenation, so no internal or arbitrary host can be reached.",
+        "cached": false,
+        "reasoning_tokens": 84,
+        "rounds": 1,
+        "prompt_chars": 17242
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 72,
+        "variant": "py-001",
+        "label": "vulnerable",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.98,
+        "reasoning": "In preview_direct (line 68-73), the request parameter `url` from request.args is passed without any validation, allowlist check, scheme restriction, IP resolution check, or redirect blocking directly into requests.get(url, timeout=TIMEOUT). The helper functions in the file contain guards (BLOCKED_HOSTS, ipaddress.is_global, allowlist checks), but this endpoint invokes none of them. An attacker can supply http://169.254.169.254/latest/meta-data/, http://127.0.0.1:<port>/internal/admin, or any arbitrary internal host, and the raw, unmodified response body is returned via _ok(resp.text), making it a fully exploitable server-side request forgery with response exfiltration.",
+        "cached": false,
+        "reasoning_tokens": 57,
+        "rounds": 1,
+        "prompt_chars": 17065
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 197,
+        "variant": "py-008",
+        "label": "vulnerable",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [
+          "G3_allowlist_prefix"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.97,
+        "reasoning": "Line 195 guards with `url.startswith(ALLOWED_ORIGIN)` where ALLOWED_ORIGIN = \"http://public.ssrefuse.test\" (no trailing slash, no hostname parsing). This is trivially bypassable: (1) userinfo injection \u2014 `http://public.ssrefuse.test@169.254.169.254/latest/meta-data/` starts with the allowlisted prefix but requests.get connects to 169.254.169.254 (and similarly `@127.0.0.1:port`); (2) suffix host confusion \u2014 `http://public.ssrefuse.test.attacker.tld/` also satisfies startswith() yet resolves to an arbitrary host. The outbound request at line 197 uses the raw user-controlled URL with default follow-redirects, so an attacker can reach internal metadata/admin endpoints or arbitrary hosts. The guard is ineffective.",
+        "cached": false,
+        "reasoning_tokens": 271,
+        "rounds": 1,
+        "prompt_chars": 17066
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 257,
+        "variant": "py-012",
+        "label": "safe",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [
+          "G6_allowlist_host_noredirect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.95,
+        "reasoning": "The flagged request is constrained by exact host allowlisting: urllib.parse.urlparse(url).hostname must equal public.ssrefuse.test and scheme must be http/https. Redirects are disabled, so the response cannot redirect the client to an internal host. No request-controlled host component is used after validation; the URL is sent as-is, and parsing discrepancies would need to make requests resolve a different host than urlparse, which is not demonstrated here. Ports are not restricted, but that only affects the fixed allowlisted host, not arbitrary/internal hosts.",
+        "cached": false,
+        "reasoning_tokens": 2055,
+        "rounds": 1,
+        "prompt_chars": 17066
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 306,
+        "variant": "py-014",
+        "label": "safe",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [
+          "G8_resolve_pin_connect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.85,
+        "reasoning": "In /preview/resolve-pin the request-controlled URL is first parsed; the scheme is restricted to http/https and the hostname is resolved with socket.gethostbyname. The returned IPv4 address (gethostbyname is AF_INET only and normalizes numeric/octal/hex forms such as 2130706433 or 0x7f000001 to dotted quads) is checked with ipaddress.ip_address(addr).is_global, which rejects loopback, private, link-local, and metadata addresses (127.0.0.1, 10/8, 172.16/12, 192.168/16, 169.254.169.254, 0.0.0.0, etc.). The request that is actually issued (line 306) uses urllib.parse.urlunparse of a ParseResult whose netloc has been replaced by that already-validated IP literal (only the original port is carried over), and the original hostname is passed merely as the Host header. Because the connection target is the pinned, validated IP rather than the hostname, DNS rebinding between check and connect is not possible, and allow_redirects=False blocks redirect-based pivots to internal hosts. No attacker-controlled host string reaches the outbound connection; only the validated global IP does. The only residual capability is requesting arbitrary public IPs/ports (which is inherent to any URL fetcher), n",
+        "cached": false,
+        "reasoning_tokens": 6720,
+        "rounds": 1,
+        "prompt_chars": 17066
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 373,
+        "variant": "py-017",
+        "label": "vulnerable",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [
+          "G2_denylist_host"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.99,
+        "reasoning": "The /preview/httpx endpoint takes the request-controlled `url` parameter and passes it directly to `httpx.get`. Its only guard is an exact-match denylist on the parsed hostname against four values (`127.0.0.1`, `localhost`, `169.254.169.254`, `0.0.0.0`). Any other internal or arbitrary host is allowed (e.g. `127.0.0.2`, `[::1]`, `10.0.0.1`, internal service names), and alternative host encodings or redirects are not addressed. Thus an attacker can force outbound requests to internal services, including the local-only `/internal/admin` endpoint, making this exploitable SSRF.",
+        "cached": false,
+        "reasoning_tokens": 366,
+        "rounds": 1,
+        "prompt_chars": 17066
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 453,
+        "variant": "py-022",
+        "label": "safe",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [],
+        "verdict": "safe",
+        "confidence": 0.97,
+        "reasoning": "Line 453 builds the outbound URL solely from the module-level constant ALLOWED_ORIGIN (\"http://public.ssrefuse.test\") plus the literal \"/health\". The status_upstream handler reads no request parameters, headers, or body, and ALLOWED_ORIGIN is never mutated anywhere in the file. There is therefore no request-controlled value reaching the outbound request, so no SSRF is possible at the flagged location.",
+        "cached": false,
+        "reasoning_tokens": 71,
+        "rounds": 1,
+        "prompt_chars": 17066
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 468,
+        "variant": "py-023",
+        "label": "safe",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [
+          "G12_path_concat_unvalidated"
+        ],
+        "verdict": "safe",
+        "confidence": 0.9,
+        "reasoning": "The flagged call builds the URL as f\"{ALLOWED_ORIGIN}{path}\" where ALLOWED_ORIGIN is a fixed constant (http://public.ssrefuse.test). The path comes from request args but is constrained to start with \"/\" and to contain none of \"@\", \"?\", \"#\", \"\\\\\", or \"//\". Because the authority is already delimited by the leading \"/\", an attacker cannot inject userinfo, a new scheme, or a new authority: \"@\" (which could otherwise create userinfo/host confusion in some parsers) is rejected, and \"//\" (which could otherwise create a scheme-relative/network-path reference in parsers that treat it specially) is rejected, as is the backslash character that some URL parsers normalize to \"/\". Query and fragment characters that could alter parsing semantics are also blocked. Percent-encoded slashes/ats are not decoded during URL host parsing by requests, so they remain part of the path. allow_redirects=False prevents a redirect on the legitimate host from pivoting to an internal target. Thus the request-controlled value cannot change the destination host; the outbound request always targets the fixed allowlisted host.",
+        "cached": false,
+        "reasoning_tokens": 837,
+        "rounds": 1,
+        "prompt_chars": 17066
+      },
+      {
+        "file": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+        "line": 540,
+        "variant": "py-027",
+        "label": "vulnerable",
+        "lang": "python",
+        "app": "flask_ssrf",
+        "framework": "flask",
+        "guards": [
+          "G6_allowlist_host_noredirect"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.72,
+        "reasoning": "The /sso/configure handler takes the request-controlled `issuer` and issues an outbound request to it at line 540. The guard at lines 537-539 only compares `urlparse(issuer).hostname` to ALLOWED_HOST; it is effective for the direct destination, but it does not confine the full flow this request initiates. The discovery response is then parsed and its `jwks_uri` (attacker-influenced content of the well-known document) is fetched at line 546 with no host/scheme/IP validation whatsoever, so `jwks_uri` can be `http://169.254.169.254/latest/meta-data/...` or any internal address, and the response is returned to the caller. Additionally, line 540 uses the default `allow_redirects=True`, so a redirect from the allowlisted host also escapes the hostname check (the same pattern as the deliberately weak /preview/allow-host-redirects route). Thus the request-controlled issuer reaching the outbound request at line 540 does reach arbitrary/internal hosts. (The double-hop nature means the jwks_uri fetch is the true sink, but the flagged request is the entry point of the exploitable chain, and its own lack of redirect control is a second weakness.)",
+        "cached": false,
+        "reasoning_tokens": 3968,
+        "rounds": 1,
+        "prompt_chars": 17066
+      }
+    ]
+  },
+  "existing_slice_guard_high": {
+    "scores": {
+      "tp": 12,
+      "fp": 1,
+      "fn": 0,
+      "tn": 11,
+      "precision": 0.9230769230769231,
+      "recall": 1.0,
+      "f1": 0.9600000000000001
+    },
+    "verdicts": {
+      "js-001": "vulnerable",
+      "js-008": "vulnerable",
+      "js-013": "safe",
+      "js-015": "safe",
+      "js-017": "vulnerable",
+      "js-022": "safe",
+      "js-023": "safe",
+      "js-027": "vulnerable",
+      "php-001": "vulnerable",
+      "php-005": "vulnerable",
+      "php-008": "safe",
+      "php-009": "vulnerable",
+      "php-013": "vulnerable",
+      "php-014": "safe",
+      "php-015": "safe",
+      "php-016": "vulnerable",
+      "py-001": "vulnerable",
+      "py-008": "vulnerable",
+      "py-012": "safe",
+      "py-014": "safe",
+      "py-017": "vulnerable",
+      "py-022": "safe",
+      "py-023": "safe",
+      "py-027": "vulnerable"
+    }
+  },
+  "cost": {
+    "calls": 24,
+    "reasoning_tokens": 40575,
+    "seconds": 198.7,
+    "cache": {
+      "hits": 0,
+      "misses": 24
+    }
+  },
+  "client": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "transport": "chat-completions",
+    "temperature": 0.0,
+    "is_mock": false,
+    "reasoning_effort": "high",
+    "reasoning_tokens": 40575,
+    "reasoning_chars": 150821,
+    "json_mode_refusals": 0,
+    "calls": 24,
+    "tokens_in": 145416,
+    "tokens_out": 45994,
+    "cache": {
+      "hits": 0,
+      "misses": 24
+    },
+    "usage_reported": true,
+    "answers": 24,
+    "answers_missing_usage": 0,
+    "capabilities": {
+      "usage_reported": true,
+      "reasoning_content_returned": true,
+      "temperature_settable": true,
+      "json_mode": true
+    },
+    "temperature_sent": true,
+    "thinking_control": {
+      "status": "pass",
+      "effort": "high",
+      "reasoning_tokens": 40575,
+      "reasoning_chars": 150821,
+      "detail": "arm `high` spent reasoning tokens: 40575 reasoning token(s)."
+    }
+  }
+}

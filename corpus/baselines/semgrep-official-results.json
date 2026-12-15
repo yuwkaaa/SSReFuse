@@ -1,0 +1,357 @@
+{
+  "baseline": "upstream semgrep/semgrep-rules SSRF rules",
+  "rules_dir": "/tmp/semgrep-rules",
+  "rules_commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3",
+  "rules_commit_expected": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3",
+  "rule_files": [
+    "python/flask/security/injection/ssrf-requests.yaml",
+    "python/django/security/injection/ssrf/ssrf-injection-requests.yaml",
+    "python/django/security/injection/ssrf/ssrf-injection-urllib.yaml",
+    "javascript/express/security/audit/express-ssrf.yaml",
+    "javascript/apollo/security/apollo-axios-ssrf.yaml",
+    "javascript/playwright/security/audit/playwright-goto-injection.yaml",
+    "javascript/puppeteer/security/audit/puppeteer-goto-injection.yaml",
+    "php/lang/security/php-ssrf.yaml",
+    "php/wordpress-plugins/security/audit/wp-ssrf-audit.yaml"
+  ],
+  "missing_rule_files": [],
+  "semgrep_exit": 0,
+  "semgrep_errors": [],
+  "rule_controls": {
+    "python/flask/security/injection/ssrf-requests.yaml": {
+      "status": "ok",
+      "findings": 9,
+      "errors": 0
+    },
+    "javascript/express/security/audit/express-ssrf.yaml": {
+      "status": "ok",
+      "findings": 16,
+      "errors": 0
+    },
+    "php/lang/security/php-ssrf.yaml": {
+      "status": "ok",
+      "findings": 8,
+      "errors": 0
+    }
+  },
+  "findings": 45,
+  "findings_by_rule": {
+    "ssrf-injection-requests": 16,
+    "ssrf-requests": 16,
+    "php-ssrf": 13
+  },
+  "flagged_variants": [
+    "php-001",
+    "php-002",
+    "php-003",
+    "php-004",
+    "php-005",
+    "php-006",
+    "php-007",
+    "php-008",
+    "php-009",
+    "php-010",
+    "php-012",
+    "php-013",
+    "php-014",
+    "py-001",
+    "py-002",
+    "py-005",
+    "py-006",
+    "py-007",
+    "py-008",
+    "py-009",
+    "py-010",
+    "py-011",
+    "py-012",
+    "py-013",
+    "py-015",
+    "py-020",
+    "py-021",
+    "py-023",
+    "py-024",
+    "py-026"
+  ],
+  "unattributed": [],
+  "scores": {
+    "tp": 26,
+    "fp": 4,
+    "fn": 28,
+    "tn": 14,
+    "precision": 0.8666666666666667,
+    "recall": 0.48148148148148145,
+    "f1": 0.6190476190476191
+  },
+  "finding_rows": [
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 71,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-001"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 72,
+      "rule": "ssrf-requests",
+      "variant": "py-001"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 85,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-002"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 87,
+      "rule": "ssrf-requests",
+      "variant": "py-002"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 139,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-005"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 140,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-005"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 159,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-006"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 163,
+      "rule": "ssrf-requests",
+      "variant": "py-006"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 176,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-007"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 180,
+      "rule": "ssrf-requests",
+      "variant": "py-007"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 194,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-008"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 197,
+      "rule": "ssrf-requests",
+      "variant": "py-008"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 207,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-009"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 210,
+      "rule": "ssrf-requests",
+      "variant": "py-009"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 219,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-010"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 222,
+      "rule": "ssrf-requests",
+      "variant": "py-010"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 239,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-011"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 242,
+      "rule": "ssrf-requests",
+      "variant": "py-011"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 251,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-012"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 257,
+      "rule": "ssrf-requests",
+      "variant": "py-012"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 270,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-013"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 281,
+      "rule": "ssrf-requests",
+      "variant": "py-013"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 316,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-015"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 319,
+      "rule": "ssrf-requests",
+      "variant": "py-015"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 338,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-024"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 345,
+      "rule": "ssrf-requests",
+      "variant": "py-024"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 415,
+      "rule": "ssrf-requests",
+      "variant": "py-020"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 435,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-021"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 440,
+      "rule": "ssrf-requests",
+      "variant": "py-021"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 465,
+      "rule": "ssrf-injection-requests",
+      "variant": "py-023"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 468,
+      "rule": "ssrf-requests",
+      "variant": "py-023"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/flask_ssrf/app.py",
+      "line": 519,
+      "rule": "ssrf-requests",
+      "variant": "py-026"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 111,
+      "rule": "php-ssrf",
+      "variant": "php-001"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 130,
+      "rule": "php-ssrf",
+      "variant": "php-002"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 155,
+      "rule": "php-ssrf",
+      "variant": "php-003"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 183,
+      "rule": "php-ssrf",
+      "variant": "php-004"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 212,
+      "rule": "php-ssrf",
+      "variant": "php-005"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 237,
+      "rule": "php-ssrf",
+      "variant": "php-006"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 263,
+      "rule": "php-ssrf",
+      "variant": "php-007"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 298,
+      "rule": "php-ssrf",
+      "variant": "php-008"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 332,
+      "rule": "php-ssrf",
+      "variant": "php-009"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 356,
+      "rule": "php-ssrf",
+      "variant": "php-010"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 405,
+      "rule": "php-ssrf",
+      "variant": "php-012"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 452,
+      "rule": "php-ssrf",
+      "variant": "php-013"
+    },
+    {
+      "path": "/mnt/c/Users/Nam/Documents/SSReFuse/corpus/labs/php_ssrf/app.php",
+      "line": 479,
+      "rule": "php-ssrf",
+      "variant": "php-014"
+    }
+  ]
+}

@@ -26,7 +26,11 @@ declined cases to the prober. We also report two audit results that bound the
 claim: no duplicate variants but one repeat flip of the judge, and a real-world
 CVE extension where static rules miss all five fetched sink shapes while an LLM
 locator and a plain-regex generator both recover the sink in 4/4 files that
-have both revisions.
+have both revisions. A whole-file single-shot baseline reaches 1.000 on the
+inventory-covered lab subset, so we position the contribution as the benchmark,
+the execution oracle and the audit rather than a claim that orchestration
+improves lab accuracy; the measured orchestration effects are the ask-back
+round and the import-context pass.
 
 ## Research questions
 
@@ -39,7 +43,10 @@ have both revisions.
   constrains the fetched value from one that does not? Evidence: paired guards
   in the lab (`py-013` vs `py-014`), the high-arm precision 0.980, patch-diff
   4/4 vulnerable and 3/4 fixed safe, and the mcp-atlassian residual where the
-  judge keeps B14 open and the local rebinding proof confirms it.
+  judge keeps B14 open and the local rebinding proof confirms it. The
+  whole-file generic baseline is perfect on the paired 24 sample, so the claim
+  is benchmark validity and reference-detector measurement, not orchestration
+  superiority on the lab.
 - **RQ3 (benchmark validity).** Do the labels mean anything? Evidence: 7,806
   probe rows, 60 passing controls with 0 failures, hermetic sandbox,
   0 exact duplicates, 0 same-behaviour duplicates, 1/4 repeat flip,
@@ -109,6 +116,8 @@ have both revisions.
 | Juice Shop official 6-star challenge solved | `corpus/realworld/juice-shop/` |
 | CVE base 0/5; extension 8/8; patch-diff 4/4 vs 3/4; B14 proof | `corpus/realworld/cve2026/results.md` and JSON files |
 | arm D 0/4 -> 4/4 -> 4/4; arm E 9 candidates -> 4/4 -> 4/4 | `docs/REVIEW-RQ1.md`; `agent-fallback-results.json`; `arm-e-results.json` |
+| upstream Semgrep rules P .867/R .481; whole-file LLM 1.000 on 24/64 subset; slice+guard .923/.980 | `corpus/baselines/README.md` and JSON files |
+| ask-back 46 -> 50 TP; context fixed-CVE 0/4 -> 3/4 safe; comments kept 12/0/0/12 | `corpus/baselines/` |
 | 0 exact duplicates, 0 same-behaviour, 5 scaffolding, 43 annotations | `docs/BENCHMARK-AUDIT.md`; `results/leakage.json` |
 | 1/4 repeat flip, 0/4 perturbation flip, 96,246 robustness tokens | `docs/BENCHMARK-AUDIT.md`; `corpus/robustness/results.json` |
 | WAF extension 4/4 | `corpus/extensions/waf/README.md`; `results.json` |
@@ -120,14 +129,19 @@ have both revisions.
    1 perturbation kind. A 72 x 3 repeat and a multi-perturbation suite would
    turn the 1/4 flip into a rate with a confidence interval.
 2. **Second model / second transport.** One model, two thinking budgets; no
-   model-independent claim.
+   model-independent claim. Human triage and a published-tool run are also
+   absent; state them as limitations.
 3. **CVE dynamic builds.** Firecrawl and Next.js are not fully built; WSO2/Plex
    are blocked. Keep the reduced-harness caveat.
 4. **WAF second wave.** CNAME and mixed A/AAAA need DNS service changes; the
    first wave is implemented and 4/4.
-5. **Arm E generality.** The regex set was written after the four sink shapes
-   were known; test it on the 72-variant lab and on unseen shapes.
-6. **Dollar cost.** Only tokens and seconds are verified; do not print USD
+5. **Arm E end-to-end on the lab.** Candidate recall is 0.963 (52/54) with 12
+   FP variants, but the judge was not run on those candidates; the whole-file
+   baseline is the end-to-end lab baseline.
+6. **CodeQL.** Dropped by project decision (PHP unsupported; the brief says
+   Semgrep/CodeQL). The external-rule slot is filled by upstream Semgrep rules;
+   record the absence as a limitation.
+7. **Dollar cost.** Only tokens and seconds are verified; do not print USD
    without a dated price source.
 
 ## Writing order

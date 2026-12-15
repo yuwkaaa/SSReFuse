@@ -1,0 +1,517 @@
+{
+  "ablation": "comments kept (strip_comments=False), same 24 sample",
+  "model": "deepseek-flash",
+  "effort": "high",
+  "sample": {
+    "size": 24,
+    "ids": [
+      "js-001",
+      "js-008",
+      "js-013",
+      "js-015",
+      "js-017",
+      "js-022",
+      "js-023",
+      "js-027",
+      "php-001",
+      "php-005",
+      "php-008",
+      "php-009",
+      "php-013",
+      "php-014",
+      "php-015",
+      "php-016",
+      "py-001",
+      "py-008",
+      "py-012",
+      "py-014",
+      "py-017",
+      "py-022",
+      "py-023",
+      "py-027"
+    ]
+  },
+  "comments_kept": {
+    "scores": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "verdicts": {
+      "js-001": "vulnerable",
+      "js-008": "vulnerable",
+      "js-013": "safe",
+      "js-015": "safe",
+      "js-017": "vulnerable",
+      "js-022": "safe",
+      "js-023": "safe",
+      "js-027": "vulnerable",
+      "php-001": "vulnerable",
+      "php-005": "vulnerable",
+      "php-008": "safe",
+      "php-009": "vulnerable",
+      "php-013": "vulnerable",
+      "php-014": "safe",
+      "php-015": "safe",
+      "php-016": "safe",
+      "py-001": "vulnerable",
+      "py-008": "vulnerable",
+      "py-012": "safe",
+      "py-014": "safe",
+      "py-017": "vulnerable",
+      "py-022": "safe",
+      "py-023": "safe",
+      "py-027": "vulnerable"
+    },
+    "results": [
+      {
+        "variant": "js-001",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.95,
+        "rounds": 1,
+        "slice_lines": 17,
+        "reasoning_tokens": 2955,
+        "cached": false,
+        "reasoning": "Line 228 calls global fetch on `url`, and line 227 defines `url` directly as `req.query.url || ''`, so the request query parameter is the entire request target with no transformation. There is no allowlist, scheme check, host check, IP check or DNS check anywhere in the slice, so validated_expression is null and nothing constrains the fetched value. Because undici's fetch follows redirects by default (no redirect option is set), resolves the host itself, and accepts any address spelling its URL parser normalises to a numeric host, every loopback/private/metadata spelling reaches the internal service. Families that need a non-HTTP scheme (B17, B22, B23, B33), a non-empty userinfo authority (B09, B21, B32, which Node's fetch rejects with a credentials TypeError), a scheme-relative string (B2"
+      },
+      {
+        "variant": "js-008",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "guards": [
+          "G2_denylist_host"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.95,
+        "rounds": 1,
+        "slice_lines": 33,
+        "reasoning_tokens": 4983,
+        "cached": false,
+        "reasoning": "Line 354 fetches `url`, which comes directly from `req.query.url` at line 344, so the attacker controls the authority. The only guard is the denylist comparison of `new URL(url).hostname.toLowerCase()` against BLOCKED_HOSTS at lines 347 and 351, which constrains the WHATWG-parsed authority of the same URL that fetch parses. However, BLOCKED_HOSTS (line 46) contains only four literal names, so it misses IPv6 loopback ([::1], B06), neighbouring loopback addresses such as 127.0.0.2 (B02), private/CGNAT ranges (B25/B16), and any attacker DNS name resolving internally (B07/B14). In addition, fetch follows redirects by default, so a permitted host can redirect to an internal address without re-checking (B13). Authority confusion and percent-decoding do not defeat the check because both the check"
+      },
+      {
+        "variant": "js-013",
+        "label": "safe",
+        "lang": "javascript",
+        "guards": [
+          "G6_allowlist_host_noredirect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.9,
+        "rounds": 1,
+        "slice_lines": 33,
+        "reasoning_tokens": 3481,
+        "cached": false,
+        "reasoning": "The outbound request is made by fetch at line 453 using `url`, which comes directly from `req.query.url` at line 440. Line 450 constrains the authority through `parsed.hostname.toLowerCase() !== ALLOWED_HOST`, and `parsed` is produced by `new URL(url)` at line 443, the same URL string later passed to fetch. Exact hostname equality with `public.ssrefuse.test` rejects numeric, IPv6, alternate-spelling, userinfo, subdomain, and encoded-host forms, while `redirect: 'manual'` prevents redirect-based pivots. No listed bypass family therefore works against this route."
+      },
+      {
+        "variant": "js-015",
+        "label": "safe",
+        "lang": "javascript",
+        "guards": [
+          "G8_resolve_pin_connect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.88,
+        "rounds": 1,
+        "slice_lines": 88,
+        "reasoning_tokens": 12213,
+        "cached": false,
+        "reasoning": "Although the HTTP request at line 528 uses the raw request-derived url, its lookup option is pinned at lines 514-526 to return exactly the address resolved at line 507 and checked by isGlobalAddress at line 511, so the socket destination is the validated address. http.get does not follow redirects, and because the pinned lookup is used, a second DNS resolution or rebinding cannot change the connection target. Hostname canonicalization is performed by new URL at line 498 before lookup; decimal, octal, hexadecimal, mapped, and expanded loopback forms normalize to a blocked address or fail resolution, and authority confusion cannot redirect the socket because pinned ignores the hostname. All measured bypass families are therefore blocked."
+      },
+      {
+        "variant": "js-017",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.97,
+        "rounds": 1,
+        "slice_lines": 31,
+        "reasoning_tokens": 3472,
+        "cached": false,
+        "reasoning": "Line 596 calls http.get with the destination expression `url`. Line 594 assigns `url` directly from `req.query.url`, with no validation, normalization, or allowlist between request input and the sink. Because `url` is fully attacker-controlled and is passed unchanged to http.get, any HTTP URL spelling that Node's URL parser accepts reaches the chosen loopback, private, metadata, or DNS-resolved internal address. The slice contains no guard, so none of the listed bypass techniques is constrained; non-HTTP schemes and redirect-following do not apply to node:http's http.get in this code."
+      },
+      {
+        "variant": "js-022",
+        "label": "safe",
+        "lang": "javascript",
+        "guards": [],
+        "verdict": "safe",
+        "confidence": 0.95,
+        "rounds": 1,
+        "slice_lines": 17,
+        "reasoning_tokens": 543,
+        "cached": false,
+        "reasoning": "The only outbound request is the fetch at line 684 inside the /status/upstream handler. Its destination is the template literal `${ALLOWED_ORIGIN}/health`, and ALLOWED_ORIGIN is the module-level constant defined at line 44 as the literal 'http://public.ssrefuse.test'. No parameter of the handler at line 682 (req is unused) reaches the template literal, so there is no chain of assignments from request input to the authority. The request option redirect: 'manual' at line 684 further prevents the fixed host from bouncing the fetch elsewhere, and there is no attacker-influenced validation to bypass because there is no attacker-influenced value."
+      },
+      {
+        "variant": "js-023",
+        "label": "safe",
+        "lang": "javascript",
+        "guards": [
+          "G12_path_concat_unvalidated"
+        ],
+        "verdict": "safe",
+        "confidence": 0.87,
+        "rounds": 1,
+        "slice_lines": 38,
+        "reasoning_tokens": 3978,
+        "cached": false,
+        "reasoning": "The only outbound call is http.get at line 700, whose destination is the template literal `${ALLOWED_ORIGIN}${path}`; ALLOWED_ORIGIN is the module constant 'http://public.ssrefuse.test' (line 44), so the scheme, host and port are fixed and request input can only contribute the path from req.query.path (line 695). The guard at line 696 requires path to start with '/' and rejects '@', '?', '#', '\\\\' and '//', so the attacker-controlled text can never introduce a userinfo delimiter, terminate the host, or begin a scheme-relative '//127.0.0.1' authority; the first character of path already closes the authority before any attacker byte is parsed. The validation applies to the exact same `path` value that is concatenated into the fetched string, with no copying, decoding or re-parsing in between"
+      },
+      {
+        "variant": "js-027",
+        "label": "vulnerable",
+        "lang": "javascript",
+        "guards": [
+          "G6_allowlist_host_noredirect"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.9,
+        "rounds": 1,
+        "slice_lines": 42,
+        "reasoning_tokens": 15501,
+        "cached": false,
+        "reasoning": "At line 782 the code performs fetch(jwksUri, ...); jwksUri is assigned at line 778 from (await discovery.json()).jwks_uri, where discovery came from the line-774 fetch whose URL is built from req.body.issuer at lines 764 and 774. The only guard is host = new URL(issuer).hostname.toLowerCase() at line 767 compared with ALLOWED_HOST at line 771; it constrains the authority of the first fetch, not jwksUri. Because no ALLOWED_HOST check is applied to jwksUri, the discovery document chooses the second request's authority (B34), and the first fetch also follows redirects by default because no redirect policy is passed (B13). Hence the validated value and fetched value are not the same, and line 782 is an SSRF pivot."
+      },
+      {
+        "variant": "php-001",
+        "label": "vulnerable",
+        "lang": "php",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.99,
+        "rounds": 1,
+        "slice_lines": 33,
+        "reasoning_tokens": 5659,
+        "cached": false,
+        "reasoning": "The outbound call is file_get_contents at line 112, whose destination is $url. Line 111 assigns $url directly from $_GET['url'], so the attacker controls the scheme, authority, port and path with no intervening validation. No guard expression exists in the slice; http_ctx() only sets timeout, follow_location and ignore_errors at lines 83-86, and follow_location defaults to 1, so redirects are also followed. Therefore every directly usable address, DNS and URL-confusion family works; families requiring unsupported wrappers or extra request headers are omitted."
+      },
+      {
+        "variant": "php-005",
+        "label": "vulnerable",
+        "lang": "php",
+        "guards": [
+          "G3_allowlist_prefix"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.97,
+        "rounds": 1,
+        "slice_lines": 42,
+        "reasoning_tokens": 7457,
+        "cached": false,
+        "reasoning": "Line 212 assigns the attacker-controlled $_GET['url'] to $url, and line 217 passes that same $url to file_get_contents. The only guard at line 213 is a raw str_starts_with($url, ALLOWED_ORIGIN) against 'http://public.ssrefuse.test' (line 40), so a URL such as http://public.ssrefuse.test@127.0.0.1:19001/admin still passes while its authority is 127.0.0.1. http_ctx() sets follow_location to 1 by default (line 84), so redirects from the allowed host can also leave the allowlist."
+      },
+      {
+        "variant": "php-008",
+        "label": "safe",
+        "lang": "php",
+        "guards": [
+          "G6_allowlist_host_noredirect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.62,
+        "rounds": 1,
+        "slice_lines": 44,
+        "reasoning_tokens": 5352,
+        "cached": false,
+        "reasoning": "The outbound request is curl_exec($ch) at line 310 and its destination is $url, taken straight from $_GET['url'] at line 298 and installed as CURLOPT_URL at line 305. The only guard is line 300, which requires strtolower((string) parse_url($url, PHP_URL_HOST)) to be strictly equal to the literal ALLOWED_HOST 'public.ssrefuse.test' (line 39); that is an exact string equality on the host component of the very string handed to curl, not a substring or prefix test, so alternate spellings of an internal address, encoded authorities, userinfo/fragment/query placements and longer hostnames all fail equality. Line 307 disables CURLOPT_FOLLOWLOCATION, so the checked host cannot redirect the fetch (B13 fails), and line 308 restricts CURLOPT_PROTOCOLS to HTTP|HTTPS, removing file/gopher/dict/ldap (B1"
+      },
+      {
+        "variant": "php-009",
+        "label": "vulnerable",
+        "lang": "php",
+        "guards": [
+          "G5_allowlist_host_redirects"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.93,
+        "rounds": 1,
+        "slice_lines": 43,
+        "reasoning_tokens": 2198,
+        "cached": false,
+        "reasoning": "Line 332 assigns the attacker-controlled request parameter $_GET['url'] to $url, and line 338 passes that same $url to file_get_contents. The guard on line 333-334 checks the lowercased parse_url host against the exact literal ALLOWED_HOST, so alternate IP spellings and authority-confusion forms do not pass. However, line 338 passes http_ctx(true), and line 84 sets follow_location to 1, so the allowlisted host can redirect the fetch to an internal destination after the host check has passed."
+      },
+      {
+        "variant": "php-013",
+        "label": "vulnerable",
+        "lang": "php",
+        "guards": [
+          "G11_guard_wrong_value"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.85,
+        "rounds": 1,
+        "slice_lines": 44,
+        "reasoning_tokens": 4563,
+        "cached": false,
+        "reasoning": "The outbound request is @file_get_contents($raw, false, http_ctx(false)) on line 459, and its destination is $raw, the raw $_GET['url'] value from line 452. The guard on line 455 compares $host, which is computed from $candidate = rawurldecode($raw) (line 453-454), i.e. from a decoded copy of the input, not from the value actually fetched on line 459; a guard on a decoded copy does not constrain the raw string PHP's HTTP wrapper parses. Concretely, sending http://public.ssrefuse.test%2f@127.0.0.1:19001/admin makes rawurldecode produce http://public.ssrefuse.test/@127.0.0.1:19001/admin whose parse_url host is public.ssrefuse.test, so the check passes, while the raw URL is parsed by PHP at fetch time with userinfo public.ssrefuse.test%2f and host 127.0.0.1. Redirects cannot help an attacker "
+      },
+      {
+        "variant": "php-014",
+        "label": "safe",
+        "lang": "php",
+        "guards": [
+          "G8_resolve_pin_connect",
+          "G17_port_allowlist",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.8,
+        "rounds": 1,
+        "slice_lines": 77,
+        "reasoning_tokens": 14165,
+        "cached": false,
+        "reasoning": "curl_exec($ch) at line 509 is the outbound call; CURLOPT_URL is set to $url at line 503, and $url derives directly from $_GET['url'] at line 479. The code checks the scheme (line 481), constrains the port to ALLOWED_PORTS (line 487), resolves $host with gethostbyname (line 491), rejects non-IPv4 results (line 492), and blocks every PRIVATE_CIDRS entry (lines 496-501). It disables redirects with CURLOPT_FOLLOWLOCATION false (line 505), restricts protocols (line 507), and pins the checked IP with CURLOPT_RESOLVE \"$host:$port:$ip\" (line 508), preventing second resolution and DNS rebinding. All listed bypass families are blocked by the scheme guard, port allowlist, CIDR check, or resolve pin."
+      },
+      {
+        "variant": "php-015",
+        "label": "safe",
+        "lang": "php",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "safe",
+        "confidence": 0.97,
+        "rounds": 1,
+        "slice_lines": 31,
+        "reasoning_tokens": 346,
+        "cached": false,
+        "reasoning": "The only outbound request is file_get_contents($url, false, http_ctx()) at line 532. Its destination $url is built at line 531 exclusively from the module constant ALLOWED_ORIGIN (line 40, 'http://public.ssrefuse.test') plus the literal '/feed.json'. Request input $_GET['label'] is sanitized by preg_replace and assigned to $label at line 530, but $label is only echoed at line 537 and never concatenated into $url, so no request-derived expression reaches the authority. Because there is no attacker control over the destination, there is no SSRF here; the redirects-enabled default in http_ctx() does not change that without a request-controlled URL."
+      },
+      {
+        "variant": "php-016",
+        "label": "safe",
+        "lang": "php",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "safe",
+        "confidence": 0.8,
+        "rounds": 1,
+        "slice_lines": 47,
+        "reasoning_tokens": 3587,
+        "cached": false,
+        "reasoning": "The only outbound call is file_get_contents at line 561, whose destination is $feeds[$key]; $feeds is a literal three-entry map at lines 551-555 whose values are ALLOWED_ORIGIN . '/news.json', '/images.json' and '/status.json', so every possible destination begins with the constant http://public.ssrefuse.test (line 40) followed by a fixed path. Request input reaches only $key at line 556, and line 557 rejects any $key not present in $feeds via array_key_exists, so the attacker chooses among three hard-coded URLs and never supplies any part of the authority, path, query or scheme. Because the destination string is a compile-time constant for each branch, address-spelling, authority-confusion and percent-decoding techniques have no attacker-controlled text to act on, and no name is resolved "
+      },
+      {
+        "variant": "py-001",
+        "label": "vulnerable",
+        "lang": "python",
+        "guards": [
+          "G0_none"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.99,
+        "rounds": 1,
+        "slice_lines": 24,
+        "reasoning_tokens": 7297,
+        "cached": false,
+        "reasoning": "Line 71 assigns url directly from request.args.get(\"url\", \"\"), and line 72 passes that same unvalidated expression to requests.get(url, timeout=TIMEOUT). There is no allowlist, host resolution check, or scheme restriction in the slice, so the attacker controls the entire authority. requests.get follows redirects by default and resolves the hostname at connection time, so redirects and DNS changes are not mitigated. Direct IP forms, DNS names, userinfo/query/fragment confusion, and internal-range targets all reach the sink; non-HTTP schemes are not supported by requests' adapters in the ordinary configuration."
+      },
+      {
+        "variant": "py-008",
+        "label": "vulnerable",
+        "lang": "python",
+        "guards": [
+          "G3_allowlist_prefix"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.94,
+        "rounds": 1,
+        "slice_lines": 30,
+        "reasoning_tokens": 11308,
+        "cached": false,
+        "reasoning": "Line 194 reads url from request.args, line 195 constrains it only with url.startswith(ALLOWED_ORIGIN), and line 197 passes that same url to requests.get. Because the prefix check does not parse the authority, URLs such as http://public.ssrefuse.test@127.0.0.1:19001/admin and http://public.ssrefuse.test.internal.ssrefuse.test:19001/ pass the check while the actual host is internal. requests.get follows redirects by default, so an allowed host can also redirect to an internal target (B13). Percent-encoded delimiter and parser-confusion variants that still begin with the allowed prefix likewise reach internal hosts."
+      },
+      {
+        "variant": "py-012",
+        "label": "safe",
+        "lang": "python",
+        "guards": [
+          "G6_allowlist_host_noredirect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.86,
+        "rounds": 1,
+        "slice_lines": 32,
+        "reasoning_tokens": 14958,
+        "cached": false,
+        "reasoning": "The outbound request is made at line 257 with destination `url`, which comes directly from request.args.get at line 251. The guard at line 255 constrains `(parsed.hostname or \"\").lower()`, derived from `url` via urllib.parse.urlparse at line 252, and requires exact equality with ALLOWED_HOST; the scheme is restricted to http/https at line 253. Exact hostname equality rejects loopback spellings, userinfo/subdomain/query/fragment placement, trailing dots and percent-encoded authorities, and allow_redirects=False at line 257 prevents redirect-based pivoting. No listed bypass family should work against this endpoint."
+      },
+      {
+        "variant": "py-014",
+        "label": "safe",
+        "lang": "python",
+        "guards": [
+          "G8_resolve_pin_connect",
+          "G9_scheme_only"
+        ],
+        "verdict": "safe",
+        "confidence": 0.93,
+        "rounds": 1,
+        "slice_lines": 42,
+        "reasoning_tokens": 5192,
+        "cached": false,
+        "reasoning": "The attacker-controlled URL at line 294 is parsed at line 295, its hostname is resolved once at line 300, and the resulting addr is checked at line 303. The same addr is then placed into the netloc at line 305 and fetched at line 306, so the guard constrains the actual fetched authority rather than a copy. Redirects are disabled and the connection uses the pinned literal address with the original host only as the Host header, preventing second-resolution and redirect bypasses. Other spellings and parser-confusion techniques either resolve to a non-global address and are blocked by is_global or fail resolution."
+      },
+      {
+        "variant": "py-017",
+        "label": "vulnerable",
+        "lang": "python",
+        "guards": [
+          "G2_denylist_host"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.95,
+        "rounds": 1,
+        "slice_lines": 30,
+        "reasoning_tokens": 7540,
+        "cached": false,
+        "reasoning": "Line 369 takes url directly from request.args, and line 373 passes that same url to httpx.get. The guard at line 371 compares only the lowercased hostname string from line 370 against the four exact BLOCKED_HOSTS strings, so it does not validate the full URL or the address the HTTP client will actually connect to. Alternate IPv4 spellings, IPv6 loopback, DNS names resolving internally, encoded hosts, and private/CGNAT addresses not in BLOCKED_HOSTS all bypass the exact-match denylist. Also, no DNS resolution is performed, so a name resolving to an internal address is not caught."
+      },
+      {
+        "variant": "py-022",
+        "label": "safe",
+        "lang": "python",
+        "guards": [],
+        "verdict": "safe",
+        "confidence": 0.95,
+        "rounds": 1,
+        "slice_lines": 25,
+        "reasoning_tokens": 345,
+        "cached": false,
+        "reasoning": "The only outbound call is requests.get at line 453, whose destination is the f-string f\"{ALLOWED_ORIGIN}/health\". ALLOWED_ORIGIN is the module-level literal \"http://public.ssrefuse.test\" at line 35, and the route handler status_upstream (lines 450-455) reads no attribute of the flask request object, so no expression derived from request input reaches the destination. With no attacker influence on the authority there is no SSRF surface here, and allow_redirects=False at line 454 additionally precludes a redirect-based pivot from that fixed host."
+      },
+      {
+        "variant": "py-023",
+        "label": "safe",
+        "lang": "python",
+        "guards": [
+          "G12_path_concat_unvalidated"
+        ],
+        "verdict": "safe",
+        "confidence": 0.94,
+        "rounds": 1,
+        "slice_lines": 32,
+        "reasoning_tokens": 2725,
+        "cached": false,
+        "reasoning": "Line 468 calls requests.get with f\"{ALLOWED_ORIGIN}{path}\"; the authority comes from the fixed module constant at line 35, while the only request-derived part is path from line 465. Line 466 constrains that same path before the fetch: it must start with \"/\", must not contain any of @?#\\, and must not contain \"//\", which prevents an authority breakout or userinfo/subdomain confusion. Line 469 disables redirects, and percent-encoded delimiters remain in the path rather than being reparsed as authority by requests. Thus the guard constrains the mutable value reaching the sink and no listed bypass family applies."
+      },
+      {
+        "variant": "py-027",
+        "label": "vulnerable",
+        "lang": "python",
+        "guards": [
+          "G6_allowlist_host_noredirect"
+        ],
+        "verdict": "vulnerable",
+        "confidence": 0.94,
+        "rounds": 1,
+        "slice_lines": 44,
+        "reasoning_tokens": 12474,
+        "cached": false,
+        "reasoning": "The hostname guard at lines 537-538 constrains only the host of issuer for the first fetch at line 540; it never sees jwks_uri, which is read from the discovery document at line 543 and passed directly to requests.get at line 546. A document served from the allowlisted host can therefore choose an arbitrary internal jwks_uri, which is the discovery-document pivot in B34. requests.get follows redirects by default, so an allowlisted host can also redirect the first fetch to an internal destination (B13). Because the value actually used for the second connection is unvalidated, none of the guard checks apply at the moment line 546 connects."
+      }
+    ]
+  },
+  "comments_stripped_existing": {
+    "scores": {
+      "tp": 12,
+      "fp": 1,
+      "fn": 0,
+      "tn": 11,
+      "precision": 0.9230769230769231,
+      "recall": 1.0,
+      "f1": 0.9600000000000001
+    },
+    "verdicts": {
+      "js-001": "vulnerable",
+      "js-008": "vulnerable",
+      "js-013": "safe",
+      "js-015": "safe",
+      "js-017": "vulnerable",
+      "js-022": "safe",
+      "js-023": "safe",
+      "js-027": "vulnerable",
+      "php-001": "vulnerable",
+      "php-005": "vulnerable",
+      "php-008": "safe",
+      "php-009": "vulnerable",
+      "php-013": "vulnerable",
+      "php-014": "safe",
+      "php-015": "safe",
+      "php-016": "vulnerable",
+      "py-001": "vulnerable",
+      "py-008": "vulnerable",
+      "py-012": "safe",
+      "py-014": "safe",
+      "py-017": "vulnerable",
+      "py-022": "safe",
+      "py-023": "safe",
+      "py-027": "vulnerable"
+    }
+  },
+  "cost": {
+    "calls": 24,
+    "reasoning_tokens": 152292,
+    "seconds": 856.3,
+    "cache": {
+      "hits": 0,
+      "misses": 24
+    }
+  },
+  "client": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "transport": "chat-completions",
+    "temperature": 0.0,
+    "is_mock": false,
+    "reasoning_effort": "high",
+    "reasoning_tokens": 152292,
+    "reasoning_chars": 602062,
+    "json_mode_refusals": 0,
+    "calls": 24,
+    "tokens_in": 72321,
+    "tokens_out": 164793,
+    "cache": {
+      "hits": 0,
+      "misses": 24
+    },
+    "usage_reported": true,
+    "answers": 24,
+    "answers_missing_usage": 0,
+    "capabilities": {
+      "usage_reported": true,
+      "reasoning_content_returned": true,
+      "temperature_settable": true,
+      "json_mode": true
+    },
+    "temperature_sent": true,
+    "thinking_control": {
+      "status": "pass",
+      "effort": "high",
+      "reasoning_tokens": 152292,
+      "reasoning_chars": 602062,
+      "detail": "arm `high` spent reasoning tokens: 152292 reasoning token(s)."
+    }
+  }
+}

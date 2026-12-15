@@ -1,0 +1,80 @@
+{
+  "ablation": "fixed-revision judgement without attached guard/import context",
+  "rows": [
+    {
+      "cve": "CVE-2026-27826/27825",
+      "fixed_file": "mcp-atlassian-0.17.0/mcp_atlassian/servers/main.py",
+      "fixed_line": 504,
+      "no_context_verdict": "needs_dynamic_test",
+      "with_context_verdict": "vulnerable",
+      "no_context_confidence": 0.5,
+      "reasoning": "The only authority-bearing input in the slice is the request header x-atlassian-confluence-url (line 456), decoded to confluence_url_str (lines 470-474) and to jira_url_str (lines 462-464); both are attacker-controlled. The guard validate_url_for_ssrf is indeed called on exactly those strings (lines 478 and 486), and the same string is stored into scope[\"state\"][\"atlassian_service_headers\"] (lines 498, 504) and never re-derived, so check and fetch see the same literal value. That is the strongest statement this slice supports: whether the guard recognises alternate address spellings, resolves names once or twice, or whether the downstream fetcher follows redirects, lives in mcp_atlassian.utils.urls and in the fetcher, neither of which is shown. Note also that the failure path only sets sco"
+    },
+    {
+      "cve": "CVE-2026-89111",
+      "fixed_file": "sap-cloud-sdk-0.45.2/sap_cloud_sdk/destination/_http.py",
+      "fixed_line": 71,
+      "no_context_verdict": "needs_dynamic_test",
+      "with_context_verdict": "safe",
+      "no_context_confidence": 0.5,
+      "reasoning": "The outbound request is self._session.fetch_token at lines 73-78, and its destination is token_url. token_url is taken from self._config.token_url (line 65) and then rewritten at line 71 by token_url.replace(str(identityzone), tenant_subdomain), so the caller-supplied tenant_subdomain becomes part of the authority of the fetched URL; that is the only attacker-influenced span of the host. The guard at line 68 (_validate_tenant_subdomain) constrains exactly that same string value, and the rewrite at line 71 happens after it on the same object, so the validated value is the value fetched. What the slice does not show is what _validate_tenant_subdomain enforces: if it admits only a single DNS label ([A-Za-z0-9-]), the substitution can only prepend one label inside the trusted identityzone and "
+    },
+    {
+      "cve": "CVE-2026-116066",
+      "fixed_file": "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts",
+      "fixed_line": 273,
+      "no_context_verdict": "needs_dynamic_test",
+      "with_context_verdict": "safe",
+      "no_context_confidence": 0.55,
+      "reasoning": "Line 273 sends the outbound navigation to the expression `url`, which is only visible as the scrapePage parameter declared at line 261; the slice does not show the handler that supplies it from request input. The only security-related code is the catch at lines 275-279, which reads securityState.blockedNavigationRequestUrl after page.goto has already failed or completed, not a guard on `url` before connection. The imported isInternalHost and ssrfPrepareRequest, the route interception setup, and ContextSecurityState are not in the slice, so neither attacker control of the authority nor the guard's coverage can be established."
+    },
+    {
+      "cve": "CVE-2026-44578",
+      "fixed_file": "next-15.5.16/dist/server/lib/router-server.js",
+      "fixed_line": 629,
+      "no_context_verdict": "needs_dynamic_test",
+      "with_context_verdict": "safe",
+      "no_context_confidence": 0.42,
+      "reasoning": "The outbound call at line 629 is proxyRequest(req, socket, parsedUrl, head), and its destination is the parsedUrl returned by resolveRoutes at lines 616-621. req.url is passed into resolveRoutes, but the slice does not show whether resolveRoutes preserves or derives the authority from req.url; that logic is outside the slice. No guard on parsedUrl or its authority appears in this slice, so there is no validated expression that can be compared with the fetched value. The verdict needs dynamic inspection of the resolver and proxy implementation rather than a static safe/vulnerable claim."
+    }
+  ],
+  "cache": {
+    "hits": 6,
+    "misses": 2
+  },
+  "client": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "transport": "chat-completions",
+    "temperature": 0.0,
+    "is_mock": false,
+    "reasoning_effort": "high",
+    "reasoning_tokens": 37734,
+    "reasoning_chars": 162289,
+    "json_mode_refusals": 0,
+    "calls": 2,
+    "tokens_in": 6458,
+    "tokens_out": 4565,
+    "cache": {
+      "hits": 6,
+      "misses": 2
+    },
+    "usage_reported": true,
+    "answers": 8,
+    "answers_missing_usage": 0,
+    "capabilities": {
+      "usage_reported": true,
+      "reasoning_content_returned": true,
+      "temperature_settable": true,
+      "json_mode": true
+    },
+    "temperature_sent": true,
+    "thinking_control": {
+      "status": "pass",
+      "effort": "high",
+      "reasoning_tokens": 37734,
+      "reasoning_chars": 162289,
+      "detail": "arm `high` spent reasoning tokens: 37734 reasoning token(s)."
+    }
+  }
+}
