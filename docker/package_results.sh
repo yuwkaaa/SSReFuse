@@ -6,11 +6,24 @@ mkdir -p results
 
 {
   echo "commit $(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "dirty_files $(git status --porcelain 2>/dev/null | wc -l)"
   echo "generated $(date -u +%FT%TZ)"
-  echo "python $(python3 --version 2>&1 || true)"
-  echo "semgrep $(semgrep --version 2>&1 || echo not-on-path)"
-  echo "node $(node --version 2>&1 || echo not-on-path)"
-  echo "php $(php --version 2>&1 | head -1 || echo not-on-path)"
+  image="${SSREFUSE_IMAGE:-ssrefuse-bench:local}"
+  if docker image inspect "$image" >/dev/null 2>&1; then
+    echo "versions_from $image"
+    docker run --rm "$image" sh -c '
+      echo "python $(python --version 2>&1)"
+      echo "semgrep $(semgrep --version 2>&1)"
+      echo "node $(node --version 2>&1)"
+      echo "php $(php --version 2>&1 | head -1)"
+    '
+  else
+    echo "versions_from host (bench image not built)"
+    echo "python $(python3 --version 2>&1 || true)"
+    echo "semgrep $(semgrep --version 2>&1 || echo not-on-path)"
+    echo "node $(node --version 2>&1 || echo not-on-path)"
+    echo "php $(php --version 2>&1 | head -1 || echo not-on-path)"
+  fi
 } > results/MANIFEST.txt
 
 tar -czf results/ssrefuse-results.tar.gz \
