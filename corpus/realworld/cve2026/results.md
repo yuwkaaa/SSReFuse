@@ -185,8 +185,30 @@ point where a missed sink was invisible to every later stage. The JSON is
 the judge.
 
 The harness is still reduced: it judges four CVE files, not full products, and
-the Firecrawl/Next.js dynamic builds remain unbuilt. Arm E — a non-Semgrep
-candidate generator — has not been run.
+the Firecrawl/Next.js dynamic builds remain unbuilt.
+
+## Arm E: plain-regex candidate generator
+
+`arm_e_regex.py` replaces Semgrep with a short list of plain regular expressions
+for outbound calls (session methods, `fetch_token`, `requests`/`httpx`,
+`page.goto`, `route.continue`, `proxyRequest`). It is a non-Semgrep generator,
+not a parser and not a production detector.
+
+| CVE / revision | regex candidates | sink hit | judge |
+|---|---|---|---|
+| mcp-atlassian 0.16.1 | 194, 451, 506 | yes (194) | vulnerable at 194 |
+| SAP Cloud SDK 0.45.1 | 74, 140 | yes (74) | vulnerable at 74 |
+| Firecrawl 2.11.585 | 263, 299 | yes (299) | vulnerable at 263 |
+| next.js 15.5.15 | 349, 628 | yes (628) | vulnerable at 628, after import context |
+
+Summary: **Semgrep 0/4; regex 4/4 sink hits with 9 candidates; judge 4/4
+vulnerable.** Cost: 112,604 reasoning tokens at high effort. The raw rows are
+in `arm-e-results.json`.
+
+The caveat is the same as arm D: the regexes were written after the four sink
+shapes were known and are not tested on the 72-variant lab. The result shows
+the judge transfers when the generator changes; it does not make this regex
+list a general replacement for Semgrep.
 
 ## Dynamic proofs (reduced)
 

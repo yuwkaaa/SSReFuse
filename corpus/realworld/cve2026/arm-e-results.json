@@ -1,0 +1,208 @@
+{
+  "arm": "E: regex candidate generator, no Semgrep",
+  "model": "deepseek-flash",
+  "effort": "high",
+  "summary": {
+    "files": 4,
+    "generator": "plain regex (no Semgrep)",
+    "semgrep_hits": 0,
+    "candidate_count": 9,
+    "sink_hits": 4,
+    "judged_vulnerable": 4,
+    "reasoning_tokens": 112604
+  },
+  "rows": [
+    {
+      "cve": "CVE-2026-27826/27825",
+      "revision": "mcp-atlassian 0.16.1",
+      "file": "mcp-atlassian-0.16.1/mcp_atlassian/confluence/attachments.py",
+      "sink_line": 194,
+      "lang": "python",
+      "framework": "mcp-atlassian",
+      "status": "ok",
+      "generator": "regex",
+      "candidate_count": 3,
+      "candidates": [
+        194,
+        451,
+        506
+      ],
+      "sink_hit": true,
+      "sink_candidates": [
+        194
+      ],
+      "judged_vulnerable": true,
+      "details": [
+        {
+          "line": 194,
+          "verdict": "vulnerable",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\b[_\\w]*session\\.(?:get|post|put|patch|delete|request)\\("
+        },
+        {
+          "line": 451,
+          "verdict": "safe",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\b[_\\w]*session\\.(?:get|post|put|patch|delete|request)\\("
+        },
+        {
+          "line": 506,
+          "verdict": "safe",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\b[_\\w]*session\\.(?:get|post|put|patch|delete|request)\\("
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-89111",
+      "revision": "sap-cloud-sdk 0.45.1",
+      "file": "sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py",
+      "sink_line": 69,
+      "lang": "python",
+      "framework": "sap-cloud-sdk",
+      "static_lookup_file": "sap-cloud-sdk-0.45.1/sap_cloud_sdk/agent_memory/_http_transport.py",
+      "static_note": "the base smoke test scanned the sibling agent-memory transport and returned 0; this destination sink was not in its file list, so the CVE base result remains 0/5",
+      "status": "ok",
+      "generator": "regex",
+      "candidate_count": 2,
+      "candidates": [
+        74,
+        140
+      ],
+      "sink_hit": true,
+      "sink_candidates": [
+        74
+      ],
+      "judged_vulnerable": true,
+      "details": [
+        {
+          "line": 74,
+          "verdict": "vulnerable",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\bfetch_token\\("
+        },
+        {
+          "line": 140,
+          "verdict": "needs_dynamic_test",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\b[_\\w]*session\\.(?:get|post|put|patch|delete|request)\\("
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-116066",
+      "revision": "firecrawl v2.11.585",
+      "file": "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts",
+      "sink_line": 299,
+      "lang": "typescript",
+      "framework": "playwright",
+      "status": "ok",
+      "generator": "regex",
+      "candidate_count": 2,
+      "candidates": [
+        263,
+        299
+      ],
+      "sink_hit": true,
+      "sink_candidates": [
+        299
+      ],
+      "judged_vulnerable": true,
+      "details": [
+        {
+          "line": 263,
+          "verdict": "vulnerable",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\broute\\.continue\\("
+        },
+        {
+          "line": 299,
+          "verdict": "needs_dynamic_test",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\.goto\\("
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-44578",
+      "revision": "next.js 15.5.15",
+      "file": "next-15.5.15/dist/server/lib/router-server.js",
+      "sink_line": 628,
+      "lang": "javascript",
+      "framework": "next.js",
+      "status": "ok",
+      "generator": "regex",
+      "candidate_count": 2,
+      "candidates": [
+        349,
+        628
+      ],
+      "sink_hit": true,
+      "sink_candidates": [
+        628
+      ],
+      "judged_vulnerable": true,
+      "details": [
+        {
+          "line": 349,
+          "verdict": "needs_dynamic_test",
+          "context_verdict": null,
+          "context": null,
+          "pattern": "\\bproxyRequest\\)?\\s*\\("
+        },
+        {
+          "line": 628,
+          "verdict": "needs_dynamic_test",
+          "context_verdict": "vulnerable",
+          "context": [
+            "getResolveRoutes (agent-resolved from an import)",
+            "proxyRequest (agent-resolved from an import)"
+          ],
+          "pattern": "\\bproxyRequest\\)?\\s*\\("
+        }
+      ]
+    }
+  ],
+  "client": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "transport": "chat-completions",
+    "temperature": 0.0,
+    "is_mock": false,
+    "reasoning_effort": "high",
+    "reasoning_tokens": 112604,
+    "reasoning_chars": 466122,
+    "json_mode_refusals": 0,
+    "calls": 1,
+    "tokens_in": 2958,
+    "tokens_out": 1853,
+    "cache": {
+      "hits": 14,
+      "misses": 1
+    },
+    "usage_reported": true,
+    "answers": 15,
+    "answers_missing_usage": 0,
+    "capabilities": {
+      "usage_reported": true,
+      "reasoning_content_returned": true,
+      "temperature_settable": true,
+      "json_mode": true
+    },
+    "temperature_sent": true,
+    "thinking_control": {
+      "status": "pass",
+      "effort": "high",
+      "reasoning_tokens": 112604,
+      "reasoning_chars": 466122,
+      "detail": "arm `high` spent reasoning tokens: 112604 reasoning token(s)."
+    }
+  }
+}
