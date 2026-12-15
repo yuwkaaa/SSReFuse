@@ -589,6 +589,7 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 - `docs/EVAL-PROTOCOL.md`: how ground truth is established, which controls run, which numbers were measured
 - `docs/THREAT-MODEL.md`: STRIDE over the feature "the application fetches a user-supplied URL"
 - `docs/RELATED-WORK.md`: the five references in the brief and the gap SSReFuse targets
+- `docs/PAPER-OUTLINE.md`: paper structure, RQs, contributions, evidence map and remaining experiments
 - `docs/paper-research.md`: verified A*/A venue papers and benchmark-design takeaways
 - `docs/waf-ssrf-variants.md`: proposed WAF/request-filter bypass extension, with coverage matrix
 - `docs/REPRODUCING.md`: versions, commands, and the files to package for a submission
