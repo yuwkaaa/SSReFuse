@@ -1,0 +1,5 @@
+method_a,method_b,scope,both_correct,both_wrong,a_only_correct,b_only_correct,odds_ratio,exact_two_sided_p
+whole_file_generic_high,guard_aware_high,modal,58,0,8,0,inf,0.007812
+whole_file_generic_high,guard_aware_high,repeat_1,56,0,9,1,9.0,0.021484
+whole_file_generic_high,guard_aware_high,repeat_2,57,0,9,0,inf,0.003906
+whole_file_generic_high,guard_aware_high,repeat_3,58,1,7,0,inf,0.015625

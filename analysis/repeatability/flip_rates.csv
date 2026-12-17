@@ -1,0 +1,13 @@
+method,scope,group,n_variants,verdict_flips,verdict_flip_rate,positive_flips,positive_flip_rate
+guard_aware_high,all,all,66,4,0.0606,4,0.0606
+guard_aware_high,language,javascript,25,1,0.04,1,0.04
+guard_aware_high,language,php,16,2,0.125,2,0.125
+guard_aware_high,language,python,25,1,0.04,1,0.04
+guard_aware_high,label,safe,12,2,0.1667,2,0.1667
+guard_aware_high,label,vulnerable,54,2,0.037,2,0.037
+whole_file_generic_high,all,all,66,3,0.0455,2,0.0303
+whole_file_generic_high,language,javascript,25,1,0.04,1,0.04
+whole_file_generic_high,language,php,16,1,0.0625,0,0.0
+whole_file_generic_high,language,python,25,1,0.04,1,0.04
+whole_file_generic_high,label,safe,12,2,0.1667,1,0.0833
+whole_file_generic_high,label,vulnerable,54,1,0.0185,1,0.0185

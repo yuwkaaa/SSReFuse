@@ -1,0 +1,16 @@
+{
+  "methods": [
+    "whole_file_generic_high",
+    "guard_aware_high"
+  ],
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "effort": "high",
+  "temperature": 0.0,
+  "cache_enabled": false,
+  "max_rounds_guard": 2,
+  "comments_stripped": true,
+  "repeats": 3,
+  "whole_targets": 66,
+  "guard_locations": 66
+}
