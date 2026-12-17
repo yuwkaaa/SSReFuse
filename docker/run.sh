@@ -124,6 +124,12 @@ if [[ -d "$REPO_ROOT/corpus/extensions" ]]; then
   MOUNTS+=(-v "$REPO_ROOT/corpus/extensions:/work/corpus/extensions:ro")
 fi
 
+# Held-out E3 benchmark (D2 controlled apps) is separate from the D1 labs and
+# is only read by the explicit held-out runner.
+if [[ -d "$REPO_ROOT/corpus/heldout" ]]; then
+  MOUNTS+=(-v "$REPO_ROOT/corpus/heldout:/work/corpus/heldout:ro")
+fi
+
 # The phase that runs untrusted lab code gets a read-only results tree and one
 # writable subdirectory. Everything else (scan, report, judge, test) does not
 # execute a lab and can have the whole tree writable.

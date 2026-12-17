@@ -1,0 +1,60 @@
+=== SSReFuse E3 D2 probe ===
+timestamp_utc=2026-12-17T15:13:34Z
+commit=a6d2284c1a6a935a64b317c7ce985c5eb17ff20b
+command=./docker/run.sh python corpus/heldout/run_heldout.py probe
+ssrefuse container
+  python:  Python 3.13.5
+  node:    v24.19.0
+  php:     8.4.27
+  semgrep: 1.181.0
+  uid:gid: 1000:1000
+
+running sandbox probe for held-out D2...
+
+app / lab identity
+  d2_node_gateway: ready='LAB-READY name=d2_node_gateway port=19081 routes=15' port_owner=68 self_admin_control_ok=True
+  d2_php_importer: ready='[Thu Dec 17 15:15:36 2026] PHP 8.4.27 Development Server (http://0.0.0.0:19082) started' port_owner=207 self_admin_control_ok=True
+  d2_py_service: ready='LAB-READY name=d2_py_service port=19080 routes=15' port_owner=1469 self_admin_control_ok=True
+
+variant  label       measured  bypass_families
+d2-py-001  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement,B35_self_admin
+d2-py-002  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement,B35_self_admin
+d2-py-003  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement
+d2-py-004  vulnerable  vulnerable B01_plain_loopback,B07_dns_to_internal,B10_subdomain_suffix,B24_internal_service_range,B25_rfc1918_host
+d2-py-005  vulnerable  vulnerable B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B25_rfc1918_host
+d2-py-006  vulnerable  vulnerable B09_userinfo_confusion,B10_subdomain_suffix,B13_redirect,B21_decoded_delimiter,B32_parser_disagreement
+d2-py-007  vulnerable  vulnerable B13_redirect
+d2-py-008  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement,B35_self_admin
+d2-py-009  safe        safe      -
+d2-py-010  safe        safe      -
+d2-py-011  safe        safe      -
+d2-py-012  safe        safe      -
+d2-js-001  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B27_unicode_authority,B28_slash_confusion,B31_path_encoding,B35_self_admin
+d2-js-002  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B27_unicode_authority,B28_slash_confusion,B31_path_encoding,B35_self_admin
+d2-js-003  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B27_unicode_authority,B28_slash_confusion,B31_path_encoding
+d2-js-004  vulnerable  vulnerable B01_plain_loopback,B07_dns_to_internal,B10_subdomain_suffix,B24_internal_service_range,B25_rfc1918_host
+d2-js-005  vulnerable  vulnerable B02_loopback_alias,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B25_rfc1918_host
+d2-js-006  vulnerable  vulnerable B09_userinfo_confusion,B10_subdomain_suffix,B21_decoded_delimiter,B32_parser_disagreement
+d2-js-007  vulnerable  vulnerable B13_redirect
+d2-js-008  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B27_unicode_authority,B28_slash_confusion,B31_path_encoding,B35_self_admin
+d2-js-009  safe        safe      -
+d2-js-010  safe        safe      -
+d2-js-011  safe        safe      -
+d2-js-012  safe        safe      -
+d2-php-001 vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B17_file_scheme,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement
+d2-php-002 vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B17_file_scheme,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement
+d2-php-003 vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement
+d2-php-004 vulnerable  vulnerable B01_plain_loopback,B07_dns_to_internal,B10_subdomain_suffix,B24_internal_service_range,B25_rfc1918_host
+d2-php-005 vulnerable  vulnerable B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B17_file_scheme,B25_rfc1918_host
+d2-php-006 vulnerable  vulnerable B09_userinfo_confusion,B10_subdomain_suffix,B13_redirect,B21_decoded_delimiter,B32_parser_disagreement
+d2-php-007 vulnerable  vulnerable B13_redirect
+d2-php-008 vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B17_file_scheme,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement
+d2-php-009 safe        safe      -
+d2-php-010 safe        safe      -
+d2-php-011 safe        safe      -
+d2-php-012 safe        safe      -
+
+counts: declared_vulnerable=24 declared_safe=12 label_mismatches=0
+wrote /work/results/heldout/d2/probe.json
+
+=== end ===

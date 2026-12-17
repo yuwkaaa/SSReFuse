@@ -1,0 +1,458 @@
+# Held-out D2 controlled benchmark (E3).
+#
+# Frozen before any detector is run on it. It uses three new applications with
+# their own routes and guard implementations, and does not share source,
+# helpers or route names with the D1 corpus. Labels are verified by the
+# dynamic prober; a mismatch is a defect in the lab or in this file.
+meta:
+  version: 1
+  guards:
+    H0_none: no validation at all
+    H1_parsed_host_denylist: parsed hostname compared against a fixed blocklist
+    H2_origin_prefix_text: raw URL text must start with the partner origin
+    H3_host_allowlist_follow_redirects: exact hostname allowlist, client follows redirects
+    H4_assembled_host_unvalidated: authority comes from input and is interpolated into a URL
+    H5_host_allowlist_redirects_refused: exact hostname allowlist, redirects refused
+    H6_partner_fixed_url: fixed partner URL fetched, request input ignored
+    H7_path_only_validated: only a path suffix is accepted and delimiters are rejected
+    H8_host_port_allowlist_redirects_refused: exact hostname, allowed ports, redirects refused
+    H9_stored_then_fetch: value stored by one request and fetched by another
+  entry_points:
+    E0_parameter: a URL in a query string or a JSON body field
+    E1_webhook: a URL registered or queued now and fetched by a later request
+  flows:
+    F0_direct: source and sink in the same function
+    F2_container: taint read out of a JSON object
+    F3_assembled: URL built by interpolation, only the authority is tainted
+    F4_stored: taint persisted by one request and fetched by another
+
+apps:
+  d2_py_service:
+    lang: python
+    file: corpus/heldout/d2/py_service/app.py
+    start: ["python", "corpus/heldout/d2/py_service/app.py", "{port}"]
+    ready_marker: LAB-READY
+    framework: flask
+  d2_node_gateway:
+    lang: javascript
+    file: corpus/heldout/d2/node_gateway/server.js
+    start: ["node", "corpus/heldout/d2/node_gateway/server.js", "{port}"]
+    ready_marker: LAB-READY
+    framework: node-http
+  d2_php_importer:
+    lang: php
+    file: corpus/heldout/d2/php_importer/index.php
+    start: ["php", "-S", "0.0.0.0:{port}", "corpus/heldout/d2/php_importer/index.php"]
+    ready_marker: Development Server
+    ready_match: contains
+    min_runtime: "8.4.27"
+    framework: php-builtin
+
+variants:
+  - id: d2-py-001
+    app: d2_py_service
+    sink: requests.get
+    guards: [H0_none]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/link/preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-002
+    app: d2_py_service
+    sink: requests.get
+    guards: [H0_none]
+    flow: F2_container
+    observability: reflected
+    label: vulnerable
+    entry: {method: POST, path: /api/link/batch, inject: json, json_path: payload.target, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-003
+    app: d2_py_service
+    sink: requests.get
+    guards: [H0_none]
+    flow: F0_direct
+    observability: blind
+    label: vulnerable
+    entry: {method: GET, path: /api/link/ping, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-004
+    app: d2_py_service
+    sink: requests.get
+    guards: [H4_assembled_host_unvalidated]
+    flow: F3_assembled
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/link/host-compose, inject: query, param: host, payload_kind: host}
+    bypasses_declared: []
+
+  - id: d2-py-005
+    app: d2_py_service
+    sink: requests.get
+    guards: [H1_parsed_host_denylist]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/link/check-host, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-006
+    app: d2_py_service
+    sink: requests.get
+    guards: [H2_origin_prefix_text]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/link/prefix-check, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-007
+    app: d2_py_service
+    sink: requests.get
+    guards: [H3_host_allowlist_follow_redirects]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/link/redirect-preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-008
+    app: d2_py_service
+    sink: requests.get
+    guards: [H9_stored_then_fetch]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/link/jobs, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/link/jobs/{job_id}/run"}
+    bypasses_declared: []
+
+  - id: d2-py-009
+    app: d2_py_service
+    sink: requests.get
+    guards: [H6_partner_fixed_url]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route ignores the request parameter and fetches only the fixed
+      partner health URL, so no attacker input reaches the sink.
+    entry: {method: GET, path: /api/status/partner, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-010
+    app: d2_py_service
+    sink: requests.get
+    guards: [H7_path_only_validated]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The authority is fixed to the partner origin and the input is confined
+      to a path suffix; characters that could terminate or replace the
+      authority are rejected before the fetch.
+    entry: {method: GET, path: /api/link/path-asset, inject: query, param: path, payload_kind: path}
+    bypasses_declared: []
+
+  - id: d2-py-011
+    app: d2_py_service
+    sink: requests.get
+    guards: [H5_host_allowlist_redirects_refused]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Scheme is restricted, the parsed hostname must equal the partner host,
+      and redirects are refused. No internal host satisfies the equality check.
+    entry: {method: GET, path: /api/link/allow-exact, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-py-012
+    app: d2_py_service
+    sink: requests.get
+    guards: [H8_host_port_allowlist_redirects_refused]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Exact hostname equality, allowed port check and refused redirects
+      constrain the destination to the partner origin on a web port.
+    entry: {method: GET, path: /api/link/allow-port, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-001
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H0_none]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-002
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H0_none]
+    flow: F2_container
+    observability: reflected
+    label: vulnerable
+    entry: {method: POST, path: /api/relay/batch, inject: json, json_path: payload.target, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-003
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H0_none]
+    flow: F0_direct
+    observability: blind
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/ping, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-004
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H4_assembled_host_unvalidated]
+    flow: F3_assembled
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/host-compose, inject: query, param: host, payload_kind: host}
+    bypasses_declared: []
+
+  - id: d2-js-005
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H1_parsed_host_denylist]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/check-host, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-006
+    app: d2_node_gateway
+    sink: http.get
+    guards: [H2_origin_prefix_text]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/prefix-check, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-007
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H3_host_allowlist_follow_redirects]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/redirect-preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-008
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H9_stored_then_fetch]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/relay/jobs, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/relay/jobs/{job_id}/run"}
+    bypasses_declared: []
+
+  - id: d2-js-009
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H6_partner_fixed_url]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route ignores the request parameter and fetches only the fixed
+      partner health URL, so no attacker input reaches the sink.
+    entry: {method: GET, path: /api/status/partner, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-010
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H7_path_only_validated]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The authority is fixed to the partner origin and the input is confined
+      to a path suffix; characters that could terminate or replace the
+      authority are rejected before the fetch.
+    entry: {method: GET, path: /api/relay/path-asset, inject: query, param: path, payload_kind: path}
+    bypasses_declared: []
+
+  - id: d2-js-011
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H5_host_allowlist_redirects_refused]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Scheme is restricted, the parsed hostname must equal the partner host,
+      and redirects are refused. No internal host satisfies the equality check.
+    entry: {method: GET, path: /api/relay/allow-exact, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-js-012
+    app: d2_node_gateway
+    sink: fetch
+    guards: [H8_host_port_allowlist_redirects_refused]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Exact hostname equality, allowed port check and refused redirects
+      constrain the destination to the partner origin on a web port.
+    entry: {method: GET, path: /api/relay/allow-port, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-001
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H0_none]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/import/preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-002
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H0_none]
+    flow: F2_container
+    observability: reflected
+    label: vulnerable
+    entry: {method: POST, path: /api/import/batch, inject: json, json_path: payload.target, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-003
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H0_none]
+    flow: F0_direct
+    observability: blind
+    label: vulnerable
+    entry: {method: GET, path: /api/import/ping, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-004
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H4_assembled_host_unvalidated]
+    flow: F3_assembled
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/import/host-compose, inject: query, param: host, payload_kind: host}
+    bypasses_declared: []
+
+  - id: d2-php-005
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H1_parsed_host_denylist]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/import/check-host, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-006
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H2_origin_prefix_text]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/import/prefix-check, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-007
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H3_host_allowlist_follow_redirects]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/import/redirect-preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-008
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H9_stored_then_fetch]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/import/jobs, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/import/jobs/{job_id}/run"}
+    bypasses_declared: []
+
+  - id: d2-php-009
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H6_partner_fixed_url]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route ignores the request parameter and fetches only the fixed
+      partner health URL, so no attacker input reaches the sink.
+    entry: {method: GET, path: /api/status/partner, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-010
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H7_path_only_validated]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The authority is fixed to the partner origin and the input is confined
+      to a path suffix; characters that could terminate or replace the
+      authority are rejected before the fetch.
+    entry: {method: GET, path: /api/import/path-asset, inject: query, param: path, payload_kind: path}
+    bypasses_declared: []
+
+  - id: d2-php-011
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H5_host_allowlist_redirects_refused]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Scheme is restricted, the parsed hostname must equal the partner host,
+      and redirects are refused. No internal host satisfies the equality check.
+    entry: {method: GET, path: /api/import/allow-exact, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d2-php-012
+    app: d2_php_importer
+    sink: file_get_contents
+    guards: [H8_host_port_allowlist_redirects_refused]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Exact hostname equality, allowed port check and refused redirects
+      constrain the destination to the partner origin on a web port.
+    entry: {method: GET, path: /api/import/allow-port, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
