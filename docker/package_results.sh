@@ -1,11 +1,25 @@
 #!/usr/bin/env bash
 # Build the submission artifact under results/ (gitignored on purpose).
+# Pass --anonymous to omit the local commit hash and Git metadata for a
+# double-anonymous review copy. For the structured anonymous replication
+# package use analysis/build_replication_package.py instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ANONYMOUS=0
+for arg in "$@"; do
+  case "$arg" in
+    --anonymous) ANONYMOUS=1 ;;
+    *) echo "unknown argument: $arg" >&2; exit 2 ;;
+  esac
+done
 mkdir -p results
 
 {
-  echo "commit $(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  if [[ "$ANONYMOUS" -eq 1 ]]; then
+    echo "anonymous package: local commit metadata omitted"
+  else
+    echo "commit $(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  fi
   echo "generated $(date -u +%FT%TZ)"
   image="${SSREFUSE_IMAGE:-ssrefuse-bench:local}"
   if docker image inspect "$image" >/dev/null 2>&1; then

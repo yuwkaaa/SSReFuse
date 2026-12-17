@@ -363,6 +363,34 @@ benchmark, execution oracle and audit as the contribution and the judge as a
 reference detector; the measured orchestration effects are the ask-back round
 (46 to 50 TP) and the import-context pass on fixed CVEs (0/4 to 3/4 safe).
 
+Before the EASE 2027 evaluation pass, the whole-file baseline had been scored on
+an accidental 64-row denominator that dropped two shared-helper variants
+(`py-004`, `js-004`). The corrected E1/E2 analysis under `analysis/` now
+reports every baseline on the 72 end-to-end, 66 paired inventory and selective
+definite views (`analysis/results/e2_report.md`).
+
+The E3/E4/E8 pass adds:
+
+- **E3 held-out D2:** a frozen 36-case benchmark over three new applications
+  (`corpus/heldout/d2/`, 24 vulnerable / 12 safe, new guards `H0`-`H9`), with
+  zero label mismatches against the dynamic probe. Whole-file generic LLM
+  scores 24/0/0/12 (F1 1.000), guard-aware 21/0/3/12 with four abstentions
+  (F1 0.933; selective F1 1.000 at coverage 0.889), and the cascade 24/0/0/12
+  (F1 1.000). D3 covers four historical CVE revision pairs (3/4
+  discrimination; below the 10-20 target and reported as preliminary). See
+  `analysis/heldout/`.
+- **E4 repeatability:** three cache-disabled repeats of whole-file and
+  guard-aware LLM methods on the 66 paired variants. Mean F1 is 0.994 ± 0.005
+  for whole-file and 0.914 ± 0.005 for guard-aware; verdict flips are 3/66 vs
+  4/66; modal exact McNemar p=0.0078; paired variant bootstrap F1 difference
+  (guard-aware minus whole-file) is -0.080 [-0.143, -0.030]. Full tables,
+  costs and sensitivity analysis are in `analysis/repeatability/`.
+- **E8 artifact:** `python analysis/build_replication_package.py` builds an
+  anonymous replication package whose offline check regenerates its tables and
+  figures from saved CSV predictions; the clean-extraction transcript is in
+  `analysis/transcripts/2026-12-17-e8-package.log`. Paper figures and booktabs
+  tables in the muted reference style are under `figures/` and `tables/`.
+
 Over all 72 variants, scored against the declared labels:
 
 | detector | TP | FP | FN | TN | precision | recall |

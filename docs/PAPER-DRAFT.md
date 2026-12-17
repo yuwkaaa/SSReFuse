@@ -161,7 +161,8 @@ We evaluate four research questions:
   from one that does not?
 - **RQ3.** Are the benchmark's labels and the judge's answers stable enough to
   support the reported numbers?
-- **RQ4.** What happens outside the synthetic lab?
+- **RQ4.** How do the findings generalize to independently collected and
+  historical cases, and at what computational cost?
 
 The static tiers are Semgrep 1.181.0 with positive controls per language. The
 LLM tier is DeepSeek V4.1 Flash (chat-completions transport, temperature 0, up
@@ -176,8 +177,14 @@ prober-settled cells against prober labels would grade the fusion against
 itself.
 
 Metrics are TP/FP/FN/TN, precision, recall and F1 against the declared labels
-(which the prober reproduced). We also report absolute counts, per-language
-results, per-guard errors and the bypass × rule matrix.
+(which the prober reproduced). Every baseline is reported under three views:
+end-to-end on all 72 variants (abstention or no candidate counts as no alert),
+the 66-variant paired inventory set common to every candidate-based method
+(corrected from the earlier 64-row table, which dropped `py-004` and `js-004`
+through single-owner shared-helper attribution), and the per-method selective
+definite set with N, coverage and abstention rate. We also report absolute
+counts, MCC, balanced accuracy, specificity, per-language results, per-guard
+errors and the bypass x rule matrix.
 
 ### 5.2 RQ1: candidate generation is the real-world bottleneck
 
@@ -340,17 +347,49 @@ The prober reproduces every label (Section 3.4). The corpus audit finds no
 exact or same-behaviour duplicates (Table 3), so near-duplicate scaffolding is
 not inflating the score.
 
-Judge stability is weaker. A four-case repeat with the cache disabled
-(`py-013`, `py-014`, `js-013`, `php-013`) flips one verdict: `py-014` returns
-`safe` (confidence 0.90) once and `needs_dynamic_test` (0.62) on the next call
-at temperature 0. A dead assignment inserted before the sink flips 0/4. The
-repeat/perturbation audit costs 96,246 reasoning tokens.
+The earlier four-case judge audit flipped one verdict (`py-014` returned `safe`
+once and `needs_dynamic_test` on the next call at temperature 0) and cost
+96,246 reasoning tokens. We replace that lower bound with a full E4
+repeatability study: two LLM methods (`whole_file_generic_high` and
+`guard_aware_high`) over the corrected 66-variant paired inventory set, three
+fresh independent repeats per method and variant, temperature 0, high
+reasoning effort, and the response cache disabled for every call. This is 396
+sample-level evaluations (66 x 2 x 3); the guard-aware method used 217 live
+calls because some cells took a second ask-back round.
 
-This changes how Table 5 must be read. The high-arm numbers are one cached run;
-a single safe cell moving from `safe` to `needs_dynamic_test` changes the
-judge-decided denominator. We report the run as measured and state the lower
-bound on stability rather than presenting the judge as deterministic. A full
-72-variant, three-repeat, multi-perturbation study is future work.
+| method | repeat 1 F1 | repeat 2 F1 | repeat 3 F1 | mean F1 ± sd | verdict flips |
+|---|---:|---:|---:|---:|---:|
+| whole-file generic LLM | 0.991 | 1.000 | 0.991 | 0.994 ± 0.005 | 3/66 (4.5%) |
+| guard-aware LLM | 0.911 | 0.911 | 0.920 | 0.914 ± 0.005 | 4/66 (6.1%) |
+
+The stored single high-arm run (Table 5) mixed live and cache-served answers
+and reported guard-aware F1 0.952 on the paired set; fresh cache-disabled
+repeats average 0.914. Both are real measurements of different runs, and the
+gap is a warning against reading a single cached run as a stable estimate; we
+do not attribute the gap to one cause. Across repeats, verdict flips occur on
+4/66 variants for guard-aware (2 safe, 2 vulnerable) and 3/66 for whole-file
+(2 safe, 1 vulnerable); positive flips are 4/66 and 2/66. PHP is the least
+stable language for guard-aware (2/16 verdict flips, 12.5%) and per-language
+verdict-flip rates across both methods are 4-12.5%.
+
+For paired comparison, the exact two-sided McNemar test on modal predictions
+(whole-file vs guard-aware) gives 8 variants where only whole-file is correct
+and 0 where only guard-aware is correct (58 both correct), p = 0.0078; across
+repeats the corresponding p-values are 0.021, 0.0039 and 0.0156. The paired
+variant bootstrap 95% CI for the F1 difference (guard-aware minus whole-file)
+is -0.080 [-0.143, -0.030]; an app-cluster bootstrap that resamples the only
+three D1 applications gives [-0.105, 0.000] and is reported only as a
+transparency check. Scoring only definite answers (selective view) raises
+guard-aware F1 to 0.989-1.000 (coverage 0.864-0.879) and whole-file to
+0.991-1.000 (coverage 0.970-1.000): the apparent gain from excluding
+abstentions comes with a coverage cost and does not reverse the ordering.
+
+E4 consumed 198 whole-file calls and 269,360 reasoning tokens, and 217
+guard-aware calls and 1,383,203 reasoning tokens; task-time sums are 1,438.6 s
+and 6,751.0 s respectively (the run used four workers and finished in
+2,111.2 s wall-clock). The full repeatability CSV, cost CSV, flip rates,
+sensitivity table, McNemar rows and bootstrap CIs are committed under
+`analysis/repeatability/` and reproduced offline in the replication package.
 
 ### 5.5 RQ4: outside the synthetic lab
 
@@ -368,6 +407,34 @@ substitution reaching a loopback canary. The patch-differential result is
 Table 6, and the mcp-atlassian residual is confirmed by the local rebinding
 proof.
 
+**Independent held-out benchmark (D2).** To test generalization beyond the
+original lab, we froze a 36-case benchmark (24 vulnerable, 12 safe) over three
+independently written applications with a new guard taxonomy (`H0`-`H9`) and no
+shared source or helpers; the files were hashed before any detector was run,
+and the dynamic prober reproduced all 36 labels with zero mismatches. On the
+end-to-end view, always-positive scores F1 0.800; upstream Semgrep rules reach
+P 0.706 / R 0.500 / F1 0.585 (12/5/12/7); the custom inventory flags all 24
+vulnerable and all 12 safe (F1 0.800); and the custom taint tier reaches F1
+0.778 (21/9/3/3). The whole-file generic LLM is again perfect (24/0/0/12,
+P/R/F1 1.000). The guard-aware judge has P 1.000 at 21/0/3/12 (F1 0.933) with
+four abstentions: three stored-flow vulnerable variants and one safe allow-port
+route; on the 32 judge-decided variants its selective F1 is 1.000 (coverage
+0.889). The full cascade sends the four abstentions to the prober and reaches
+24/0/0/12 (F1 1.000). Whole-file used 36 calls, 23,309 reasoning tokens and
+157.5 s; guard-aware used 39 calls, 229,395 reasoning tokens and 1,050.5 s.
+This is the same pattern as D1: the execution oracle and cascade are what make
+the held-out result exact, while a single whole-file call already matches the
+oracle on a two-thirds-vulnerable controlled set.
+
+**Historical revision pairs (D3).** Four public CVE revision pairs have both
+revisions locally and a stored patch-differential judgement (preliminary,
+below the planned 10-20): all four vulnerable revisions are flagged
+vulnerable, three of four fixed revisions are called safe (3/4
+discrimination), and the non-safe fixed side is mcp-atlassian 0.17.0, where
+the local DNS-rebinding proof confirms the residual second resolution. Each
+row and its label-confidence limits are recorded in
+`analysis/heldout/d3_report.md`.
+
 **WAF extension.** Four cases in a separate unscored harness: the Node
 keyword-filter tab bypass reaches internal; the same payload against Flask is a
 client `sink_error` (the runtime control); the query-vs-JSON binding mismatch
@@ -382,24 +449,41 @@ repository has no dated, verified provider price, and `n/a` is not zero.
 
 | run | calls | tokens in | tokens out | reasoning tokens | seconds |
 |---|---|---|---|---|---|
-| LLM `high` (72 variants, 39 live calls) | 39 | 118,785 | 348,168 | 529,676 | 1,796 |
+| LLM `high` (D1, 39 live calls) | 39 | 118,785 | 348,168 | 529,676 | 1,796.5 |
 | LLM `off` (cache-warm final run) | 0 | — | — | — | — |
-| repeatability/perturbation audit | 12 | — | — | 96,246 | — |
+| E4 D1 whole-file, 3 cache-off repeats | 198 | 1,220,472 | 313,344 | 269,360 | 1,438.6 (task sum) |
+| E4 D1 guard-aware, 3 cache-off repeats | 217 | 638,410 | 1,506,495 | 1,383,203 | 6,751.0 (task sum) |
+| E3 D2 whole-file, cache off | 36 | — | — | 23,309 | 157.5 |
+| E3 D2 guard-aware, cache off | 39 | 111,568 | 250,950 | 229,395 | 1,050.5 |
+| repeatability/perturbation audit (4 cases) | 12 | — | — | 96,246 | — |
 | arm D (locator + judge + context) | — | — | — | 122,460 | — |
 | arm E (regex + judge + context) | — | — | — | 112,604 | — |
 
 The cache-warm `off` row is not a free arm: its cost is in the run that filled
-the cache. The high-arm cost includes 39 live calls and 33 cache-served
-answers; the audit and fallback rows include cached answers from earlier runs.
+the cache. The high-arm cost includes 39 live calls and cache-served answers;
+the audit and fallback rows include cached answers from earlier runs. E4 and
+E3 rows are fresh cache-disabled runs; E4 task-time sums are cumulative worker
+seconds (the 3-repeat run finished in 2,111.2 s wall-clock with four workers).
 
 ### 5.7 Threats to validity
 
-- **Synthetic lab.** The 72 variants are written against a guard taxonomy. They
-  test guard semantics, not prevalence in production; the field tiers are the
-  external check and are deliberately smaller.
-- **One model, one transport.** DeepSeek V4.1 Flash with two thinking budgets;
-  no second model and no confidence interval. The 1/4 repeat flip is evidence
-  that one run is not enough, not an estimate of the population flip rate.
+- **Synthetic lab.** The 72 D1 variants and 36 D2 variants are written against
+  guard taxonomies. They test guard semantics, not prevalence in production;
+  the field tiers are the external check and are deliberately smaller.
+- **One model, one transport.** DeepSeek V4.1 Flash with chat-completions; no
+  second model or provider. E4 gives 95% CIs, exact McNemar tests and flip
+  rates for two methods over three cache-disabled repeats on the 66 paired D1
+  variants, but repeated runs do not add independent applications. Fresh E4
+  guard-aware F1 averages 0.914 at high effort versus 0.952 in the stored
+  single run; both are measured and the difference is not attributed to one
+  cause.
+- **Held-out and historical tiers.** D2 has three new applications and 36
+  cases, so its negative count is 12 and its bootstrap precision is limited.
+  D3 has only four historical revision pairs (below the 10-20 target), and
+  two of those lack full dynamic builds; the fixed-side labels are code-review
+  labels where dynamic execution was unavailable. The app-cluster bootstrap in
+  E4 resamples only three D1 applications and is deliberately reported with
+  that caveat.
 - **Candidate generation.** The lab's inventory recall is 1.0; the CVE tier
   shows base recall 0/5. Fallback arms D/E recover 4/4, but the regex patterns
   were written after the sink shapes were known. The 72-variant lab has not

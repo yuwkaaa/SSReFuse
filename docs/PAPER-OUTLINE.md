@@ -22,15 +22,15 @@ families and 18 safe controls, with every label confirmed by a hermetic prober
 with internal, out-of-band and DNS-rebinding services. Sink inventory reaches
 0.818 precision at 1.000 recall; the guard-aware judge raises precision to
 0.980 on the cells it decides, and the cascade reaches 0.980/1.000 by sending
-declined cases to the prober. We also report two audit results that bound the
-claim: no duplicate variants but one repeat flip of the judge, and a real-world
-CVE extension where static rules miss all five fetched sink shapes while an LLM
-locator and a plain-regex generator both recover the sink in 4/4 files that
-have both revisions. A whole-file single-shot baseline reaches 1.000 on the
-inventory-covered lab subset, so we position the contribution as the benchmark,
-the execution oracle and the audit rather than a claim that orchestration
-improves lab accuracy; the measured orchestration effects are the ask-back
-round and the import-context pass.
+declined cases to the prober. Across three cache-disabled repeats on the 66
+paired variants, the whole-file generic LLM averages F1 0.994 vs 0.914 for the
+guard-aware judge (exact McNemar p=0.0078); a frozen 36-case held-out benchmark
+over three new applications confirms the same pattern (whole-file and cascade
+F1 1.000). A real-world CVE extension shows static rules miss all five fetched
+sink shapes while an LLM locator and a plain-regex generator both recover the
+sink in 4/4 files that have both revisions. We therefore position the
+contribution as the benchmark, the execution oracle and the audit rather than a
+claim that orchestration improves lab accuracy.
 
 ## Research questions
 
@@ -47,15 +47,22 @@ round and the import-context pass.
   whole-file generic baseline is perfect on the paired 24 sample, so the claim
   is benchmark validity and reference-detector measurement, not orchestration
   superiority on the lab.
-- **RQ3 (benchmark validity).** Do the labels mean anything? Evidence: 7,806
+- **RQ3 (benchmark validity and stability).** Do the labels mean anything? Evidence: 7,806
   probe rows, 60 passing controls with 0 failures, hermetic sandbox,
-  0 exact duplicates, 0 same-behaviour duplicates, 1/4 repeat flip,
-  0/4 dead-statement perturbation flips, 43 annotation leaks stripped before
-  the prompt.
-- **RQ4 (real-world behavior).** Juice Shop dynamic proof (official 6-star
-  `ssrfChallenge` solved); CVE-2026 static 0/5 with positive controls;
-  mcp-atlassian and SAP reduced dynamic proofs; the WAF extension 4/4 as
-  expected.
+  0 exact duplicates, 0 same-behaviour duplicates, 0/4 dead-statement perturbation
+  flips, 43 annotation leaks stripped before the prompt; E4 three cache-disabled
+  repeats on 66 paired variants give per-repeat F1 0.991-1.000 (whole-file) and
+  0.911-0.920 (guard-aware), verdict flips 3/66 and 4/66, and exact McNemar
+  p=0.0078 (modal). The stored 4-case audit is superseded but retained as a
+  perturbation check.
+- **RQ4 (held-out, real-world behavior, cost).** Juice Shop dynamic proof
+  (official 6-star `ssrfChallenge` solved); frozen D2 36-case held-out
+  benchmark (24 vulnerable/12 safe, three new apps) with zero label mismatches:
+  whole-file F1 1.000, guard-aware 0.933 (4 abstentions; selective F1 1.000 at
+  coverage 0.889), cascade 1.000; D3 historical CVE pairs 4/4 vulnerable and
+  3/4 fixed safe; CVE-2026 static 0/5 with positive controls; mcp-atlassian and
+  SAP reduced dynamic proofs; the WAF extension 4/4 as expected. Costs are
+  reported in calls, tokens and seconds per run without unsourced dollars.
 
 ## Contributions
 
@@ -66,13 +73,18 @@ round and the import-context pass.
    separately; the judge is a guard reviewer over candidates, not a free
    scanner. Thinking-budget ablation `off` vs `high`, with token and wall-time
    accounting.
-3. **Two audit results that bound the claim.** Corpus duplication/annotation
-   audit and repeatability/perturbation audit; both are reported next to the
-   main table, not buried.
-4. **Field extension.** Juice Shop, CVE-2026 (static, dynamic, patch-diff,
-   arm D/E fallback), and an unscored WAF/request-filter extension.
+3. **Empirical stability and integrity audits that bound the claim.** Corpus
+   duplication/annotation audit, E4 three cache-disabled repeats on the 66
+   paired variants with exact McNemar and bootstrap CIs, and the 4-case
+   perturbation check; all are reported next to the main table, not buried.
+4. **Field and held-out extension.** Juice Shop, CVE-2026 (static, dynamic,
+   patch-diff, arm D/E fallback), a frozen 36-case held-out D2 benchmark over
+   three new applications, D3 historical revision pairs, and an unscored
+   WAF/request-filter extension.
 5. **Reproducibility.** Pinned runtimes, hermetic container, marker-derived
-   line ranges, one-command packaging with manifest and SHA-256.
+   line ranges, an anonymous replication package whose offline check
+   regenerates tables/figures from saved CSV predictions, and file manifests
+   with SHA-256.
 
 ## Section plan
 
@@ -92,12 +104,13 @@ round and the import-context pass.
    (arm E). Include the dependency analysis from `docs/REVIEW-RQ1.md`.
 5. **Evaluation.** RQ1-RQ4; main table; per-language table; guard group table;
    bypass x rule matrix; static vs LLM vs cascade; thinking-budget ablation;
-   error analysis (FP/FN); cost table; repeatability/perturbation table.
+   E4 repeatability/statistical significance; error analysis (FP/FN); cost
+   table; perturbation table.
 6. **Field validation.** Juice Shop; CVE-2026 static/dynamic; patch-diff and
    the B14 rebinding proof; arm D/E; WAF extension; the limits of each tier.
-7. **Threats to validity.** Synthetic lab, one model, four-case repeatability,
-   regex/extension sample size, no full Firecrawl/Next build, Semgrep version
-   pin, label-as-claim.
+7. **Threats to validity.** Synthetic lab, one model, E4 repeatability and
+   three-app cluster caveat, regex/extension sample size, D3 four pairs, no full
+   Firecrawl/Next build, Semgrep version pin, label-as-claim.
 8. **Related work.** Five brief references plus the A*/A benchmark literature
    in `docs/paper-research.md`; position as guard-aware + execution oracle +
    benchmark, not a new parser.
@@ -119,30 +132,35 @@ round and the import-context pass.
 | upstream Semgrep rules P .867/R .481; whole-file LLM 1.000 on paired 24 and 66 covered (F1 .952 guard-aware); slice+guard .960/.952 | `corpus/baselines/README.md`, `analysis/` and JSON files |
 | ask-back 46 -> 50 TP; context fixed-CVE 0/4 -> 3/4 safe; comments kept 12/0/0/12 | `corpus/baselines/` |
 | 0 exact duplicates, 0 same-behaviour, 5 scaffolding, 43 annotations | `docs/BENCHMARK-AUDIT.md`; `results/leakage.json` |
-| 1/4 repeat flip, 0/4 perturbation flip, 96,246 robustness tokens | `docs/BENCHMARK-AUDIT.md`; `corpus/robustness/results.json` |
+| E4 3-repeat F1 .994±.005 whole-file vs .914±.005 guard-aware; flips 3/66 vs 4/66; McNemar p .0078; CI [-.143,-.030] | `analysis/repeatability/`; `analysis/transcripts/2026-12-17-e4-repeatability.log` |
+| D2 held-out 36 cases: whole-file 24/0/0/12 F1 1.000; guard-aware .933 (4 abstain); cascade 1.000; 0 label mismatches | `analysis/heldout/d2_report.md`; `corpus/heldout/d2/` |
+| D3 4 CVE revision pairs: vulnerable 4/4, fixed safe 3/4, discrimination 3/4 | `analysis/heldout/d3_report.md` |
+| E8 anonymous package offline check passes; tables/figures regenerate from CSVs | `analysis/build_replication_package.py`; `analysis/transcripts/2026-12-17-e8-package.log` |
+| perturbation audit 0/4 flip, 96,246 robustness tokens | `docs/BENCHMARK-AUDIT.md`; `corpus/robustness/results.json` |
 | WAF extension 4/4 | `corpus/extensions/waf/README.md`; `results.json` |
 | 230 tests; 25/25 checklist | `docs/T09-CHECKLIST.md`; `./docker/run.sh test` |
 
 ## What is still missing before submission
 
-1. **Full judge reliability study.** The current audit is 4 cases, 2 repeats,
-   1 perturbation kind. A 72 x 3 repeat and a multi-perturbation suite would
-   turn the 1/4 flip into a rate with a confidence interval.
-2. **Second model / second transport.** One model, two thinking budgets; no
-   model-independent claim. Human triage and a published-tool run are also
-   absent; state them as limitations.
-3. **CVE dynamic builds.** Firecrawl and Next.js are not fully built; WSO2/Plex
-   are blocked. Keep the reduced-harness caveat.
-4. **WAF second wave.** CNAME and mixed A/AAAA need DNS service changes; the
+1. **Second model / second transport (E5).** One model, two thinking budgets;
+   E4 measures repeatability but no model-independent claim. Human triage is
+   also absent; state both as limitations.
+2. **CVE dynamic builds.** Firecrawl and Next.js are not fully built; WSO2/Plex
+   are blocked. Keep the reduced-harness caveat. D3 has only four historical
+   pairs, below the 10-20 target.
+3. **WAF second wave.** CNAME and mixed A/AAAA need DNS service changes; the
    first wave is implemented and 4/4.
-5. **Arm E end-to-end on the lab.** Candidate recall is 0.963 (52/54) with 12
+4. **Arm E end-to-end on the lab.** Candidate recall is 0.963 (52/54) with 12
    FP variants, but the judge was not run on those candidates; the whole-file
    baseline is the end-to-end lab baseline.
-6. **CodeQL.** Dropped by project decision (PHP unsupported; the brief says
+5. **CodeQL.** Dropped by project decision (PHP unsupported; the brief says
    Semgrep/CodeQL). The external-rule slot is filled by upstream Semgrep rules;
    record the absence as a limitation.
-7. **Dollar cost.** Only tokens and seconds are verified; do not print USD
+6. **Dollar cost.** Only tokens and seconds are verified; do not print USD
    without a dated price source.
+7. **Independent human reproduction (E8).** The package builds and passes a
+   clean-room offline verification script; a second person still needs to run
+   it in a clean environment and report discrepancies before submission.
 
 ## Writing order
 

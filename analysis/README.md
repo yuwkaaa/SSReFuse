@@ -28,12 +28,29 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
 | `analysis/data/cases.csv` | 72 variants with app, language, file, span, guards, flow, sink and entry fields |
 | `analysis/data/labels.csv` | declared label, probe-confirmed label, mismatch flag, `why_safe`, notes |
 | `analysis/data/provenance.csv` | marker span, shared helper spans, entry metadata and label match |
-| `analysis/results/predictions.csv` | long-form variant × method status and decision |
+| `analysis/data/partitions.csv` | view membership (`end_to_end`, `paired_inventory`, `guard_aware_definite`) per variant |
+| `analysis/results/predictions.csv` | long-form variant x method status and decision |
 | `analysis/results/exclusions.csv` | every `no_candidate` / `abstain` / `prober_resolved` / `parse_error` cell |
 | `analysis/results/metrics.csv` | all metrics for the three views |
 | `analysis/results/e1_report.md` | E1 audit report |
 | `analysis/results/e2_report.md` | E2 tables and notes |
 | `analysis/expected/tables/e2_metrics.md` | the E2 tables in the expected-tables layout |
+| `analysis/costs.csv` | measured cost table for E2/E3/E4 methods from saved artifacts (`build_costs.py`) |
+| `analysis/heldout/` | E3 D2 predictions/metrics/costs/report and D3 historical-pair report |
+| `analysis/repeatability/` | E4 raw and summarized repeatability, costs, flip rates, McNemar, bootstrap CI and report |
+| `analysis/transcripts/` | saved run transcripts |
+
+## E3 / E4 / E8
+
+- E3 D2 benchmark and scoring: `corpus/heldout/run_heldout.py`,
+  `corpus/heldout/score_d2.py`; committed summaries in `analysis/heldout/`.
+- E4 repeatability: `analysis/repeatability_runner.py`,
+  `analysis/repeatability_summary.py`, `analysis/statistical_analysis.py`;
+  all calls use the response cache disabled.
+- E8 offline check and anonymous package builder:
+  `analysis/offline_metrics.py`, `analysis/package/` and
+  `analysis/build_replication_package.py`. `analysis/offline_metrics.py`
+  recomputes E2 tables from saved CSV predictions without model calls.
 
 ## Shared-helper correction (E1)
 

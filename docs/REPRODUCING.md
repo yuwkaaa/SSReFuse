@@ -70,6 +70,42 @@ PYTHON_BIN=/tmp/ssrefuse-venv/bin/python bash analysis/run_e1_e2.sh
 It writes variant-level CSVs and reports under `analysis/` and saves a
 transcript in `analysis/transcripts/`. See `analysis/README.md`.
 
+## Held-out E3 (D2) and E4 repeatability
+
+D2 validation and the hermetic probe (run from the repository root):
+
+```sh
+./docker/run.sh python corpus/heldout/run_heldout.py validate
+./docker/run.sh python corpus/heldout/run_heldout.py probe
+./docker/run.sh --network python corpus/heldout/run_heldout.py llm --only both
+python corpus/heldout/score_d2.py
+```
+
+The LLM arms above use the key in `.env` with cache disabled; saved results
+are in `results/heldout/d2/` and committed summaries are in
+`analysis/heldout/`.
+
+E4 repeatability (host Python environment with the key in `.env`;
+cache disabled inside the script for every call):
+
+```sh
+PYTHON_BIN=/tmp/ssrefuse-venv/bin/python bash analysis/run_repeatability.sh
+```
+
+This writes raw per-call records and summary CSVs under
+`analysis/repeatability/` and a transcript in `analysis/transcripts/`.
+
+## Anonymous replication package (E8)
+
+`python analysis/build_replication_package.py` builds the structured anonymous
+package under `results/replication-package/` (and tarball + `.sha256`) with the
+`README.md`, `LICENSE`, `MANIFEST.json`, `CHECKSUMS.sha256`, `environment/`,
+`data/`, `results/`, `analysis/`, `expected/`, `documentation/` and sanitized
+`source/` layout. Its offline check regenerates the expected tables and figures
+from saved CSV predictions without an API key. Copy `MANIFEST.txt` commit lines
+are omitted in the structured package; `docker/package_results.sh --anonymous`
+omits them in the flat results archive as well.
+
 ## Package the results
 
 `results/` is gitignored on purpose: a bench directory contains many runs, and

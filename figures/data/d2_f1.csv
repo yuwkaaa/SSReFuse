@@ -1,0 +1,8 @@
+i,short,f1
+0,Always,0.800
+1,Semgrep,0.585
+2,Inventory,0.800
+3,Taint,0.778
+4,Whole-file,1.000
+5,Guard-aware,0.933
+6,Cascade,1.000

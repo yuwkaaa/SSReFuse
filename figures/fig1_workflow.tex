@@ -1,0 +1,49 @@
+% Fig. 1: SSReFuse benchmark and evaluation workflow.
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage{handdrawn}
+\input{plotstyle.tex}
+\begin{document}%
+\def\FigureWidthMM{181}\def\FigureHeightMM{68}%
+\begin{tikzpicture}[x=1mm,y=1mm, font=\scriptsize,
+  box/.style={sketch, fill=white, inner sep=2pt, align=left},
+  lab/.style={font=\scriptsize, inner sep=1pt},
+  note/.style={font=\handfont\scriptsize, text=pencil, align=left, inner sep=1pt}]
+\sketchseed{17}
+\hyphenpenalty=10000
+\path[use as bounding box] (0,0) rectangle (\FigureWidthMM,\FigureHeightMM);
+% benchmark panel
+\node[box, fill=hlSky!55, text width=38mm] (bench) at (21,47)
+  {\textbf{Benchmarks}\\ D1: 72 lab variants (54V/18S),\\ 3 apps; D2: 36 frozen cases\\ (24V/12S), 3 new apps;\\ D3: 4 historical CVE pairs};
+% prober panel
+\node[box, fill=hlMint!70, text width=36mm] (probe) at (62,47)
+  {\textbf{Hermetic prober}\\ 34 attack families in catalog;\\ fake internal services, DNS,\\ OOB canary; positive controls\\ per language};
+% label panel
+\node[box, fill=hlYellow!55, text width=36mm] (labels) at (102,47)
+  {\textbf{Execution-confirmed}\\\textbf{labels}\\ vulnerable = $\ge 1$ measured bypass;\\ safe = 0 bypasses + why\_safe;\\ D2 hashed before detectors};
+% methods panel
+\node[box, fill=hlPeach!70, text width=38mm] (methods) at (144,47)
+  {\textbf{Methods on the same set}\\ upstream Semgrep, inventory, taint;\\ whole-file LLM, guard-aware LLM;\\ cascade (judge + prober on\\ abstain)};
+% arrows
+\draw[harrow] (bench.east) -- (probe.west);
+\draw[harrow] (probe.east) -- (labels.west);
+\draw[harrow] (labels.east) -- (methods.west);
+% bottom analysis strip
+\node[box, fill=hlPink!55, text width=40mm] (e12) at (23,18)
+  {\textbf{E1/E2: integrity + baselines}\\ one variant table; three views:\\ 72 end-to-end, 66 paired, selective;\\ P/R/F1/MCC/BA +\\ coverage/abstention};
+\node[box, fill=hlPink!55, text width=40mm] (e3) at (76,18)
+  {\textbf{E3: independent evaluation}\\ D2 36 cases, no shared code or\\ guards; D3 historical CVE pairs;\\ separate results per tier};
+\node[box, fill=hlPink!55, text width=42mm] (e4) at (134,18)
+  {\textbf{E4/E8: stability + artifact}\\ 3 cache-off LLM repeats, 95\% CI,\\ exact McNemar, flip rates;\\ offline tables/figures from CSV};
+% arrows from methods to analysis
+\draw[pencilarrow] (methods.south) .. controls (144,33) and (134,32) .. (e4.north);
+\draw[pencilarrow] (methods.south) .. controls (128,32) and (78,31) .. (e3.north);
+\draw[pencilarrow] (labels.south) .. controls (100,32) and (32,32) .. (e12.north);
+% pencil notes
+\node[note, anchor=south west] at (2,2)
+  {runner scripts keep the D1 results tree untouched; raw prompts/results are not in the offline package.};
+\node[note, anchor=north west] at (2,65.5)
+  {D2 files are frozen and hashed before any detector runs; arrows show the data flow, not a training loop.};
+\end{tikzpicture}
+\end{document}
