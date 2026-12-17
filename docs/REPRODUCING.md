@@ -59,6 +59,17 @@ mounted into the container; `run.sh --network` passes it with Docker's
 `--env-file`. The cache is keyed on provider, model, temperature, thinking
 budget and prompt text, so a rerun does not resample the same arm.
 
+## Analysis scripts (E1/E2)
+
+The E1/E2 integrity audit and fair-baseline tables are offline and need no key:
+
+```sh
+PYTHON_BIN=/tmp/ssrefuse-venv/bin/python bash analysis/run_e1_e2.sh
+```
+
+It writes variant-level CSVs and reports under `analysis/` and saves a
+transcript in `analysis/transcripts/`. See `analysis/README.md`.
+
 ## Package the results
 
 `results/` is gitignored on purpose: a bench directory contains many runs, and

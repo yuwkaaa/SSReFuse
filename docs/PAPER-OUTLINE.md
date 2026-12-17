@@ -116,7 +116,7 @@ round and the import-context pass.
 | Juice Shop official 6-star challenge solved | `corpus/realworld/juice-shop/` |
 | CVE base 0/5; extension 8/8; patch-diff 4/4 vs 3/4; B14 proof | `corpus/realworld/cve2026/results.md` and JSON files |
 | arm D 0/4 -> 4/4 -> 4/4; arm E 9 candidates -> 4/4 -> 4/4 | `docs/REVIEW-RQ1.md`; `agent-fallback-results.json`; `arm-e-results.json` |
-| upstream Semgrep rules P .867/R .481; whole-file LLM 1.000 on 24/64 subset; slice+guard .923/.980 | `corpus/baselines/README.md` and JSON files |
+| upstream Semgrep rules P .867/R .481; whole-file LLM 1.000 on paired 24 and 66 covered (F1 .952 guard-aware); slice+guard .960/.952 | `corpus/baselines/README.md`, `analysis/` and JSON files |
 | ask-back 46 -> 50 TP; context fixed-CVE 0/4 -> 3/4 safe; comments kept 12/0/0/12 | `corpus/baselines/` |
 | 0 exact duplicates, 0 same-behaviour, 5 scaffolding, 43 annotations | `docs/BENCHMARK-AUDIT.md`; `results/leakage.json` |
 | 1/4 repeat flip, 0/4 perturbation flip, 96,246 robustness tokens | `docs/BENCHMARK-AUDIT.md`; `corpus/robustness/results.json` |

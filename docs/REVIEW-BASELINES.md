@@ -148,8 +148,8 @@ Measured results (full detail in `corpus/baselines/README.md`):
 | baseline / ablation | result |
 |---|---|
 | upstream Semgrep SSRF rules | P 0.867 / R 0.481 / F1 0.619, 45 findings, controls fire |
-| whole-file generic single-shot LLM | 52/0/0/12 on 64 inventory-covered variants; 12/0/0/12 on paired 24 sample |
-| slice + guard-aware high, same subsets | 49/1/3/11 (64) and 12/1/0/11 (24) |
+| whole-file generic single-shot LLM | 54/0/0/12 on 66 inventory-covered variants; 12/0/0/12 on paired 24 sample |
+| slice + guard-aware high, same subsets | 50/1/4/11 (66) and 12/1/0/11 (24) |
 | comments kept | 12/0/0/12 on 24 sample, 152,292 reasoning tokens, 856s |
 | one-round vs two-round judge | 46/1/8/17 vs 50/1/4/17 on 72 variants |
 | context attached vs none (fixed CVEs) | 3/4 safe + mcp vulnerable vs 0/4 safe (all `needs_dynamic_test`) |
@@ -176,9 +176,9 @@ What this changes in the review verdict:
 
 > We ran the external baselines and the orchestration ablations. Upstream
 > Semgrep SSRF rules reach 0.867 precision / 0.481 recall; the whole-file
-> single-shot generic LLM reaches 1.000 on the paired 24 sample and 52/0/0/12
-> on the 64 inventory-covered variants, matching or beating the sliced
-> guard-aware arm (12/1/0/11 and 49/1/3/11). We therefore do not claim
+> single-shot generic LLM reaches 1.000 on the paired 24 sample and 54/0/0/12
+> on the 66 inventory-covered variants, matching or beating the sliced
+> guard-aware arm (12/1/0/11 and 50/1/4/11). We therefore do not claim
 > orchestration superiority on the lab. We reposition the contribution as the
 > benchmark, execution oracle and audit, with the judge as a reference
 > detector. The measured orchestration effects are local: ask-back recovers 4 TP

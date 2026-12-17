@@ -60,24 +60,25 @@ def _inventory(corpus: Corpus) -> list[dict]:
     for raw in inventory["candidates"]:
         file = raw["file"]
         if file.startswith("/work/"):
-            file = str(REPO / file[len("/work/"):])
+            file = file[len("/work/"):]
         key = (file, raw["line"])
         if key in seen:
             continue
         seen.add(key)
-        variant = corpus.attribute(file, raw["line"])
-        if variant is None:
+        owners = corpus.attribute_all(file, raw["line"])
+        if not owners:
             continue
-        rows.append({
-            "file": file,
-            "line": raw["line"],
-            "variant": variant.id,
-            "label": variant.label,
-            "lang": variant.lang,
-            "app": variant.app,
-            "framework": corpus.apps[variant.app].framework,
-            "guards": variant.guards,
-        })
+        for variant in owners:
+            rows.append({
+                "file": file,
+                "line": raw["line"],
+                "variant": variant.id,
+                "label": variant.label,
+                "lang": variant.lang,
+                "app": variant.app,
+                "framework": corpus.apps[variant.app].framework,
+                "guards": variant.guards,
+            })
     return rows
 
 
@@ -181,14 +182,13 @@ def _existing_high(corpus: Corpus) -> dict[str, str]:
     for judgement in raw.get("judgements", []):
         file = judgement["file"]
         if file.startswith("/work/"):
-            file = str(REPO / file[len("/work/"):])
-        variant = corpus.attribute(file, judgement["line"])
-        if variant is None:
-            continue
-        if judgement.get("verdict") == "vulnerable":
-            verdicts[variant.id] = "vulnerable"
-        else:
-            verdicts.setdefault(variant.id, judgement.get("verdict", "safe"))
+            file = file[len("/work/"):]
+        for variant in corpus.attribute_all(file, judgement["line"]):
+            current = verdicts.get(variant.id)
+            rank = {"vulnerable": 2, "needs_dynamic_test": 1, "safe": 0}
+            candidate = judgement.get("verdict", "safe")
+            if current is None or rank.get(candidate, 0) > rank.get(current, 0):
+                verdicts[variant.id] = candidate
     return verdicts
 
 
@@ -218,7 +218,7 @@ def main() -> int:
     results = []
     verdicts = {}
     for row in sample:
-        path = Path(row["file"])
+        path = REPO / row["file"]
         lines = _strip(path, path.read_text(encoding="utf-8"))
         prompt = _prompt(row, lines)
         completion = client.complete(prompt, system=SYSTEM)
