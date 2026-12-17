@@ -1,0 +1,253 @@
+variant_id,label,method,method_label,status,predicted_positive,covered,definite,prober_resolved,source_line
+d2-py-001,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-002,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-003,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-004,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-005,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-006,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-007,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-008,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-009,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-010,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-011,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-012,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-001,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-002,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-003,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-004,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-005,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-006,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-007,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-008,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-009,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-010,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-011,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-js-012,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-001,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-002,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-003,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-004,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-005,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-006,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-007,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-008,vulnerable,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-009,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-010,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-011,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-php-012,safe,always_positive,Always-positive,vulnerable,true,true,true,false,
+d2-py-001,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-002,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-py-003,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-004,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-005,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-006,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-007,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-008,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-009,safe,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-py-010,safe,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-011,safe,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-012,safe,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-js-001,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-002,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-003,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-004,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-005,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-006,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-007,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-008,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-009,safe,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-010,safe,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-011,safe,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-js-012,safe,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-php-001,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-php-002,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-php-003,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-php-004,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-php-005,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-php-006,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-php-007,vulnerable,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-php-008,vulnerable,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-php-009,safe,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-php-010,safe,semgrep_upstream,Semgrep upstream,safe,false,true,true,false,
+d2-php-011,safe,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-php-012,safe,semgrep_upstream,Semgrep upstream,vulnerable,true,true,true,false,
+d2-py-001,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-002,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-003,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-004,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-005,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-006,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-007,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-008,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-009,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-010,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-011,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-012,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-001,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-002,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-003,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-004,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-005,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-006,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-007,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-008,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-009,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-010,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-011,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-js-012,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-001,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-002,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-003,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-004,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-005,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-006,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-007,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-008,vulnerable,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-009,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-010,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-011,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-php-012,safe,custom_inventory,Custom static inventory,vulnerable,true,true,true,false,
+d2-py-001,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-002,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-003,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-004,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-005,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-006,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-007,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-008,vulnerable,custom_taint,Custom taint analysis,safe,false,true,true,false,
+d2-py-009,safe,custom_taint,Custom taint analysis,safe,false,true,true,false,
+d2-py-010,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-011,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-012,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-001,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-002,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-003,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-004,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-005,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-006,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-007,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-008,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-009,safe,custom_taint,Custom taint analysis,safe,false,true,true,false,
+d2-js-010,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-011,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-js-012,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-001,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-002,vulnerable,custom_taint,Custom taint analysis,safe,false,true,true,false,
+d2-php-003,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-004,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-005,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-006,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-007,vulnerable,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-008,vulnerable,custom_taint,Custom taint analysis,safe,false,true,true,false,
+d2-php-009,safe,custom_taint,Custom taint analysis,safe,false,true,true,false,
+d2-php-010,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-011,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-php-012,safe,custom_taint,Custom taint analysis,vulnerable,true,true,true,false,
+d2-py-001,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,43
+d2-py-002,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,53
+d2-py-003,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,63
+d2-py-004,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,75
+d2-py-005,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,87
+d2-py-006,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,98
+d2-py-007,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,110
+d2-py-008,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,129
+d2-py-009,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,139
+d2-py-010,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,152
+d2-py-011,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,167
+d2-py-012,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,184
+d2-js-001,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,60
+d2-js-002,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,69
+d2-js-003,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,79
+d2-js-004,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,91
+d2-js-005,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,107
+d2-js-006,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,117
+d2-js-007,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,135
+d2-js-008,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,151
+d2-js-009,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,161
+d2-js-010,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,175
+d2-js-011,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,196
+d2-js-012,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,220
+d2-php-001,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,64
+d2-php-002,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,78
+d2-php-003,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,91
+d2-php-004,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,101
+d2-php-005,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,119
+d2-php-006,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,136
+d2-php-007,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,154
+d2-php-008,vulnerable,llm_whole_file_generic_high,Whole-file generic LLM,vulnerable,true,true,true,false,182
+d2-php-009,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,195
+d2-php-010,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,215
+d2-php-011,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,239
+d2-php-012,safe,llm_whole_file_generic_high,Whole-file generic LLM,safe,false,true,true,false,270
+d2-py-001,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,43
+d2-py-002,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,53
+d2-py-003,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,63
+d2-py-004,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,75
+d2-py-005,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,87
+d2-py-006,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,98
+d2-py-007,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,110
+d2-py-008,vulnerable,llm_guard_aware_high,LLM guard-aware,abstain,false,true,false,false,129
+d2-py-009,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,139
+d2-py-010,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,152
+d2-py-011,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,167
+d2-py-012,safe,llm_guard_aware_high,LLM guard-aware,abstain,false,true,false,false,184
+d2-js-001,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,60
+d2-js-002,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,69
+d2-js-003,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,79
+d2-js-004,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,91
+d2-js-005,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,107
+d2-js-006,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,117
+d2-js-007,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,135
+d2-js-008,vulnerable,llm_guard_aware_high,LLM guard-aware,abstain,false,true,false,false,151
+d2-js-009,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,161
+d2-js-010,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,175
+d2-js-011,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,196
+d2-js-012,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,220
+d2-php-001,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,64
+d2-php-002,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,78
+d2-php-003,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,91
+d2-php-004,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,101
+d2-php-005,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,119
+d2-php-006,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,136
+d2-php-007,vulnerable,llm_guard_aware_high,LLM guard-aware,vulnerable,true,true,true,false,154
+d2-php-008,vulnerable,llm_guard_aware_high,LLM guard-aware,abstain,false,true,false,false,182
+d2-php-009,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,195
+d2-php-010,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,215
+d2-php-011,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,239
+d2-php-012,safe,llm_guard_aware_high,LLM guard-aware,safe,false,true,true,false,270
+d2-py-001,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,43
+d2-py-002,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,53
+d2-py-003,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,63
+d2-py-004,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,75
+d2-py-005,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,87
+d2-py-006,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,98
+d2-py-007,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,110
+d2-py-008,vulnerable,cascade_high,Full cascade,prober_resolved,true,true,false,true,129
+d2-py-009,safe,cascade_high,Full cascade,safe,false,true,true,false,139
+d2-py-010,safe,cascade_high,Full cascade,safe,false,true,true,false,152
+d2-py-011,safe,cascade_high,Full cascade,safe,false,true,true,false,167
+d2-py-012,safe,cascade_high,Full cascade,prober_resolved,false,true,false,true,184
+d2-js-001,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,60
+d2-js-002,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,69
+d2-js-003,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,79
+d2-js-004,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,91
+d2-js-005,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,107
+d2-js-006,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,117
+d2-js-007,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,135
+d2-js-008,vulnerable,cascade_high,Full cascade,prober_resolved,true,true,false,true,151
+d2-js-009,safe,cascade_high,Full cascade,safe,false,true,true,false,161
+d2-js-010,safe,cascade_high,Full cascade,safe,false,true,true,false,175
+d2-js-011,safe,cascade_high,Full cascade,safe,false,true,true,false,196
+d2-js-012,safe,cascade_high,Full cascade,safe,false,true,true,false,220
+d2-php-001,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,64
+d2-php-002,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,78
+d2-php-003,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,91
+d2-php-004,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,101
+d2-php-005,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,119
+d2-php-006,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,136
+d2-php-007,vulnerable,cascade_high,Full cascade,vulnerable,true,true,true,false,154
+d2-php-008,vulnerable,cascade_high,Full cascade,prober_resolved,true,true,false,true,182
+d2-php-009,safe,cascade_high,Full cascade,safe,false,true,true,false,195
+d2-php-010,safe,cascade_high,Full cascade,safe,false,true,true,false,215
+d2-php-011,safe,cascade_high,Full cascade,safe,false,true,true,false,239
+d2-php-012,safe,cascade_high,Full cascade,safe,false,true,true,false,270

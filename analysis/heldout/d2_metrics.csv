@@ -1,0 +1,22 @@
+method,method_label,view,n,tp,fp,fn,tn,precision,recall,f1,specificity,balanced_accuracy,mcc,coverage,candidate_coverage,decisive_coverage,abstention_rate
+always_positive,Always-positive,end_to_end_36,36,24,12,0,0,0.6666666666666666,1.0,0.8,0.0,0.5,0.0,1.0,1.0,1.0,0.0
+always_positive,Always-positive,paired_inventory,36,24,12,0,0,0.6666666666666666,1.0,0.8,0.0,0.5,0.0,1.0,1.0,1.0,0.0
+always_positive,Always-positive,selective_definite,36,24,12,0,0,0.6666666666666666,1.0,0.8,0.0,0.5,0.0,1.0,1.0,1.0,0.0
+semgrep_upstream,Semgrep upstream,end_to_end_36,36,12,5,12,7,0.7058823529411765,0.5,0.5853658536585366,0.5833333333333334,0.5416666666666667,0.07868894753646338,1.0,1.0,1.0,0.0
+semgrep_upstream,Semgrep upstream,paired_inventory,36,12,5,12,7,0.7058823529411765,0.5,0.5853658536585366,0.5833333333333334,0.5416666666666667,0.07868894753646338,1.0,1.0,1.0,0.0
+semgrep_upstream,Semgrep upstream,selective_definite,36,12,5,12,7,0.7058823529411765,0.5,0.5853658536585366,0.5833333333333334,0.5416666666666667,0.07868894753646338,1.0,1.0,1.0,0.0
+custom_inventory,Custom static inventory,end_to_end_36,36,24,12,0,0,0.6666666666666666,1.0,0.8,0.0,0.5,0.0,1.0,1.0,1.0,0.0
+custom_inventory,Custom static inventory,paired_inventory,36,24,12,0,0,0.6666666666666666,1.0,0.8,0.0,0.5,0.0,1.0,1.0,1.0,0.0
+custom_inventory,Custom static inventory,selective_definite,36,24,12,0,0,0.6666666666666666,1.0,0.8,0.0,0.5,0.0,1.0,1.0,1.0,0.0
+custom_taint,Custom taint analysis,end_to_end_36,36,21,9,3,3,0.7,0.875,0.7777777777777777,0.25,0.5625,0.15811388300841897,1.0,1.0,1.0,0.0
+custom_taint,Custom taint analysis,paired_inventory,36,21,9,3,3,0.7,0.875,0.7777777777777777,0.25,0.5625,0.15811388300841897,1.0,1.0,1.0,0.0
+custom_taint,Custom taint analysis,selective_definite,36,21,9,3,3,0.7,0.875,0.7777777777777777,0.25,0.5625,0.15811388300841897,1.0,1.0,1.0,0.0
+llm_whole_file_generic_high,Whole-file generic LLM,end_to_end_36,36,24,0,0,12,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+llm_whole_file_generic_high,Whole-file generic LLM,paired_inventory,36,24,0,0,12,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+llm_whole_file_generic_high,Whole-file generic LLM,selective_definite,36,24,0,0,12,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+llm_guard_aware_high,LLM guard-aware,end_to_end_36,36,21,0,3,12,1.0,0.875,0.9333333333333333,1.0,0.9375,0.8366600265340756,1.0,1.0,0.8888888888888888,0.1111111111111111
+llm_guard_aware_high,LLM guard-aware,paired_inventory,36,21,0,3,12,1.0,0.875,0.9333333333333333,1.0,0.9375,0.8366600265340756,1.0,1.0,0.8888888888888888,0.1111111111111111
+llm_guard_aware_high,LLM guard-aware,selective_definite,32,21,0,0,11,1.0,1.0,1.0,1.0,1.0,1.0,0.8888888888888888,1.0,0.8888888888888888,0.1111111111111111
+cascade_high,Full cascade,end_to_end_36,36,24,0,0,12,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8888888888888888,0.1111111111111111
+cascade_high,Full cascade,paired_inventory,36,24,0,0,12,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8888888888888888,0.1111111111111111
+cascade_high,Full cascade,selective_definite,32,21,0,0,11,1.0,1.0,1.0,1.0,1.0,1.0,0.8888888888888888,1.0,0.8888888888888888,0.1111111111111111

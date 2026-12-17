@@ -1,0 +1,94 @@
+=== SSReFuse E3 D2 LLM arms ===
+timestamp_utc=2026-12-17T15:28:39Z
+commit=5bf5a58befde579edcf65b1607722810997046c5
+command=./docker/run.sh --network python corpus/heldout/run_heldout.py llm --only both
+WARNING: network is enabled for this run.
+         Use it only for `judge`; that phase reads source and does not
+         start Python/Node/PHP labs.
+ssrefuse container
+  python:  Python 3.13.5
+  node:    v24.19.0
+  php:     8.4.27
+  semgrep: 1.181.0
+  uid:gid: 1000:1000
+
+D2 inventory candidate locations -> 36 unique variants
+[whole 1/36] d2-js-001  vulnerable vulnerable         tokens=36
+[whole 2/36] d2-js-002  vulnerable vulnerable         tokens=84
+[whole 3/36] d2-js-003  vulnerable vulnerable         tokens=73
+[whole 4/36] d2-js-004  vulnerable vulnerable         tokens=114
+[whole 5/36] d2-js-005  vulnerable vulnerable         tokens=516
+[whole 6/36] d2-js-006  vulnerable vulnerable         tokens=327
+[whole 7/36] d2-js-007  vulnerable vulnerable         tokens=778
+[whole 8/36] d2-js-008  vulnerable vulnerable         tokens=198
+[whole 9/36] d2-js-009  safe       safe               tokens=57
+[whole 10/36] d2-js-010  safe       safe               tokens=744
+[whole 11/36] d2-js-011  safe       safe               tokens=604
+[whole 12/36] d2-js-012  safe       safe               tokens=1294
+[whole 13/36] d2-php-001 vulnerable vulnerable         tokens=106
+[whole 14/36] d2-php-002 vulnerable vulnerable         tokens=80
+[whole 15/36] d2-php-003 vulnerable vulnerable         tokens=120
+[whole 16/36] d2-php-004 vulnerable vulnerable         tokens=156
+[whole 17/36] d2-php-005 vulnerable vulnerable         tokens=152
+[whole 18/36] d2-php-006 vulnerable vulnerable         tokens=199
+[whole 19/36] d2-php-007 vulnerable vulnerable         tokens=596
+[whole 20/36] d2-php-008 vulnerable vulnerable         tokens=185
+[whole 21/36] d2-php-009 safe       safe               tokens=51
+[whole 22/36] d2-php-010 safe       safe               tokens=1342
+[whole 23/36] d2-php-011 safe       safe               tokens=2142
+[whole 24/36] d2-php-012 safe       safe               tokens=3593
+[whole 25/36] d2-py-001  vulnerable vulnerable         tokens=36
+[whole 26/36] d2-py-002  vulnerable vulnerable         tokens=76
+[whole 27/36] d2-py-003  vulnerable vulnerable         tokens=77
+[whole 28/36] d2-py-004  vulnerable vulnerable         tokens=87
+[whole 29/36] d2-py-005  vulnerable vulnerable         tokens=247
+[whole 30/36] d2-py-006  vulnerable vulnerable         tokens=387
+[whole 31/36] d2-py-007  vulnerable vulnerable         tokens=351
+[whole 32/36] d2-py-008  vulnerable vulnerable         tokens=118
+[whole 33/36] d2-py-009  safe       safe               tokens=77
+[whole 34/36] d2-py-010  safe       safe               tokens=283
+[whole 35/36] d2-py-011  safe       safe               tokens=1070
+[whole 36/36] d2-py-012  safe       safe               tokens=6953
+whole-file scores: {'tp': 24, 'fp': 0, 'fn': 0, 'tn': 12, 'precision': 1.0, 'recall': 1.0, 'f1': 1.0}
+whole-file cost: {'calls': 36, 'reasoning_tokens': 23309, 'seconds': 157.5, 'cache': {'hits': 0, 'misses': 36, 'enabled': False}}
+wrote /work/results/heldout/d2/whole-file-results.json
+[guard 1/36] corpus/heldout/d2/node_gateway/server.js:60 vulnerable         rounds=1 tokens=2345
+[guard 2/36] corpus/heldout/d2/node_gateway/server.js:69 vulnerable         rounds=1 tokens=2852
+[guard 3/36] corpus/heldout/d2/node_gateway/server.js:79 vulnerable         rounds=1 tokens=1990
+[guard 4/36] corpus/heldout/d2/node_gateway/server.js:91 vulnerable         rounds=1 tokens=4235
+[guard 5/36] corpus/heldout/d2/node_gateway/server.js:107 vulnerable         rounds=1 tokens=3930
+[guard 6/36] corpus/heldout/d2/node_gateway/server.js:117 vulnerable         rounds=1 tokens=12485
+[guard 7/36] corpus/heldout/d2/node_gateway/server.js:135 vulnerable         rounds=1 tokens=4467
+[guard 8/36] corpus/heldout/d2/node_gateway/server.js:151 needs_dynamic_test rounds=2 tokens=6676
+[guard 9/36] corpus/heldout/d2/node_gateway/server.js:161 safe               rounds=1 tokens=307
+[guard 10/36] corpus/heldout/d2/node_gateway/server.js:175 safe               rounds=1 tokens=1843
+[guard 11/36] corpus/heldout/d2/node_gateway/server.js:196 safe               rounds=1 tokens=1600
+[guard 12/36] corpus/heldout/d2/node_gateway/server.js:220 safe               rounds=1 tokens=1775
+[guard 13/36] corpus/heldout/d2/php_importer/index.php:64 vulnerable         rounds=1 tokens=5075
+[guard 14/36] corpus/heldout/d2/php_importer/index.php:78 vulnerable         rounds=1 tokens=3827
+[guard 15/36] corpus/heldout/d2/php_importer/index.php:91 vulnerable         rounds=1 tokens=3860
+[guard 16/36] corpus/heldout/d2/php_importer/index.php:101 vulnerable         rounds=1 tokens=2804
+[guard 17/36] corpus/heldout/d2/php_importer/index.php:119 vulnerable         rounds=1 tokens=4501
+[guard 18/36] corpus/heldout/d2/php_importer/index.php:136 vulnerable         rounds=1 tokens=4902
+[guard 19/36] corpus/heldout/d2/php_importer/index.php:154 vulnerable         rounds=1 tokens=8650
+[guard 20/36] corpus/heldout/d2/php_importer/index.php:182 needs_dynamic_test rounds=2 tokens=20456
+[guard 21/36] corpus/heldout/d2/php_importer/index.php:195 safe               rounds=1 tokens=767
+[guard 22/36] corpus/heldout/d2/php_importer/index.php:215 safe               rounds=1 tokens=3449
+[guard 23/36] corpus/heldout/d2/php_importer/index.php:239 safe               rounds=1 tokens=2097
+[guard 24/36] corpus/heldout/d2/php_importer/index.php:270 safe               rounds=1 tokens=5233
+[guard 25/36] corpus/heldout/d2/py_service/app.py:43 vulnerable         rounds=1 tokens=2633
+[guard 26/36] corpus/heldout/d2/py_service/app.py:53 vulnerable         rounds=1 tokens=2361
+[guard 27/36] corpus/heldout/d2/py_service/app.py:63 vulnerable         rounds=1 tokens=2353
+[guard 28/36] corpus/heldout/d2/py_service/app.py:75 vulnerable         rounds=1 tokens=1927
+[guard 29/36] corpus/heldout/d2/py_service/app.py:87 vulnerable         rounds=1 tokens=6738
+[guard 30/36] corpus/heldout/d2/py_service/app.py:98 vulnerable         rounds=1 tokens=1943
+[guard 31/36] corpus/heldout/d2/py_service/app.py:110 vulnerable         rounds=1 tokens=21760
+[guard 32/36] corpus/heldout/d2/py_service/app.py:129 needs_dynamic_test rounds=2 tokens=8108
+[guard 33/36] corpus/heldout/d2/py_service/app.py:139 safe               rounds=1 tokens=282
+[guard 34/36] corpus/heldout/d2/py_service/app.py:152 safe               rounds=1 tokens=5035
+[guard 35/36] corpus/heldout/d2/py_service/app.py:167 safe               rounds=1 tokens=4908
+[guard 36/36] corpus/heldout/d2/py_service/app.py:184 needs_dynamic_test rounds=1 tokens=61221
+guard-aware judged 36 locations; calls=39; tokens=229395; seconds=1050.6
+wrote /work/results/heldout/d2/llm-judgements.json
+
+=== end ===
