@@ -1,0 +1,35 @@
+% Fig. 3: (a) held-out D2 F1 by method (N=36; 24 vulnerable, 12 safe);
+% (b) measured reasoning-token cost of the LLM arms on D2 (from d2_costs.csv).
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage{handdrawn}
+\input{plotstyle.tex}
+\begin{document}%
+\def\FigureWidthMM{181}\def\FigureHeightMM{54}%
+\begin{tikzpicture}[x=1mm,y=1mm]
+\sketchseed{37}
+\path[use as bounding box] (0,0) rectangle (\FigureWidthMM,\FigureHeightMM);
+% (a) effectiveness bars
+\begin{axis}[xc, at={(20mm,15mm)}, anchor=south west, width=54mm, height=31mm, scale only axis,
+  xbar=0pt, bar width=1.8mm, y dir=reverse, ymin=-0.6, ymax=6.6, ytick={0,...,6},
+  yticklabels={Always,Semgrep,Inventory,Taint,Whole-file,Guard-aware,Cascade},
+  xmin=0, xmax=1.05, xtick={0,0.25,0.5,0.75,1}, xticklabels={0,0.25,0.5,0.75,1},
+  xmajorgrids, xlabel={F1 (end-to-end, $N=36$)}, enlarge y limits=false]
+\addplot[sGreen, draw=cbGreen!80!black, line width=0.3pt] table[x=f1, y=i, col sep=comma] {data/d2_f1.csv};
+\end{axis}
+\node[font=\scriptsize\bfseries, anchor=north west] at (0.3,53.5) {(a)};
+% (b) cost bars
+\begin{axis}[xc, at={(110mm,15mm)}, anchor=south west, width=58mm, height=24mm, scale only axis,
+  xbar=0pt, bar width=2.4mm, y dir=reverse, ymin=-0.6, ymax=1.6, ytick={0,1},
+  yticklabels={whole-file, guard-aware},
+  xmin=0, xmax=260, xtick={0,50,100,150,200,250},
+  xmajorgrids, xlabel={reasoning tokens (thousands)},
+  enlarge y limits=false]
+\addplot[sOrange, draw=cbOrange!90!black, line width=0.3pt] table[x=tokens_k, y=i, col sep=comma] {data/d2_tokens.csv};
+\end{axis}
+\node[font=\scriptsize\bfseries, anchor=north west] at (96,53.5) {(b)};
+\node[font=\scriptsize, anchor=north west, align=left, text=pencil] at (97,3.5)
+  {whole-file 36 calls, 157.5 s; guard-aware 39 calls, 1050.5 s.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,17 @@
+% Shared PGFPlots style for SSReFuse data figures (input by each standalone figure).
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+  xc/.style={
+    font=\scriptsize, label style={font=\scriptsize}, tick label style={font=\scriptsize},
+    axis line style={inkK, line width=0.5pt}, tick style={inkK, line width=0.4pt},
+    major grid style={inkK!12, line width=0.3pt},
+    legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt},
+    legend cell align=left, every axis plot/.append style={line width=0.8pt},
+    scaled ticks=false, tick align=outside, tick pos=left},
+  sBlue/.style={cbBlue, fill=cbBlue!45},
+  sOrange/.style={cbOrange, fill=cbOrange!55},
+  sGreen/.style={cbGreen, fill=cbGreen!40},
+  sPurple/.style={cbPurple, fill=cbPurple!45},
+}

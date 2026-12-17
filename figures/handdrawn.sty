@@ -1,0 +1,64 @@
+% handdrawn.sty -- a hand-drawn layer on top of the /draw house style.
+% Goal: figures that read as drawn by a person, not generated: slightly wobbly strokes with a
+% fixed seed (reproducible), highlighter fills, curved hand arrows, pencil callouts in a
+% handwriting face, and per-paper palettes/motifs. Data plots stay exact; only frames,
+% annotations and schematic parts are sketched.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{handdrawn}[2026/11/28 hand-drawn TikZ layer]
+\RequirePackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,decorations.pathreplacing,decorations.markings,
+  arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric,shapes.misc}
+% ---- handwriting face for annotations (Augie; T1)
+\newcommand{\handfont}{\fontfamily{augie}\fontencoding{T1}\selectfont}
+\newcommand{\hnote}[1]{{\handfont #1}}
+% ---- palettes (colour-blind safe cores, one accent per paper)
+\definecolor{inkK}{HTML}{2B2B2B}      % ink
+\definecolor{pencil}{HTML}{6B6B6B}
+\definecolor{paperY}{HTML}{FFF8E1}    % warm paper
+\definecolor{hlYellow}{HTML}{FFE066}
+\definecolor{hlMint}{HTML}{B8F2D0}
+\definecolor{hlPink}{HTML}{FFC2D1}
+\definecolor{hlSky}{HTML}{BDE0FE}
+\definecolor{hlPeach}{HTML}{FFD6A5}
+\definecolor{cbBlue}{HTML}{0072B2}
+\definecolor{cbOrange}{HTML}{E69F00}
+\definecolor{cbGreen}{HTML}{009E73}
+\definecolor{cbRed}{HTML}{D55E00}
+\definecolor{cbPurple}{HTML}{CC79A7}
+\definecolor{cbSky}{HTML}{56B4E9}
+\definecolor{cbYellow}{HTML}{F0E442}
+% ---- seeded wobble: call \sketchseed{n} at the start of every figure (reproducible output)
+\newcommand{\sketchseed}[1]{\pgfmathsetseed{#1}}
+\tikzset{
+  wobble/.style={decorate, decoration={random steps, segment length=2.6pt, amplitude=0.28pt}},
+  wobbleL/.style={decorate, decoration={random steps, segment length=4pt, amplitude=0.55pt}},
+  % a box drawn twice, the second stroke slightly off -- the "pen went round twice" look
+  sketch/.style={draw=inkK, line width=0.55pt, line join=round,
+     preaction={draw=inkK!55, line width=0.35pt, wobbleL, transform canvas={shift={(0.35pt,-0.3pt)}}},
+     wobble},
+  sketchfill/.style={sketch, fill=#1},
+  % highlighter wash behind text; slight rotation so it never looks machine-aligned
+  marker/.style={fill=#1, fill opacity=0.75, draw=none, rounded corners=2pt,
+     rotate=0.6, inner xsep=2pt, inner ysep=1pt},
+  hl/.style={line width=6pt, draw=#1, draw opacity=0.55, line cap=round},
+  harrow/.style={-{Stealth[round,length=4.2pt,width=3.4pt]}, line width=0.6pt, draw=inkK, wobble},
+  harrowc/.style={-{Stealth[round,length=4.2pt,width=3.4pt]}, line width=0.6pt, draw=#1, wobble},
+  pencilnote/.style={font=\handfont\footnotesize, text=pencil, align=left},
+  pencilarrow/.style={-{Latex[length=3pt]}, line width=0.45pt, draw=pencil, dash pattern=on 2.2pt off 1.2pt,
+     wobble},
+  scribble/.style={draw=#1, line width=0.4pt, decorate,
+     decoration={zigzag, segment length=1.6pt, amplitude=1.1pt}},
+  tape/.style={fill=hlYellow!60, fill opacity=0.85, draw=none, rotate=-4, minimum width=9mm,
+     minimum height=2.4mm},
+  % flat offset shadow (no soft masks: keeps imported PDF resources byte-stable)
+  stickynote/.style={fill=#1, draw=inkK!40, line width=0.3pt, wobble,
+     preaction={fill=black!18, transform canvas={shift={(0.7pt,-0.7pt)}}}, inner sep=3pt,
+     font=\handfont\scriptsize, align=left},
+  numbadge/.style={circle, draw=inkK, line width=0.5pt, wobble, fill=white, inner sep=0.6pt,
+     font=\handfont\scriptsize, minimum size=3.6mm},
+}
+% A hand-drawn curly brace with a pencil label
+\newcommand{\hbrace}[4][]{% [opts]{from}{to}{label}
+  \draw[pencil, line width=0.5pt, decorate, decoration={brace, amplitude=3pt, raise=1pt}, #1] #2 -- #3
+    node[midway, pencilnote, anchor=north, yshift=-4pt] {#4};}
+\endinput

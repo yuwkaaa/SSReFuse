@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Clean-room offline verification for the replication package."""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=".")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    failures = []
+
+    required = [
+        "README.md", "LICENSE", "MANIFEST.json", "CHECKSUMS.sha256",
+        "environment/requirements-lock.txt", "environment/versions.json",
+        "data/cases.csv", "data/labels.csv", "data/partitions.csv",
+        "data/provenance.csv", "results/predictions.csv",
+        "results/repeatability.csv", "results/costs.csv",
+        "results/exclusions.csv", "analysis/compute_metrics.py",
+        "analysis/statistical_analysis.py", "analysis/generate_tables.py",
+        "analysis/generate_figures.py",
+        "documentation/experimental_protocol.md",
+        "documentation/labeling_guidelines.md",
+        "documentation/threats_to_validity.md",
+    ]
+    for rel in required:
+        if not (root / rel).exists():
+            failures.append(f"missing required file: {rel}")
+
+    cases = list(csv.DictReader((root / "data" / "cases.csv").open(encoding="utf-8")))
+    partitions = list(csv.DictReader((root / "data" / "partitions.csv").open(encoding="utf-8")))
+    predictions = list(csv.DictReader((root / "results" / "predictions.csv").open(encoding="utf-8")))
+    repeatability = list(csv.DictReader((root / "results" / "repeatability.csv").open(encoding="utf-8")))
+    if len(cases) != 72:
+        failures.append(f"cases.csv has {len(cases)} rows, expected 72")
+    vuln = sum(1 for row in cases if row["label"] == "vulnerable")
+    safe = sum(1 for row in cases if row["label"] == "safe")
+    if (vuln, safe) != (54, 18):
+        failures.append(f"label counts {vuln}/{safe}, expected 54/18")
+    paired = sum(1 for row in partitions if str(row.get("paired_inventory", "")).lower()
+                 in ("1", "true"))
+    if paired != 66:
+        failures.append(f"paired_inventory count {paired}, expected 66")
+    methods = {row["method"] for row in predictions}
+    if len(predictions) != len(methods) * 72:
+        failures.append(f"predictions rows {len(predictions)} != methods*72")
+    if not repeatability:
+        failures.append("repeatability.csv is empty")
+
+    # Recompute tables and figures in a clean temporary root and compare.
+    with tempfile.TemporaryDirectory() as tmp:
+        troot = Path(tmp)
+        (troot / "data").mkdir(parents=True)
+        (troot / "results").mkdir(parents=True)
+        (troot / "analysis").mkdir(parents=True)
+        for name in ("cases.csv", "partitions.csv"):
+            shutil.copy2(root / "data" / name, troot / "data" / name)
+        (troot / "results" / "predictions.csv").write_bytes(
+            (root / "results" / "predictions.csv").read_bytes())
+        (troot / "results" / "repeatability.csv").write_bytes(
+            (root / "results" / "repeatability.csv").read_bytes())
+        (troot / "results" / "d2_metrics.csv").write_bytes(
+            (root / "results" / "d2_metrics.csv").read_bytes())
+        for name in ("compute_metrics.py", "statistical_analysis.py",
+                     "generate_tables.py", "generate_figures.py"):
+            shutil.copy2(root / "analysis" / name, troot / "analysis" / name)
+        subprocess.run([
+            sys.executable, str(troot / "analysis" / "generate_tables.py"),
+            "--root", str(troot),
+        ], check=True)
+        subprocess.run([
+            sys.executable, str(troot / "analysis" / "generate_figures.py"),
+            "--root", str(troot),
+        ], check=True)
+        for name in ("e2_metrics.md", "e2_metrics.tex",
+                     "e4_statistics.md", "e4_statistics.tex",
+                     "e3_d2.tex"):
+            got_path = troot / "expected" / "tables" / name
+            want_path = root / "expected" / "tables" / name
+            if not want_path.exists() or got_path.read_bytes() != want_path.read_bytes():
+                failures.append(f"offline regeneration differs from expected/tables/{name}")
+            else:
+                print(f"table match: expected/tables/{name} sha256={_sha(got_path)[:16]}")
+        for fig in sorted((troot / "expected" / "figures").glob("*.svg")):
+            want_path = root / "expected" / "figures" / fig.name
+            if not want_path.exists() or fig.read_bytes() != want_path.read_bytes():
+                failures.append(f"offline regeneration differs from expected/figures/{fig.name}")
+            else:
+                print(f"figure match: expected/figures/{fig.name} "
+                      f"sha256={_sha(fig)[:16]}")
+
+    # Identity/path scan, built from pieces so this script doesn't match itself.
+    tokens = [
+        "Users" + "/" + "Nam",
+        "Users\\" + "Nam",
+        "yuw" + "kaaa",
+        "/mnt/c/" + "Users",
+    ]
+    hits = []
+    for path in root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() in (".png", ".jpg", ".gif", ".pdf", ".zip", ".gz"):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for token in tokens:
+            if token in text:
+                hits.append((str(path.relative_to(root)), token))
+    if hits:
+        failures.append(f"identity/path tokens remain: {hits[:5]}")
+
+    if failures:
+        for item in failures:
+            print("FAIL:", item)
+        return 1
+    print("OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables, anonymity scan")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

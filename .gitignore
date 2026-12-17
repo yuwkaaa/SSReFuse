@@ -11,6 +11,7 @@ results/*
 logs/
 .cache/llm/
 corpus/realworld/_src/
+analysis/repeatability/raw.jsonl
 
 # secrets
 .env
