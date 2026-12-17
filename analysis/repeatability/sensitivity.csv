@@ -1,0 +1,13 @@
+method,repeat,policy,n,precision,recall,f1,coverage
+guard_aware_high,1,selective_definite,58,0.9787234042553191,1.0,0.989247311827957,0.8787878787878788
+guard_aware_high,1,abstain_as_negative,66,0.9787234042553191,0.8518518518518519,0.9108910891089108,1.0
+guard_aware_high,2,selective_definite,57,0.9787234042553191,1.0,0.989247311827957,0.8636363636363636
+guard_aware_high,2,abstain_as_negative,66,0.9787234042553191,0.8518518518518519,0.9108910891089108,1.0
+guard_aware_high,3,selective_definite,57,1.0,1.0,1.0,0.8636363636363636
+guard_aware_high,3,abstain_as_negative,66,1.0,0.8518518518518519,0.92,1.0
+whole_file_generic_high,1,selective_definite,66,0.9818181818181818,1.0,0.9908256880733944,1.0
+whole_file_generic_high,1,abstain_as_negative,66,0.9818181818181818,1.0,0.9908256880733944,1.0
+whole_file_generic_high,2,selective_definite,66,1.0,1.0,1.0,1.0
+whole_file_generic_high,2,abstain_as_negative,66,1.0,1.0,1.0,1.0
+whole_file_generic_high,3,selective_definite,64,1.0,1.0,1.0,0.9696969696969697
+whole_file_generic_high,3,abstain_as_negative,66,1.0,0.9814814814814815,0.9906542056074767,1.0

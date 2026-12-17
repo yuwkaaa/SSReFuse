@@ -1,0 +1,13 @@
+experiment,dataset,method,scope_n,calls,reasoning_tokens,tokens_in,tokens_out,seconds,source,notes
+E2,D1,inventory,72,0,,,,7.37,results/static-runs.json,Semgrep scan time; no model calls
+E2,D1,taint-nosan,72,0,,,,7.04,results/static-runs.json,Semgrep scan time; no model calls
+E2,D1,llm_whole_file_generic_high,24,24,40575,,,198.7,corpus/baselines/whole-file-results.json,paired 24-case sample; live calls
+E2,D1,llm_guard_aware_comments_kept_high,24,24,152292,,,856.3,corpus/baselines/keep-comments-results.json,paired 24-case sample; live calls
+E2,D1,llm_guard_aware_high,72,39,529676,118785,348168,1796.5,results/llm-judgements.json,main high arm over inventory candidate locations
+E3,D2,inventory,36,0,,,,4.64,results/heldout/d2/static-runs.json,Semgrep scan time; no model calls
+E3,D2,taint-nosan,36,0,,,,5.6,results/heldout/d2/static-runs.json,Semgrep scan time; no model calls
+E3,D2,llm_whole_file_generic_high,36,36,23309,,,157.5,results/heldout/d2/whole-file-results.json,cache disabled
+E3,D2,llm_guard_aware_high,36,39,229395,111568,250950,1050.5,results/heldout/d2/llm-judgements.json,"36 candidate locations, cache disabled"
+E3,D2,dynamic_probe,36,0,,,,66.9,results/heldout/d2/probe.json,ground-truth verification; no model calls
+E4,D1,guard_aware_high,66,217,1383203,638410,1506495,6751.0,analysis/repeatability/costs.csv,"3 repeats, cache disabled, task seconds sum"
+E4,D1,whole_file_generic_high,66,198,269360,1220472,313344,1438.6,analysis/repeatability/costs.csv,"3 repeats, cache disabled, task seconds sum"
