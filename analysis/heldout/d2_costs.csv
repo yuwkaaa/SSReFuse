@@ -1,0 +1,7 @@
+method,calls,reasoning_tokens,seconds,note
+inventory,0,,4.64,semgrep scan time
+taint-nosan,0,,5.6,semgrep scan time
+semgrep_upstream,0,,,findings=32
+llm_whole_file_generic_high,36,23309,157.5,cache enabled=False
+llm_guard_aware_high,39,229395,1050.5,locations=36
+dynamic_probe,0,,66.9,ground-truth verification

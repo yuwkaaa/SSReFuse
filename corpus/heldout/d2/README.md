@@ -25,4 +25,5 @@ Run:
 ```
 
 `run_heldout.py` writes its outputs under `results/heldout/d2/` so the D1
-results tree is untouched.
+results tree is untouched. Detector scoring and saved tables are under
+`analysis/heldout/`; see `analysis/heldout/d2_report.md`.
