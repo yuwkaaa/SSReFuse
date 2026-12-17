@@ -9,7 +9,7 @@ CVE-2026 tier; none of it changes the scored corpus.
 | script | what it runs | result file |
 |---|---|---|
 | `semgrep_official.py` | upstream `semgrep/semgrep-rules` SSRF rules (Python, JS/TS, PHP), commit `bcee624` | `semgrep-official-results.json` |
-| `whole_file.py` | whole file + flagged line, single-shot generic prompt, no slice/ask-back/prober | `whole-file-results.json` (24 sample), `whole-file-all-results.json` (64 inventory-covered) |
+| `whole_file.py` | whole file + flagged line, single-shot generic prompt, no slice/ask-back/prober | `whole-file-results.json` (24 sample), `whole-file-all-results.json` (66 inventory-covered) |
 | `keep_comments.py` | same sliced guard-aware judge with comments/docstrings kept | `keep-comments-results.json` |
 | `rounds_ablation.py` | same judge with `max_rounds=1` (first-round prompts cache-served) | `rounds-1-results.json` |
 | `context_ablation.py` | fixed-CVE lines without guard/import context (cache-served) | `context-ablation-results.json` |
@@ -32,8 +32,8 @@ python corpus/baselines/arm_e_lab.py
 | baseline / ablation | scope | TP | FP | FN | TN | P | R | F1 |
 |---|---|---|---|---|---|---|---|---|
 | upstream Semgrep SSRF rules | full 72; 45 findings, 30 flagged variants | 26 | 4 | 28 | 14 | 0.867 | 0.481 | 0.619 |
-| whole-file generic LLM, high | 64 inventory-covered variants | 52 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
-| slice + guard-aware LLM, high | same 64 variants | 49 | 1 | 3 | 11 | 0.980 | 0.942 | 0.961 |
+| whole-file generic LLM, high | 66 inventory-covered variants | 54 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
+| slice + guard-aware LLM, high | same 66 variants | 50 | 1 | 4 | 11 | 0.980 | 0.926 | 0.952 |
 | whole-file generic LLM, high | paired 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
 | slice + guard-aware LLM, high | same 24 sample | 12 | 1 | 0 | 11 | 0.923 | 1.000 | 0.960 |
 | slice + guard-aware, comments kept | same 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
@@ -50,7 +50,7 @@ mcp-atlassian is `vulnerable` (the B14 residual).
 | run | live calls | reasoning tokens | seconds |
 |---|---|---|---|
 | whole-file sample 24 | 24 | 40,575 | 198.7 |
-| whole-file full 64 | 64 | 106,597 | 513.8 |
+| whole-file full 66 (64-call live run) | 64 | 106,597 | 513.8 |
 | keep-comments 24 | 24 | 152,292 | 856.3 |
 | rounds-1 ablation | 0 (66 cache hits) | 511,544 cached | 0 |
 | context ablation | 2 | 37,734 | — |
@@ -61,9 +61,11 @@ mcp-atlassian is `vulnerable` (the B14 residual).
   reaches 0.481 recall. The custom rules are better tuned to the lab (0.818 /
   1.000), not the state of the art.
 - The whole-file single-shot generic prompt matches or beats the sliced
-  guard-aware judge on the lab subsets: 52/0/0/12 vs 49/1/3/11 on the 64
+  guard-aware judge on the lab subsets: 54/0/0/12 vs 50/1/4/11 on the 66
   inventory-covered variants, and 12/0/0/12 vs 12/1/0/11 on the paired 24
-  sample. It is also much cheaper in reasoning tokens. The paper must not
+  sample. The earlier 64-row table dropped `py-004`/`js-004` through
+  single-owner shared-helper attribution; the corrected E1/E2 analysis is in
+  `analysis/`. It is also much cheaper in reasoning tokens. The paper must not
   claim that AST slicing or the guard-aware schema raises lab accuracy.
 - What the orchestration does show: ask-back recovers 4 TP over one round at the
   same FP (46 to 50); context flips fixed-CVE judgement from 0/4 safe to 3/4;

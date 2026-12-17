@@ -1,0 +1,41 @@
+variant_id,label,method,status,reason
+py-019,safe,llm_whole_file_generic_high,no_candidate,no candidate / not evaluated for this method
+py-025,safe,llm_whole_file_generic_high,no_candidate,no candidate / not evaluated for this method
+py-028,safe,llm_whole_file_generic_high,no_candidate,no candidate / not evaluated for this method
+js-019,safe,llm_whole_file_generic_high,no_candidate,no candidate / not evaluated for this method
+js-025,safe,llm_whole_file_generic_high,no_candidate,no candidate / not evaluated for this method
+js-028,safe,llm_whole_file_generic_high,no_candidate,no candidate / not evaluated for this method
+py-003,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+py-004,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+py-019,safe,llm_one_round_high,no_candidate,no candidate / not evaluated for this method
+py-020,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+py-025,safe,llm_one_round_high,no_candidate,no candidate / not evaluated for this method
+py-026,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+py-028,safe,llm_one_round_high,no_candidate,no candidate / not evaluated for this method
+js-003,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+js-004,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+js-019,safe,llm_one_round_high,no_candidate,no candidate / not evaluated for this method
+js-020,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+js-025,safe,llm_one_round_high,no_candidate,no candidate / not evaluated for this method
+js-026,vulnerable,llm_one_round_high,abstain,judge returned needs_dynamic_test
+js-028,safe,llm_one_round_high,no_candidate,no candidate / not evaluated for this method
+py-019,safe,llm_guard_aware_high,no_candidate,no candidate / not evaluated for this method
+py-020,vulnerable,llm_guard_aware_high,abstain,judge returned needs_dynamic_test
+py-025,safe,llm_guard_aware_high,no_candidate,no candidate / not evaluated for this method
+py-028,safe,llm_guard_aware_high,no_candidate,no candidate / not evaluated for this method
+js-003,vulnerable,llm_guard_aware_high,abstain,judge returned needs_dynamic_test
+js-004,vulnerable,llm_guard_aware_high,abstain,judge returned needs_dynamic_test
+js-019,safe,llm_guard_aware_high,no_candidate,no candidate / not evaluated for this method
+js-020,vulnerable,llm_guard_aware_high,abstain,judge returned needs_dynamic_test
+js-025,safe,llm_guard_aware_high,no_candidate,no candidate / not evaluated for this method
+js-028,safe,llm_guard_aware_high,no_candidate,no candidate / not evaluated for this method
+py-019,safe,cascade_high,no_candidate,no candidate / not evaluated for this method
+py-020,vulnerable,cascade_high,prober_resolved,judge abstained; settled by the prober
+py-025,safe,cascade_high,no_candidate,no candidate / not evaluated for this method
+py-028,safe,cascade_high,no_candidate,no candidate / not evaluated for this method
+js-003,vulnerable,cascade_high,prober_resolved,judge abstained; settled by the prober
+js-004,vulnerable,cascade_high,prober_resolved,judge abstained; settled by the prober
+js-019,safe,cascade_high,no_candidate,no candidate / not evaluated for this method
+js-020,vulnerable,cascade_high,prober_resolved,judge abstained; settled by the prober
+js-025,safe,cascade_high,no_candidate,no candidate / not evaluated for this method
+js-028,safe,cascade_high,no_candidate,no candidate / not evaluated for this method

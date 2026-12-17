@@ -357,8 +357,8 @@ missing.
 External and orchestration baselines are in `corpus/baselines/README.md`:
 upstream Semgrep SSRF rules reach P 0.867 / R 0.481, while a whole-file
 single-shot generic LLM prompt reaches 1.000 on the paired 24 sample and
-52/0/0/12 on the 64 inventory-covered variants — matching or beating the sliced
-guard-aware arm (12/1/0/11 and 49/1/3/11). The paper therefore positions the
+54/0/0/12 on the 66 inventory-covered variants — matching or beating the sliced
+guard-aware arm (12/1/0/11 and 50/1/4/11). The paper therefore positions the
 benchmark, execution oracle and audit as the contribution and the judge as a
 reference detector; the measured orchestration effects are the ask-back round
 (46 to 50 TP) and the import-context pass on fixed CVEs (0/4 to 3/4 safe).

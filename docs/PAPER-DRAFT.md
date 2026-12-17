@@ -258,8 +258,8 @@ thinking budget and temperature 0.
 | baseline | scope | TP | FP | FN | TN | P | R | F1 |
 |---|---|---|---|---|---|---|---|---|
 | upstream semgrep-rules SSRF pack (commit `bcee624`) | full 72, 45 findings | 26 | 4 | 28 | 14 | 0.867 | 0.481 | 0.619 |
-| whole-file generic LLM, high | 64 inventory-covered variants | 52 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
-| slice + guard-aware LLM, high | same 64 variants | 49 | 1 | 3 | 11 | 0.980 | 0.942 | 0.961 |
+| whole-file generic LLM, high | 66 inventory-covered variants | 54 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
+| slice + guard-aware LLM, high | same 66 variants | 50 | 1 | 4 | 11 | 0.980 | 0.926 | 0.952 |
 | whole-file generic LLM, high | paired 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
 | slice + guard-aware LLM, high | same 24 sample | 12 | 1 | 0 | 11 | 0.923 | 1.000 | 0.960 |
 | slice + guard-aware, comments kept, high | same 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
@@ -277,10 +277,14 @@ art.
 Second, **orchestration does not improve lab accuracy over a whole-file generic
 prompt**. On the paired 24 sample the whole-file baseline is perfect (12/12
 vulnerable, 12/12 safe); the sliced guard-aware high arm has one false positive
-(`php-016`). On the 64 inventory-covered variants the whole-file run is 52/0/0/12
-and the sliced arm is 49/1/3/11. The whole-file run is also cheaper: 64 live
-calls, 106,597 reasoning tokens and 513.8s for the full set, versus the high arm's
-39 live calls and 529,676 reasoning tokens. The paper cannot claim that AST
+(`php-016`). On the 66 inventory-proposed variants the whole-file run is 54/0/0/12
+and the sliced arm is 50/1/4/11. The whole-file run is also cheaper: 64 live
+calls covering the 66 variants (two variants share candidate lines with another
+variant), 106,597 reasoning tokens and 513.8s for the full set, versus the high arm's
+39 live calls and 529,676 reasoning tokens. The earlier 64-row table was an
+attribution artifact: the old whole-file script used single-owner attribution and
+dropped `py-004` and `js-004`, whose inventory candidates sit in shared helpers
+(`app.py:102` and `app.js:255`); the corrected E1/E2 analysis is in `analysis/`. The paper cannot claim that AST
 slicing or the guard-aware schema raises accuracy on this lab. Their measured
 benefit is elsewhere: the ask-back round recovers 4 TP over one round (46 to 50
 in Table 5, at the same one FP), and attaching guard/import context changes the
@@ -292,7 +296,9 @@ state-of-the-art claim over a single-call model.
 An additional ablation shows the same tension from the other direction. Keeping
 comments and docstrings in the sliced prompt also makes the 24-case sample
 perfect (12/0/0/12) and costs 152,292 reasoning tokens and 856s, compared with
-the comment-stripped sliced arm's 12/1/0/11 and 40,575 tokens. The lab comments
+the comment-stripped sliced arm's 12/1/0/11 and 191,963 tokens (26 judgement
+locations) on the same 24-case sample. (The 40,575-token figure belongs to the
+whole-file 24-sample run, not the sliced arm.) The lab comments
 name guard behaviour, so the improvement is a leakage signal, not a reason to
 keep them. Stripping comments is the methodologically correct choice; the
 comment-kept result measures how much the lab prose can flatter a judge when a
