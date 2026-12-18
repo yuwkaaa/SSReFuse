@@ -1,0 +1,3 @@
+method,n,exact_status_agreement,exact_status_rate,positive_agreement,positive_agreement_rate,cohens_kappa
+guard_aware_high,24,18,0.75,19,0.7916666666666666,0.5833333333333333
+whole_file_generic_high,24,22,0.9166666666666666,22,0.9166666666666666,0.8333333333333333

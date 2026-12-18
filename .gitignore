@@ -12,6 +12,13 @@ logs/
 .cache/llm/
 corpus/realworld/_src/
 analysis/repeatability/raw.jsonl
+analysis/e5_cross_model/raw.jsonl
+analysis/e5_cross_model/raw_sample.jsonl
+paper/main.aux
+paper/main.log
+paper/main.out
+paper/main.blg
+paper/main.bbl
 
 # secrets
 .env

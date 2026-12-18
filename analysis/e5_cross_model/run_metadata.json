@@ -1,0 +1,20 @@
+{
+  "provider": "openai-compatible",
+  "model": "qwen4-35b-a3b-agx",
+  "base_url": "https://llm.uithacking.club/v1",
+  "key_env": "UIT_API_KEY",
+  "temperature": 0.0,
+  "cache_enabled": false,
+  "max_rounds_guard": 2,
+  "comments_stripped": true,
+  "extra_body": {
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "repeats": 1,
+  "whole_targets": 24,
+  "guard_locations": 26,
+  "is_smoke_limit": false,
+  "sample_file": "corpus/baselines/whole-file-results.json"
+}

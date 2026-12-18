@@ -11,3 +11,5 @@ E3,D2,llm_guard_aware_high,36,39,229395,111568,250950,1050.5,results/heldout/d2/
 E3,D2,dynamic_probe,36,0,,,,66.9,results/heldout/d2/probe.json,ground-truth verification; no model calls
 E4,D1,guard_aware_high,66,217,1383203,638410,1506495,6751.0,analysis/repeatability/costs.csv,"3 repeats, cache disabled, task seconds sum"
 E4,D1,whole_file_generic_high,66,198,269360,1220472,313344,1438.6,analysis/repeatability/costs.csv,"3 repeats, cache disabled, task seconds sum"
+E5,D1,guard_aware_high,24,26,0,85199,14276,1161.5,analysis/e5_cross_model/sample/costs.csv,"paired 24-case sample, 1 repeat, cache disabled, Qwen UIT"
+E5,D1,whole_file_generic_high,24,24,0,192279,4776,2458.1,analysis/e5_cross_model/sample/costs.csv,"paired 24-case sample, 1 repeat, cache disabled, Qwen UIT"

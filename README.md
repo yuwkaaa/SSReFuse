@@ -369,7 +369,7 @@ an accidental 64-row denominator that dropped two shared-helper variants
 reports every baseline on the 72 end-to-end, 66 paired inventory and selective
 definite views (`analysis/results/e2_report.md`).
 
-The E3/E4/E8 pass adds:
+The E3/E4/E5/E8 pass adds:
 
 - **E3 held-out D2:** a frozen 36-case benchmark over three new applications
   (`corpus/heldout/d2/`, 24 vulnerable / 12 safe, new guards `H0`-`H9`), with
@@ -385,11 +385,26 @@ The E3/E4/E8 pass adds:
   4/66; modal exact McNemar p=0.0078; paired variant bootstrap F1 difference
   (guard-aware minus whole-file) is -0.080 [-0.143, -0.030]. Full tables,
   costs and sensitivity analysis are in `analysis/repeatability/`.
+- **E5 cross-model:** a second model family (`qwen4-35b-a3b-agx` via the UIT
+  OpenAI-compatible endpoint, thinking disabled, cache off, browser headers)
+  on the paired 24-case sample gives whole-file F1 0.909 vs guard-aware 0.828,
+  the same ordering as DeepSeek on that sample (0.987 vs 0.973). Status
+  agreement with DeepSeek is 22/24 (kappa 0.833) for whole-file and 18/24
+  (kappa 0.583) for guard-aware; exact McNemar p=0.453 at N=24 is not
+  significant. See `analysis/e5_cross_model/cross_model_report.md` and
+  `tables/e5_cross_model.tex`.
+- **E6/E7:** measured cost table and figure in `analysis/costs.csv`,
+  `figures/fig3_cost_effectiveness.pdf`; leakage/robustness summary in
+  `analysis/e6_e7_report.md`.
 - **E8 artifact:** `python analysis/build_replication_package.py` builds an
   anonymous replication package whose offline check regenerates its tables and
   figures from saved CSV predictions; the clean-extraction transcript is in
   `analysis/transcripts/2026-12-17-e8-package.log`. Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
+- **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
+  (EASE 2027 anonymous `acmart`, 8 pages); compliance map in
+  `docs/EASE-2027-COMPLIANCE.md`, submission checklist in
+  `docs/SUBMISSION-CHECKLIST.md`.
 
 Over all 72 variants, scored against the declared labels:
 

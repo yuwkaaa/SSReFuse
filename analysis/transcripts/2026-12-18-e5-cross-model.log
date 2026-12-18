@@ -1,0 +1,51 @@
+=== SSReFuse E5 cross-model (24-case sample, 1 repeat, cache off) ===
+command=analysis/e5_cross_model.py --repeats 1 --workers 1 --sample-file corpus/baselines/whole-file-results.json
+env: DEEPSEEK_API_KEY=set, UIT_API_KEY=set  [.env is mode 666, readable beyond its owner]
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+sample scoped to 24 ids: whole=24 locations=26
+whole targets=24 guard locations=26 repeats=1 workers=1 model=qwen4-35b-a3b-agx
+total tasks=50 already_done=7 pending=43
+[1/43] whole_file_generic_high r1 js-013 -> safe calls=1 sec=81.584 elapsed=81.6
+[2/43] whole_file_generic_high r1 js-015 -> safe calls=1 sec=86.843 elapsed=168.5
+[3/43] whole_file_generic_high r1 js-023 -> safe calls=1 sec=73.364 elapsed=241.8
+[4/43] whole_file_generic_high r1 js-027 -> safe calls=1 sec=71.893 elapsed=313.7
+[5/43] whole_file_generic_high r1 php-009 -> vulnerable calls=1 sec=117.455 elapsed=431.2
+[6/43] whole_file_generic_high r1 php-013 -> vulnerable calls=1 sec=72.157 elapsed=503.3
+[7/43] whole_file_generic_high r1 php-014 -> safe calls=1 sec=66.075 elapsed=569.4
+[8/43] whole_file_generic_high r1 php-015 -> safe calls=1 sec=50.942 elapsed=620.3
+[9/43] whole_file_generic_high r1 php-016 -> safe calls=1 sec=62.684 elapsed=683.0
+[10/43] whole_file_generic_high r1 py-001 -> vulnerable calls=1 sec=50.205 elapsed=733.3
+[11/43] whole_file_generic_high r1 py-008 -> vulnerable calls=1 sec=54.8 elapsed=788.0
+[12/43] whole_file_generic_high r1 py-012 -> safe calls=1 sec=56.904 elapsed=844.9
+[13/43] whole_file_generic_high r1 py-014 -> safe calls=1 sec=55.677 elapsed=900.6
+[14/43] whole_file_generic_high r1 py-017 -> vulnerable calls=1 sec=61.755 elapsed=962.4
+[15/43] whole_file_generic_high r1 py-022 -> safe calls=1 sec=53.865 elapsed=1016.2
+[16/43] whole_file_generic_high r1 py-023 -> safe calls=1 sec=48.359 elapsed=1064.6
+[17/43] whole_file_generic_high r1 py-027 -> safe calls=1 sec=48.106 elapsed=1112.7
+[18/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:72 -> vulnerable calls=1 sec=49.517 elapsed=1162.2
+[19/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:197 -> vulnerable calls=1 sec=46.376 elapsed=1208.6
+[20/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:257 -> vulnerable calls=1 sec=44.256 elapsed=1252.8
+[21/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:306 -> safe calls=1 sec=42.952 elapsed=1295.8
+[22/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:373 -> vulnerable calls=1 sec=58.73 elapsed=1354.5
+[23/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:453 -> safe calls=1 sec=28.964 elapsed=1383.5
+[24/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:468 -> safe calls=1 sec=34.078 elapsed=1417.6
+[25/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:540 -> vulnerable calls=1 sec=39.41 elapsed=1457.0
+[26/43] guard_aware_high r1 corpus/labs/flask_ssrf/app.py:546 -> vulnerable calls=1 sec=64.272 elapsed=1521.3
+[27/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:228 -> vulnerable calls=1 sec=47.699 elapsed=1569.0
+[28/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:354 -> vulnerable calls=1 sec=49.07 elapsed=1618.0
+[29/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:453 -> vulnerable calls=1 sec=39.47 elapsed=1657.5
+[30/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:528 -> vulnerable calls=1 sec=55.129 elapsed=1712.6
+[31/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:596 -> vulnerable calls=1 sec=49.859 elapsed=1762.5
+[32/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:684 -> safe calls=1 sec=27.961 elapsed=1790.4
+[33/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:700 -> safe calls=1 sec=33.787 elapsed=1824.2
+[34/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:774 -> vulnerable calls=1 sec=42.208 elapsed=1866.5
+[35/43] guard_aware_high r1 corpus/labs/node_ssrf/app.js:782 -> vulnerable calls=1 sec=51.718 elapsed=1918.1
+[36/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:112 -> vulnerable calls=1 sec=49.069 elapsed=1967.2
+[37/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:217 -> vulnerable calls=1 sec=50.417 elapsed=2017.6
+[38/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:310 -> vulnerable calls=1 sec=48.427 elapsed=2066.1
+[39/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:338 -> vulnerable calls=1 sec=46.837 elapsed=2112.9
+[40/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:459 -> vulnerable calls=1 sec=50.782 elapsed=2163.7
+[41/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:509 -> vulnerable calls=1 sec=46.832 elapsed=2210.5
+[42/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:532 -> safe calls=1 sec=30.624 elapsed=2241.1
+[43/43] guard_aware_high r1 corpus/labs/php_ssrf/app.php:561 -> safe calls=1 sec=33.048 elapsed=2274.2
+done=43 errors=0 elapsed=2274.2

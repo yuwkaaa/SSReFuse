@@ -41,9 +41,11 @@ reach F1 0.619 on the primary set. A whole-file single-shot generic LLM prompt
 reaches F1 1.000 on the 66 paired variants and 1.000 on the frozen held-out
 set in its stored single run; across three cache-disabled repeats the
 whole-file mean F1 is 0.994 against 0.914 for the guard-aware judge (exact
-McNemar $p=0.0078$). The contribution is therefore the
-benchmark, the execution oracle and the empirical audit, not a claim that
-orchestration improves lab accuracy.
+McNemar $p=0.0078$); a second model family on a paired 24-case sample
+reproduces the same ordering (whole-file 0.909 vs.\ guard-aware 0.828) with
+more limited evidence. The contribution is therefore the benchmark, the
+execution oracle and the empirical audit, not a claim that orchestration
+improves lab accuracy.
 \end{abstract}
 
 \begin{CCSXML}
@@ -492,9 +494,30 @@ cost and does not reverse the ordering.
 The E4 cost is 198 whole-file calls and 269,360 reasoning tokens (task-time sum
 1,438.6\,s), and 217 guard-aware calls and 1,383,203 reasoning tokens (task-time
 sum 6,751.0\,s); the run used four workers and finished in 2,111.2\,s
-wall-clock. A cross-model check with a second model family on the same paired
-set is reported in the replication package and in the E5 artifact; the saved
-results are interpreted with the same cache-disabled policy.
+wall-clock.
+
+To check whether the direction survives a different model family, E5 reran the
+same two methods on the paired 24-case sample (all 12 safe controls plus four
+vulnerable variants per language; one fresh cache-disabled repeat per method)
+using Qwen4-35B-A3B with thinking disabled through an OpenAI-compatible
+endpoint. On this sample DeepSeek's three-repeat means are F1 0.987
+(whole-file) and 0.973 (guard-aware); Qwen's single run gives 0.909 and 0.828.
+The same ordering holds on both model families: whole-file is above
+guard-aware. Qwen's whole-file run misses two vulnerable cases (10/0/2/12),
+while its guard-aware run flags all 12 vulnerable cases and five safe controls
+(12/5/0/7); exact McNemar on the 24 paired cases is $p=0.453$, so this sample
+is too small to establish a model-independent gap. Qwen agrees with the
+DeepSeek modal status on 22/24 variants (91.7\%, $\kappa=0.833$) for
+whole-file and 18/24 (75.0\%, $\kappa=0.583$) for guard-aware
+(Table~\ref{tab:e5}). Qwen used 24 whole-file calls (192,279 input tokens,
+4,776 output, 2,458.1\,s task-time sum) and 26 guard-aware calls (85,199 input,
+14,276 output, 1,161.5\,s); the endpoint returns no reasoning field, so its
+reasoning-token count is absent rather than a zero-thinking measurement.
+Because the free endpoint took roughly 50--100\,s per whole-file call and
+parallel requests hit backend queue timeouts, E5 is scoped to this 24-case
+sample with one repeat; E4 remains the 66-variant three-repeat stability study.
+
+\input{../tables/e5_cross_model.tex}
 
 \subsection{RQ4: held-out benchmark, historical pairs and cost}
 
@@ -611,11 +634,14 @@ production; the field tiers are the external check and are deliberately smaller.
 \textbf{Small application count.} D1 has three applications and D2 has three new
 applications. The app-cluster bootstrap in E4 resamples only three D1
 applications and is reported as a caveat; repeated runs do not create
-independent projects. \textbf{Model and transport.} The main LLM experiments use
-one model family and one chat-completions transport at temperature 0 and high
-reasoning effort. E4 measures repeatability, not model-independent truth; a
-second model-family check is reported separately and does not remove the need
-for more models and human adjudication. \textbf{Historical pairs and dynamic
+independent projects. \textbf{Model and transport.} The main LLM experiments use one model family and
+one chat-completions transport at temperature 0 and high reasoning effort. E4
+measures repeatability, not model-independent truth. E5 adds a second model
+family on the paired 24-case sample: both models put whole-file above
+guard-aware, but E5 uses one fresh repeat per method on a small balanced sample
+and endpoint differences mean it is a directional cross-model check rather than
+full replication of the three-repeat 66-variant study. Human adjudication
+remains absent. \textbf{Historical pairs and dynamic
 builds.} D3 has only four historical revision pairs, below the 10--20 target,
 and two fixed sides lack full dynamic builds, so their labels rely on code
 review. mcp-atlassian and SAP dynamic proofs use reduced harnesses rather than

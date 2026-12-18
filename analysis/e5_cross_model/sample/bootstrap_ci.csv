@@ -1,0 +1,4 @@
+method_a,method_b,scheme,n_variants,resamples,f1_diff_point,ci_low,ci_high,seed,note
+whole_file_generic_high,guard_aware_high,variant_bootstrap_modal,24,10000,-0.0815,-0.2983,0.1203,20261217,b is minus a
+whole_file_generic_high,guard_aware_high,app_cluster_bootstrap_modal,24,10000,-0.0815,-0.2,0.0317,20261217,b is minus a; resamples 3 apps
+whole_file_generic_high,guard_aware_high,variant_bootstrap_r1,24,10000,-0.0815,-0.2983,0.1203,20261217,b is minus a
