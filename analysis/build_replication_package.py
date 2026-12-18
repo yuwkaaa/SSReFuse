@@ -31,7 +31,8 @@ TAR_DEFAULT = REPO / "results" / "ssrefuse-replication-package.tar.gz"
 SKIP_DIR_NAMES = {"__pycache__", ".pytest_cache", ".git", "logs", "_src",
                   "node_modules", "transcripts"}
 SKIP_SUFFIXES = {".pyc", ".pyo", ".log", ".gz", ".zip", ".env"}
-SKIP_NAMES = {".env", ".gitignore", "raw.jsonl", "build_replication_package.py"}
+SKIP_NAMES = {".env", ".gitignore", "raw.jsonl", "raw_sample.jsonl",
+              "build_replication_package.py"}
 
 
 def _sanitize(text: str) -> str:

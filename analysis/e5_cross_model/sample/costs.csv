@@ -1,0 +1,3 @@
+method,repeat,tasks,errors,calls,reasoning_tokens,tokens_in,tokens_out,seconds_sum
+guard_aware_high,1,26,0,26,0,85199,14276,1161.49
+whole_file_generic_high,1,24,0,24,0,192279,4776,2458.08

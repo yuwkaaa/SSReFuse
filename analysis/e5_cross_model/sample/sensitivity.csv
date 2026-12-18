@@ -1,0 +1,5 @@
+method,repeat,policy,n,precision,recall,f1,coverage
+guard_aware_high,1,selective_definite,24,0.7058823529411765,1.0,0.8275862068965517,1.0
+guard_aware_high,1,abstain_as_negative,24,0.7058823529411765,1.0,0.8275862068965517,1.0
+whole_file_generic_high,1,selective_definite,24,1.0,0.8333333333333334,0.9090909090909091,1.0
+whole_file_generic_high,1,abstain_as_negative,24,1.0,0.8333333333333334,0.9090909090909091,1.0

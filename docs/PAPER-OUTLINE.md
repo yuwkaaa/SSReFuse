@@ -135,6 +135,8 @@ claim that orchestration improves lab accuracy.
 | E4 3-repeat F1 .994±.005 whole-file vs .914±.005 guard-aware; flips 3/66 vs 4/66; McNemar p .0078; CI [-.143,-.030] | `analysis/repeatability/`; `analysis/transcripts/2026-12-17-e4-repeatability.log` |
 | D2 held-out 36 cases: whole-file 24/0/0/12 F1 1.000; guard-aware .933 (4 abstain); cascade 1.000; 0 label mismatches | `analysis/heldout/d2_report.md`; `corpus/heldout/d2/` |
 | D3 4 CVE revision pairs: vulnerable 4/4, fixed safe 3/4, discrimination 3/4 | `analysis/heldout/d3_report.md` |
+| E5 cross-model 24-case sample: Qwen whole-file F1 .909 vs guard-aware .828; DeepSeek sample .987/.973; status agreement .917 and .750; McNemar p .453 | `analysis/e5_cross_model/cross_model_report.md`; `tables/e5_cross_model.tex` |
+| E6/E7: measured cost rows, cache-off D2/D1 blocks, leakage/robustness report | `analysis/e6_e7_report.md`; `analysis/costs.csv`; `figures/fig3_cost_effectiveness.pdf` |
 | E8 anonymous package offline check passes; tables/figures regenerate from CSVs | `analysis/build_replication_package.py`; `analysis/transcripts/2026-12-17-e8-package.log` |
 | perturbation audit 0/4 flip, 96,246 robustness tokens | `docs/BENCHMARK-AUDIT.md`; `corpus/robustness/results.json` |
 | WAF extension 4/4 | `corpus/extensions/waf/README.md`; `results.json` |
@@ -158,10 +160,12 @@ claim that orchestration improves lab accuracy.
 6. **Independent human reproduction (E8).** The package builds and passes a
    clean-room offline verification script; a second person still needs to run
    it in a clean environment and report discrepancies before submission.
-7. **E5 sample size.** The cross-model check uses a second model family on the
-   paired 24-case sample (single fresh cache-disabled repeat) because the free
-   endpoint is slow; report that scope plainly next to the E4 three-repeat
-   results on the 66 paired variants, and do not mix the two denominators.
+7. **E5 cross-model scope.** The second model-family check is completed on the
+   paired 24-case sample (one fresh cache-disabled repeat per method): Qwen
+   whole-file F1 0.909 vs guard-aware 0.828, with the same ordering as
+   DeepSeek but non-significant McNemar p=0.453 at N=24. Report that scope
+   next to the E4 three-repeat results on 66 paired variants and do not mix
+   the two denominators.
 
 ## Writing order
 

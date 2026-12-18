@@ -72,21 +72,24 @@ blamed on the edit breaking the code.
 - **Repeat flips: 1/4.** `py-014` returned `safe` (confidence 0.90) on one call
   and `needs_dynamic_test` (confidence 0.62) on the next, at temperature 0 with
   the cache disabled. Both runs still said the guard constrains the fetched
-  value (`same_value: true`); only the verdict moved.
+  value (`same_value: true`); only the verdict moved. This four-case audit is
+  superseded as a stability estimate by the E4 study: three fresh cache-disabled
+  repeats of whole-file and guard-aware LLM methods on the 66 paired variants
+  (`analysis/repeatability/`), with per-repeat F1, verdict flip rates, exact
+  McNemar tests, paired bootstrap CIs and abstention sensitivity. The
+  perturbation check remains the 4-case dead-statement result below.
 - **Perturbation flips: 0/4.** The dead statement did not change any verdict.
 - **Stored matches: 3/4.** The stored high-arm answer for `py-014` is one of the
   two repeat outcomes, which is exactly why a stored answer is not a
   distribution.
 
-This is a lower bound: one perturbation kind, four cases, two repeats. It
-already changes how the headline numbers must be read. The high arm's
-`llm_only` precision 0.980 and cascade 0.990 are one cached run over 54
-vulnerable / 18 safe variants; a single safe variant moving to
-`needs_dynamic_test` changes the cascade denominator on that cell. The tables
-remain the measured run, but the report must not present them as if the model
-were deterministic. A full 72-variant, three-repeat, multi-perturbation study is
-the next step, and its cost is now measurable: this 12-call audit spent 96,246
-reasoning tokens.
+This four-case overlap is retained as a perturbation check; the three-repeat
+E4 study in `analysis/repeatability/statistics.md` supplies per-repeat F1,
+verdict flip rates (whole-file 3/66, guard-aware 4/66), exact McNemar p-values
+and paired bootstrap CIs on the 66 paired variants. The tables remain the
+measured runs, and the stored cached high-arm numbers must not be presented as
+if the model were deterministic. The remaining perturbation limitation is one
+semantics-preserving edit kind rather than a claim of invariance.
 
 ## Cost accounting
 

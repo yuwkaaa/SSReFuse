@@ -1,8 +1,8 @@
 === SSReFuse E8 replication package build and clean-room verification ===
-timestamp_utc=2026-12-17T16:45:20Z
-commit=ae1c7d6d2dc19798479e6578ec09946d7987f711
+timestamp_utc=2026-12-18T04:14:07Z
+commit=230636b8ff31a95018db8a2aedfef52745d6a7ae
 command=analysis/build_costs.py; analysis/build_replication_package.py; extract + verify_offline.py
-wrote ./analysis/costs.csv rows=12
+wrote ./analysis/costs.csv rows=14
 wrote ./results/replication-package/results/offline_metrics/metrics.csv and ./results/replication-package/expected/tables/e2_metrics.md
 # E4 repeatability and statistical analysis
 
@@ -84,7 +84,7 @@ wrote ./results/replication-package/expected/tables/e4_statistics.md
 tables regenerated under ./results/replication-package/expected/tables
 figures written under ./results/replication-package/expected/figures
 wrote replication package: ./results/replication-package
-wrote /tmp/ssrefuse-e8-clean.iLKK8e/replication-package/results/offline_metrics/metrics.csv and /tmp/ssrefuse-e8-clean.iLKK8e/replication-package/expected/tables/e2_metrics.md
+wrote /tmp/ssrefuse-e8-clean.Fsp83m/replication-package/results/offline_metrics/metrics.csv and /tmp/ssrefuse-e8-clean.Fsp83m/replication-package/expected/tables/e2_metrics.md
 # E4 repeatability and statistical analysis
 
 - paired inventory variants: N=66
@@ -161,10 +161,10 @@ The app-cluster bootstrap resamples only the three applications in D1;
 it is reported for transparency and its interval should be read with that
 small number of clusters in mind. Repeated runs do not add independent
 applications.
-wrote /tmp/ssrefuse-e8-clean.iLKK8e/replication-package/expected/tables/e4_statistics.md
-tables regenerated under /tmp/ssrefuse-e8-clean.iLKK8e/replication-package/expected/tables
-figures written under /tmp/ssrefuse-e8-clean.iLKK8e/replication-package/expected/figures
-wrote /tmp/tmpr5yq6jg3/results/offline_metrics/metrics.csv and /tmp/tmpr5yq6jg3/expected/tables/e2_metrics.md
+wrote /tmp/ssrefuse-e8-clean.Fsp83m/replication-package/expected/tables/e4_statistics.md
+tables regenerated under /tmp/ssrefuse-e8-clean.Fsp83m/replication-package/expected/tables
+figures written under /tmp/ssrefuse-e8-clean.Fsp83m/replication-package/expected/figures
+wrote /tmp/tmp87ejg30e/results/offline_metrics/metrics.csv and /tmp/tmp87ejg30e/expected/tables/e2_metrics.md
 # E4 repeatability and statistical analysis
 
 - paired inventory variants: N=66
@@ -241,9 +241,9 @@ The app-cluster bootstrap resamples only the three applications in D1;
 it is reported for transparency and its interval should be read with that
 small number of clusters in mind. Repeated runs do not add independent
 applications.
-wrote /tmp/tmpr5yq6jg3/expected/tables/e4_statistics.md
-tables regenerated under /tmp/tmpr5yq6jg3/expected/tables
-figures written under /tmp/tmpr5yq6jg3/expected/figures
+wrote /tmp/tmp87ejg30e/expected/tables/e4_statistics.md
+tables regenerated under /tmp/tmp87ejg30e/expected/tables
+figures written under /tmp/tmp87ejg30e/expected/figures
 table match: expected/tables/e2_metrics.md sha256=1f6153aa50434eb7
 table match: expected/tables/e2_metrics.tex sha256=a0f731a2d8d6bbe7
 table match: expected/tables/e4_statistics.md sha256=135ae13f9f7047a5
@@ -252,5 +252,5 @@ table match: expected/tables/e3_d2.tex sha256=0dae91a5decad48d
 figure match: expected/figures/f1_methods.svg sha256=808ccff3606562ad
 figure match: expected/figures/f1_repeatability.svg sha256=cc1e59dc32210a61
 OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables, anonymity scan
-clean extraction: /tmp/ssrefuse-e8-clean.iLKK8e/replication-package
+clean extraction: /tmp/ssrefuse-e8-clean.Fsp83m/replication-package
 === end ===
