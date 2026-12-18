@@ -35,9 +35,11 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
 | `analysis/results/e1_report.md` | E1 audit report |
 | `analysis/results/e2_report.md` | E2 tables and notes |
 | `analysis/expected/tables/e2_metrics.md` | the E2 tables in the expected-tables layout |
-| `analysis/costs.csv` | measured cost table for E2/E3/E4 methods from saved artifacts (`build_costs.py`) |
+| `analysis/costs.csv` | measured cost table for E2/E3/E4/E5 methods from saved artifacts (`build_costs.py`) |
 | `analysis/heldout/` | E3 D2 predictions/metrics/costs/report and D3 historical-pair report |
 | `analysis/repeatability/` | E4 raw and summarized repeatability, costs, flip rates, McNemar, bootstrap CI and report |
+| `analysis/e5_cross_model/` | E5 cross-model report, sample predictions/costs and agreement summaries |
+| `analysis/e6_e7_report.md` | E6 cost and E7 leakage/robustness summary |
 | `analysis/transcripts/` | saved run transcripts |
 
 ## E3 / E4 / E8
@@ -47,6 +49,11 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
 - E4 repeatability: `analysis/repeatability_runner.py`,
   `analysis/repeatability_summary.py`, `analysis/statistical_analysis.py`;
   all calls use the response cache disabled.
+- E5 cross-model: `analysis/e5_cross_model.py` (second model family on the
+  paired 24-case sample, cache disabled, browser headers from `ua.py`),
+  `analysis/finalize_e5.py`, `analysis/e5_compare.py`; saved outputs under
+  `analysis/e5_cross_model/`.
+- E6/E7 reporting: `analysis/costs.csv`, `analysis/e6_e7_report.md`.
 - E8 offline check and anonymous package builder:
   `analysis/offline_metrics.py`, `analysis/package/` and
   `analysis/build_replication_package.py`. `analysis/offline_metrics.py`

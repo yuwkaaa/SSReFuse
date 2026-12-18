@@ -14,6 +14,7 @@ Outputs:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -46,18 +47,41 @@ def _status_from_verdict(verdict: str) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw", default=None)
+    parser.add_argument("--out", default=None)
+    parser.add_argument("--cases", default=None)
+    args = parser.parse_args()
+    global RAW, OUT
+    if args.raw:
+        RAW = Path(args.raw).resolve()
+    if args.out:
+        OUT = Path(args.out).resolve()
     if not RAW.exists():
         raise SystemExit(f"missing {RAW}; run analysis/repeatability_runner.py first")
     corpus = Corpus()
     variants = {v.id: v for v in corpus.variants}
     cases = {}
-    cases_path = HERE / "data" / "cases.csv"
+    cases_path = Path(args.cases).resolve() if args.cases else HERE / "data" / "cases.csv"
     if cases_path.exists():
         with cases_path.open(encoding="utf-8") as handle:
             for row in csv.DictReader(handle):
                 cases[row["variant_id"]] = row
     records = [json.loads(line) for line in RAW.read_text(encoding="utf-8").splitlines()
                if line.strip()]
+
+    def _rec_key(rec: dict) -> str:
+        return f"{rec.get('method')}|{rec.get('repeat')}|{rec.get('target')}"
+
+    success_keys = {_rec_key(rec) for rec in records if not rec.get("error")}
+    unresolved_errors = [rec for rec in records
+                         if rec.get("error") and _rec_key(rec) not in success_keys]
+    superseded_errors = sum(1 for rec in records
+                            if rec.get("error") and _rec_key(rec) in success_keys)
+    if superseded_errors:
+        print(f"retried/superseded error records ignored: {superseded_errors}")
+        records = [rec for rec in records
+                   if not rec.get("error") or _rec_key(rec) not in success_keys]
     print(f"raw records: {len(records)}")
 
     # Variant-level best judgement per (method, repeat, variant).

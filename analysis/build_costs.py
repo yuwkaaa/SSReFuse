@@ -118,6 +118,25 @@ def main() -> int:
                 agg["tin"], agg["tout"], round(agg["sec"], 1),
                 "analysis/repeatability/costs.csv",
                 f"{agg['repeats']} repeats, cache disabled, task seconds sum"))
+    # E5 cross-model costs if present.
+    e5_costs = HERE / "e5_cross_model" / "costs.csv"
+    if e5_costs.exists():
+        grouped = {}
+        for item in csv.DictReader(e5_costs.open(encoding="utf-8")):
+            key = item["method"]
+            agg = grouped.setdefault(key, {"calls": 0, "tokens": 0,
+                                           "tin": 0, "tout": 0, "sec": 0.0})
+            agg["calls"] += int(item.get("calls") or 0)
+            agg["tokens"] += int(item.get("reasoning_tokens") or 0)
+            agg["tin"] += int(item.get("tokens_in") or 0)
+            agg["tout"] += int(item.get("tokens_out") or 0)
+            agg["sec"] += float(item.get("seconds_sum") or 0)
+        for method, agg in sorted(grouped.items()):
+            rows.append(_row(
+                "E5", "D1", method, 66, agg["calls"], agg["tokens"],
+                agg["tin"], agg["tout"], round(agg["sec"], 1),
+                "analysis/e5_cross_model/costs.csv",
+                "1 repeat, cache disabled, cross-model Qwen UIT run"))
     out = HERE / "costs.csv"
     fields = ["experiment", "dataset", "method", "scope_n", "calls",
               "reasoning_tokens", "tokens_in", "tokens_out", "seconds",

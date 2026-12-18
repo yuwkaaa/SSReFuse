@@ -95,6 +95,21 @@ PYTHON_BIN=/tmp/ssrefuse-venv/bin/python bash analysis/run_repeatability.sh
 This writes raw per-call records and summary CSVs under
 `analysis/repeatability/` and a transcript in `analysis/transcripts/`.
 
+E5 cross-model (second model family on the paired 24-case sample; key in
+`.env` as `UIT_API_KEY`, browser headers derived at runtime from `ua.py` passed
+through `UA_PY_PATH`; cache disabled):
+
+```sh
+UA_PY_PATH=/path/to/ua.py python analysis/e5_cross_model.py \
+  --repeats 1 --workers 1 --sample-file corpus/baselines/whole-file-results.json
+python analysis/finalize_e5.py
+```
+
+The E5 runner is resumable from `analysis/e5_cross_model/raw.jsonl`; the
+finalize step filters the 24-case sample, writes repeatability/cost CSVs and
+`analysis/e5_cross_model/cross_model_report.md`, and generates
+`tables/e5_cross_model.tex`.
+
 ## Anonymous replication package (E8)
 
 `python analysis/build_replication_package.py` builds the structured anonymous
