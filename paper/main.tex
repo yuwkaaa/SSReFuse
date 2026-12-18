@@ -1,0 +1,660 @@
+\documentclass[sigconf,review,anonymous]{acmart}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{microtype}
+\emergencystretch=2em
+\graphicspath{{../figures/}}
+
+\setcopyright{none}
+\acmConference[EASE 2027]{The 31st International Conference on Evaluation and Assessment in Software Engineering}{15--18 June, 2027}{Hanoi, Vietnam}
+\acmYear{2027}
+\acmDOI{}
+
+\title{SSReFuse: An Execution-Validated Benchmark for Evaluating Static and LLM-Assisted SSRF Detection}
+
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{Anonymous}
+  \country{Anonymous}
+}
+
+\begin{document}
+
+\begin{abstract}
+Server-side request forgery (SSRF) detectors are usually evaluated as if
+reachability were the whole problem. In real applications a guard often
+validates the URL, and the hard question is whether that validation constrains
+the value that is actually fetched and survives redirects, a second DNS
+resolution, address spelling and parser differences. We present SSReFuse, an
+execution-validated SSRF benchmark and evaluation study. The primary benchmark
+contains 72 variants across Python, Node and PHP applications, 54 vulnerable and
+18 safe, covering 17 guard mechanisms and 34 attack families; every label is
+confirmed by a hermetic dynamic prober with internal services, an out-of-band
+canary and a DNS-rebinding sequence. We report integrity audits, three
+evaluation views (end-to-end 72, paired inventory 66 and selective definite),
+external baselines, three cache-disabled LLM repeats, and a frozen 36-case
+held-out benchmark over three new applications. Upstream Semgrep SSRF rules
+reach F1 0.619 on the primary set. A whole-file single-shot generic LLM prompt
+reaches F1 1.000 on the 66 paired variants and 1.000 on the frozen held-out
+set in its stored single run; across three cache-disabled repeats the
+whole-file mean F1 is 0.994 against 0.914 for the guard-aware judge (exact
+McNemar $p=0.0078$). The contribution is therefore the
+benchmark, the execution oracle and the empirical audit, not a claim that
+orchestration improves lab accuracy.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10002978.10003022</concept_id><concept_desc>Security and privacy~Software security engineering</concept_desc><concept_significance>500</concept_significance></concept>
+<concept><concept_id>10011007.10011006</concept_id><concept_desc>Software and its engineering~Software testing and debugging</concept_desc><concept_significance>300</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Security and privacy~Software security engineering}
+\ccsdesc[300]{Software and its engineering~Software testing and debugging}
+
+\keywords{SSRF, benchmark, dynamic analysis, LLM-assisted detection, evaluation methodology}
+
+\maketitle
+
+\section{Introduction}
+
+Server-side request forgery turns a web application into a proxy for an attacker:
+a request-controlled URL reaches an outbound HTTP client, and the client's
+network position gives access to internal services, cloud metadata endpoints or
+local files. The vulnerability class is old, but its detection problem is
+unusually sensitive to context. A route may parse the URL correctly, reject
+private hostnames and refuse redirects and still be vulnerable if it validates
+the hostname and then resolves it again at connection time. Another route may
+contain almost the same guard code and be safe because it connects to the
+address that was checked. Pattern-level detectors see both routes as ``validated
+URL''; the difference lives in which value reaches the socket.
+
+This paper takes the position that SSRF detection needs two things that current
+benchmark practice usually lacks: labels that are execution-confirmed, and an
+evaluation design that separates candidate coverage, abstention and repeated-run
+stability. SSReFuse combines a hermetic dynamic testbed, a labelled multi-language
+benchmark, a classified payload catalog, several detector tiers and a separate
+real-world tier. The primary benchmark has 72 variants over Python/Flask,
+Node.js and PHP built-in-server applications, with paired vulnerable and safe
+controls. A payload catalog of 34 attack families exercises address spelling,
+DNS resolution, redirects, parser disagreement, authority confusion and scheme
+handling against the running applications. A controlled execution oracle
+settles every label and records which bypass families actually reach an internal
+canary.
+
+The study makes five contributions. First, it releases an execution-validated
+benchmark with 72 primary variants and a frozen held-out set of 36 new variants
+over three separately written applications. Second, it provides an integrity
+audit covering duplicate structure, annotation leakage and label reproduction.
+Third, it reports a fair baseline comparison under three explicit views
+(end-to-end 72, paired inventory 66 and selective definite) with precision,
+recall, F1, MCC, balanced accuracy, specificity, coverage and abstention. Fourth,
+it reports three cache-disabled repeats of two LLM methods on the paired set,
+with exact McNemar tests, paired bootstrap confidence intervals, flip rates and
+an abstention sensitivity analysis. Fifth, it provides an anonymous replication
+package whose offline check regenerates its tables and figures from saved CSV
+predictions.
+
+Three results shape how the project should be read. The primary benchmark's
+labels are reproducible: all 7,806 probe rows ran with zero label, declaration
+or control mismatches, and the prober reproduced every vulnerable and safe
+label. A whole-file generic LLM prompt, given the file and a flagged line with
+no slicing or guard-aware schema, already matches the execution oracle on the
+primary paired set and on the frozen held-out set; fresh cache-disabled repeats
+confirm that it also beats the guard-aware judge on the primary set (mean F1
+0.994 vs.\ 0.914, exact McNemar $p=0.0078$). The measured orchestration effects
+are narrower than the original hypothesis: the ask-back round recovers four
+true positives over a single round, guard/import context changes a fixed-CVE
+residual, and the cascade lets the prober settle cases the judge declines to
+decide. The benchmark and oracle, not a claim of orchestration superiority, are
+the central artifact.
+
+\section{Background and Related Work}
+
+SSRF has been studied from both the defensive and the discovery side. Jabiyev et
+al.~\cite{jabiyev2021} catalogue network- and application-layer mitigations and
+argue that guards must be reasoned about at the boundary where the request is
+sent. Wang et al.~\cite{wang2024} present an automated discovery pipeline for
+PHP applications that combines dynamic taint and fuzzing; their evaluation
+reports sink-level findings and vendor confirmation on real applications.
+Artemis~\cite{ji2025} applies an LLM-assisted inter-procedural, path-sensitive
+taint analysis to PHP and reports path-level precision with CVE confirmation.
+SSRFSeek~\cite{zhou2025} specifically targets PHP SSRF with an LLM-based static
+analysis, and older learning-based work~\cite{altalak2021} treats SSRF detection
+as a classifier problem over request or URL features.
+
+These systems answer different questions from SSReFuse. Discovery tools ask
+whether a real application contains a reachable sink; SSReFuse asks what a
+detector can be trusted to say about a guard once the target is known to be
+running. The difference matters because the real failure in practical SSRF
+reports is often not ``no sink'' but a guard that is present and ineffective:
+a substring denylist, an allowlist that becomes userinfo, a hostname check that
+is followed by a second resolution, or a parser that disagrees with the client
+about the authority.
+
+The benchmark literature supplies a second frame of reference. Gleipner~\cite{kreyssig2025}
+constructs systematic Java deserialization gadget-chain challenges and measures
+several tools challenge by challenge; it demonstrates the value of controlled
+variation with paired controls over a single aggregate score. PrimeVul~\cite{ding2025}
+shows that duplication and label noise can reduce a reported F1 by an order of
+magnitude when audited, and IRIS~\cite{li2025} structures an LLM-assisted static
+analysis evaluation around candidate recall, specification inference and error
+analysis. Supply-chain measurement papers such as MALOSS~\cite{duan2021},
+Amalfi~\cite{sejfia2022} and Ohm et al.~\cite{ohm2020} report confirmation
+rates, cost and lightweight first-pass filtering rather than treating author
+labels as ground truth. SSReFuse borrows three practices from this work:
+execution-side confirmation, controlled per-axis variation, and an audit that is
+reported next to the main result rather than in an appendix.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_workflow.pdf}
+\caption{SSReFuse benchmark and evaluation workflow. D1 provides the primary
+72-variant lab, D2 the frozen 36-case held-out benchmark over three new
+applications, and D3 four historical CVE revision pairs. The hermetic prober
+establishes labels by execution; E1--E4 and E8 analyze the saved artifacts.}
+\label{fig:workflow}
+\end{figure*}
+
+\section{The SSReFuse Benchmark}
+
+\subsection{Design requirements}
+
+A single-vulnerability benchmark has to establish four properties. Its labels
+must be executable claims: a vulnerable variant must be shown to send a request
+to an internal target, not merely asserted by its author. The class must vary
+along its real axes: address spelling, parser disagreement, redirects, DNS
+resolution, guard placement and entry point each need representation, with
+paired safe controls. Evidence tiers must stay separate: a synthetic lab, a real
+application and a published CVE answer different questions and must not be
+averaged into one precision number. Finally, the corpus must be auditable:
+duplicates, leaked comments and repeatability of judge answers need measurement.
+
+\subsection{Applications, variants and guards}
+
+The primary corpus (D1) has 72 variants across three applications: Flask/Python
+(28 variants), Node standard library (28) and PHP built-in server (16). Of the
+72 variants, 54 are vulnerable and 18 are safe. The safe set contains both
+``guard holds'' variants and ``no sink'' or ``no user input'' controls. The
+payload catalog has 36 families: 34 attack families, one benign control and one
+out-of-band instrument; the attack families contain 137 concrete values.
+
+The main independent variable is the guard. D1 declares 17 guard mechanisms
+(\texttt{G0}--\texttt{G14}, \texttt{G17}, \texttt{G19}); 66 variants carry at
+least one guard. Coverage includes no guard, substring and parsed-host denylists,
+origin-prefix and substring allowlists, regex without an end anchor, exact-host
+allowlists with and without redirects, resolve-check and resolve-pin guards,
+scheme-only and port-only checks, a guard applied to a value other than the one
+fetched, unvalidated path concatenation, a legacy parser denylist, trusted
+source-address checks and a registration-time webhook guard. Some variants carry
+two guards, so the counts sum above 72.
+
+The matched pair \texttt{py-013} and \texttt{py-014} illustrates the design.
+\texttt{py-013} resolves and classifies the address and then fetches by hostname;
+\texttt{py-014} connects to the validated address. The same pair exists in
+JavaScript and PHP. A static rule sees the same guard shape in both; the
+difference is the value flow at the moment the socket opens. Section~\ref{sec:results}
+shows how detectors behave on this pair and on the rest of the guard matrix.
+
+The independently written held-out benchmark (D2) contains 36 variants (24
+vulnerable, 12 safe) across three new applications with new routes, a new guard
+taxonomy (\texttt{H0}--\texttt{H9}) and no shared source or helper functions
+with D1. Its source files were hashed before any detector was run, and its labels
+were verified by the same dynamic prober before detector scoring. The historical
+tier (D3) contains four public CVE revision pairs with both revisions available
+locally and a stored patch-differential judgement; it is below the planned
+10--20 pair target and is reported as preliminary.
+
+\subsection{Ground truth is execution-confirmed}
+
+Each variant body lives between \texttt{@ssrefuse:begin <id>} and
+\texttt{@ssrefuse:end <id>} markers in its lab source. Line ranges are not stored
+in the ground-truth YAML; the loader reads them from source and cross-checks
+both directions, so a stale marker is a validation error rather than a silent
+mis-attribution. A finding inside a shared helper region is attributed to every
+variant that declares that helper through \texttt{Corpus.attribute\_all}; the
+earlier single-owner attribution path dropped two variants
+(\texttt{py-004}, \texttt{js-004}) and is corrected in all reported baselines.
+
+The prober fires the payload catalog at every entry point inside a hermetic
+namespace with no external network. It keeps six verdicts separate:
+\texttt{reached\_internal}, \texttt{oob\_confirmed}, \texttt{reached\_benign},
+\texttt{blocked}, \texttt{sink\_error} and \texttt{no\_internal\_contact}.
+\texttt{sink\_error} and \texttt{no\_internal\_contact} are not folded into
+``safe'': a payload that failed because the client rejected a control character
+says nothing about whether a guard holds. \texttt{reached\_not\_disclosed} is
+also kept separate for header-gated metadata services where the internal
+service, not the application, withheld the secret.
+
+The measured D1 run has 7,806 probe rows. Every declared bypass reproduced, with
+no label, declaration or control mismatches; 60 variants reached the benign
+control partner, 12 were not applicable (variants with no reachable URL or no
+sink), and zero controls failed. A dual-stack adjustment for \texttt{py-006}
+illustrates why the verdict taxonomy is useful: \texttt{[::1]} was a connection
+failure until the testbed grew a dual-stack listener, at which point the guard
+turned out not to stop it. On D2, the dynamic probe matched all 36 declared
+labels with zero mismatches.
+
+\subsection{Controls and corpus integrity}
+
+The sandbox refuses to start unless the isolation checks pass:
+\texttt{example.com} and \texttt{nonexistent.ssrefuse.test} resolve to NXDOMAIN
+and \texttt{1.1.1.1:443} is unreachable. The testbed exposes fake internal
+services (including fake metadata at local addresses), an out-of-band canary and
+a rebinding DNS sequence; no real cloud metadata endpoint is contacted. Every
+Semgrep run includes per-language positive-control files in the same invocation.
+
+Table~\ref{tab:audit} summarises the corpus audit. Exact duplicates are computed
+on normalized tokens after comments and docstrings are stripped; near-duplicates
+use a 5-shingle over a structure stream that keeps control flow and operators and
+replaces identifiers, numbers and strings with placeholders.
+
+\begin{table}[t]
+\centering
+\caption{D1 corpus characteristics and audit. The structural effective sample
+size counts near-duplicate structural pairs; behavioural pairs use the full
+guard/flow/sink/label tuple.}
+\label{tab:audit}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{0.52\columnwidth}@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+variants & 72 (54 vulnerable, 18 safe) \\
+languages & Python 28, JavaScript 28, PHP 16 \\
+guards & 17 mechanisms; 66 guarded variants \\
+flows & direct 52, stored 8, assembled 5, interprocedural 4, container 3 \\
+attack families / values & 34 / 137 \\
+exact duplicate groups & 0 \\
+near-duplicate structural pairs at 0.80 & 5 \\
+same-behaviour duplicate groups & 0 \\
+structural effective sample size & 67 (behavioural 72) \\
+comments naming guard or label & 43 (stripped before prompts) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The five near-duplicate structural pairs are scaffolding reuse rather than
+duplicated evidence: the same guard with different clients, or different guards
+sharing an application's helper shape. The only cross-label structural pair is
+\texttt{js-013} versus \texttt{js-016}, which have different guards and sinks.
+The 43 annotation hits are comments such as ``the allowlist is correct about the
+first request''. The LLM slicer strips comments and docstrings before building
+the prompt and a test generates its leakage check from the lab prose, so the LLM
+arms do not see them; a detector that reads raw source would, and the report says
+so explicitly.
+
+\subsection{Separate evidence tiers}
+
+The scored D1 and D2 tables are the only places where precision and recall are
+compared across detectors. Three further tiers are reported separately and never
+enter those tables. The Juice Shop tier runs a pinned official OWASP Juice Shop
+v20.1.1 container in an internal Docker network; the server fetches an
+unpublished canary through \texttt{POST /profile/image/url}, and the official
+6-star \texttt{ssrfChallenge} is solved. The CVE-2026 tier has seven targets in
+\texttt{corpus/realworld/cve2026/}: five fetched sink shapes are scanned
+statically, two Python targets have reduced canary proofs, and four pairs have
+both vulnerable and fixed revisions for patch-differential judgement. A WAF
+request-filter extension has four cases in a reduced harness testing a different
+layer; it is not mixed into the scored corpus.
+
+\section{Study Design}
+
+\subsection{Research questions}
+
+\begin{itemize}
+\item \textbf{RQ1 (candidate generation).} Is the detector dependent on the
+  static candidate generator, and where does that dependency break on real code?
+\item \textbf{RQ2 (guard-aware judgement).} How do static rules, taint, a
+  whole-file LLM baseline and a guard-aware sliced judge perform under
+  execution-validated labels, including candidate coverage and abstention?
+\item \textbf{RQ3 (stability).} How stable are the evaluation results across
+  independent cache-disabled repeats and different model families?
+\item \textbf{RQ4 (generalization and cost).} Do findings generalize to a frozen
+  held-out benchmark and historical revision pairs, and what computation do the
+  methods cost?
+\end{itemize}
+
+\subsection{Detector tiers and baselines}
+
+The static tiers are Semgrep 1.181.0 with positive controls per language. The
+custom inventory is recall-oriented and flags outbound sinks; the custom taint
+tier flags request-controlled values reaching sinks. The LLM tiers use DeepSeek
+V4.1 Flash over a chat-completions transport at temperature 0, high reasoning
+effort unless stated otherwise, with comments stripped before slicing. The LLM
+judge receives a slice around an inventory candidate and may answer
+\texttt{vulnerable}, \texttt{safe} or \texttt{needs\_dynamic\_test}; it can request
+more functions or module values for a second round. The cascade sends cells the
+judge declines to the prober.
+
+The baselines include always-positive, the upstream semgrep-rules SSRF pack
+(Python, JavaScript and TypeScript and PHP rules at commit \texttt{bcee624}),
+the custom inventory, the custom taint tier, a whole-file single-shot generic LLM
+prompt (file and flagged line, no slice, no guard schema, no ask-back, no
+prober), a one-round judge without ask-back, the guard-aware judge and the full
+cascade. All LLM baselines use the same model, high thinking budget and
+temperature 0 unless stated otherwise. E4 reruns the whole-file and guard-aware
+methods three times each on the 66 paired variants with the response cache
+disabled for every call.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_decision.pdf}
+\caption{Candidate coverage, abstention statuses and the three reporting views.
+A method that is not proposed a candidate is \texttt{no\_candidate}; a judge that
+returns \texttt{needs\_dynamic\_test} is an abstention, not a negative fact. The
+cascade lets the prober settle abstentions; prober-settled cells are excluded
+from the judge-decided selective row to avoid scoring the prober against its
+own labels.}
+\label{fig:decision}
+\end{figure*}
+
+\subsection{Evaluation views and statistics}
+
+Every baseline is reported under three views. The end-to-end view uses all 72
+variants and counts abstention or no candidate as no alert. The paired inventory
+view uses the 66-variant common set proposed by the inventory, where every
+candidate-based method has a candidate; this corrects the earlier 64-row table
+that dropped \texttt{py-004} and \texttt{js-004} through single-owner
+shared-helper attribution. The selective definite view uses, for each method,
+the variants where the method returned a vulnerable or safe verdict, and always
+reports N, coverage and abstention rate so selective numbers cannot be read
+without their denominator.
+
+Metrics are TP/FP/FN/TN, precision, recall, F1, MCC, balanced accuracy,
+specificity, coverage and abstention rate against the declared labels (which the
+prober reproduced). RQ3 additionally reports exact two-sided McNemar tests on
+paired correctness, paired variant bootstrap 95\% confidence intervals for F1
+differences (10,000 resamples, fixed seed), an app-cluster bootstrap reported
+with an explicit three-application caveat, verdict and positive flip rates across
+repeats, and an abstention sensitivity analysis comparing
+\texttt{abstain\_as\_negative} with \texttt{selective\_definite}. The
+replication package regenerates its expected tables and figures offline from
+saved CSV predictions without calling a model.
+
+\section{Results}\label{sec:results}
+
+\subsection{RQ1: candidate generation is the real-world bottleneck}
+
+On the 72-variant lab the sink inventory has recall 1.000 (54/54 vulnerable
+variants flagged). This is a property of the lab, not evidence that Semgrep
+generalizes: the lab was written with the inventory's sink shapes in mind. On the
+five fetched CVE-2026 sink shapes the base inventory and taint tiers return 0/5;
+the positive controls fire, so these are rule misses rather than broken rules.
+The sink-inventory extension \texttt{realworld-inventory.yaml} finds all eight
+rows across both revisions of the four pairs, which is a recall check, not a
+vulnerability verdict.
+
+Four fallback arms test whether a non-Semgrep generator can recover the sinks.
+An LLM locator followed by a judge and import-following second pass (arm D)
+returns a sink line in every file, 4/4 sink hits and 4/4 vulnerable judgements,
+at 122,460 reasoning tokens. Plain regexes for session methods,
+\texttt{fetch\_token}, \texttt{page.goto}, route interception and
+\texttt{proxyRequest} (arm E) produce nine candidates, 4/4 sink hits and 4/4
+vulnerable judgements, at 112,604 reasoning tokens. The regex arm is not a
+production replacement: its patterns were written after the four sink shapes were
+known and have not been tested on the 72-variant lab. The takeaway is that
+Semgrep is one replaceable candidate generator, not the contribution; the lab
+hides the candidate-generation bottleneck because its inventory recall is 1.0,
+while the CVE tier exposes it and both fallback generators recover the sink.
+
+\subsection{RQ2: baselines and guard-aware judgement}
+
+Table~\ref{tab:e2} reports the corrected E2 baseline comparison on the paired
+inventory set of 66 variants. The end-to-end 72-variant numbers are also
+reported in the replication package; the paired view is the fair comparison
+because all candidate-based methods see the same 66 cases.
+
+\input{../tables/e2_metrics.tex}
+
+The custom inventory flags all 54 vulnerable variants but also all 12 safe
+variants in the paired set (precision 0.818). The custom taint tier moves seven
+vulnerable variants out of the positive set while losing nine safe controls
+(P 0.839, R 0.870, F1 0.855). Upstream Semgrep SSRF rules produce 45 findings
+across 30 variants and reach P 0.867, R 0.481, F1 0.619 on the full 72-variant
+set (26/4/28/14); all three tested rule controls fire. The external number
+prevents reading the custom rule table as the state of the art.
+
+The guard-aware judge on the stored single run reaches P 0.980, R 0.926 and F1
+0.952 on the paired set (50/1/4/11 on the 66 variants; on all 72 it is
+50/1/4/17), while the one-round judge without ask-back reaches F1 0.911
+(46/1/8/17 on 72, 46/1/8/11 on 66). The ask-back round therefore recovers four
+true positives over a single round at the same one false positive. The stored
+guard-aware result is one cached run; E4 in Section~\ref{sec:stability} replaces
+it with fresh cache-disabled repeats and shows that the single-run guard-aware
+number is optimistic relative to fresh repeats.
+
+The qualitative guard-pair result explains the precision gain. \texttt{py-013}
+validates the resolved address and then fetches by hostname; \texttt{py-014}
+validates the address and connects to it. The static tiers flag both as
+suspicious; the high-effort judge calls \texttt{py-013} vulnerable and
+\texttt{py-014} safe, and the same pattern holds for the JavaScript and PHP
+pairs. An additional ablation shows the same tension from the other direction:
+keeping comments and docstrings in the sliced prompt makes the paired 24-case
+sample perfect (12/0/0/12) at 152,292 reasoning tokens and 856\,s, compared with
+the comment-stripped sliced arm's 12/1/0/11 and 191,963 tokens on the same
+sample. The lab comments name guard behaviour, so the improvement is a leakage
+signal rather than a reason to keep them; stripping comments is the
+methodologically correct choice.
+
+The whole-file generic LLM baseline is the result that most changes the framing.
+Given the whole file with comments stripped and one flagged line, a single
+generic question returns 54/0/0/12 on the 66 paired variants (P/R/F1 1.000) and
+12/0/0/12 on the paired 24-case sample. The sliced guard-aware high arm on the
+same sets has one false positive (\texttt{php-016}) and misses four vulnerable
+variants on the 66 set. On the lab, the honest statement is that the benchmark
+and oracle are the contribution and the judge is a reference detector, not a
+state-of-the-art claim over a single-call model.
+
+\subsection{RQ3: repeatability, stability and model families}\label{sec:stability}
+
+The earlier four-case perturbation audit flipped one verdict (\texttt{py-014}
+returned \texttt{safe} once and \texttt{needs\_dynamic\_test} on the next call at
+temperature 0) and cost 96,246 reasoning tokens; a dead assignment inserted
+before the sink flipped 0/4. We replace that lower bound with a full E4 study:
+two LLM methods on the 66 paired D1 variants, three fresh independent repeats per
+method and variant, temperature 0, high reasoning effort, and the response cache
+disabled for every call. This is 396 sample-level evaluations (66 $\times$ 2
+$\times$ 3); the guard-aware method used 217 live calls because some cells took a
+second ask-back round.
+
+\input{../tables/e4_statistics.tex}
+
+Table~\ref{tab:e4} summarises the three-repeat results. Whole-file F1 is 0.991,
+1.000 and 0.991 (mean $0.994\pm0.005$); guard-aware F1 is 0.911, 0.911 and 0.920
+(mean $0.914\pm0.005$). Across repeats, verdict flips occur on 3/66 variants for
+whole-file (4.5\%; 2 safe, 1 vulnerable; positive flips 2/66) and 4/66 for
+guard-aware (6.1\%; 2 safe, 2 vulnerable; positive flips 4/66). PHP is the least
+stable language for guard-aware (2/16 verdict flips, 12.5\%); per-language
+verdict-flip rates across both methods range from 4\% to 12.5\%. The stored
+single high-arm run reported guard-aware F1 0.952 on the paired set and mixed
+live and cache-served answers; fresh cache-disabled repeats average 0.914. Both
+are real measurements of different runs, and the gap is a warning against
+reading a single cached run as a stable estimate; we do not attribute the gap to
+one cause.
+
+The exact two-sided McNemar test on modal predictions (whole-file vs
+guard-aware) gives eight variants where only whole-file is correct and zero where
+only guard-aware is correct (58 both correct), $p=0.0078$; across repeats the
+corresponding $p$-values are 0.021, 0.0039 and 0.0156. The paired variant
+bootstrap 95\% CI for the F1 difference (guard-aware minus whole-file) is
+$-0.080$ $[-0.143,-0.030]$; an app-cluster bootstrap that resamples the only
+three D1 applications gives $[-0.105,0.000]$ and is reported only as a
+transparency check. Scoring only definite answers raises guard-aware F1 to
+0.989--1.000 at coverage 0.864--0.879 and whole-file to 0.991--1.000 at coverage
+0.970--1.000: the apparent gain from excluding abstentions comes with a coverage
+cost and does not reverse the ordering.
+
+The E4 cost is 198 whole-file calls and 269,360 reasoning tokens (task-time sum
+1,438.6\,s), and 217 guard-aware calls and 1,383,203 reasoning tokens (task-time
+sum 6,751.0\,s); the run used four workers and finished in 2,111.2\,s
+wall-clock. A cross-model check with a second model family on the same paired
+set is reported in the replication package and in the E5 artifact; the saved
+results are interpreted with the same cache-disabled policy.
+
+\subsection{RQ4: held-out benchmark, historical pairs and cost}
+
+\textbf{Independent held-out D2.} To test generalization beyond the original lab,
+we froze a 36-case benchmark (24 vulnerable, 12 safe) over three independently
+written applications with a new guard taxonomy and no shared source or helpers;
+the files were hashed before any detector was run, and the dynamic prober
+reproduced all 36 labels with zero mismatches. Table~\ref{tab:e3d2} reports the
+end-to-end D2 results.
+
+\input{../tables/e3_d2.tex}
+
+Always-positive reaches F1 0.800; upstream Semgrep rules reach P 0.706, R 0.500
+and F1 0.585 (12/5/12/7); the custom inventory flags all 24 vulnerable and all
+12 safe variants (F1 0.800); the custom taint tier reaches F1 0.778 (21/9/3/3).
+The whole-file generic LLM is again perfect (24/0/0/12, P/R/F1 1.000). The
+guard-aware judge has P 1.000 at 21/0/3/12 (F1 0.933) with four abstentions:
+three stored-flow vulnerable variants and one safe allow-port route; on the 32
+judge-decided variants its selective F1 is 1.000 at coverage 0.889. The full
+cascade sends the four abstentions to the prober and reaches 24/0/0/12 (F1
+1.000). Whole-file used 36 calls, 23,309 reasoning tokens and 157.5\,s;
+guard-aware used 39 calls, 229,395 reasoning tokens and 1,050.5\,s. The pattern
+matches D1: the execution oracle and cascade make the held-out result exact,
+while a single whole-file call already matches the oracle on this controlled
+two-thirds-vulnerable set.
+
+\textbf{Historical revision pairs D3.} Four public CVE revision pairs have both
+revisions locally and a stored patch-differential judgement; this tier is below
+the planned 10--20 pairs and is reported as preliminary. All four vulnerable
+revisions are flagged vulnerable; three of four fixed revisions are called safe
+(3/4 discrimination). The non-safe fixed side is mcp-atlassian 0.17.0, where the
+judge keeps DNS rebinding open and a local rebinding proof confirms the residual
+second resolution. The four fixed sides differ in guard shape: SAP Cloud SDK
+0.45.2 uses an RFC-1123 label regex on the substituted value; Firecrawl 2.11.586
+moves validation into a local proxy that resolves once and pins the connection;
+Next.js 15.5.16 restricts the upgrade proxy path so the absolute-form request
+target is rejected before it becomes a proxied destination.
+
+\textbf{Real-world dynamic proofs and WAF extension.} The pinned Juice Shop
+application solves the official 6-star \texttt{ssrfChallenge} through
+\texttt{POST /profile/image/url}; reduced dynamic proofs show the mcp-atlassian
+attachment fetch and SAP tenant substitution reaching a loopback canary. The WAF
+extension reaches 4/4 expected outcomes across a Node keyword-filter tab bypass,
+a Flask runtime control, a query-vs-JSON binding mismatch and a first-vs-last
+duplicate parameter, with every benign control firing and the literal rejected
+request blocked.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_cost_effectiveness.pdf}
+\caption{Held-out D2 effectiveness and measured cost. Panel (a) F1 by method
+(end-to-end, $N=36$); panel (b) reasoning-token cost of the two LLM arms on D2
+(cache disabled). Static tiers and the probe use no model reasoning tokens.}
+\label{fig:cost}
+\end{figure*}
+
+\textbf{Cost.} Figure~\ref{fig:cost} and the saved cost CSV report calls,
+tokens and seconds without printing a dollar figure: the repository has no
+dated, verified provider price, and \texttt{n/a} is not zero. The cache-warm
+\texttt{off} arm is not a free arm, because its cost is in the run that filled
+the cache. On the primary set, the stored high arm used 39 live calls and
+529,676 reasoning tokens at 1,796.5\,s; E4 repeats used cumulative task-time
+1,438.6\,s for whole-file and 6,751.0\,s for guard-aware over three repeats.
+D2 runs are fresh cache-disabled runs (36 whole-file calls, 23,309 tokens;
+39 guard-aware calls, 229,395 tokens), and the dynamic probe took 66.9\,s.
+
+\section{Discussion}
+
+The empirical picture is narrower and more useful than the original hypothesis.
+Guard-aware reasoning does distinguish paired safe and vulnerable guards on the
+primary lab: the high-effort judge separates \texttt{py-013} from \texttt{py-014}
+and the corresponding JavaScript and PHP pairs, and the ask-back round recovers
+four true positives over a single round. Attaching guard and import context also
+changes fixed-CVE verdicts from 0/4 safe (all \texttt{needs\_dynamic\_test}) to
+3/4 safe plus the mcp-atlassian residual. Yet a single whole-file generic
+prompt, given no slice and no guard schema, matches or beats the sliced pipeline
+on both D1 and the frozen D2 set, and fresh cache-disabled repeats show a
+statistically detectable advantage for the whole-file prompt on D1 (exact
+McNemar $p=0.0078$; paired 95\% CI for F1 difference excludes zero at the
+variant level, while the three-app cluster interval touches zero). The
+scientific contribution is the controlled benchmark, the execution oracle and
+the audit that makes these comparisons possible, with the guard-aware judge as a
+reference detector rather than a claim of orchestration superiority.
+
+Two methodological lessons follow for SSRF detection evaluation generally.
+First, candidate-set provenance must be explicit. On D1 the inventory has recall
+1.0 because the lab was written against its sink shapes; the CVE tier shows the
+same base semantics at 0/5, and a fallback generator is needed to expose the
+candidate bottleneck. Paired, end-to-end and selective views with recorded
+coverage and abstention are needed to keep a recall-oriented cascade from hiding
+its denominator. Second, a single cached model run is not a stability estimate.
+The E4 fresh repeats show a 6.1\% verdict-flip rate for guard-aware output and a
+4.5\% rate for whole-file output even at temperature 0 with the cache disabled,
+with two safe variants flipping in both methods; the stored guard-aware number
+of 0.952 sits above the fresh repeat mean of 0.914. Reporting exact McNemar,
+bootstrap intervals, flip rates and abstention sensitivity alongside point
+estimates changes how much confidence a reader should place in small gaps.
+
+For practitioners, the practical recommendation is not ``use an LLM'' or ``use a
+slicer'' but treat the guard question as a value-flow question and anchor it to
+an execution oracle. A route whose guard constrains a copy, a decoded form or a
+name resolved a second time is a different program from one that checks the
+value that reaches the socket. The SSReFuse payload catalog turns that claim into
+a measurable experiment: 34 attack families over 17 guard mechanisms, with
+paired safe controls and a dynamic verdict taxonomy that separates an
+application's refusal, a service's withholding of its secret and a client-side
+sink error.
+
+\section{Threats to Validity}
+
+\textbf{Synthetic lab.} D1's 72 variants and D2's 36 variants are written
+against guard taxonomies. They test guard semantics, not prevalence in
+production; the field tiers are the external check and are deliberately smaller.
+\textbf{Small application count.} D1 has three applications and D2 has three new
+applications. The app-cluster bootstrap in E4 resamples only three D1
+applications and is reported as a caveat; repeated runs do not create
+independent projects. \textbf{Model and transport.} The main LLM experiments use
+one model family and one chat-completions transport at temperature 0 and high
+reasoning effort. E4 measures repeatability, not model-independent truth; a
+second model-family check is reported separately and does not remove the need
+for more models and human adjudication. \textbf{Historical pairs and dynamic
+builds.} D3 has only four historical revision pairs, below the 10--20 target,
+and two fixed sides lack full dynamic builds, so their labels rely on code
+review. mcp-atlassian and SAP dynamic proofs use reduced harnesses rather than
+full product wrappers; Firecrawl and Next.js are not fully built; WSO2 and Plex
+are blocked; the WAF extension has four cases. \textbf{Labels and versions.}
+The prober settles the lab labels, but the LLM comparison against stored answers
+is not an independent human study. Semgrep is pinned at 1.181.0 and upstream
+rules at a fixed commit; a rule or engine upgrade is a new measurement.
+\textbf{Anonymized evidence copies.} Runner absolute paths in copied JSON
+artifacts are normalized to repository-relative paths for the anonymous package;
+verdicts, counts and labels are unchanged.
+
+\section{Conclusion and Data Availability}
+
+SSReFuse provides an execution-validated benchmark for SSRF detection across
+Python, JavaScript and PHP, a classified payload catalog, a hermetic dynamic
+prober and an evaluation pipeline that reports coverage, abstention and
+repeatability. On the primary 72-variant benchmark, labels reproduce with zero
+mismatches; upstream Semgrep rules reach F1 0.619; the corrected paired
+inventory set has 66 variants; and a whole-file generic LLM prompt reaches F1
+1.000, matching the execution oracle where the guard-aware pipeline is more
+expensive and, in fresh repeats, less accurate (0.994 vs.\ 0.914 mean F1 over
+three cache-disabled runs). A frozen 36-case held-out benchmark over three new
+applications confirms the same pattern, while four historical CVE pairs provide
+a preliminary external check. The contribution is a benchmark and methodological
+audit that make claims about SSRF guards testable, not a claim that a particular
+orchestration beats a single call to a model.
+
+The anonymous replication package is available with the submission. It contains
+the variant table, labels, partitions and provenance; long-form predictions,
+repeatability and cost CSVs; the offline table and figure generators; the
+documentation of the experimental protocol and labeling guidelines; and a
+sanitized source tree with the hermetic container recipe. The package's
+\texttt{verify\_offline.py} check regenerates the expected tables and figures
+from saved CSV predictions without an API key and scans the package for
+identity/path tokens. After the conference review period the artifact will be
+made publicly available under an open license.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

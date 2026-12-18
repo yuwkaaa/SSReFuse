@@ -276,7 +276,9 @@ class LLMClient:
     def __init__(self, provider: str = "deepseek", model: str | None = None,
                  temperature: float = 0.0, cache: ResponseCache | None = None,
                  timeout: float = 180.0, max_retries: int = 3,
-                 reasoning_effort: str = "none"):
+                 reasoning_effort: str = "none",
+                 extra_body: dict | None = None,
+                 extra_headers: dict | None = None):
         if provider not in PROVIDERS:
             raise LLMUnavailable(f"unknown provider {provider!r}; "
                                  f"known: {', '.join(sorted(PROVIDERS))}")
@@ -291,6 +293,8 @@ class LLMClient:
         self.cache = cache if cache is not None else ResponseCache()
         self.timeout = timeout
         self.max_retries = max_retries
+        self.extra_body = dict(extra_body or {})
+        self.extra_headers = dict(extra_headers or {})
         self.calls = 0
         self.tokens_in = 0
         self.tokens_out = 0
@@ -518,10 +522,14 @@ class LLMClient:
                 body["thinking"] = {"type": "disabled"}
             elif self.reasoning_effort != "none":
                 body["reasoning_effort"] = self.reasoning_effort
+        if self.extra_body:
+            body.update(self.extra_body)
 
         url = self.spec["base_url"].rstrip("/") + "/chat/completions"
         headers = {"Authorization": f"Bearer {os.environ[self.spec['key_env']]}",
                    "Content-Type": "application/json"}
+        if self.extra_headers:
+            headers.update(self.extra_headers)
 
         json_mode_refused = False
         last_error = ""

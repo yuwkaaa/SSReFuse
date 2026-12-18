@@ -142,25 +142,26 @@ claim that orchestration improves lab accuracy.
 
 ## What is still missing before submission
 
-1. **Second model / second transport (E5).** One model, two thinking budgets;
-   E4 measures repeatability but no model-independent claim. Human triage is
-   also absent; state both as limitations.
-2. **CVE dynamic builds.** Firecrawl and Next.js are not fully built; WSO2/Plex
+1. **CVE dynamic builds.** Firecrawl and Next.js are not fully built; WSO2/Plex
    are blocked. Keep the reduced-harness caveat. D3 has only four historical
    pairs, below the 10-20 target.
-3. **WAF second wave.** CNAME and mixed A/AAAA need DNS service changes; the
+2. **WAF second wave.** CNAME and mixed A/AAAA need DNS service changes; the
    first wave is implemented and 4/4.
-4. **Arm E end-to-end on the lab.** Candidate recall is 0.963 (52/54) with 12
+3. **Arm E end-to-end on the lab.** Candidate recall is 0.963 (52/54) with 12
    FP variants, but the judge was not run on those candidates; the whole-file
    baseline is the end-to-end lab baseline.
-5. **CodeQL.** Dropped by project decision (PHP unsupported; the brief says
+4. **CodeQL.** Dropped by project decision (PHP unsupported; the brief says
    Semgrep/CodeQL). The external-rule slot is filled by upstream Semgrep rules;
    record the absence as a limitation.
-6. **Dollar cost.** Only tokens and seconds are verified; do not print USD
+5. **Dollar cost.** Only tokens and seconds are verified; do not print USD
    without a dated price source.
-7. **Independent human reproduction (E8).** The package builds and passes a
+6. **Independent human reproduction (E8).** The package builds and passes a
    clean-room offline verification script; a second person still needs to run
    it in a clean environment and report discrepancies before submission.
+7. **E5 sample size.** The cross-model check uses a second model family on the
+   paired 24-case sample (single fresh cache-disabled repeat) because the free
+   endpoint is slow; report that scope plainly next to the E4 three-repeat
+   results on the 66 paired variants, and do not mix the two denominators.
 
 ## Writing order
 
