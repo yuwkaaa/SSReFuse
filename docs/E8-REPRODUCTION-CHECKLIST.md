@@ -31,6 +31,8 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package has passed the clean-extraction offline check
-in the build transcript `analysis/transcripts/2026-12-17-e8-package.log`; the
-independent person's signature/date and discrepancy log remain to be filled
-before submission.
+in the build transcript `analysis/transcripts/2026-12-17-e8-package.log` and
+the clean networkless-container check `analysis/run_e8_docker_verify.sh`
+(`analysis/transcripts/2026-12-18-e8-docker-clean.log`); the independent
+person's signature/date and discrepancy log remain to be filled before
+submission.
