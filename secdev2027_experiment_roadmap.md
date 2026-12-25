@@ -28,7 +28,7 @@ Execution status (2026-12-25):
 - E8 replication package rebuilt after final edits and passed both
   clean-extraction and clean networkless Docker-container `verify_offline.py`
   (tar sha256
-  `720d100d847d8cfd26d5515ba7d5b30bcfb66507a63360451e9d1f428a40e082`,
+  `9a1be806f91ed36f4d6aa7241de516016ce6093351422df953625b645ac6c7c1`,
   `analysis/transcripts/2026-12-25-e8-docker-verify.log`); independent human
   clean-room reproduction still pending.
 - Remaining external steps: E8 independent check by a teammate and SecDev 2027
@@ -42,9 +42,16 @@ Execution status (2026-12-25):
   (3) CodeQL custom Node-router source model yields JS recall 1.000, D1 JS F1
   0.933, D2 JS F1 0.842 with guard-unaware false positives
   (`analysis/static_baselines/codeql/custom/`,
-  `analysis/transcripts/2026-12-25-codeql-custom-source-model.log`). Clean
-  full-D2 Qwen run remains in progress; no numbers claimed until it completes
-  with zero errors.
+  `analysis/transcripts/2026-12-25-codeql-custom-source-model.log`); (4) clean
+  full-D2 Qwen run completed for both arms (36/36 each, 0/72 residual errors;
+  whole-file F1 0.979, P 1.000/R 0.958; guard-aware F1 0.902, P 0.852/R 0.958,
+  coverage 0.972; agreement with DeepSeek modal 35/36 and 29/36; reasoning
+  disabled because endpoint exposes no reasoning-token field and a
+  thinking-enabled trial timed out on 11/36 whole-file calls;
+  `analysis/e5_d2_cross_model/`, transcripts `2026-12-25-d2-qwen-whole-off.log`
+  and `2026-12-25-d2-qwen-guard-off.log`); (5) D3 judge cache-disabled repeat
+  discriminated 3/4 pairs (both mcp-atlassian sides abstained) in
+  `results/patch-diff-fresh.json`; notes added to appendix table and docs.
 
 This file originally tracked the experimental follow-ups left after the paper-only fixes
 in commit `62dd66b`. Each item names the reviewer concern, the concrete run,

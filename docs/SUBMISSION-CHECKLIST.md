@@ -50,8 +50,10 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       1.000), identical to original, parameter placeholders and line numbers
       preserved (`analysis/transcripts/2026-12-25-d2-anonymized.log`)
 - [x] Coverage/abstention and common-definite analysis in `analysis/coverage/`
-- [x] E5 cross-model result inserted into paper (paired 24-case sample,
-      one fresh cache-disabled repeat per method)
+- [x] E5 cross-model result inserted into paper (clean full-D2 36-case run,
+      both arms, one cache-disabled reasoning-disabled run per arm, 0/72
+      residual errors; whole-file F1 0.979 vs guard-aware 0.902; agreement with
+      DeepSeek 35/36 and 29/36)
 - [x] E6 cost table/figure and `analysis/e6_e7_report.md` updated for models,
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation repeated
@@ -60,7 +62,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-25
       (`analysis/transcripts/2026-12-25-e8-package-rebuild.log`, tar sha256
-      `720d100d847d8cfd26d5515ba7d5b30bcfb66507a63360451e9d1f428a40e082`;
+      `9a1be806f91ed36f4d6aa7241de516016ce6093351422df953625b645ac6c7c1`;
       clean networkless Docker-container verification also passed
       (`analysis/transcripts/2026-12-25-e8-docker-verify.log`))
 - [ ] E8 independent human clean-room reproduction (another person, separate

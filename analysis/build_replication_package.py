@@ -144,10 +144,12 @@ the source tree under `source/` and the pinned container image described in
 - `data/` — `cases.csv` (72 D1 variants), `labels.csv`, `partitions.csv`
   (`paired_inventory` = 66), `provenance.csv`.
 - `results/` - `predictions.csv` (8 methods x 66 paired), `exclusions.csv`, `metrics.csv`,
-  `repeatability.csv` (E4), `costs.csv` (measured costs), `cross_model_report.md` (E5),
-  `e6_e7_report.md`, D2 held-out summaries, `factorial_summary.csv` /
-  `d2_repeatability_summary.csv`, `coverage_common_definite.csv`,
-  `static_baseline_summary.csv` (2026-12-25 follow-up), and
+  `repeatability.csv` (E4), `costs.csv` (measured costs), E5 full-D2 Qwen summaries
+  (`e5_d2_summary.json`, `e5_d2_agreement.json`, `e5_d2_summary.md`) plus the earlier
+  D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
+  `factorial_summary.csv` / `d2_repeatability_summary.csv`,
+  `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
+  follow-up), D2 identifier-anonymized whole-file result, and
   `d1_probe_result.json` / `d2_probe_result.json` (execution-oracle probe rows).
 - `analysis/` — `compute_metrics.py`, `statistical_analysis.py`,
   `generate_tables.py`, `generate_figures.py`, `verify_offline.py`.
@@ -174,9 +176,12 @@ byte-for-byte with `expected/tables/` / `expected/figures/`, includes the
 remaining paper tables as static copies, and scans for identity/path tokens.
 Raw `predictions.csv`/`d2_metrics.csv` retain `cascade_high` rows; the cascade is
 oracle-assisted and excluded from the paper's independent-method comparisons.
-Qwen cost provenance and D2 repeatability (three completed repeats; the earlier
-HTTP 402 attempt was rerun) are documented in `results/cross_model_report.md`
-and `results/d2_repeatability_statistics.md`. The package is anonymous: no author
+Qwen full-D2 cross-model results (one clean cache-disabled reasoning-disabled
+run per arm; 0/72 residual errors; a thinking-enabled trial timed out on 11/36
+whole-file calls) are in `results/e5_d2_summary.json` and
+`results/e5_d2_agreement.json`; D2 repeatability (three completed repeats; the
+earlier HTTP 402 attempt was rerun) is documented in
+`results/d2_repeatability_statistics.md`. The package is anonymous: no author
 fields, personal paths, Git metadata or commit hash are included; runner
 absolute paths in copied JSON results were normalized to repository-relative
 paths, and provider endpoint/key-env identifiers were redacted.
@@ -350,9 +355,12 @@ THREATS_DOC = """# Threats to validity
   variants as units; the app-cluster bootstrap resamples only three D1 apps and
   is reported with that limitation. Repeated LLM runs add instability
   measurements, not new independent projects.
-- **Single model/transport.** The main LLM experiments use one provider/model
-  family (DeepSeek) and one chat-completions transport at high reasoning effort;
-  conclusions are not model-independent. No human adjudication was run.
+- **Model/transport.** The main LLM experiments use one provider/model family
+  (DeepSeek) at high reasoning effort; Qwen4-35B-A3B adds one clean cache-disabled
+  full-D2 run per arm with reasoning disabled (the endpoint exposes no
+  reasoning-token accounting, and a thinking-enabled trial timed out on 11/36
+  whole-file calls). Conclusions are not model-independent; no human
+  adjudication was run.
 - **Temporal/static rules.** Semgrep versions and upstream rule commits are
   pinned; static-rule results are measurements of those configurations.
 - **Real-world tiers.** D3 has four historical CVE pairs, below the 10-20
@@ -482,6 +490,9 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "cross_model_report.md": HERE / "e5_cross_model" / "cross_model_report.md",
         "e5_cross_model_summary.csv": HERE / "e5_cross_model" / "cross_model_summary.csv",
         "e5_cross_model_agreement.csv": HERE / "e5_cross_model" / "cross_model_agreement.csv",
+        "e5_d2_summary.json": HERE / "e5_d2_cross_model" / "summary.json",
+        "e5_d2_summary.md": HERE / "e5_d2_cross_model" / "summary.md",
+        "e5_d2_agreement.json": HERE / "e5_d2_cross_model" / "agreement.json",
         "e6_e7_report.md": HERE / "e6_e7_report.md",
     }.items():
         if src.exists():

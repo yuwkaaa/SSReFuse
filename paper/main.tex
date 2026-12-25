@@ -63,9 +63,9 @@ for a sliced guard-aware judge; on D2 both are correct on every common-definite
 case, so the gap is driven by abstention coverage (whole-file has one parse
 error in repeat~3). A 2$\times$2 ablation is consistent
 with context loss, although context, prompt/JSON schemas, and interaction
-rounds co-vary; reasoning-token advantages on DeepSeek do not translate into
-lower task time on non-reasoning Qwen. An offline-verifiable anonymous
-replication package accompanies the paper.
+rounds co-vary; a clean full-D2 second-model check reproduces the whole-file
+ordering (0.979 vs.\ 0.902). An offline-verifiable anonymous replication
+package accompanies the paper.
 \end{abstract}
 
 \begin{CCSXML}
@@ -137,9 +137,9 @@ This paper makes three main contributions:
   generation and framework modeling remain major failure modes; and on
   single-file labs whole-file prompting attains higher F1 than a sliced
   guard-aware judge at lower reasoning-token cost on reasoning-enabled models,
-  while a non-reasoning model shows no task-time advantage in our collected
-  sample. Evidence on abstention, common-definite cases, and the exploratory
-  CVE tier is reported with its denominator and scope limits.
+  while a non-reasoning second model reproduces the whole-file ordering on full
+  D2. Evidence on abstention, common-definite cases, and the exploratory CVE
+  tier is reported with its denominator and scope limits.
 \end{enumerate}
 An anonymous, offline-verifiable replication package (prompt templates,
 variant-level predictions, cost tables, and table/figure generators) supports
@@ -552,15 +552,14 @@ and candidates fixed while toggling only the provider's reasoning parameter
 (\texttt{off} consumes zero reasoning tokens; \texttt{high} consumes non-zero
 reasoning tokens).
 
-\textbf{Cross-model directional check.} To test whether method ordering depends
-on one vendor, we evaluate \texttt{qwen4-35b-a3b-agx} via an OpenAI-compatible
-endpoint (\texttt{enable\_thinking: false}, cache disabled) on a balanced
-24-case paired D1 sample (all 12 inventory-covered safe controls plus 4
-vulnerable variants per language). Because the endpoint takes 50--100\,s per
-whole-file call and rejects concurrent batches with queue timeouts, this check
-is scoped to one cache-disabled run on $N=24$ (7 whole-file calls carried over
-from an earlier partial run) as a directional check alongside the three-repeat
-66-variant DeepSeek study.
+\textbf{Cross-model check.} To test whether method ordering depends on one
+vendor, we evaluate \texttt{qwen4-35b-a3b-agx} via an OpenAI-compatible
+endpoint (cache disabled, browser headers) on all 36 D2 cases for both
+whole-file generic and guard-aware arms. The endpoint exposes no
+reasoning-token field; a thinking-enabled trial exceeded the gateway timeout
+on 11/36 whole-file calls, so the clean run uses reasoning disabled
+(\texttt{enable\_thinking: false}, \texttt{max\_tokens: 2048}) and completed
+all arm evaluations with zero residual errors.
 
 % decision diagram moved to Appendix
 
@@ -805,21 +804,16 @@ the stored mixed-cache guard-aware run (0.952) and the fresh repeat mean (0.914)
 \input{../tables/e5_cross_model.tex}
 \input{../tables/e3_d2.tex}
 
-\textbf{Cross-model directional check.} Table~\ref{tab:e5} compares DeepSeek
-(three-repeat mean on the 24-case sample) against Qwen4-35B-A3B (one
-cache-disabled run, thinking off; provenance in Section~5.4). Both families
-yield the same ordering:
-whole-file beats guard-aware (DeepSeek 0.987 vs.\ 0.973; Qwen 0.909 vs.\ 0.828).
-This balanced sample under-samples interprocedural/stored routes, narrowing
-DeepSeek's gap. Qwen agrees with DeepSeek's modal status on 22/24 variants
-(91.7\%) for whole-file and 18/24 (75.0\%) for guard-aware; binary
-predicted-positive Cohen's $\kappa$ is 0.833 and 0.583 (positive agreement
-22/24 and 19/24). Exact McNemar is not significant ($p=0.453$). Qwen
-whole-file has 1.000 precision (0/12 FPs) and misses the two discovery-document
-pivots \texttt{py-027}/\texttt{js-027}; Qwen guard-aware flags all 12 vulnerable
-cases but over-flags five safe controls (\texttt{py-012}, \texttt{js-013},
-\texttt{js-015}, \texttt{php-008}, \texttt{php-014}); its sixth status
-disagreement is \texttt{php-016} (safe versus DeepSeek abstain).
+\textbf{Cross-model check.} Table~\ref{tab:e5} compares DeepSeek (three-repeat
+means on D2) against Qwen4-35B-A3B (one clean cache-disabled run per arm;
+Section~5.4). Both families yield the same ordering: whole-file beats
+guard-aware (DeepSeek 0.993 vs.\ 0.941; Qwen 0.979 vs.\ 0.902). Qwen
+whole-file has 1.000 precision (0/12 FPs) and misses \texttt{d2-js-007};
+guard-aware abstains on \texttt{d2-js-008} and flags four safe controls
+(\texttt{d2-js-011}, \texttt{d2-php-011}, \texttt{d2-php-012},
+\texttt{d2-py-011}). Qwen agrees with DeepSeek's modal status on 35/36 variants
+for whole-file (positive agreement 35/36, Cohen's $\kappa=0.939$) and 29/36
+for guard-aware (positive agreement 30/36, $\kappa=0.636$).
 
 \subsection{RQ4: Held-Out Generalization, Real-World Evidence, and Cost}
 
@@ -898,20 +892,14 @@ reasoning tokens per repeat; thinking-off used 0 reasoning tokens in
 328.2\,s but produced six safe false positives.
 
 Crucially, this reasoning-token advantage is \emph{specific to
-reasoning-enabled models} and does not imply lower execution time on every
-model. Whole-file sends more input tokens on D1 (1.9$\times$; 1.03$\times$ on
-D2) but saves 5--7$\times$ in reasoning tokens on DeepSeek, consistent with
-reduced uncertainty-driven reasoning loops. When thinking is disabled on
-Qwen4-35B-A3B ($N=24$, one cache-disabled run, no reasoning field returned),
-measured cumulative task time over 24 whole-file calls is 2,458.1\,s
-versus 1,161.5\,s over 26 guard-aware calls (2.12$\times$ longer). However, 7 of
-the 24 whole-file calls were completed in an earlier partial run, and 7 failed
-attempts (HTTP 429/parse errors) are excluded; the 43 calls executed in the
-resumed run alone sum to 1,112.7\,s for 17 whole-file calls versus 1,161.5\,s
-for 26 guard-aware calls. This is cumulative task time, not a steady-state
-wall-clock measurement, so the Qwen latency ordering is task- and
-sample-provenance-specific rather than a general claim that whole-file is
-slower. We report reasoning-token savings and cumulative task time separately.
+reasoning-enabled models}; Qwen exposes no reasoning-token field, so its
+reasoning count is zero by construction. Whole-file sends more input tokens on
+D1 (1.9$\times$; 1.03$\times$ on D2) but saves 5--7$\times$ in reasoning tokens
+on DeepSeek, consistent with reduced uncertainty-driven reasoning loops. On
+full D2 (one clean run, zero failed evaluations), Qwen whole-file took
+3,058.1\,s over 36 calls versus 4,072.3\,s over 38 guard-aware calls (36 cases
+each), the same ordering as DeepSeek; endpoint latency is stochastic, so we
+report cumulative task time rather than a steady-state wall-clock claim.
 
 \section{Discussion and Implications}
 
@@ -998,9 +986,10 @@ controls per lab, single-case flips shift specificity noticeably. Bootstrap
 intervals are conditioned on these three apps, and the application-cluster
 interval for the D1 F1 difference touches zero ($[-0.105,0]$), so it does not
 generalize. Main runs use DeepSeek V4.1 Flash;
-Qwen4-35B-A3B covers 24 cases (one cache-disabled run, thinking off, $p=0.453$)
-as a directional check. No frontier-scale model or human adjudication study was
-run.
+Qwen4-35B-A3B covers full D2 (one clean cache-disabled run per arm, reasoning
+disabled; a thinking-enabled trial timed out on 11/36 whole-file calls, and
+the endpoint exposes no reasoning-token accounting). No frontier-scale model
+or human adjudication study was run.
 
 \section{Conclusion and Data Availability}
 
@@ -1011,8 +1000,9 @@ evaluation methodology. Every modeled D1 and D2 label reproduces with zero
 mismatches. In exploratory D3, base static tiers find 0/4 vulnerable revisions
 while fallback generators recover 4/4. On single-file labs, whole-file prompting attains
 higher F1 than the sliced guard-aware judge (D1 0.994 vs.\ 0.914; D2 0.993 vs.\
-0.941) with fewer reasoning tokens on DeepSeek, but not lower Qwen task time
-(Section~5.4). The 2$\times$2 ablation is consistent with context loss, though
+0.941) with fewer reasoning tokens on DeepSeek; a clean full-D2 Qwen check
+reproduces the ordering (0.979 vs.\ 0.902). The 2$\times$2 ablation is
+consistent with context loss, though
 context, schema, and rounds co-vary; we frame slicing as a supported hypothesis.
 The contribution is an auditable, execution-grounded benchmark that makes SSRF
 detector claims falsifiable.
