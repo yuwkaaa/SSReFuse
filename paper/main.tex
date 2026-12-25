@@ -63,9 +63,9 @@ for a sliced guard-aware judge; on D2 both are correct on every common-definite
 case, so the gap is driven by abstention coverage (whole-file has one parse
 error in repeat~3). A 2$\times$2 ablation is consistent
 with context loss, although context, prompt/JSON schemas, and interaction
-rounds co-vary; reasoning-token advantages of whole-file prompting on DeepSeek
-do not translate into lower measured task time on non-reasoning Qwen. An
-offline-verifiable anonymous replication package accompanies the paper.
+rounds co-vary; reasoning-token advantages on DeepSeek do not translate into
+lower task time on non-reasoning Qwen. An offline-verifiable anonymous
+replication package accompanies the paper.
 \end{abstract}
 
 \begin{CCSXML}
@@ -111,13 +111,11 @@ PHP. Its primary lab (D1) contains 72 variants (54 vulnerable, 18 safe) across
 16 concrete guard mechanisms and no-guard controls, exercised by a hermetic
 dynamic prober with 34 attack families (137 concrete payloads), fake internal
 services, an out-of-band canary, and an authoritative TTL=0 DNS-rebinding zone.
-Because the three labs implement the same guard taxonomy, matched rows where
-guard logic is held fixed and languages or HTTP clients diverge isolate a
-measured runtime effect rather than a hypothetical one. We complement D1 with a
-frozen 36-case held-out benchmark over three new applications and routes
-(D2) and an exploratory real-world tier of four historical CVE revision pairs
-(D3), alongside containerized OWASP Juice Shop and WAF oracle sanity checks
-kept strictly outside the scored tables.
+Because the three labs share a guard taxonomy, matched rows where guard logic
+is fixed and languages or clients diverge isolate measured runtime effects. We
+add a frozen 36-case held-out benchmark (D2) and an exploratory four-pair CVE
+tier (D3), alongside Juice Shop and WAF oracle sanity checks outside the scored
+tables.
 
 This paper makes three main contributions:
 \begin{enumerate}
@@ -290,8 +288,7 @@ registration-time webhook checks (\texttt{G19}). Of the 72 variants, 18 carry
 \texttt{G0\_none}, 48 carry at least one concrete guard code, and 6 carry no
 guard tag (no-sink, non-injectable, or two-step webhook flows); 66 therefore
 carry a taxonomy entry. The safe path-only controls \texttt{py-023}/\texttt{js-023}
-share the \texttt{G12} route shape (fixed host, validated path) and are tagged
-accordingly, not counted as missing guards.
+share the \texttt{G12} route shape and tag.
 
 \begin{figure}[t]
 \begin{lstlisting}[language=Python]
@@ -324,6 +321,9 @@ guards). Both Python handlers perform identical
 checks, yet \texttt{py-013} passes the original \texttt{url} to
 \texttt{requests.get}, triggering a second DNS lookup that falls to DNS
 rebinding (\texttt{B14}), whereas \texttt{py-014} fetches the pinned address.
+The lab control is HTTP-only; production HTTPS pinning must preserve SNI and
+certificate verification (e.g., a custom adapter) and handle IPv6/AAAA rather
+than rewriting netloc with \texttt{gethostbyname}.
 
 % mechanism-oracle figure moved to Appendix
 
@@ -460,10 +460,9 @@ To evaluate generalization beyond D1's routes, we constructed a frozen held-out
 benchmark (D2) of 36 variants (24 vulnerable, 12 safe) across three new
 applications and routes in Python, Node.js, and PHP. D2 shares some boilerplate
 constants and router helpers with D1 (5-token shingle containment 62\% JS, 58\%
-Python, 25\% PHP); its separate \texttt{H0}--\texttt{H9} taxonomy largely
-mirrors D1's mechanisms, all 12 templates repeat across three languages, and
-labels were dynamic-prober confirmed with zero mismatches after SHA-256 hashing
-(\texttt{MANIFEST.sha256}).
+Python, 25\% PHP); its \texttt{H0}--\texttt{H9} taxonomy mirrors D1's mechanisms
+across 12 templates $\times$ 3 languages, and labels were dynamic-prober
+confirmed with zero mismatches (\texttt{MANIFEST.sha256}).
 
 Three external tiers remain strictly separated from the D1 and D2 detector
 tables: (i)~four historical CVE-2026 revision pairs (D3; eight revisions) where
@@ -878,16 +877,13 @@ lookups and a reduced local rebinding proof confirmed the second-lookup gap
 (end-to-end server exploitability was not tested). Labels are tiered:
 \texttt{mcp-atlassian} (vulnerable and 0.17.0 fixed sides) and the SAP
 vulnerable side have reduced dynamic proofs; Firecrawl/Next.js (both sides) and
-the SAP fixed side rely on code review. With four pairs and heterogeneous
-evidence, D3 illustrates
-failure modes rather than estimating real-world performance. A whole-file
-generic baseline called 3/4 vulnerable revisions vulnerable and 4/4 fixed safe,
+the SAP fixed side rely on code review. D3 illustrates failure modes rather
+than estimating real-world performance. A whole-file generic baseline called
+3/4 vulnerable revisions vulnerable and 4/4 fixed safe,
 but matches both tiered labels on only 2/4 pairs (SAP, Next.js), missing
-Firecrawl vulnerable and clearing the \texttt{mcp-atlassian} residual; it does
-not dominate the import-attached judge on D3.
-Oracle sanity checks confirm live Juice Shop v20.1.1 reachability
-(\texttt{POST /profile/image/url}), reduced loopback proofs for
-\texttt{mcp-atlassian} and SAP, and 4/4 WAF outcomes.
+Firecrawl vulnerable and clearing the \texttt{mcp-atlassian} residual.
+Oracle sanity checks confirm live Juice Shop reachability, reduced loopback
+proofs for \texttt{mcp-atlassian} and SAP, and 4/4 WAF outcomes.
 
 \textbf{Measured cost.} Lacking a dated provider price sheet, we report
 measured calls, tokens, and seconds rather than unverified dollar figures (and
@@ -959,7 +955,9 @@ equivalence at the socket boundary} and \emph{runtime/client semantics}, not
 guard syntax alone: Node's \texttt{new URL()} vs.\ \texttt{url.parse()} differ
 by six bypass families; PHP's \texttt{filter\_var} misses CGNAT under
 resolve-and-pin; and port allowlists leave port-80 metadata open. Anchoring
-guards to a hermetic oracle makes these runtime gaps testable in CI.
+guards to a hermetic oracle makes these runtime gaps testable in CI, but the
+prober needs unprivileged user namespaces; CI runners that block them (some
+Kubernetes/Docker-in-Docker setups) require a privileged sidecar or VM.
 
 \section{Threats to Validity}
 
@@ -970,21 +968,19 @@ Cascade results are excluded from independent tables because the
 cascade uses the ground-truth prober. Main tables use fresh cache-disabled
 runs; Table~\ref{tab:e4} reports D1 and D2 three-repeat means/SDs, and stored
 mixed-cache runs are historical contrast only. D2 repeat~1 ran in Docker and
-repeats~2--3 on the host with browser headers; the 2$\times$2 table mixes
-repeat-1 cells from the 2026-12-17 batch with fresh 2026-12-25 cells (all
-cache-disabled, temperature~0, high effort). The new factorial cells are single
+repeats~2--3 on the host with browser headers; the 2$\times$2 table mixes cells
+from 2026-12-17 and 2026-12-25 (all cache-disabled, temperature~0, high effort).
+The new factorial cells are single
 fresh runs except the two repeated cells; no causal claim rests on unreplicated
-cells alone. Route paths and handler
-names are descriptive and may signal guard semantics; no identifier-renamed
-replicate was run, so LLM numbers may be optimistic.
+cells alone. Route paths and handler names are descriptive and may signal
+guard semantics; no identifier-renamed replicate was run.
 
 \textbf{Construct validity.} Dynamic probing confirms reachability without
 executing post-SSRF hops. A safe label is bounded: zero hits under the declared
 payload catalog, testbed, and pinned runtime/client conditions, not proof of
-absolute safety; \texttt{why\_safe} records the control's rationale. Because
-\texttt{abstain\_as\_negative} penalizes vulnerable abstentions while crediting
-safe ones, we pair it with \texttt{selective\_definite}, coverage, abstention,
-and common-definite accuracy. D3 labels for Firecrawl and Next.js (both sides)
+absolute safety; \texttt{why\_safe} records the control's rationale. We pair
+\texttt{abstain\_as\_negative} with \texttt{selective\_definite}, coverage,
+abstention, and common-definite accuracy. D3 labels for Firecrawl and Next.js (both sides)
 and the SAP fixed side rely on source inspection and code review; only the
 \texttt{mcp-atlassian} (both sides) and SAP vulnerable side have reduced dynamic
 proofs.
@@ -1002,8 +998,8 @@ baseline matches both tiered labels on 2/4 pairs), not a population estimate.
 \textbf{Conclusion validity.} With three apps and 12 inventory-covered safe
 controls per lab, single-case flips shift specificity noticeably. Bootstrap
 intervals are conditioned on these three apps, and the application-cluster
-interval for the D1 F1 difference touches zero ($[-0.105,0]$), so significance
-does not generalize to unseen applications. Main runs use DeepSeek V4.1 Flash;
+interval for the D1 F1 difference touches zero ($[-0.105,0]$), so it does not
+generalize. Main runs use DeepSeek V4.1 Flash;
 Qwen4-35B-A3B covers 24 cases (one cache-disabled run, thinking off, $p=0.453$)
 as a directional check. No frontier-scale model or human adjudication study was
 run.
@@ -1014,9 +1010,8 @@ run.
 variants, D2 36 held-out variants), an exploratory four-pair CVE case study
 (D3), a 34-family attack catalog, a hermetic dynamic prober, and a multi-view
 evaluation methodology. Every modeled D1 and D2 label reproduces with zero
-mismatches, exposing runtime and sink divergences that static rules miss. In
-exploratory D3, base static tiers find 0/4 vulnerable revisions while fallback
-generators recover 4/4. On single-file labs, whole-file prompting attains
+mismatches. In exploratory D3, base static tiers find 0/4 vulnerable revisions
+while fallback generators recover 4/4. On single-file labs, whole-file prompting attains
 higher F1 than the sliced guard-aware judge (D1 0.994 vs.\ 0.914; D2 0.993 vs.\
 0.941) with fewer reasoning tokens on DeepSeek, but not lower Qwen task time
 (Section~5.4). The 2$\times$2 ablation is consistent with context loss, though
@@ -1025,21 +1020,20 @@ The contribution is an auditable, execution-grounded benchmark that makes SSRF
 detector claims falsifiable.
 
 \textbf{Data availability.} An anonymous replication package (predictions,
-costs, prompts, probe results, verifier) accompanies the paper and will be
-released under the MIT license.
+costs, prompts, probe results, verifier) is available under MIT upon acceptance.
 
 \section*{Acknowledgment}
-Generative AI assistants (OpenCode with DeepSeek V4.1 Flash for analysis/scripts
-and prose drafting; Antigravity for prose revision) drafted and revised text via
-short prompts; some prose is paraphrased model output. The authors verified all
-measurements against saved artifacts; AI tools are not authors.
+Generative AI assistants (OpenCode/DeepSeek V4.1 Flash for analysis and prose;
+Antigravity for prose revision) drafted and revised text via short prompts; some
+prose is paraphrased model output. The authors verified all measurements against
+saved artifacts; AI tools are not authors.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 
 \appendix
 \onecolumn
-\section{Supplementary Tables and Figure}
+\section{Supplementary Tables and Figures}
 
 \begin{figure}[H]
 \centering

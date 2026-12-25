@@ -9,7 +9,7 @@
 \textbf{Target (Lang.)} & \textbf{Vuln./fixed} & \textbf{Base} & \textbf{Ext.} & \textbf{Loc.\ (4 v.)} & \textbf{Regex (4 v.)} & \textbf{Judge V/F} & \textbf{Label basis / residual}\\
 \midrule
 \texttt{mcp-atlassian} (Py) & 0.16.1 / 0.17.0 & 0/1 & 2/2 & hit L194 & hit L194 & vuln./vuln.$^\ddagger$ & Reduced dyn.\ proof; DNS rebind residual\\
-SAP Cloud SDK (Py) & 0.45.1 / 0.45.2 & 0/1 & 2/2 & hit L74 & hit L74 & vuln./safe & Reduced dyn.\ vuln.; code-reviewed fix\\
+SAP Cloud SDK (Py) & 0.45.1 / 0.45.2 & 0/1$^\S$ & 2/2 & hit L74 & hit L74 & vuln./safe & Reduced dyn.\ vuln.; code-reviewed fix\\
 Firecrawl (TS/JS) & 2.11.585 / 2.11.586 & 0/1 & 2/2 & hit L299* & hit L299* & vuln./safe & Review; proxy pins resolved IP\\
 Next.js (JS) & 15.5.15 / 15.5.16 & 0/1 & 2/2 & hit L628$^\dagger$ & hit L628$^\dagger$ & vuln./safe & Review; rejects absolute target\\
 \midrule
@@ -22,7 +22,7 @@ $^*$Firecrawl oracle at \texttt{page.goto} (L299) abstained; judge flagged the r
 $^\dagger$Next.js required one import-following pass (\texttt{getResolveRoutes}, \texttt{proxyRequest}).
 $^\ddagger$The 0.17.0 fixed revision remains DNS-rebinding-vulnerable by local proof; its \texttt{vulnerable} verdict is a true residual, not a judge error.
 $^\S$The original base smoke bench omitted SAP's CVE sink file (\texttt{destination/\_http.py}) and scanned the sibling \texttt{agent\_memory/\_http\_transport.py} instead; a targeted rescan of \texttt{destination/\_http.py} returned 0 findings for both base configs. Fixed-side base entries have no target line and are not counted as misses, so the base denominator is four measured vulnerable revisions, not eight.
-$^\P$Whole-file generic baseline (single-shot, comments stripped, with or without the related context files): called 3/4 vulnerable revisions vulnerable and 4/4 fixed revisions safe, but matches both tiered labels on only 2/4 pairs (SAP and Next.js); it missed the Firecrawl vulnerable revision and cleared the \texttt{mcp-atlassian} 0.17.0 residual.
+\textbf{Whole-file baseline:} single-shot, comments stripped, with or without the related context files; called 3/4 vulnerable revisions vulnerable and 4/4 fixed revisions safe, but matches both tiered labels on only 2/4 pairs (SAP and Next.js); missed the Firecrawl vulnerable revision and cleared the \texttt{mcp-atlassian} 0.17.0 residual.
 Extension note: Next.js extension hits the related \texttt{proxy-request.js:26} rather than the declared \texttt{router-server.js:628/629} target; the other three pairs hit the declared sink file (SAP at L74/L73 vs.\ declared L69/L71).
 Pair IDs: CVE-2026-27826/27825 (mcp-atlassian; CVE-2026-27826 is the SSRF sink, CVE-2026-27825 is the companion file-write flaw), CVE-2026-89111 (SAP), CVE-2026-116066 (Firecrawl), CVE-2026-44578 (Next.js).
 \end{table}

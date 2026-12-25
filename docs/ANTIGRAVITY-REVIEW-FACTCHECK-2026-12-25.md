@@ -1,0 +1,64 @@
+# Fact-check of the Antigravity review (2026-12-25)
+
+Antigravity's review was checked against the current paper and the official
+SecDev 2027 CFP (`https://conf.researchr.org/track/secdev-2027/secdev-2027-papers`,
+fetched 2026-12-25).
+
+## Wrong or outdated
+
+- **IEEE template claim is wrong for 2027.** The 2027 SecDev is the **ACM**
+  Secure Development Conference (co-located with FSE 2027, Shenzhen). The CFP
+  requires two-column ACM Proceedings style, `acmart.cls` with
+  `\documentclass[sigconf,review]{acmart}` and `ACM-Reference-Format.bst`,
+  10 pages content excluding references and well-marked appendices. The paper's
+  ACM `acmart` template and header are correct; switching to IEEEtran would
+  violate the CFP. (IEEE SecDev was used through 2025; since 2026 it is ACM.)
+- **"2/4 fixed sides read by eye" undercounts.** D3 fixed sides: mcp-atlassian
+  0.17.0 has a reduced local rebinding proof; SAP 0.45.2, Firecrawl 2.11.586,
+  and Next.js 15.5.16 rely on code review (3/4 fixed sides, not 2/4).
+- **Shingle overlap 58--62% applies to JS/Python only.** Measured 5-token
+  containment of D2 in D1: 62% JS, 58% Python, 25% PHP. The paper now reports
+  these numbers.
+
+## Correct and already addressed or fixed now
+
+- **Appendix holds core evidence:** 7 tables (Tables 5--11) and 2 figures
+  (Figures 4--5) are in the appendix. True. (Moving them to the 10-page main
+  body would require cutting equivalent prose; left as a layout decision.)
+- **Appendix title singular** "Supplementary Tables and Figure": fixed to
+  "Figures".
+- **Table 8 orphan footnote markers** (`§`, `¶`): fixed; `§` is attached to the
+  SAP row and `¶` is now a plain "Whole-file baseline" note.
+- **17 references:** true; references are excluded from the page limit, so
+  expanding toward ~30 is low-risk (not done here).
+- **py-014 TLS/IPv6 caveat:** true. `socket.gethostbyname` is IPv4-only and
+  rewriting netloc with a Host header breaks HTTPS SNI/certificate checks in
+  production. Added an explicit HTTP-only lab caveat and production guidance.
+- **CI guidance thin / `unshare` portability:** fair. Added a sentence that the
+  prober needs unprivileged user namespaces and CI runners that block them need
+  a privileged sidecar or VM.
+- **D2 not truly OOD; semantic route/handler names:** true; the paper now
+  discloses the 62/58/25 shingle containment, 12-template x 3-language
+  structure, and that no identifier-renamed replicate was run.
+- **CodeQL 0/28 JS unfair:** fair. The paper now states taint is lost in the
+  custom router transform (`entries()` -> `fromEntries()` -> plain `req`); a
+  custom CodeQL source model is suggested future work, not run.
+- **Guard-aware slicer coarseness / common-definite parity:** true and already
+  stated (JS character scanner, module-level ask-back only, common-definite
+  0.982--1.000 D1 / 1.000 D2).
+- **D3 thin, stored judge run not cache-disabled:** true. Patch-diff results
+  came from a cached run (12 hits, 0 misses); no cache-disabled rerun was done.
+- **Qwen cross-model noisy:** true. `enable_thinking: false` confounds model
+  with reasoning; 24-case sample; one run, p=0.453; 7 carry-over and 7 failed
+  attempts excluded from timing. All disclosed.
+- **2x2 ablation:** true. Whole-file + guard-aware scored 1.000 F1 / 1.000 MCC
+  in its single run, above whole-file generic (0.991/0.949); the table is in the
+  appendix and mixes 2026-12-17/25 batches. The paper already frames the
+  ablation as a hypothesis with co-varying factors; the table stays in the
+  appendix for space.
+- **Top-3 ROI suggestions:** reasonable but heavy: identifier/route-renamed D2
+  rerun, clean full-size second model with thinking, and a custom CodeQL source
+  model. Not run; listed as remaining work.
+- **Acceptance-probability estimates (35--45% / 70--80%):** subjective and
+  unverified; the three independent sub-agent reviewers returned Weak Reject
+  (4, 4, 5/10), so the current evidence points lower.
