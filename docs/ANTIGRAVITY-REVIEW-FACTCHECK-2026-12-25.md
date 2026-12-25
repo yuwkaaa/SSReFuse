@@ -39,10 +39,14 @@ fetched 2026-12-25).
   a privileged sidecar or VM.
 - **D2 not truly OOD; semantic route/handler names:** true; the paper now
   discloses the 62/58/25 shingle containment, 12-template x 3-language
-  structure, and that no identifier-renamed replicate was run.
+  structure, and reports the identifier-renamed D2 whole-file replicate
+  (neutral route/handler tokens, parameter placeholders and line numbers
+  preserved) scoring 24/0/0/12, identical to the original.
 - **CodeQL 0/28 JS unfair:** fair. The paper now states taint is lost in the
-  custom router transform (`entries()` -> `fromEntries()` -> plain `req`); a
-  custom CodeQL source model is suggested future work, not run.
+  custom router transform (`entries()` -> `fromEntries()` -> plain `req`) and
+  reports a query-defined source model marking `req.query`/`req.params`/
+  `req.body` as remote sources: JavaScript recall 1.000 (D1 JS 21/3/0/4,
+  F1 0.933; D2 JS 8/3/0/1, F1 0.842), with guard-unaware false positives.
 - **Guard-aware slicer coarseness / common-definite parity:** true and already
   stated (JS character scanner, module-level ask-back only, common-definite
   0.982--1.000 D1 / 1.000 D2).
@@ -51,14 +55,15 @@ fetched 2026-12-25).
 - **Qwen cross-model noisy:** true. `enable_thinking: false` confounds model
   with reasoning; 24-case sample; one run, p=0.453; 7 carry-over and 7 failed
   attempts excluded from timing. All disclosed.
-- **2x2 ablation:** true. Whole-file + guard-aware scored 1.000 F1 / 1.000 MCC
-  in its single run, above whole-file generic (0.991/0.949); the table is in the
-  appendix and mixes 2026-12-17/25 batches. The paper already frames the
-  ablation as a hypothesis with co-varying factors; the table stays in the
-  appendix for space.
-- **Top-3 ROI suggestions:** reasonable but heavy: identifier/route-renamed D2
-  rerun, clean full-size second model with thinking, and a custom CodeQL source
-  model. Not run; listed as remaining work.
+- **2x2 ablation:** true. All four cells now have three cache-disabled repeats:
+  whole-file generic 0.994 and whole-file guard-aware 0.994 mean F1, slice
+  generic 0.974, slice guard-aware 0.914; the table is in the appendix and mixes
+  2026-12-17/25 batches. The paper frames the ablation as a hypothesis with
+  co-varying factors; the table stays in the appendix for space.
+- **Top-3 ROI suggestions:** two now ran (identifier/route-renamed D2 whole-file
+  rerun identical at 24/0/0/12; custom CodeQL JS source model D1 F1 0.933 / D2
+  F1 0.842 with recall 1.000); the clean full-D2 Qwen run is in progress and
+  still pending at the time of this note; the remaining gaps stay disclosed.
 - **Acceptance-probability estimates (35--45% / 70--80%):** subjective and
   unverified; the three independent sub-agent reviewers returned Weak Reject
   (4, 4, 5/10), so the current evidence points lower.

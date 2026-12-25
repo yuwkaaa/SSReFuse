@@ -1,0 +1,17 @@
+﻿=== CodeQL custom source model (Node router) ===
+timestamp_utc=2026-12-25T14:41:43Z
+CodeQL command-line toolchain release 2.27.7.
+Copyright (C) 2019-2026 GitHub, Inc.
+Unpacked in: C:\Users\Nam\AppData\Local\Temp\opencode\codeql\codeql
+query_sha256=b991e1a58638b3e09f4e171e34db5c39afee246f061ce044b5e66611d4c4b6bf
+d1_sarif_sha256=1bf6eb2340f402cea19c6161482332fc6514909b434685c0205753823eb41e77
+d2_sarif_sha256=b13df9fd86eddc13bd5d78df0fe53fb2cb11e4dd99e0811a7be68513a92b999a
+command: codeql database analyze <d1-javascript|d2-javascript> CustomRequestForgery.ql --format=sarif-latest
+D1 JS variants=28 findings=23 TP=21 FP=3 FN=0 TN=4 precision=0.875 recall=1.000 F1=0.933 unattributed=[]
+  FP js-013 453:js/request-forgery-custom-router
+  FP js-015 528:js/request-forgery-custom-router
+  FP js-023 700:js/request-forgery-custom-router
+D2 JS variants=12 findings=11 TP=8 FP=3 FN=0 TN=1 precision=0.727 recall=1.000 F1=0.842 unattributed=[]
+  FP d2-js-010 175:js/request-forgery-custom-router
+  FP d2-js-011 196:js/request-forgery-custom-router
+  FP d2-js-012 220:js/request-forgery-custom-router

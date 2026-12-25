@@ -285,10 +285,16 @@ estimate.
   and app-cluster bootstrap for transparency (three applications).
 - 2026-12-25 factorial arms in `results/factorial_summary.csv`: fresh
   cache-disabled one-round, thinking-off, slice-generic, and whole-file
-  guard-aware cells; context, schema, and rounds remain partly confounded and
-  the paper treats slicing attribution as a supported hypothesis, not an
-  isolated cause. An earlier repeat-3 attempt was blocked by provider balance;
-  it was rerun after balance was restored.
+  guard-aware cells; all four 2x2 cells now have three repeats (whole-file
+  generic 0.994 and whole-file guard-aware 0.994 mean F1, slice generic 0.974,
+  slice guard-aware 0.914). Context, schema, and rounds remain partly
+  confounded and the paper treats slicing attribution as a supported
+  hypothesis, not an isolated cause. An earlier repeat-3 attempt was blocked by
+  provider balance; it was rerun after balance was restored.
+- D2 identifier/route anonymization replicate: whole-file generic baseline
+  with static route segments and handler names mapped to neutral tokens while
+  preserving parameter placeholders, line numbers, prompt, and cache settings
+  scores 24/0/0/12, identical to the original.
 """
 
 LABEL_DOC = """# Labeling guidelines
@@ -366,12 +372,18 @@ THREATS_DOC = """# Threats to validity
   failed pre-inference with provider HTTP 402 (insufficient balance) and was
   rerun after the balance was restored.
 - **Newer baselines and ablations.** CodeQL 2.27.7 covers Python/JavaScript
-  only (its JavaScript query loses taint in the custom router transform:
+  only (its stock JavaScript query loses taint in the custom router transform:
   searchParams.entries() -> Object.fromEntries -> plain req={query}; the
-  positive control fires); Psalm 7.51.1 covers PHP only. The fresh factorial
-  cells are single runs except the two repeated LLM arms; the comment-kept
+  positive control fires); a query-defined source model marking
+  req.query/req.params/req.body as sources restores JavaScript recall to 1.000
+  (D1 JS F1 0.933, D2 JS F1 0.842) while producing guard-unaware false
+  positives on safe routes. Psalm 7.51.1 covers PHP only. All four 2x2
+  factorial cells now have three fresh cache-disabled repeats; the comment-kept
   ablation has three fresh cache-disabled repeats per arm (mean F1 0.987 vs
-  stripped 0.948; 2 vs 4 FPs over 72 evaluations, overlapping ranges).
+  stripped 0.948; 2 vs 4 FPs over 72 evaluations, overlapping ranges). Route
+  and handler identifiers are descriptive; an identifier-renamed D2 whole-file
+  replicate with preserved route parameter placeholders scores 24/0/0/12,
+  identical to the original.
 """
 
 
@@ -453,6 +465,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "static_baseline_report.md": HERE / "static_baselines" / "report.md",
         "d1_probe_result.json": REPO / "results" / "probe" / "result.json",
         "d2_probe_result.json": REPO / "results" / "heldout" / "d2" / "probe.json",
+        "d2_whole_file_anonymized.json": REPO / "results" / "heldout" / "d2" / "whole-file-anonymized-results.json",
+        "d2_anonymization_map.json": HERE / "heldout" / "d2-anonymization-map.json",
     }
     for dest_name, src in result_files.items():
         if not src.exists():

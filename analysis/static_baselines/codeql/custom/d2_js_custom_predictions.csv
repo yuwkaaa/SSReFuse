@@ -1,0 +1,13 @@
+variant,label,lang,custom_positive,custom_lines
+d2-js-001,vulnerable,javascript,true,60:js/request-forgery-custom-router
+d2-js-002,vulnerable,javascript,true,69:js/request-forgery-custom-router
+d2-js-003,vulnerable,javascript,true,79:js/request-forgery-custom-router
+d2-js-004,vulnerable,javascript,true,91:js/request-forgery-custom-router
+d2-js-005,vulnerable,javascript,true,107:js/request-forgery-custom-router
+d2-js-006,vulnerable,javascript,true,117:js/request-forgery-custom-router
+d2-js-007,vulnerable,javascript,true,135:js/request-forgery-custom-router
+d2-js-008,vulnerable,javascript,true,151:js/request-forgery-custom-router
+d2-js-009,safe,javascript,false,
+d2-js-010,safe,javascript,true,175:js/request-forgery-custom-router
+d2-js-011,safe,javascript,true,196:js/request-forgery-custom-router
+d2-js-012,safe,javascript,true,220:js/request-forgery-custom-router

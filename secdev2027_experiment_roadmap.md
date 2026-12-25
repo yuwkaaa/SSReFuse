@@ -33,6 +33,18 @@ Execution status (2026-12-25):
   clean-room reproduction still pending.
 - Remaining external steps: E8 independent check by a teammate and SecDev 2027
   HotCRP upload (deadline 29 Jan 2027 AoE).
+- Top-3 ROI follow-ups (2026-12-25): (1) D2 identifier/route anonymized
+  whole-file replicate scores 24/0/0/12 (F1 1.000), identical to original
+  (`analysis/transcripts/2026-12-25-d2-anonymized.log`); (2) factorial cells
+  `slice_generic_high` and `whole_file_guard_high` now have three repeats each
+  (0.974 and 0.994 mean F1), completing the 2x2 across three repeats
+  (`analysis/transcripts/2026-12-25-factorial-repeats23.log`, `tables/factorial.tex`);
+  (3) CodeQL custom Node-router source model yields JS recall 1.000, D1 JS F1
+  0.933, D2 JS F1 0.842 with guard-unaware false positives
+  (`analysis/static_baselines/codeql/custom/`,
+  `analysis/transcripts/2026-12-25-codeql-custom-source-model.log`). Clean
+  full-D2 Qwen run remains in progress; no numbers claimed until it completes
+  with zero errors.
 
 This file originally tracked the experimental follow-ups left after the paper-only fixes
 in commit `62dd66b`. Each item names the reviewer concern, the concrete run,

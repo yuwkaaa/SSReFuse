@@ -65,10 +65,16 @@ anonymity leak and missing probe evidence; several stale numbers/claims.
    0.994/0.993; no multi-file/framework benchmark; no frontier model.
 2. Template-only independence: D2 has 12 templates x 3 languages; D1 has 27
    templates; variant-level tests are descriptive.
-3. Route/handler names are descriptive; no identifier-renamed replicate.
+3. Route/handler names are descriptive; an identifier-renamed D2 whole-file
+   replicate (neutral static route segments and handler names, parameter
+   placeholders and line numbers preserved) scores 24/0/0/12, identical to the
+   original, but only the generic whole-file arm was renamed.
 4. Static baselines: no runnable external SSRF-specific tool (SSRFuzz, Artemis,
    SSRFSeek), commercial SAST, or lightweight linters (Bandit/ESLint/PHPStan);
-   CodeQL JS taint loss is disclosed, not fixed with a custom source model.
+   a query-defined CodeQL source model marking `req.query`/`req.params`/
+   `req.body` restores JavaScript recall to 1.000 (D1 JS 21/3/0/4, F1 0.933;
+   D2 JS 8/3/0/1, F1 0.842) but yields guard-unaware false positives on safe
+   routes whose custom guards the query does not model.
 5. D3 has four pairs, no PHP, mixed label evidence, no full builds; whole-file
    baseline is post-hoc.
 6. Independent human clean-room E8 check and HotCRP upload remain external.
