@@ -1,6 +1,6 @@
 === SSReFuse E8 clean-container verification (current package) ===
 timestamp_utc=2026-12-25T11:35:00Z
-tar_sha256=59fe4afa9eb04656eff0486b6f4ceb94c2320306790be00d04d1788a63b1063e
+tar_sha256=720d100d847d8cfd26d5515ba7d5b30bcfb66507a63360451e9d1f428a40e082
 command=extract results/ssrefuse-replication-package.tar.gz into temp dir; docker run --rm --network none --entrypoint sh -v <clean>:/pkg:ro ssrefuse-bench:local -c 'cp -r /pkg/replication-package /tmp/pkg && cd /tmp/pkg && python analysis/generate_tables.py --root . && python analysis/generate_figures.py --root . && python analysis/verify_offline.py --root .'
 image=ssrefuse-bench:local
 network=none
