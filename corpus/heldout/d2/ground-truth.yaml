@@ -2,8 +2,9 @@
 #
 # Frozen before any detector is run on it. It uses three new applications with
 # their own routes and a separate H0-H9 guard taxonomy; some boilerplate
-# constants and router helpers are shared with D1 (5-token shingle containment
-# 62% JS, 58% Python, 25% PHP). Labels are verified by the dynamic prober; a
+# constants and router helpers are shared with D1 (identifier 5-token shingle
+# containment 39.3% JS, 37.3% Python, 6.7% PHP; analysis/d2_overlap.py). Labels
+# are verified by the dynamic prober; a
 # mismatch is a defect in the lab or in this file.
 meta:
   version: 1

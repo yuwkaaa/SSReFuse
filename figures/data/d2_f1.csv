@@ -3,5 +3,5 @@ i,short,f1
 1,Semgrep,0.585
 2,Inventory,0.800
 3,Taint,0.778
-4,Whole-file,1.000
-5,Guard-aware,0.933
+4,Whole-file,0.993
+5,Guard-aware,0.941

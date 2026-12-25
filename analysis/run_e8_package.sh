@@ -17,8 +17,6 @@ LOG="$LOG_DIR/2026-12-17-e8-package.log"
   "$PY" analysis/build_replication_package.py
   CLEAN="$(mktemp -d /tmp/ssrefuse-e8-clean.XXXXXX)"
   tar -xzf results/ssrefuse-replication-package.tar.gz -C "$CLEAN"
-  "${PY}" "$CLEAN/replication-package/analysis/generate_tables.py" --root "$CLEAN/replication-package"
-  "${PY}" "$CLEAN/replication-package/analysis/generate_figures.py" --root "$CLEAN/replication-package"
   "${PY}" "$CLEAN/replication-package/analysis/verify_offline.py" --root "$CLEAN/replication-package"
   echo "clean extraction: $CLEAN/replication-package"
   rm -rf "$CLEAN"

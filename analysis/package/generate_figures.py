@@ -157,7 +157,7 @@ def main() -> int:
             rows.append((row["method_label"], float(row["f1"]), CB_BLUE))
         (out_dir / "f1_methods.svg").write_text(
             _bar_svg("E2 baseline comparison: F1 (N=72)", rows),
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
 
     e4_csv = root / "results" / "offline_repeatability" / "repeatability_summary.csv"
     if e4_csv.exists():
@@ -169,7 +169,7 @@ def main() -> int:
                 (int(row["repeat"]), float(row["f1"])))
         (out_dir / "f1_repeatability.svg").write_text(
             _repeat_svg("E4 F1 across three independent repeats (paired N=66)", series),
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
     print(f"figures written under {out_dir}")
     return 0
 

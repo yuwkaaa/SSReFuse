@@ -27,13 +27,14 @@ def main() -> int:
         r"\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). "
         r"DeepSeek F1 is the three-repeat mean (Table~\ref{tab:e4}); Qwen is one clean "
         r"cache-disabled run with reasoning disabled (endpoint returns no reasoning trace; "
-        r"Section~5.4). Agreement compares Qwen status with the DeepSeek modal status.}",
+        r"Section~4.2). Agreement compares Qwen status with the DeepSeek modal status; "
+        r"$\kappa$ is three-class Cohen's $\kappa$ over vulnerable/safe/abstain.}",
         r"\label{tab:e5}",
-        r"\footnotesize",
-        r"\setlength{\tabcolsep}{2.6pt}",
+        r"\scriptsize",
+        r"\setlength{\tabcolsep}{2.2pt}",
         r"\begin{tabular}{@{}lrrrrr@{}}",
         r"\toprule",
-        r"\textbf{Method} & \textbf{DeepSeek F1} & \textbf{Qwen F1} & \textbf{Qwen P/R} & \textbf{Status agree} & \textbf{Positive agree}\\",
+        r"\textbf{Method} & \textbf{DeepSeek F1} & \textbf{Qwen F1} & \textbf{Qwen P/R} & \textbf{Status agree} & $\boldsymbol{\kappa}$ \textbf{(3-class)}\\",
         r"\midrule",
     ]
     for method in ("whole_file_generic_high", "guard_aware_high"):
@@ -43,7 +44,7 @@ def main() -> int:
         lines.append(
             f"{labels[method]} & {ds[method]:.3f} & {m['f1']:.3f} & "
             f"{m['precision']:.3f}/{m['recall']:.3f} & "
-            f"{a['exact_agreement']}/{n} & {a['positive_agreement']}/{n} \\\\"
+            f"{a['exact_agreement']}/{n} & {a['cohen_kappa_3class']:.3f} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     text = "\n".join(lines)

@@ -7,6 +7,11 @@ estimated acceptance probability of roughly 15-25%. Items marked **paper** were
 addressed in commit `62dd66b`; items marked **experiment** were addressed in
 the follow-up work of 2026-12-25 recorded below.
 
+> Historical round-1 triage record. Later updates (clean full-D2 Qwen run,
+> custom CodeQL source-model results, D2 anonymized replicate, factorial cell
+> repeats 2-3, corrected comment-kept FP count 1 vs 4, and 3-class Qwen kappa)
+> supersede stale E5/Qwen lines below; see `docs/SECDEV-2027-COMPLIANCE.md`.
+
 ## Already addressed in the paper (commit `62dd66b`)
 
 | point | reviewer | status |
@@ -17,7 +22,7 @@ the follow-up work of 2026-12-25 recorded below.
 | undefined internal shorthand (E1-E8, Arm D/E, H0-H9, "below 10-20 pair goal") | R1 | fixed: work-package labels removed; H0-H9 and G0-G19 fully tabulated in the appendix |
 | misleading "3-app cluster bootstrap" wording | R1 | fixed: paper states variant-level CI conditioned on three apps and that app-cluster CI touches zero |
 | `reached_not_disclosed` not explained | R2 | fixed in Section 3.3: metadata service withheld the secret; no bypass credit |
-| comment-leakage ablation overclaim | R3 | fixed: repeated three times per arm on same sample; small difference (2 vs 4 FPs over 72 evaluations, overlapping ranges), no effect-size/causal claim |
+| comment-leakage ablation overclaim | R3 | fixed: repeated three times per arm on same sample; small difference (1 vs 4 FPs over 72 evaluations, overlapping ranges), no effect-size/causal claim |
 | cost conclusion contradicted non-reasoning Qwen | R3 | fixed: reasoning-token advantage distinguished from Qwen 2.12x wall-clock slowdown |
 
 ## Follow-up experiments and remaining limits (2026-12-25)
@@ -33,7 +38,7 @@ the follow-up work of 2026-12-25 recorded below.
 | X7 | no compact G/H taxonomy table | R2 | **done**: `tables/taxonomy.tex` in appendix |
 | X8 | Juice Shop/WAF not run through detectors | R2 | **clarified**: explicitly oracle sanity checks only, not detector benchmarks |
 | X9 | advisor: D2 repeatability 3 repeats | advisor | **done**: three cache-disabled repeats completed after provider balance restored; guard-aware mean F1 0.941±0.013 vs whole-file 0.993±0.012, flip 2/36 vs 1/36; transcript `2026-12-25-d2-repeat3.log` |
-| X10 | advisor: comment leakage repeated or narrowed | advisor | **done**: three fresh cache-disabled repeats per arm on the same sample; comment-kept mean F1 0.987 vs stripped 0.948 (2 vs 4 FPs over 72 evaluations, overlapping ranges); small, non-conclusive signal, no causal claim |
+| X10 | advisor: comment leakage repeated or narrowed | advisor | **done**: three fresh cache-disabled repeats per arm on the same sample; comment-kept mean F1 0.987 vs stripped 0.948 (1 vs 4 FPs over 72 evaluations, overlapping ranges); small, non-conclusive signal, no causal claim |
 | X11 | advisor: coverage/abstention/common definite analysis | advisor | **done**: `analysis/coverage/` and `tables/coverage_common.tex`; D1 common-definite accuracies 0.982-1.000 vs D2 1.000, gaps driven by abstention |
 | X12 | advisor: statistical interpretation (modal McNemar vs mean, app-cluster CI) | advisor | **done**: clarified in Section 4.3/5.3 and abstract |
 | X13 | advisor: cost aggregation by model/input/output/reasoning/time | advisor | **done**: `tables/cost_summary.tex`, updated Section 5.4; Qwen 2.12x cumulative task time reported with 7 carried-over calls/7 excluded failures caveat |
@@ -78,7 +83,7 @@ against saved files. Fixes applied:
   `analysis/transcripts/2026-12-25-d2-repeatability.log`, completed repeat 3 in
   `2026-12-25-d2-repeat3.log`.
 - Comment-kept ablation repeated three times cache-disabled per arm on the same
-  sample: comment-kept mean F1 0.987 vs comment-stripped 0.948 (2 vs 4 FPs over
+  sample: comment-kept mean F1 0.987 vs comment-stripped 0.948 (1 vs 4 FPs over
   72 evaluations, overlapping ranges); small, non-conclusive signal
   (`analysis/transcripts/2026-12-25-keep-comments-repeats.log`,
   `2026-12-25-keep-comments-stripped-repeats.log`).

@@ -16,9 +16,10 @@ fetched 2026-12-25).
 - **"2/4 fixed sides read by eye" undercounts.** D3 fixed sides: mcp-atlassian
   0.17.0 has a reduced local rebinding proof; SAP 0.45.2, Firecrawl 2.11.586,
   and Next.js 15.5.16 rely on code review (3/4 fixed sides, not 2/4).
-- **Shingle overlap 58--62% applies to JS/Python only.** Measured 5-token
-  containment of D2 in D1: 62% JS, 58% Python, 25% PHP. The paper now reports
-  these numbers.
+- **Shingle overlap applies to identifier tokens.** Reproducible identifier
+  5-token shingle containment of D2 in D1 (`analysis/d2_overlap.py`): 39.3% JS,
+  37.3% Python, 6.7% PHP. The paper, README and ground-truth comment now report
+  these values; the old 62/58/25 figures had no saved generator.
 
 ## Correct and already addressed or fixed now
 
@@ -38,7 +39,7 @@ fetched 2026-12-25).
   prober needs unprivileged user namespaces and CI runners that block them need
   a privileged sidecar or VM.
 - **D2 not truly OOD; semantic route/handler names:** true; the paper now
-  discloses the 62/58/25 shingle containment, 12-template x 3-language
+  discloses the 39.3/37.3/6.7% identifier-shingle containment, 12-template x 3-language
   structure, and reports the identifier-renamed D2 whole-file replicate
   (neutral route/handler tokens, parameter placeholders and line numbers
   preserved) scoring 24/0/0/12, identical to the original.
@@ -51,7 +52,11 @@ fetched 2026-12-25).
   stated (JS character scanner, module-level ask-back only, common-definite
   0.982--1.000 D1 / 1.000 D2).
 - **D3 thin, stored judge run not cache-disabled:** true. Patch-diff results
-  came from a cached run (12 hits, 0 misses); no cache-disabled rerun was done.
+  came from a cached run (12 hits, 0 misses). A cache-disabled repeat now exists
+  (`results/patch-diff-fresh.json`, transcript
+  `2026-12-25-d3-patch-diff-fresh.log`): it discriminated 3/4 pairs and
+  returned `needs_dynamic_test` on both mcp-atlassian sides; the paper table
+  footnote and body note this run sensitivity.
 - **Qwen cross-model noisy:** addressed with a clean full-D2 36-case run, both
   arms, one cache-disabled run per arm (reasoning disabled; 0/72 residual
   errors): whole-file F1 0.979 vs guard-aware 0.902; agreement with DeepSeek

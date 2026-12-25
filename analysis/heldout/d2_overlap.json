@@ -1,0 +1,26 @@
+{
+  "python": {
+    "d1": "corpus/labs/flask_ssrf/app.py",
+    "d2": "corpus/heldout/d2/py_service/app.py",
+    "d1_shingles": 2013,
+    "d2_shingles": 566,
+    "shared": 211,
+    "d2_in_d1_containment": 0.3728
+  },
+  "javascript": {
+    "d1": "corpus/labs/node_ssrf/app.js",
+    "d2": "corpus/heldout/d2/node_gateway/server.js",
+    "d1_shingles": 1643,
+    "d2_shingles": 777,
+    "shared": 305,
+    "d2_in_d1_containment": 0.3925
+  },
+  "php": {
+    "d1": "corpus/labs/php_ssrf/app.php",
+    "d2": "corpus/heldout/d2/php_importer/index.php",
+    "d1_shingles": 1873,
+    "d2_shingles": 600,
+    "shared": 40,
+    "d2_in_d1_containment": 0.0667
+  }
+}

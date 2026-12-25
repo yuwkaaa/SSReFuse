@@ -30,6 +30,19 @@ def main() -> int:
     metrics = list(csv.DictReader(
         (REPO / "analysis" / "heldout" / "d2_metrics.csv").open(encoding="utf-8")))
     rows = {r["method"]: r for r in metrics if r["view"] == "end_to_end_36"}
+    # Use the three-repeat mean for the two LLM arms so Figure 3 matches the
+    # headline means in the text; deterministic static methods keep single runs.
+    rep_rows = list(csv.DictReader(
+        (REPO / "analysis" / "repeatability_d2" / "summary.csv").open(encoding="utf-8")))
+    for metric_method, rep_method in (
+        ("llm_whole_file_generic_high", "whole_file_generic_high"),
+        ("llm_guard_aware_high", "guard_aware_high"),
+    ):
+        sub = [r for r in rep_rows if r["method"] == rep_method]
+        if sub:
+            mean_f1 = sum(float(r["f1"]) for r in sub) / len(sub)
+            rows = dict(rows)
+            rows[metric_method] = {"f1": mean_f1}
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "d2_f1.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["i", "short", "f1"])

@@ -9,7 +9,8 @@ D2 is a separately written 36-case benchmark for the E3 held-out evaluation:
 
 The apps use new routes and a separate guard taxonomy `H0`–`H9` (defined in
 `ground-truth.yaml`); they share some boilerplate constants and router helpers
-with D1 (5-token shingle containment 62% JS, 58% Python, 25% PHP), so D2 tests
+with D1 (identifier 5-token shingle containment 39.3% JS, 37.3% Python, 6.7% PHP;
+computed by `analysis/d2_overlap.py`), so D2 tests
 new routes rather than fully independent source.
 
 The benchmark was frozen before any detector was run on it; file hashes are in

@@ -57,12 +57,12 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E6 cost table/figure and `analysis/e6_e7_report.md` updated for models,
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation repeated
-      three times per arm on the same sample (mean F1 0.987 vs 0.948; 2 vs 4
+      three times per arm on the same sample (mean F1 0.987 vs 0.948; 1 vs 4
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-25
       (`analysis/transcripts/2026-12-25-e8-package-rebuild.log`, tar sha256
-      `9a1be806f91ed36f4d6aa7241de516016ce6093351422df953625b645ac6c7c1`;
+      `2d4a6a2ddeda64119a345f079e6920ae716645bb58d891ba5bce0fd1b1289753`;
       clean networkless Docker-container verification also passed
       (`analysis/transcripts/2026-12-25-e8-docker-verify.log`))
 - [ ] E8 independent human clean-room reproduction (another person, separate

@@ -4,6 +4,11 @@ Scripts and raw results for the external baselines and the orchestration
 ablations. Everything here is measured on the existing 72-variant lab or the
 CVE-2026 tier; none of it changes the scored corpus.
 
+> Historical note: tables below include the earlier stored/mixed-cache runs.
+> Current fresh cache-disabled results are in `tables/e2_metrics.tex`,
+> `tables/e4_statistics.tex`, `tables/factorial.tex` and
+> `analysis/repeatability/`, `analysis/repeatability_d2/`, `analysis/factorial/`.
+
 ## Scripts
 
 | script | what it runs | result file |

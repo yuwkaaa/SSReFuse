@@ -128,7 +128,7 @@ def main() -> int:
         writer.writerows(metric_rows)
     table = Path(args.table)
     table.parent.mkdir(parents=True, exist_ok=True)
-    table.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    table.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {out_dir / 'metrics.csv'} and {table}")
     return 0
 
