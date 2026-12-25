@@ -8,16 +8,19 @@
 \toprule
 \textbf{Target (Lang.)} & \textbf{Vuln./fixed} & \textbf{Base} & \textbf{Ext.} & \textbf{Loc.\ (4 v.)} & \textbf{Regex (4 v.)} & \textbf{Judge V/F} & \textbf{Label basis / residual}\\
 \midrule
-\texttt{mcp-atlassian} (Py) & 0.16.1 / 0.17.0 & 0/2 & 2/2 & hit L194 & hit L194 & vuln./vuln. & Reduced dyn.\ proof; DNS rebind residual\\
-SAP Cloud SDK (Py) & 0.45.1 / 0.45.2 & 0/2 & 2/2 & hit L74 & hit L74 & vuln./safe & Reduced dyn.\ vuln.; code-reviewed fix\\
-Firecrawl (TS/JS) & 2.11.585 / 2.11.586 & 0/2 & 2/2 & hit L299* & hit L299* & vuln./safe & Review; proxy pins resolved IP\\
-Next.js (JS) & 15.5.15 / 15.5.16 & 0/2 & 2/2 & hit L628$^\dagger$ & hit L628$^\dagger$ & vuln./safe & Review; rejects absolute target\\
+\texttt{mcp-atlassian} (Py) & 0.16.1 / 0.17.0 & 0/1 & 2/2 & hit L194 & hit L194 & vuln./vuln.$^\ddagger$ & Reduced dyn.\ proof; DNS rebind residual\\
+SAP Cloud SDK (Py) & 0.45.1 / 0.45.2 & n/m$^\S$ & 2/2 & hit L74 & hit L74 & vuln./safe & Reduced dyn.\ vuln.; code-reviewed fix\\
+Firecrawl (TS/JS) & 2.11.585 / 2.11.586 & 0/1 & 2/2 & hit L299* & hit L299* & vuln./safe & Review; proxy pins resolved IP\\
+Next.js (JS) & 15.5.15 / 15.5.16 & 0/1 & 2/2 & hit L628$^\dagger$ & hit L628$^\dagger$ & vuln./safe & Review; rejects absolute target\\
 \midrule
-\textbf{Total (4 pairs)} & \textbf{8 revisions} & \textbf{0/8} & \textbf{8/8} & \textbf{4/4 v.} & \textbf{4/4 v.} & \textbf{4/4; 3/4} & \textbf{3/4 pairs discriminated (+1 residual)}\\
+\textbf{Total (4 pairs)} & \textbf{8 revisions} & \textbf{0/3} & \textbf{8/8} & \textbf{4/4 v.} & \textbf{4/4 v.} & \textbf{4/4; 3/4} & \textbf{3/4 pairs discriminated (+1 residual)}\\
 \bottomrule
 \end{tabular}
 \\[2pt]
 \raggedright\scriptsize
-$^*$Firecrawl oracle at \texttt{page.goto} (L299) abstained; judge flagged the related route-interception sink (L263).
+$^*$Firecrawl oracle at \texttt{page.goto} (L299) abstained; judge flagged the related route-interception sink (L263) for both fallback arms.
 $^\dagger$Next.js required one import-following pass (\texttt{getResolveRoutes}, \texttt{proxyRequest}).
+$^\ddagger$The 0.17.0 fixed revision remains DNS-rebinding-vulnerable by local proof; its \texttt{vulnerable} verdict is a true residual, not a judge error.
+$^\S$Base scan omitted SAP's CVE sink file (\texttt{destination/\_http.py}) and scanned the sibling \texttt{agent\_memory/\_http\_transport.py} instead; SAP base recall is unmeasured. Fixed-side base entries have no target line and are not counted as misses, so the base denominator is three measured vulnerable revisions, not eight.
+Pair IDs: CVE-2026-27826/27825 (mcp-atlassian), CVE-2026-89111 (SAP), CVE-2026-116066 (Firecrawl), CVE-2026-44578 (Next.js).
 \end{table}

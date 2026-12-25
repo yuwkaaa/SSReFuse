@@ -153,9 +153,14 @@ python analysis/verify_offline.py --root .
 
 `verify_offline.py` checks required files and counts, regenerates E2/E4 tables
 from the saved CSVs and compares them byte-for-byte with `expected/tables/`, and
-scans for identity/path tokens. The package is anonymous: no author fields,
-personal paths, Git metadata or commit hash are included; runner absolute paths
-in copied JSON results were normalized to repository-relative paths.
+scans for identity/path tokens. Raw `predictions.csv`/`d2_metrics.csv` retain
+`cascade_high` rows; the cascade is oracle-assisted and excluded from the
+paper's independent-method comparisons. Qwen cost provenance and the D2
+repeatability limitation are documented in `results/cross_model_report.md` and
+`results/d2_repeatability_statistics.md`. The package is anonymous: no author
+fields, personal paths, Git metadata or commit hash are included; runner
+absolute paths in copied JSON results were normalized to repository-relative
+paths.
 
 ## Rerunning from source
 

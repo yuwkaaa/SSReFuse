@@ -1,7 +1,11 @@
 # SecDev 2027 paper draft
 
 Anonymous `acmart` full paper draft in the ACM SecDev 2027 Research Track
-format (10 pages content, 1 page references, 2 pages well-marked appendix).
+format. The compiled PDF is 14 pages total: content and Acknowledgment end on
+p.10 (within the 10-page content limit excluding references/appendices),
+references occupy the remainder of p.10 and p.11, and the well-marked appendix
+runs on pp.12–14. The paper contains 11 tables and 5 figures in total (some
+tables/figures are in the appendix).
 
 Compile from this directory:
 
@@ -16,4 +20,4 @@ Figures are included from `../figures/` and booktabs tables from `../tables/`.
 The anonymous submission uses `\documentclass[sigconf,review,anonymous]{acmart}`.
 `main.pdf` is the compiled draft (not for public disclosure before the review
 decision). The Acknowledgment section carries the SecDev-required disclosure of
-generative AI assistance.
+specific generative AI assistance.

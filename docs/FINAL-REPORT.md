@@ -1,5 +1,8 @@
 # SSReFuse dynamic evaluation
 
+> Archival working notes from an earlier revision; current results and scope limits are in paper/main.pdf and docs/SECDEV-2027-COMPLIANCE.md.
+
+
 ## What was measured
 
 - corpus: 72 variants across 3 application(s), 54 labelled vulnerable, 18 labelled safe
@@ -425,8 +428,8 @@ have to assume either.
 | metric | value |
 |---|---|
 | variants | 72 |
-| behavioural effective sample size | 72 |
-| structural effective sample size | 67 |
+| distinct behavioural variants | 72 |
+| distinct structural variants | 67 |
 | exact duplicate groups | 0 |
 | near-duplicate pairs at 0.80 | 5 |
 | same-behaviour duplicates | 0 |
@@ -466,7 +469,7 @@ them; a detector that reads raw source does not. Examples:
 
 cross-label near pairs are flagged for review; closeness alone is not label leakage, and the classification says which guard and sink differ.
 
-same-behaviour pairs (same guard, flow, sink and label) are the ones that reduce the effective sample size; scaffolding reuse is reported but not counted as a duplicate.
+same-behaviour pairs (same guard, flow, sink and label) are the ones that reduce the distinct variant count; scaffolding reuse is reported but not counted as a duplicate.
 
 the lab is synthetic and has no temporal order; the CVE-2026 set is a separate post-cutoff tier, so no train/test split is computed here.
 

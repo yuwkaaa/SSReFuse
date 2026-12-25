@@ -62,7 +62,8 @@ Docker lab: the pinned official image, an internal canary, and a PoC that makes
 the Juice Shop server fetch `http://canary:8080/ssrf-proof` through
 `POST /profile/image/url`. The canary is not published to the host, so the log
 line is proof that the server, not the client, made the request. The run also
-solves the official 6-star `ssrfChallenge`.
+attempts the official 6-star `ssrfChallenge` URL as a bonus; completion of that
+official challenge is not established by this run.
 
 The image is pinned by digest and was checked against its OCI labels, the
 official Juice Shop README and the GitHub `v20.1.1` release before it was used.
@@ -75,10 +76,14 @@ ground truth, so it does not enter the precision/recall table.
 ## Running the CVE targets
 
 The seven CVE targets now have a static smoke test over the fetched sources and
-two reduced dynamic harnesses; see `cve2026/results.md`. The base static result
-is a set of real-world false negatives for the current sink inventory: the
-rules see the lab's `requests.get`/`fetch`/`http.get` shapes, not the
-session-method, OAuth-token, Playwright-navigation or proxy-hop shapes these
+two reduced dynamic harnesses; see `cve2026/results.md`. Correction (2026-12-25):
+the base smoke bench omitted SAP's CVE sink file and scanned the sibling
+`agent_memory/_http_transport.py` instead, and its fixed-side entries carry
+`sink_line=0` so they cannot register a sink hit; base recall is therefore
+reported for three validly targeted vulnerable revisions (0/3), with SAP marked
+unmeasured. On those measured targets the base tiers are real-world false
+negatives: the rules see the lab's `requests.get`/`fetch`/`http.get` shapes, not
+the session-method, OAuth-token, Playwright-navigation or proxy-hop shapes these
 products use.
 
 Two extensions use the same sources. A recall-oriented rule file

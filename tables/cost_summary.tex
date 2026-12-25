@@ -1,7 +1,7 @@
 % generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_cross_model
 \begin{table}[H]
 \centering
-\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker time, not wall-clock time. Qwen returned no reasoning field (n/a, not zero). D2 shows the two completed repeats; static scans take 4.6--7.4\,s and spend zero model tokens.}
+\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen returned no reasoning field (n/a, not zero); its whole-file total includes 7 calls carried over from an earlier partial run and excludes 7 failed attempts (Section~5.4). D2 shows the two completed repeats; static scans take 4.6--7.4\,s and spend zero model tokens.}
 \label{tab:cost}
 \footnotesize
 \setlength{\tabcolsep}{4.0pt}

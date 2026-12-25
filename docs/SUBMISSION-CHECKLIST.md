@@ -10,20 +10,22 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - Paper submission deadline: 29 January 2027 (AoE, UTC-12h)
 - Author notification: 12 March 2027
 - Camera-ready: 26 March 2027
-- Category: long paper, up to 10 pages excluding references and well-marked
-  appendices
-- Format: ACM two-column proceedings, `acmart` `sigconf,review`; light-weight
+- Format: ACM two-column proceedings, `acmart` `sigconf,review`, 10 pages
+  content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
+- Compiled draft: 14 pages total — content and Acknowledgment end on p.10,
+  references continue to p.11, appendix pp.12–14; 11 tables, 5 figures
+- AI-use disclosure in Acknowledgment names tools, sections, and instruction
+  summary (update if further AI writing assistance is used)
 - Artifact: anonymous replication package encouraged (with light-weight
   identity obfuscation)
 - Mandatory in-person attendance; ACM Open Access / APC rules apply
-- AI-use disclosure required in the acknowledgment section (writing assistance
-  and revised prose)
 
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (10 pages content + 1 page references + 2 pages appendix; SecDev template
+      (14 pages total: content and Acknowledgment end on p.10, references run
+      from p.10 to p.11, appendix pp.12–14; SecDev template
       `sigconf,review,anonymous` for double-blind)
 - [x] E1/E2 corrected tables and views in `analysis/`
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
@@ -46,8 +48,12 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation narrowed to
       a single-run preliminary observation
-- [x] E8 anonymous package builder and offline verification pass (must be
-      rebuilt after the latest result artifacts before upload)
+- [x] E8 anonymous package builder, clean-extraction offline verification, and
+      anonymity scan; latest rebuild 2026-12-25
+      (`analysis/transcripts/2026-12-25-e8-package-rebuild.log`, tar sha256
+      `e254624a5bfe22d93068f7f1c7598ff67bf02695cce449a4511a07fd49e5841b`; Docker
+      was not running for this latest rebuild, so earlier container verification
+      remains historical)
 - [ ] E8 independent human clean-room reproduction (another person, separate
       machine/container; record discrepancies and fixes)
 - [ ] Final author-side checks before HotCRP submission: strip any remaining

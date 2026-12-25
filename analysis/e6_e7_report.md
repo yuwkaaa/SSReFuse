@@ -70,7 +70,7 @@ Sources: `docs/BENCHMARK-AUDIT.md`, `corpus/baselines/README.md`,
 | near-duplicate structural pairs at 0.80 | 5 (scaffolding / same-guard-client pairs; 1 cross-label pair, different guards and sinks) |
 | comments/docstrings naming a guard or label | 43 |
 | prompt preprocessing | comments and docstrings stripped; a test derives the leakage check from lab prose |
-| comments kept ablation (24-case sample) | 12/0/0/12, 152,292 reasoning tokens, 856 s versus comment-stripped sliced arm 12/1/0/11 and 191,963 tokens |
+| comments kept ablation (24-case sample) | 12/0/0/12, 152,292 reasoning tokens, 856 s versus comment-stripped sliced arm 12/1/0/11 and 183,198 tokens (selected 24 variant judgements) |
 | dead-assignment perturbation (4 cases) | 0/4 verdict flips; 96,246 reasoning tokens for the 4-case audit |
 | E4 fresh repeats (D1 paired 66, cache off) | whole-file verdict flips 3/66 (4.5%), guard-aware 4/66 (6.1%); flip rates by language and label in `analysis/repeatability/flip_rates.csv` |
 | E3 D2 held-out set | new applications, new guard taxonomy H0-H9; files hashed before detectors; 0/36 label mismatches with the dynamic prober |

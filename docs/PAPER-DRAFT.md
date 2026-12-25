@@ -1,5 +1,8 @@
 # SSReFuse paper draft — Sections 3 and 5
 
+> Archival working notes from an earlier revision; current results and scope limits are in paper/main.pdf and docs/SECDEV-2027-COMPLIANCE.md.
+
+
 Final compiled draft is `paper/main.tex` + `paper/refs.bib` → `paper/main.pdf`
 (anonymous SecDev 2027 `acmart`, 8 pages, including E4/E5/D2 results and five
 tables). This file keeps the longer working notes for Sections 3 and 5.
@@ -126,7 +129,7 @@ replaces identifiers, numbers and strings with placeholders.
 | exact duplicate groups | 0 |
 | near-duplicate pairs at 0.80 | 5 (all scaffolding or same-guard/client pairs) |
 | same-behaviour duplicates (guard, flow, sink, label all equal) | 0 |
-| structural effective sample size | 67 (behavioural: 72) |
+| distinct structural variants | 67 (behavioural: 72) |
 | cross-label near pair | 1 (`js-013` vs `js-016`, different guards and sinks) |
 | comments/docstrings naming a guard or label | 43 |
 
@@ -307,7 +310,8 @@ state-of-the-art claim over a single-call model.
 An additional ablation shows the same tension from the other direction. Keeping
 comments and docstrings in the sliced prompt also makes the 24-case sample
 perfect (12/0/0/12) and costs 152,292 reasoning tokens and 856s, compared with
-the comment-stripped sliced arm's 12/1/0/11 and 191,963 tokens (26 judgement
+the comment-stripped sliced arm's 12/1/0/11 and 183,198 tokens (selected 24
+variant judgements; an earlier 191,963 count included 26 location rows)
 locations) on the same 24-case sample. (The 40,575-token figure belongs to the
 whole-file 24-sample run, not the sliced arm.) The lab comments
 name guard behaviour, so the improvement is a leakage signal, not a reason to
