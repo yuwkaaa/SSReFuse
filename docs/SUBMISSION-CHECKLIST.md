@@ -39,9 +39,16 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       (repeat 3 transcript `analysis/transcripts/2026-12-25-d2-repeat3.log`;
       earlier 402 failure in `2026-12-25-d2-repeatability.log`)
 - [x] Fresh cache-disabled one-round, thinking-off, slice-generic, and
-      whole-file guard-aware runs in `analysis/factorial/`
+      whole-file guard-aware runs in `analysis/factorial/`; all four 2x2 cells
+      have three repeats (means: whole-file generic 0.994, whole-file
+      guard-aware 0.994, slice generic 0.974, slice guard-aware 0.914)
 - [x] CodeQL 2.27.7 (Python/JS CWE-918) and Psalm 7.51.1 (PHP taint) baselines
-      in `analysis/static_baselines/` with positive controls
+      in `analysis/static_baselines/` with positive controls; custom CodeQL
+      Node-router source model gives JS recall 1.000 (D1 JS F1 0.933, D2 JS
+      F1 0.842) with guard-unaware FPs
+- [x] D2 identifier/route anonymized whole-file replicate: 24/0/0/12 (F1
+      1.000), identical to original, parameter placeholders and line numbers
+      preserved (`analysis/transcripts/2026-12-25-d2-anonymized.log`)
 - [x] Coverage/abstention and common-definite analysis in `analysis/coverage/`
 - [x] E5 cross-model result inserted into paper (paired 24-case sample,
       one fresh cache-disabled repeat per method)

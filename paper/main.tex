@@ -146,21 +146,18 @@ variant-level predictions, cost tables, and table/figure generators) supports
 reproducibility of every measured result.
 
 Three findings shape the work. First, execution-confirmed labels expose
-cross-runtime and sink divergences (e.g., PHP's
-\texttt{parse\_url()}/\texttt{filter\_var()} vs.\ Node's \texttt{new URL()} and
-Python's \texttt{ipaddress}) invisible to static patterns. Second, on historical
-CVE code, candidate generation is the recall bottleneck: base rules produce
-zero candidates on all four vulnerable revisions (0/4, including a targeted
-rescan of SAP's sink file), while fallback generators recover all 4/4
-vulnerable sinks in the exploratory D3 tier. Third,
-on single-file labs, whole-file prompting outperforms the sliced guard-aware
-judge on D1 and D2 at lower reasoning-token cost on reasoning-enabled models;
-our factorial ablation and qualitative traces are consistent with missing local
-caller/store context, although context scope, prompt schema, output schema, and
-rounds co-vary. Orchestration helps more narrowly: attaching resolved imports
-yields 3/4 fixed-side safe verdicts plus one confirmed residual in stored D3
-runs, and an oracle-assisted cascade resolves abstentions but is excluded from
-independent detector comparisons by construction.
+cross-runtime and sink divergences invisible to static patterns (e.g., PHP's
+\texttt{parse\_url()}/\texttt{filter\_var()} vs.\ Node's \texttt{new URL()}).
+Second, on historical CVE code, candidate generation is the recall bottleneck:
+base rules produce zero candidates on all four vulnerable revisions (0/4),
+while fallback generators recover all 4/4 vulnerable sinks in the exploratory
+D3 tier. Third, on single-file labs, whole-file prompting outperforms the
+sliced guard-aware judge on D1 and D2 at lower reasoning-token cost on
+reasoning-enabled models; our factorial ablation and traces are consistent
+with missing local caller/store context, although schema and rounds co-vary.
+Attaching resolved imports yields 3/4 fixed-side safe verdicts plus one
+confirmed residual in stored D3 runs; an oracle-assisted cascade resolves
+abstentions but is excluded from independent comparisons by construction.
 
 \section{Background and Related Work}
 
@@ -545,10 +542,8 @@ prompt templates are included in the anonymous package
   cells, so we interpret the ablation as evidence about a hypothesis rather
   than an isolated effect of slicing.
 \item \emph{Oracle-assisted cascade (excluded from independent comparisons):}
-  routes abstentions to the dynamic prober that defines ground-truth labels.
-  Any improvement therefore reflects oracle access by construction, and we do
-  not place this arm in the independent-method tables or rank it against
-  detectors that did not receive prober labels.
+  routes abstentions to the label-defining prober, so any gain reflects oracle
+  access by construction and is not ranked against independent detectors.
 \end{itemize}
 
 To isolate reasoning effort, our thinking-budget ablation holds model, prompt,
@@ -585,31 +580,24 @@ defines three reporting views used consistently across D1 and D2:
   coverage, and abstention rate.
 \end{enumerate}
 
-We include an \emph{always-positive} baseline to make class imbalance explicit
-(D1 is 75\% vulnerable end-to-end and 81.8\% vulnerable on the paired set; D2
-is 66.7\% vulnerable). Alongside TP/FP/FN/TN, precision, recall, and F1, we
-report Matthews correlation coefficient (MCC), balanced accuracy (BA), and
-specificity, which penalize trivial always-positive predictors (MCC~$=0.000$,
-BA~$=0.500$, specificity~$=0.000$). To separate coverage from correctness, we
-also report a \emph{common-definite} comparison: the subset of variants where
-both LLM arms emit a definite verdict, with accuracy and errors computed on
-that shared subset alongside each arm's abstention set. Coverage is the
-fraction of the relevant denominator (66 paired D1 variants, 36 D2 cases) with
-a definite verdict; abstention is its complement.
+An \emph{always-positive} baseline makes class imbalance explicit (D1 is 75\%
+vulnerable end-to-end and 81.8\% paired; D2 is 66.7\%). Alongside
+TP/FP/FN/TN, precision, recall, and F1, we report MCC, balanced accuracy (BA),
+and specificity, which penalize trivial predictors (MCC~$=0.000$, BA~$=0.500$,
+specificity~$=0.000$). A \emph{common-definite} comparison scores only variants
+where both LLM arms emit a definite verdict; coverage is the fraction of the
+relevant denominator (66 paired D1 variants, 36 D2 cases) with a definite
+verdict, and abstention is its complement.
 
-For repeatability, we run fresh cache-disabled repeats on the paired D1 set
-(three repeats over 66 variants) and on D2 (three repeats over 36 cases). We report per-repeat metrics, mean and standard deviation, verdict and
-positive flip rates overall and stratified by language and label, abstention
-sensitivity (\texttt{abstain\_as\_negative} vs.\
-\texttt{selective\_definite}), and exact two-sided McNemar tests on paired
-correctness. Because D1 contains only $k=3$ applications, a cluster-level
-bootstrap over applications is degenerate (at most 10 distinct resamples) and
-its interval touches zero (F1 difference $[-0.105, 0]$); we therefore treat
-variant-level intervals explicitly as conditioned on these applications, pair
-them with per-language breakdowns, and avoid claiming population-level
-significance. We also report McNemar's test on \emph{modal} predictions
-separately from the mean F1 across repeats, because the two answer different
-questions.
+For repeatability, we run three fresh cache-disabled repeats on the 66 paired
+D1 variants and on 36 D2 cases, reporting per-repeat metrics, mean/SD, verdict
+and positive flip rates by language and label, abstention sensitivity
+(\texttt{abstain\_as\_negative} vs.\ \texttt{selective\_definite}), and
+exact two-sided McNemar tests. With only $k=3$ D1 applications, an
+application-cluster bootstrap is degenerate and touches zero (F1 difference
+$[-0.105,0]$); variant-level intervals are conditioned on these applications,
+and we avoid population-level claims. McNemar tests on \emph{modal} predictions
+are reported separately from mean F1 across repeats.
 
 \section{Results}\label{sec:results}
 

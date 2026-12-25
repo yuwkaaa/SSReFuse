@@ -158,7 +158,7 @@ def slice_python(path: str | Path, line: int, depth: int = 2,
     judgement cannot come from reading the lab's own documentation.
     """
     path = Path(path)
-    source = path.read_text()
+    source = path.read_text(encoding="utf-8", errors="replace")
     tree = ast.parse(source)
     if strip:
         rendered, removed = strip_annotations(source)
