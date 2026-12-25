@@ -40,6 +40,7 @@ in `analysis/transcripts/2026-12-25-e8-package-rebuild.log` (tar sha256
 `59fe4afa9eb04656eff0486b6f4ceb94c2320306790be00d04d1788a63b1063e`) and earlier
 clean networkless-container check. The package was rebuilt after adding the
 2026-12-25 factorial, D2 repeatability, coverage, and static-baseline artifacts;
-Docker was not running for this rebuild, so only the clean-extraction check is
-new. The independent person's signature/date and discrepancy log remain to be
+both clean-extraction and clean networkless Docker-container verification
+passed for the current tar (`2026-12-25-e8-docker-verify.log`). The independent
+person's signature/date and discrepancy log remain to be
 filled before submission.

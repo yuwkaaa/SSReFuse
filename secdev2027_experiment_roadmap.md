@@ -25,10 +25,12 @@ Execution status (2026-12-25):
   static/ground-truth artifacts, venue/anonymity/claims) completed and all
   MUST-FIX items applied in commit `2746198`; see
   `docs/REVIEWER-TRIAGE-2026-12-25.md`.
-- E8 replication package rebuilt after final edits and passed clean-extraction
-  `verify_offline.py` (tar sha256
-  `59fe4afa9eb04656eff0486b6f4ceb94c2320306790be00d04d1788a63b1063e`);
-  independent human clean-room reproduction still pending.
+- E8 replication package rebuilt after final edits and passed both
+  clean-extraction and clean networkless Docker-container `verify_offline.py`
+  (tar sha256
+  `59fe4afa9eb04656eff0486b6f4ceb94c2320306790be00d04d1788a63b1063e`,
+  `analysis/transcripts/2026-12-25-e8-docker-verify.log`); independent human
+  clean-room reproduction still pending.
 - Remaining external steps: E8 independent check by a teammate and SecDev 2027
   HotCRP upload (deadline 29 Jan 2027 AoE).
 

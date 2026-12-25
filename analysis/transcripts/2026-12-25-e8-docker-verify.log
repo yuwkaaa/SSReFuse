@@ -1,0 +1,19 @@
+=== SSReFuse E8 clean-container verification (current package) ===
+timestamp_utc=2026-12-25T11:35:00Z
+tar_sha256=59fe4afa9eb04656eff0486b6f4ceb94c2320306790be00d04d1788a63b1063e
+command=extract results/ssrefuse-replication-package.tar.gz into temp dir; docker run --rm --network none --entrypoint sh -v <clean>:/pkg:ro ssrefuse-bench:local -c 'cp -r /pkg/replication-package /tmp/pkg && cd /tmp/pkg && python analysis/generate_tables.py --root . && python analysis/generate_figures.py --root . && python analysis/verify_offline.py --root .'
+image=ssrefuse-bench:local
+network=none
+
+result:
+tables regenerated under /tmp/tmp.../expected/tables
+figures written under /tmp/tmp.../expected/figures
+table match: expected/tables/e2_metrics.md
+table match: expected/tables/e2_metrics.tex
+table match: expected/tables/e4_statistics.md
+table match: expected/tables/e4_statistics.tex
+table match: expected/tables/e3_d2.tex
+figure match: expected/figures/f1_methods.svg
+figure match: expected/figures/f1_repeatability.svg
+OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables, anonymity scan
+exit=0
