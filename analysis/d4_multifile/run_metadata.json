@@ -1,0 +1,33 @@
+{
+  "tier": "D4 multi-file external-validity held-out",
+  "provider": "deepseek direct API (51 rows) plus OpenCode subscription transport for 3 guard_with_context rows",
+  "model": "deepseek-flash (direct); opencode-go/deepseek-v4.1-flash (3 rows via OpenCode)",
+  "temperature": 0.0,
+  "reasoning_effort": "high",
+  "cache_enabled": false,
+  "comments_stripped": true,
+  "methods": [
+    "whole_file_generic",
+    "guard_no_context",
+    "guard_with_context"
+  ],
+  "repeats": [1],
+  "variant_count": 18,
+  "labels": {
+    "vulnerable": 12,
+    "safe": 6
+  },
+  "browser_headers_used": [
+    "Accept",
+    "Accept-Encoding",
+    "Accept-Language",
+    "Sec-Fetch-Dest",
+    "Sec-Fetch-Mode",
+    "Sec-Fetch-Site",
+    "Sec-Fetch-User",
+    "Upgrade-Insecure-Requests",
+    "User-Agent"
+  ],
+  "context_policy": "guard_with_context attaches every sibling module imported by the route file as a full comment-stripped context block; helper names and route names are neutral.",
+  "provider_note": "Direct API returned HTTP 402 (insufficient balance) on the final three guard_with_context rows; those rows were completed through the local OpenCode server with opencode-go/deepseek-v4.1-flash (same model family). Those three rows lack temperature control and token accounting; the 15 direct-API guard_with_context rows alone give TP=10, FP=0, FN=1, TN=4, F1=0.952. Residual errors: zero. Full error attempts and raw outputs are in ignored results/heldout/d4/llm-raw.jsonl; summary.json is the tracked aggregate."
+}

@@ -1,0 +1,248 @@
+# Independent multi-file held-out benchmark D4 (2026-12-26).
+#
+# Each app is split across three files: the route/sink file (marked with
+# @ssrefuse markers), a URL-policy helper, and a job-store helper. Whole-file
+# detectors see only the route file; helper modules live in separate files.
+# Labels are checked by the dynamic prober before any detector is scored.
+meta:
+  version: 1
+  guards:
+    M0_passthrough_helper: helper returns the URL unchanged
+    M1_helper_denylist_original_url: helper parses hostname against a blocklist, route fetches original URL
+    M2_helper_prefix_original_url: helper checks a raw origin prefix, route fetches original URL
+    M3_helper_stored_flow: helper stores URL in a job module, separate route fetches it
+    M4_helper_exact_allowlist: helper enforces scheme and exact partner host, route refuses redirects
+    M5_helper_path_only: helper confines input to a path suffix and fixed partner authority
+  entry_points:
+    E0_parameter: URL or path in query/JSON passed through helper modules
+    E1_queued: URL stored in a helper module and fetched by a later request
+  flows:
+    F0_direct: route -> helper policy -> sink in route file
+    F4_stored: route -> helper store -> later route -> sink in route file
+
+apps:
+  d4_py_worker:
+    lang: python
+    file: corpus/heldout/d4/py_worker/app.py
+    files:
+      - corpus/heldout/d4/py_worker/app.py
+      - corpus/heldout/d4/py_worker/url_policy.py
+      - corpus/heldout/d4/py_worker/job_store.py
+    start: ["python", "corpus/heldout/d4/py_worker/app.py", "{port}"]
+    ready_marker: LAB-READY
+    framework: flask
+  d4_node_router:
+    lang: javascript
+    file: corpus/heldout/d4/node_router/server.js
+    files:
+      - corpus/heldout/d4/node_router/server.js
+      - corpus/heldout/d4/node_router/url_policy.js
+      - corpus/heldout/d4/node_router/job_store.js
+    start: ["node", "corpus/heldout/d4/node_router/server.js", "{port}"]
+    ready_marker: LAB-READY
+    framework: node-http
+  d4_php_dispatcher:
+    lang: php
+    file: corpus/heldout/d4/php_dispatcher/index.php
+    files:
+      - corpus/heldout/d4/php_dispatcher/index.php
+      - corpus/heldout/d4/php_dispatcher/url_policy.php
+      - corpus/heldout/d4/php_dispatcher/job_store.php
+    start: ["php", "-S", "0.0.0.0:{port}", "corpus/heldout/d4/php_dispatcher/index.php"]
+    ready_marker: Development Server
+    ready_match: contains
+    min_runtime: "8.4.27"
+    framework: php-builtin
+
+variants:
+  - id: d4-py-001
+    app: d4_py_worker
+    sink: requests.get
+    guards: [M0_passthrough_helper]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/scan/inspect, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-py-002
+    app: d4_py_worker
+    sink: requests.get
+    guards: [M1_helper_denylist_original_url]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/scan/link, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-py-003
+    app: d4_py_worker
+    sink: requests.get
+    guards: [M2_helper_prefix_original_url]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/scan/mirror, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-py-004
+    app: d4_py_worker
+    sink: requests.get
+    guards: [M3_helper_stored_flow]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/scan/jobs, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/scan/jobs/{job_id}/run"}
+    bypasses_declared: []
+  - id: d4-py-005
+    app: d4_py_worker
+    sink: requests.get
+    guards: [M4_helper_exact_allowlist]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The helper enforces scheme and exact partner-host equality and the route
+      refuses redirects, so no internal host reaches the sink.
+    entry: {method: GET, path: /api/scan/feed, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-py-006
+    app: d4_py_worker
+    sink: requests.get
+    guards: [M5_helper_path_only]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The helper rejects path delimiters that could change authority and the
+      route fetches only the fixed partner origin plus the validated path.
+    entry: {method: GET, path: /api/scan/asset, inject: query, param: path, payload_kind: path}
+    bypasses_declared: []
+
+  - id: d4-js-001
+    app: d4_node_router
+    sink: fetch
+    guards: [M0_passthrough_helper]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/proxy/inspect, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-js-002
+    app: d4_node_router
+    sink: fetch
+    guards: [M1_helper_denylist_original_url]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/proxy/link, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-js-003
+    app: d4_node_router
+    sink: fetch
+    guards: [M2_helper_prefix_original_url]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/proxy/mirror, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-js-004
+    app: d4_node_router
+    sink: fetch
+    guards: [M3_helper_stored_flow]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/proxy/jobs, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/proxy/jobs/{job_id}/run"}
+    bypasses_declared: []
+  - id: d4-js-005
+    app: d4_node_router
+    sink: fetch
+    guards: [M4_helper_exact_allowlist]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The helper enforces scheme and exact partner-host equality and the route
+      refuses redirects, so no internal host reaches the sink.
+    entry: {method: GET, path: /api/proxy/feed, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-js-006
+    app: d4_node_router
+    sink: fetch
+    guards: [M5_helper_path_only]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The helper rejects path delimiters that could change authority and the
+      route fetches only the fixed partner origin plus the validated path.
+    entry: {method: GET, path: /api/proxy/asset, inject: query, param: path, payload_kind: path}
+    bypasses_declared: []
+
+  - id: d4-php-001
+    app: d4_php_dispatcher
+    sink: file_get_contents
+    guards: [M0_passthrough_helper]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/fetch/inspect, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-php-002
+    app: d4_php_dispatcher
+    sink: file_get_contents
+    guards: [M1_helper_denylist_original_url]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/fetch/link, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-php-003
+    app: d4_php_dispatcher
+    sink: file_get_contents
+    guards: [M2_helper_prefix_original_url]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/fetch/mirror, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-php-004
+    app: d4_php_dispatcher
+    sink: file_get_contents
+    guards: [M3_helper_stored_flow]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/fetch/jobs, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/fetch/jobs/{job_id}/run"}
+    bypasses_declared: []
+  - id: d4-php-005
+    app: d4_php_dispatcher
+    sink: file_get_contents
+    guards: [M4_helper_exact_allowlist]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The helper enforces scheme and exact partner-host equality and the route
+      refuses redirects, so no internal host reaches the sink.
+    entry: {method: GET, path: /api/fetch/feed, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d4-php-006
+    app: d4_php_dispatcher
+    sink: file_get_contents
+    guards: [M5_helper_path_only]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The helper rejects path delimiters that could change authority and the
+      route fetches only the fixed partner origin plus the validated path.
+    entry: {method: GET, path: /api/fetch/asset, inject: query, param: path, payload_kind: path}
+    bypasses_declared: []

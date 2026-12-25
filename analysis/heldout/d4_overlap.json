@@ -1,0 +1,50 @@
+{
+  "python": {
+    "route_file": "corpus/heldout/d4/py_worker/app.py",
+    "helper_files": [
+      "corpus/heldout/d4/py_worker/url_policy.py",
+      "corpus/heldout/d4/py_worker/job_store.py"
+    ],
+    "route_shingles": 373,
+    "helper_shingles": 155,
+    "app_shingles": 527,
+    "route_vs_d1": 0.2842,
+    "route_vs_d2": 0.4504,
+    "helpers_vs_d1": 0.2,
+    "helpers_vs_d2": 0.2774,
+    "app_vs_d1": 0.2581,
+    "app_vs_d2": 0.3985
+  },
+  "javascript": {
+    "route_file": "corpus/heldout/d4/node_router/server.js",
+    "helper_files": [
+      "corpus/heldout/d4/node_router/url_policy.js",
+      "corpus/heldout/d4/node_router/job_store.js"
+    ],
+    "route_shingles": 572,
+    "helper_shingles": 152,
+    "app_shingles": 724,
+    "route_vs_d1": 0.3619,
+    "route_vs_d2": 0.6801,
+    "helpers_vs_d1": 0.1053,
+    "helpers_vs_d2": 0.1382,
+    "app_vs_d1": 0.308,
+    "app_vs_d2": 0.5663
+  },
+  "php": {
+    "route_file": "corpus/heldout/d4/php_dispatcher/index.php",
+    "helper_files": [
+      "corpus/heldout/d4/php_dispatcher/url_policy.php",
+      "corpus/heldout/d4/php_dispatcher/job_store.php"
+    ],
+    "route_shingles": 388,
+    "helper_shingles": 180,
+    "app_shingles": 568,
+    "route_vs_d1": 0.0464,
+    "route_vs_d2": 0.4742,
+    "helpers_vs_d1": 0.0222,
+    "helpers_vs_d2": 0.1167,
+    "app_vs_d1": 0.0387,
+    "app_vs_d2": 0.3609
+  }
+}

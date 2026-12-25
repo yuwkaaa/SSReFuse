@@ -36,15 +36,19 @@ no network and no API key are required.
    - coverage/common-definite table in
      `results/coverage_common_definite.csv` (D1 common-definite accuracy
      0.982–1.000; D2 1.000).
+   - D4 multi-file tier in `results/d4_metrics.csv` / `d4_predictions.csv`
+     (18 variants: 12 vulnerable / 6 safe; whole-file generic F1 0.696,
+     guard-aware no-import F1 0.588, guard-aware with imported helpers F1
+     0.957; `d4_summary.json` residual errors empty).
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
-Author-side status: the package has passed the clean-extraction offline check
-in `analysis/transcripts/2026-12-25-e8-package-rebuild.log` (tar sha256
-`bd0cca7fe187120edbae66a9213e084b2645ca6dd2a26900acbdd9d89735514c`) and earlier
-clean networkless-container check. The package was rebuilt after adding the
-2026-12-25 factorial, D2 repeatability, coverage, and static-baseline artifacts;
-both clean-extraction and clean networkless Docker-container verification
-passed for the current tar (`2026-12-25-e8-docker-verify.log`). The independent
-person's signature/date and discrepancy log remain to be
-filled before submission.
+Author-side status: the package was rebuilt on 2026-12-26 after adding the D4
+multi-file artifacts (tar sha256
+`f713e529c967ebcc5ac54858bee835768f93f51526998e3b053c4f92f0a2a5c7`) and passed
+clean-extraction offline verification
+(`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`) and clean
+networkless Docker-container verification
+(`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent
+person's signature/date and discrepancy log remain to be filled before
+submission.

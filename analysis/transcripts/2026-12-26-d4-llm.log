@@ -1,0 +1,73 @@
+=== SSReFuse D4 multi-file LLM arms ===
+timestamp_utc=2026-12-25T18:22:21Z
+commit=1642a2d40fd6f3d19e06f9ebd034a7c86d92d1e7
+command=python analysis/d4_multifile_runner.py --workers 3 --repeats 1
+env: API keys loaded (names redacted)
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+rows=18 tasks=54 done=0 pending=54
+[1/54] whole_file_generic r1 d4-js-002 -> safe sec=6.683 elapsed=6.7
+[2/54] whole_file_generic r1 d4-js-003 -> vulnerable sec=8.74 elapsed=8.8
+[3/54] whole_file_generic r1 d4-js-004 -> vulnerable sec=2.857 elapsed=9.6
+[4/54] whole_file_generic r1 d4-js-001 -> safe sec=12.005 elapsed=12.0
+[5/54] whole_file_generic r1 d4-php-001 -> vulnerable sec=5.404 elapsed=17.4
+[6/54] whole_file_generic r1 d4-js-006 -> safe sec=10.576 elapsed=20.1
+[7/54] whole_file_generic r1 d4-js-005 -> vulnerable sec=18.677 elapsed=27.4
+[8/54] whole_file_generic r1 d4-php-002 -> needs_dynamic_test sec=13.974 elapsed=31.4
+[9/54] whole_file_generic r1 d4-php-004 -> vulnerable sec=5.512 elapsed=32.9
+[10/54] whole_file_generic r1 d4-php-005 -> vulnerable sec=10.055 elapsed=41.5
+[11/54] whole_file_generic r1 d4-php-003 -> vulnerable sec=25.009 elapsed=45.1
+[12/54] whole_file_generic r1 d4-py-002 -> needs_dynamic_test sec=4.054 elapsed=49.2
+[13/54] whole_file_generic r1 d4-py-001 -> vulnerable sec=8.761 elapsed=50.2
+[14/54] whole_file_generic r1 d4-py-004 -> vulnerable sec=2.591 elapsed=52.8
+[15/54] whole_file_generic r1 d4-py-005 -> vulnerable sec=8.87 elapsed=61.7
+[16/54] whole_file_generic r1 d4-py-003 -> vulnerable sec=19.947 elapsed=69.1
+[17/54] whole_file_generic r1 d4-php-006 -> safe sec=47.992 elapsed=80.9
+[18/54] guard_no_context r1 corpus/heldout/d4/node_router/server.js:57 -> needs_dynamic_test sec=21.051 elapsed=90.2
+[19/54] whole_file_generic r1 d4-py-006 -> safe sec=34.114 elapsed=95.8
+[20/54] guard_no_context r1 corpus/heldout/d4/node_router/server.js:67 -> needs_dynamic_test sec=27.863 elapsed=108.8
+[21/54] guard_no_context r1 corpus/heldout/d4/node_router/server.js:77 -> vulnerable sec=34.129 elapsed=124.3
+[22/54] guard_no_context r1 corpus/heldout/d4/node_router/server.js:102 -> needs_dynamic_test sec=17.816 elapsed=126.6
+[23/54] guard_no_context r1 corpus/heldout/d4/node_router/server.js:92 -> vulnerable sec=41.373 elapsed=137.2
+[24/54] guard_no_context r1 corpus/heldout/d4/php_dispatcher/index.php:48 -> needs_dynamic_test sec=22.257 elapsed=148.9
+[25/54] guard_no_context r1 corpus/heldout/d4/php_dispatcher/index.php:84 -> vulnerable sec=9.768 elapsed=158.6
+[26/54] guard_no_context r1 corpus/heldout/d4/php_dispatcher/index.php:66 -> needs_dynamic_test sec=21.717 elapsed=158.9
+[27/54] guard_no_context r1 corpus/heldout/d4/node_router/server.js:114 -> needs_dynamic_test sec=44.239 elapsed=168.6
+[28/54] guard_no_context r1 corpus/heldout/d4/php_dispatcher/index.php:125 -> needs_dynamic_test sec=11.898 elapsed=170.8
+[29/54] guard_no_context r1 corpus/heldout/d4/py_worker/app.py:36 -> needs_dynamic_test sec=25.625 elapsed=196.4
+[30/54] guard_no_context r1 corpus/heldout/d4/php_dispatcher/index.php:108 -> vulnerable sec=60.761 elapsed=219.4
+[31/54] guard_no_context r1 corpus/heldout/d4/php_dispatcher/index.php:143 -> needs_dynamic_test sec=51.583 elapsed=220.1
+[32/54] guard_no_context r1 corpus/heldout/d4/py_worker/app.py:78 -> vulnerable sec=11.104 elapsed=231.2
+[33/54] guard_no_context r1 corpus/heldout/d4/py_worker/app.py:48 -> needs_dynamic_test sec=44.617 elapsed=241.0
+[34/54] guard_no_context r1 corpus/heldout/d4/py_worker/app.py:89 -> needs_dynamic_test sec=20.029 elapsed=251.3
+[35/54] guard_no_context r1 corpus/heldout/d4/py_worker/app.py:60 -> needs_dynamic_test sec=34.802 elapsed=254.2
+[36/54] guard_with_context r1 corpus/heldout/d4/node_router/server.js:57 -> vulnerable sec=10.534 elapsed=261.8
+[37/54] guard_with_context r1 corpus/heldout/d4/node_router/server.js:67 -> vulnerable sec=24.103 elapsed=278.3
+[38/54] guard_with_context r1 corpus/heldout/d4/node_router/server.js:77 -> vulnerable sec=21.749 elapsed=283.5
+[39/54] guard_with_context r1 corpus/heldout/d4/node_router/server.js:102 -> safe sec=17.69 elapsed=301.2
+[40/54] guard_no_context r1 corpus/heldout/d4/py_worker/app.py:101 -> needs_dynamic_test sec=67.386 elapsed=308.4
+[41/54] guard_with_context r1 corpus/heldout/d4/node_router/server.js:114 -> safe sec=10.778 elapsed=312.0
+[42/54] guard_with_context r1 corpus/heldout/d4/php_dispatcher/index.php:48 -> vulnerable sec=7.678 elapsed=316.1
+[43/54] guard_with_context r1 corpus/heldout/d4/php_dispatcher/index.php:66 -> vulnerable sec=21.028 elapsed=333.0
+[44/54] guard_with_context r1 corpus/heldout/d4/php_dispatcher/index.php:84 -> vulnerable sec=17.76 elapsed=333.8
+[45/54] guard_with_context r1 corpus/heldout/d4/php_dispatcher/index.php:108 -> vulnerable sec=9.953 elapsed=343.0
+[46/54] guard_with_context r1 corpus/heldout/d4/node_router/server.js:92 -> needs_dynamic_test sec=74.102 elapsed=352.4
+[47/54] guard_with_context r1 corpus/heldout/d4/php_dispatcher/index.php:125 -> safe sec=23.453 elapsed=357.3
+[48/54] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:36 -> vulnerable sec=5.442 elapsed=357.8
+[49/54] guard_with_context r1 corpus/heldout/d4/php_dispatcher/index.php:143 -> safe sec=24.859 elapsed=367.9
+[50/54] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:78 -> ERROR sec=0.656 elapsed=368.5
+[51/54] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:89 -> ERROR sec=0.623 elapsed=369.1
+[52/54] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:101 -> ERROR sec=0.63 elapsed=369.8
+[53/54] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:60 -> vulnerable sec=37.298 elapsed=395.1
+[54/54] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:48 -> vulnerable sec=43.485 elapsed=400.8
+done=54 errors=3 elapsed=400.8
+Traceback (most recent call last):
+  File "<repo>\analysis\d4_multifile_runner.py", line 548, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "<repo>\analysis\d4_multifile_runner.py", line 543, in main
+    summarize()
+    ~~~~~~~~~^^
+  File "<repo>\analysis\d4_multifile_runner.py", line 396, in summarize
+    f"- repeat {data['headline_repeat']}: TP={h['tp']} FP={h['fp']} "
+                                              ~^^^^^^
+KeyError: 'tp'

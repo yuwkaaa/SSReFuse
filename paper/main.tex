@@ -63,8 +63,9 @@ whole-file prompting attains mean F1~0.994 on D1 and 0.993 on D2 versus 0.914
 and 0.941 for a local-window guard-aware judge; a 2$\times$2 ablation is
 consistent with context loss while schema and rounds co-vary; a clean full-D2
 second-model check (one reasoning-disabled run per arm) reproduces the ordering
-(0.979 vs.\ 0.902). An offline-verifiable anonymous replication package
-accompanies the paper.
+(0.979 vs.\ 0.902). On a multi-file tier (D4, 18 variants), whole-file F1 is
+0.696 and guard-aware rises from 0.588 to 0.957 with imported helpers. An
+offline-verifiable anonymous replication package accompanies the paper.
 \end{abstract}
 
 \begin{CCSXML}
@@ -119,9 +120,10 @@ This paper makes three main contributions:
 \begin{enumerate}
 \item \textbf{Execution-validated benchmark and integrity audit.} D1 (72
   variants across Python, Node.js, and PHP), frozen D2 (36 variants across
-  three new applications and guards \texttt{H0}--\texttt{H9}), and an
-  exploratory D3 tier of four historical CVE revision pairs. Every modeled D1
-  and D2 label is confirmed dynamically with zero mismatches; we pair the
+  three new applications and guards \texttt{H0}--\texttt{H9}), a multi-file
+  external-validity tier D4 (18 variants across three three-file apps), and an
+  exploratory D3 tier of four historical CVE revision pairs. Every modeled D1,
+  D2, and D4 label is confirmed dynamically with zero mismatches; we pair the
   corpus with deduplication, multi-owner attribution, and comment-leakage
   audits.
 \item \textbf{Measurement-discipline protocol.} Multi-view scoring with
@@ -345,8 +347,6 @@ behavioral divergences measured directly on the running labs
   (\texttt{B25})---all listening on port~80---and redirects (\texttt{B13}).
 \end{itemize}
 
-\input{../tables/runtime_divergence.tex}
-
 \subsection{Execution-Confirmed Ground Truth and Payload Catalog}
 
 Variant boundaries are delimited in source by \texttt{@ssrefuse:begin <id>} and
@@ -449,6 +449,18 @@ constants and router helpers with D1 (identifier 5-token shingle containment
 \texttt{H0}--\texttt{H9} taxonomy mirrors D1's mechanisms
 across 12 templates $\times$ 3 languages, and labels were dynamic-prober
 confirmed with zero mismatches (\texttt{MANIFEST.sha256}).
+
+To test the single-file limitation directly, we add a separately authored
+multi-file tier (D4): 18 variants (12 vulnerable, 6 safe) in three languages,
+each app split into a route file plus imported policy and job-store helpers
+(three files per app). Route, handler, and helper names are neutral; six
+templates (\texttt{M0}--\texttt{M5}) mirror passthrough, denylist, prefix,
+stored-flow, exact-allowlist, and path-only behaviour, with the deciding guard
+or storage code outside the route file that holds the sink. All 18 labels match
+the prober with zero mismatches (\texttt{MANIFEST.sha256}). Helper modules are
+new; route files share generic dispatch boilerplate with D2 (5-token shingle
+containment 45.0\% Python, 68.0\% JavaScript, 47.4\% PHP;
+\texttt{analysis/d4\_overlap.py}). D4 is reported separately from D1/D2.
 
 Three external tiers remain strictly separated from the D1 and D2 detector
 tables: (i)~four historical CVE-2026 revision pairs (D3; eight revisions) where
@@ -557,11 +569,11 @@ all arm evaluations with zero residual errors.
 To prevent hidden denominators from distorting comparisons, Figure~\ref{fig:decision}
 defines three reporting views used consistently across D1 and D2:
 \begin{enumerate}
-\item \textbf{End-to-end (72 on D1, 36 on D2):} scores all variants; both
-  \texttt{no\_candidate} and \texttt{abstain} count as not raising an alert.
-\item \textbf{Paired inventory (66 on D1, 36 on D2):} scores the common set of
-  variants proposed by the inventory (54 vulnerable, 12 safe on D1), ensuring
-  all candidate-based methods face identical inputs.
+\item \textbf{End-to-end (72 on D1, 36 on D2, 18 on D4):} scores all variants;
+  both \texttt{no\_candidate} and \texttt{abstain} count as not raising an alert.
+\item \textbf{Paired inventory (66 on D1, 36 on D2, 18 on D4):} scores the
+  common set of variants proposed by the inventory (54 vulnerable, 12 safe on
+  D1), ensuring all candidate-based methods face identical inputs.
 \item \textbf{Selective definite:} scores only variants where a method returned
   a definite \texttt{vulnerable} or \texttt{safe} verdict (excluding
   prober-settled cascade cells to avoid circularity), always reported with $N$,
@@ -589,8 +601,9 @@ are reported separately from mean F1 across repeats.
 
 \section{Results}\label{sec:results}
 
-Supplementary taxonomy, audit, factorial, coverage, cost, and D3 tables and two
-figures are in Appendix~\ref{app:supp}.
+Supplementary repeatability, cross-model, multi-file, taxonomy, audit,
+runtime, factorial, coverage, cost, and D3 tables and three figures are in
+Appendix~\ref{app:supp}.
 
 \subsection{RQ1: Candidate Generation Is the Real-World Bottleneck}
 
@@ -724,8 +737,6 @@ ask-back rounds). On D2, repeat~1 is the earlier held-out cache-disabled run
 under the same model, prompt, temperature, and cache settings (108 whole-file
 and 116 guard-aware calls across all three).
 
-\input{../tables/e4_statistics.tex}
-
 Table~\ref{tab:e4} summarizes the cache-disabled repeats. On D1, whole-file F1
 is 0.991, 1.000, and 0.991 (mean $0.994\pm0.005$, MCC~0.949--1.000), whereas
 guard-aware F1 is 0.911, 0.911, and 0.920 (mean $0.914\pm0.005$,
@@ -797,7 +808,6 @@ the stored mixed-cache guard-aware run (0.952) and the fresh repeat mean (0.914)
   \texttt{d2-py-012} abstain$\leftrightarrow$safe), including one safe flip.
 \end{itemize}
 
-\input{../tables/e5_cross_model.tex}
 \input{../tables/e3_d2.tex}
 
 \textbf{Cross-model check.} Table~\ref{tab:e5} compares DeepSeek (three-repeat
@@ -812,19 +822,6 @@ for whole-file (three-class $\kappa=0.939$) and 29/36 for guard-aware
 ($\kappa=0.604$; both-positive 23/24 and 21/27).
 
 \subsection{RQ4: Held-Out Generalization, Real-World Evidence, and Cost}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.79\textwidth]{fig3_cost_effectiveness.pdf}
-\caption{Effectiveness and measured reasoning-token cost (cache disabled).
-(a)~End-to-end F1 on the frozen 36-case D2 benchmark: three-repeat means for
-the two LLM arms (whole-file 0.993, guard-aware 0.941), single runs for
-deterministic baselines; oracle-assisted cascade omitted. (b)~Mean reasoning
-tokens per repeat on D2 and D1 (three repeats each). Static scans take
-4.6--7.4\,s and spend zero model tokens.}
-\Description{Two horizontal bar charts showing D2 end-to-end F1 across six independent methods on the left and mean reasoning tokens per repeat for whole-file versus guard-aware LLM on D2 and D1 (three repeats each) on the right.}
-\label{fig:cost}
-\end{figure*}
 
 \textbf{Frozen held-out D2.} Table~\ref{tab:e3d2} reports D2 (36 cases: 24
 vulnerable, 12 safe across three new apps and guards \texttt{H0}--\texttt{H9};
@@ -850,6 +847,26 @@ $0.941\pm0.013$ with 5.6\% verdict flips (2.8\% positive) and mean coverage
 error. An oracle-assisted cascade would resolve abstentions but
 is excluded because the prober defines the labels; D2 descriptively reproduces
 D1's stored-flow pattern with causal factors still confounded.
+
+\textbf{Multi-file external-validity tier (D4).}
+Table~\ref{tab:d4} reports D4 (18 variants: 12 vulnerable, 6 safe; three
+three-file apps; one cache-disabled run per LLM arm). Static inventory flags
+all 18 (F1~0.800); custom taint scores 10/6/2/0 (F1~0.714). Whole-file generic
+on the route file alone scores 8/3/4/3 (F1~0.696, abstention~11.1\%), missing
+four vulnerable routes and flagging three safe exact-allowlist controls because
+helper bodies are absent. Guard-aware without imports abstains on 13/18
+(72.2\%; F1~0.588, coverage~0.278); its five definite verdicts are all
+vulnerable (selective F1~1.000 at 5/18). Attaching imported helper modules to
+the same judge, model, prompt schema, and round budget raises end-to-end F1 to
+0.957 (11/0/1/6; P~1.000, R~0.917, coverage~0.944), resolving all six safe
+controls and 11/12 vulnerable variants; the sole abstention is JavaScript
+stored-flow \texttt{d4-js-004}, whose enqueue writer lies outside the slice.
+The two guard-aware rows differ only in attached helpers: with helpers visible
+the judge decides guard semantics; without them it refuses to guess. Three
+import-attached rows used OpenCode subscription transport with the same model
+family after direct API HTTP~402 (zero residual errors; 15 direct-API rows
+alone: 10/0/1/4, F1~0.952); those three lack token accounting, so no D4
+token-cost claim.
 
 \textbf{Exploratory D3 CVE pairs and oracle sanity checks.} D3 is an exploratory
 case study of four CVE-2026 revision pairs (eight revisions) from public
@@ -928,11 +945,15 @@ the checklist to slices does not recover the loss. It is not proof that slicing
 alone causes the deficit, because prompt schema, JSON schema, and interaction
 rounds co-vary; our qualitative traces (inline callers and store writers absent
 from slices) support the hypothesis rather than isolate the cause. On
-multi-file repositories (D3), one file no longer holds the full flow, and the
-stored import-attached judgement marks 3/4 fixed sides safe plus one confirmed
-residual. Practically, \emph{whole-file prompting is an essential baseline}
-whenever a module fits in context, whereas slicing/retrieval must justify its
-cost on cross-file flows.
+D4 shows the boundary: route-only whole-file F1 is 0.696 and no-import
+guard-aware abstains on 72.2\% (F1~0.588), while attaching imported helpers
+lifts the same judge to 0.957 (coverage 0.944). The rule is
+\emph{context-complete retrieval}: whole-file prompting is an essential
+baseline when a module fits, but a single-file prompt cannot judge a guard in
+another module, and stored flows need the writer path (the D4 abstention is a
+stored flow whose writer lies outside the slice). On D3's multi-file CVE
+revisions, the stored import-attached judgement marks 3/4 fixed sides safe
+plus one confirmed residual.
 
 \textbf{Practitioner guidance.} SSRF exploitability depends on \emph{value-flow
 equivalence at the socket boundary} and \emph{runtime/client semantics}, not
@@ -970,8 +991,14 @@ proofs.
 
 \textbf{External validity.} D1 (72 variants, 3 apps) and D2 (36 variants, 3
 apps) are single-file apps isolating guard/runtime semantics, where whole-file
-prompting nears saturation (D1 mean 0.994, D2 0.993), motivating multi-file
-framework benchmarks. Static baselines include Semgrep~1.181.0, CodeQL~2.27.7
+prompting nears saturation (D1 mean 0.994, D2 0.993). D4 adds multi-file
+evidence but is synthetic and small: helpers are new while route files share
+dispatch boilerplate (5-token containment vs.\ D2: 45.0\% Python, 68.0\%
+JavaScript, 47.4\% PHP), LLM arms are single-run, whole-file-plus-imports was
+not run, and three context rows used OpenCode subscription transport (no
+temperature control or token accounting) after direct API credit exhaustion.
+Static baselines
+include Semgrep~1.181.0, CodeQL~2.27.7
 (Python/JavaScript only; its JavaScript query loses taint in the custom router
 transform), and Psalm~7.51.1 (PHP only); Artemis and other SSRF-specific
 prototypes were not run: Artemis needs Joern, Java~21, php-ast, OSTRICH,
@@ -1003,15 +1030,15 @@ prompting attains higher F1 than local-window guard-aware slicing (D1 0.994
 vs.\ 0.914; D2 0.993 vs.\ 0.941) with fewer reasoning tokens on DeepSeek; a
 clean full-D2 Qwen check reproduces the ordering (0.979 vs.\ 0.902), and the
 2$\times$2 ablation is consistent with context loss though schema and rounds
-co-vary.
+co-vary. On D4, imported helper attachment raises guard-aware F1 from 0.588 to 0.957
+(whole-file 0.696; 94.4\% coverage).
 
-\textbf{Data availability.} The anonymous replication package will be available
-under MIT upon acceptance.
+\textbf{Data availability.} The anonymous package will be available under MIT.
 
 \section*{Acknowledgment}
-OpenCode/DeepSeek V4.1 Flash (analysis, prose) and Antigravity (prose revision)
-drafted and edited text via short prompts; the authors verified all measurements
-against saved artifacts and are the only authors.
+OpenCode/DeepSeek V4.1 Flash and Antigravity drafted and edited text; the
+authors verified all measurements against saved artifacts and are the only
+authors.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
@@ -1046,8 +1073,25 @@ own labels.}
 \label{fig:decision}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{fig3_cost_effectiveness.pdf}
+\caption{Effectiveness and measured reasoning-token cost (cache disabled).
+(a)~End-to-end F1 on the frozen 36-case D2 benchmark: three-repeat means for
+the two LLM arms (whole-file 0.993, guard-aware 0.941), single runs for
+deterministic baselines; oracle-assisted cascade omitted. (b)~Mean reasoning
+tokens per repeat on D2 and D1 (three repeats each). Static scans take
+4.6--7.4\,s and spend zero model tokens.}
+\Description{Two horizontal bar charts showing D2 end-to-end F1 across six independent methods on the left and mean reasoning tokens per repeat for whole-file versus guard-aware LLM on D2 and D1 (three repeats each) on the right.}
+\label{fig:cost}
+\end{figure}
+
+\input{../tables/e4_statistics.tex}
+\input{../tables/e5_cross_model.tex}
+\input{../tables/d4_multifile.tex}
 \input{../tables/taxonomy.tex}
 \input{../tables/corpus_audit.tex}
+\input{../tables/runtime_divergence.tex}
 \input{../tables/d3_case_study.tex}
 \input{../tables/factorial.tex}
 \input{../tables/coverage_common.tex}

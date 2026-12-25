@@ -129,10 +129,40 @@ class LLMJudge:
             context_path = Path(str(item["path"]))
             if not context_path.is_absolute() and not str(item["path"]).startswith("/"):
                 context_path = REPO_ROOT / context_path
+            label = str(item.get("label") or item["path"])
+            if item.get("full_file"):
+                # An imported helper module is often several short functions;
+                # a slice at one line would drop the rest of the module. The
+                # caller explicitly asks for the whole file and we still blank
+                # comments/docstrings the same way as the primary slice.
+                text = context_path.read_text(encoding="utf-8", errors="replace")
+                suffix = context_path.suffix.lower()
+                if self.strip_comments:
+                    from ssrefuse import slicing as _py
+                    from ssrefuse import slicing_js as _js
+                    from ssrefuse import slicing_php as _php
+                    if suffix in (".py", ".pyi"):
+                        lines = _py.strip_annotations(text)[0]
+                    elif suffix in (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx",
+                                    ".mts", ".cts"):
+                        lines = _js.strip_annotations(text)[0]
+                    elif suffix in (".php", ".phtml"):
+                        lines = _php.strip_annotations(text)[0]
+                    else:
+                        lines = text.splitlines()
+                else:
+                    lines = text.splitlines()
+                numbered = "\n".join(
+                    f"{number:5d}  {line}" for number, line in enumerate(lines, 1))
+                if self.strip_comments:
+                    numbered = ("      # comments and docstrings removed before slicing\n"
+                                + numbered)
+                context_blocks.append((label, numbered))
+                context_lines += len(lines)
+                continue
             context_slice = slice_source(
                 context_path, int(item["line"]), depth=self.slice_depth,
                 strip=self.strip_comments)
-            label = str(item.get("label") or item["path"])
             context_blocks.append((label, context_slice.render()))
             context_lines += context_slice.line_count()
 
