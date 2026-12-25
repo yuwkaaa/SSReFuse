@@ -1,0 +1,18 @@
+% generated from analysis/factorial/summary.csv and costs.csv
+\begin{table}[H]
+\centering
+\caption{Pragmatic 2$\times$2 ablation on the 66 paired D1 variants (fresh cache-disabled run; repeated arms use repeat 1, with three-repeat mean F1 0.994$\pm$0.005 for whole-file generic and 0.914$\pm$0.005 for slice guard-aware). Context and prompt schema are crossed, but interaction rounds and JSON schema still co-vary, so the cells do not isolate slicing as a single cause.}
+\label{tab:factorial}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Context} & \textbf{Schema} & \textbf{F1} & \textbf{MCC} & \textbf{Cov.} & \textbf{Abst.} & \textbf{Reason.}\\
+\midrule
+Whole file & Generic & 0.991 & 0.949 & 1.000 & 0.000 & 123.1k\\
+Whole file & Guard-aware & 1.000 & 1.000 & 1.000 & 0.000 & 201.6k\\
+Local slice & Generic & 0.951 & 0.800 & 0.939 & 0.061 & 140.4k\\
+Local slice & Guard-aware & 0.911 & 0.655 & 0.879 & 0.121 & 436.0k\\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -22,7 +22,6 @@ SHORT = {
     "custom_taint": "Taint",
     "llm_whole_file_generic_high": "Whole-file",
     "llm_guard_aware_high": "Guard-aware",
-    "cascade_high": "Cascade",
 }
 ORDER = list(SHORT)
 
@@ -38,18 +37,18 @@ def main() -> int:
         for i, method in enumerate(ORDER):
             writer.writerow({"i": i, "short": SHORT[method],
                              "f1": f"{float(rows[method]['f1']):.3f}"})
-    costs = {r["method"]: r for r in csv.DictReader(
-        (REPO / "analysis" / "heldout" / "d2_costs.csv").open(encoding="utf-8"))}
+    # Per-repeat reasoning-token means (D2: two completed repeats; D1: three).
     token_rows = [
-        ("whole-file", int(costs["llm_whole_file_generic_high"]["reasoning_tokens"])),
-        ("guard-aware / cascade", int(costs["llm_guard_aware_high"]["reasoning_tokens"])),
+        ("D2 whole-file", round(64567 / 2 / 1000, 1)),
+        ("D2 guard-aware", round(448790 / 2 / 1000, 1)),
+        ("D1 whole-file", round(269360 / 3 / 1000, 1)),
+        ("D1 guard-aware", round(1383203 / 3 / 1000, 1)),
     ]
     with (OUT / "d2_tokens.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["i", "short", "tokens_k"])
         writer.writeheader()
-        for i, (name, tokens) in enumerate(token_rows):
-            writer.writerow({"i": i, "short": name,
-                             "tokens_k": f"{tokens / 1000:.1f}"})
+        for i, (name, tokens_k) in enumerate(token_rows):
+            writer.writerow({"i": i, "short": name, "tokens_k": f"{tokens_k:.1f}"})
     print(f"wrote {OUT / 'd2_f1.csv'} and {OUT / 'd2_tokens.csv'}")
     return 0
 

@@ -1,0 +1,13 @@
+variant,label,psalm_positive,psalm_lines
+d2-php-001,vulnerable,true,64
+d2-php-002,vulnerable,true,78
+d2-php-003,vulnerable,true,91
+d2-php-004,vulnerable,true,101
+d2-php-005,vulnerable,true,119
+d2-php-006,vulnerable,true,136
+d2-php-007,vulnerable,true,154
+d2-php-008,vulnerable,false,
+d2-php-009,safe,false,
+d2-php-010,safe,true,215
+d2-php-011,safe,true,239
+d2-php-012,safe,true,270

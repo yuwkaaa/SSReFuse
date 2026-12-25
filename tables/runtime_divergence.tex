@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\caption{Measured cross-runtime and sink divergences on D1 under identical guard logic (from the 7,806-row dynamic probe).}
+\label{tab:runtime}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}r>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+\textbf{Guard} & \textbf{Variant} & \textbf{Runtime / Sink} & \textbf{Key difference} & \textbf{Byp.} & \textbf{Distinguishing surviving families}\\
+\midrule
+\texttt{G2} / \texttt{G13} & \texttt{js-008} & Node \texttt{new URL()} + \texttt{fetch} & Canonicalizes numeric/encoded IPs & 10 & Blocks \texttt{B03}--\texttt{B05}, \texttt{B19}; \texttt{B02}/\texttt{B06}/\texttt{B13}/\texttt{B14} remain\\
+\texttt{G2} / \texttt{G13} & \texttt{js-007} & Node \texttt{url.parse()} + \texttt{fetch} & Legacy parser leaves authority raw & 16 & Adds \texttt{B03}--\texttt{B05}, \texttt{B19}, \texttt{B27}, \texttt{B28}\\
+\texttt{G2} & \texttt{py-007}/\texttt{017} & Python \texttt{requests} vs.\ \texttt{httpx} & \texttt{httpx} normalizes UTS-46 dots & 14/13 & \texttt{B27} (ideographic dots) hits loopback via \texttt{httpx}\\
+\texttt{G2} & \texttt{php-004} & PHP \texttt{parse\_url()} + \texttt{file\_get\_contents} & Raw authority, no canonicalization & 13 & Falls to \texttt{B03}--\texttt{B05} unlike Node \texttt{new URL()}\\
+\texttt{G8} & \texttt{php-012}/\texttt{014} & PHP \texttt{filter\_var} vs.\ explicit CIDRs & \texttt{filter\_var} allows RFC~6598 CGNAT & 1/0 & \texttt{php-012} falls to \texttt{B16}; \texttt{php-014} blocks all\\
+\texttt{G17}+\texttt{G9} & \texttt{py-024}/\texttt{js-024} & Python \texttt{requests} / Node \texttt{fetch} & Port allowlist (80, 443) & 4/4 & Same 4 survivors: \texttt{B13}, \texttt{B15}, \texttt{B16}, \texttt{B25}\\
+\texttt{G0} & \texttt{py-018}/\texttt{js-018} & Subprocess \texttt{curl} & Non-HTTP scheme handlers enabled & 29/29 & Adds \texttt{B17} (\texttt{file}), \texttt{B22} (\texttt{gopher}), \texttt{B23}, \texttt{B33}\\
+\bottomrule
+\end{tabular}
+\end{table}

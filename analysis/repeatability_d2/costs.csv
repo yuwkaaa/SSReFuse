@@ -1,0 +1,5 @@
+method,repeat,tasks,calls,reasoning_tokens,tokens_in,tokens_out,seconds
+whole_file_generic_high,1,36,36,23309,113952,30177,157.5
+guard_aware_high,1,36,39,229395,111568,250950,1050.5
+whole_file_generic_high,2,36,36,41258,113952,48325,413.15
+guard_aware_high,2,36,38,219395,108817,241002,1827.45

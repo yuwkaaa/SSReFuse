@@ -1,7 +1,7 @@
 # SSReFuse paper draft — Sections 3 and 5
 
 Final compiled draft is `paper/main.tex` + `paper/refs.bib` → `paper/main.pdf`
-(anonymous EASE 2027 `acmart`, 8 pages, including E4/E5/D2 results and five
+(anonymous SecDev 2027 `acmart`, 8 pages, including E4/E5/D2 results and five
 tables). This file keeps the longer working notes for Sections 3 and 5.
 
 Draft for review. Numbers come from `docs/FINAL-REPORT.md`, the CVE result

@@ -21,18 +21,26 @@ no network and no API key are required.
    - `OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables,
      anonymity scan`.
 4. Independently spot-check the paper's headline numbers against
-   `expected/tables/e2_metrics.tex`, `expected/tables/e3_d2.tex`,
-   `expected/tables/e4_statistics.tex`, `expected/tables/e5_cross_model.tex`,
-   `expected/tables/e3_d2_report.md` and `results/costs.csv`:
-   72 cases (54 vulnerable / 18 safe), 66 paired inventory, E4 mean F1 0.994
-   whole-file vs 0.914 guard-aware, D2 whole-file/cascade F1 1.000, E5 Qwen
-   whole-file 0.909 vs guard-aware 0.828 on the 24-case sample.
+   `expected/tables/paper/` and the saved result CSVs:
+   - 72 cases (54 vulnerable / 18 safe), 66 paired inventory;
+   - E4 D1 means: whole-file F1 0.994 ± 0.005, guard-aware 0.914 ± 0.005;
+   - D2 two completed repeats: whole-file F1 1.000, guard-aware mean 0.945 ±
+     0.016 (repeat 1 0.933, repeat 2 0.957); third attempt excluded with provider
+     HTTP 402 and logged in `results/d2_repeatability_statistics.md`;
+   - E5 Qwen whole-file 0.909 vs guard-aware 0.828 on the 24-case sample;
+   - CodeQL 2.27.7 (Python/JS) and Psalm 7.51.1 (PHP) prediction counts in
+     `results/static_baseline_summary.csv`;
+   - coverage/common-definite table in
+     `results/coverage_common_definite.csv` (D1 common-definite accuracy
+     0.982–1.000; D2 1.000).
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package has passed the clean-extraction offline check
-in the build transcript `analysis/transcripts/2026-12-17-e8-package.log` and
-the clean networkless-container check `analysis/run_e8_docker_verify.sh`
-(`analysis/transcripts/2026-12-18-e8-docker-clean.log`); the independent
-person's signature/date and discrepancy log remain to be filled before
-submission.
+in `analysis/transcripts/2026-12-25-e8-package-rebuild.log` (tar sha256
+`c3ede6bbe73a5ca71518a76f6a3f960d4b514b242e04c3677b7fab83871872d9`) and earlier
+clean networkless-container check. The package was rebuilt after adding the
+2026-12-25 factorial, D2 repeatability, coverage, and static-baseline artifacts;
+Docker was not running for this rebuild, so only the clean-extraction check is
+new. The independent person's signature/date and discrepancy log remain to be
+filled before submission.

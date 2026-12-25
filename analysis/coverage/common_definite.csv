@@ -1,0 +1,6 @@
+dataset,repeat,n_variants,whole_definite,guard_definite,common_definite,only_whole_definite,only_guard_definite,neither_definite,common_whole_acc,common_guard_acc,common_whole_errors,common_guard_errors,common_whole_only_correct,common_guard_only_correct,common_both_wrong,whole_coverage,guard_coverage,only_guard_def_to_recover,only_whole_def_vs_guard,whole_error_on_common,guard_error_on_common
+D1,1,66,66,58,58,8,0,0,0.9827586206896551,0.9827586206896551,1,1,1,1,0,1.0,0.8787878787878788,8,0,js-015,php-016
+D1,2,66,66,57,57,9,0,0,1.0,0.9824561403508771,0,1,1,0,0,1.0,0.8636363636363636,9,0,,php-008
+D1,3,66,64,57,57,7,0,2,1.0,1.0,0,0,0,0,0,0.9696969696969697,0.8636363636363636,7,0,,
+D2,1,36,36,32,32,4,0,0,1.0,1.0,0,0,0,0,0,1.0,0.8888888888888888,4,0,,
+D2,2,36,36,33,33,3,0,0,1.0,1.0,0,0,0,0,0,1.0,0.9166666666666666,3,0,,

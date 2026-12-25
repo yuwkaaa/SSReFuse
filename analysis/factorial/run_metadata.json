@@ -1,0 +1,26 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "temperature": 0.0,
+  "cache_enabled": false,
+  "comments_stripped": true,
+  "methods": [
+    "whole_file_guard_high",
+    "slice_generic_high",
+    "one_round_guard_high",
+    "guard_aware_off"
+  ],
+  "browser_headers_used": [
+    "Accept",
+    "Accept-Encoding",
+    "Accept-Language",
+    "Sec-Fetch-Dest",
+    "Sec-Fetch-Mode",
+    "Sec-Fetch-Site",
+    "Sec-Fetch-User",
+    "Upgrade-Insecure-Requests",
+    "User-Agent"
+  ],
+  "whole_targets": 66,
+  "slice_locations": 66
+}

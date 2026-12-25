@@ -363,7 +363,7 @@ benchmark, execution oracle and audit as the contribution and the judge as a
 reference detector; the measured orchestration effects are the ask-back round
 (46 to 50 TP) and the import-context pass on fixed CVEs (0/4 to 3/4 safe).
 
-Before the EASE 2027 evaluation pass, the whole-file baseline had been scored on
+Before the SecDev 2027 evaluation pass, the whole-file baseline had been scored on
 an accidental 64-row denominator that dropped two shared-helper variants
 (`py-004`, `js-004`). The corrected E1/E2 analysis under `analysis/` now
 reports every baseline on the 72 end-to-end, 66 paired inventory and selective
@@ -371,14 +371,15 @@ definite views (`analysis/results/e2_report.md`).
 
 The E3/E4/E5/E8 pass adds:
 
-- **E3 held-out D2:** a frozen 36-case benchmark over three new applications
-  (`corpus/heldout/d2/`, 24 vulnerable / 12 safe, new guards `H0`-`H9`), with
-  zero label mismatches against the dynamic probe. Whole-file generic LLM
-  scores 24/0/0/12 (F1 1.000), guard-aware 21/0/3/12 with four abstentions
-  (F1 0.933; selective F1 1.000 at coverage 0.889), and the cascade 24/0/0/12
-  (F1 1.000). D3 covers four historical CVE revision pairs (3/4
-  discrimination; below the 10-20 target and reported as preliminary). See
-  `analysis/heldout/`.
+- **E3 held-out D2 (updated 2026-12-25):** a frozen 36-case benchmark over
+  three new applications (`corpus/heldout/d2/`, 24 vulnerable / 12 safe, new
+  guards `H0`-`H9`), with zero label mismatches against the dynamic probe.
+  Two cache-disabled repeats give whole-file F1 1.000 in both and guard-aware
+  F1 0.933/0.957 (mean 0.945±0.016; flip 1/36); a third attempt was blocked
+  pre-inference by provider HTTP 402 and excluded. The oracle-assisted cascade
+  is excluded from independent comparisons. D3 covers four historical CVE
+  revision pairs (8 revisions; 3/4 discrimination) as an exploratory case
+  study. See `analysis/heldout/` and `analysis/repeatability_d2/`.
 - **E4 repeatability:** three cache-disabled repeats of whole-file and
   guard-aware LLM methods on the 66 paired variants. Mean F1 is 0.994 ± 0.005
   for whole-file and 0.914 ± 0.005 for guard-aware; verdict flips are 3/66 vs
@@ -402,9 +403,14 @@ The E3/E4/E5/E8 pass adds:
   `analysis/transcripts/2026-12-17-e8-package.log`. Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (EASE 2027 anonymous `acmart`, 8 pages); compliance map in
-  `docs/EASE-2027-COMPLIANCE.md`, submission checklist in
-  `docs/SUBMISSION-CHECKLIST.md`.
+  (SecDev 2027 anonymous `acmart`, 10 pages content + 1 page references + 2
+  pages appendix); compliance map in `docs/SECDEV-2027-COMPLIANCE.md`,
+  submission checklist in `docs/SUBMISSION-CHECKLIST.md`.
+- **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and
+  thinking-off reruns plus a pragmatic 2×2 ablation (`analysis/factorial/`),
+  CodeQL 2.27.7 and Psalm 7.51.1 static baselines with positive controls
+  (`analysis/static_baselines/`), coverage/common-definite analysis
+  (`analysis/coverage/`), and cost/repeatability updates in `tables/`.
 
 Over all 72 variants, scored against the declared labels:
 

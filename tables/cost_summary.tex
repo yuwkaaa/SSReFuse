@@ -1,0 +1,20 @@
+% generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_cross_model
+\begin{table}[H]
+\centering
+\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker time, not wall-clock time. Qwen returned no reasoning field (n/a, not zero). D2 shows the two completed repeats; static scans take 4.6--7.4\,s and spend zero model tokens.}
+\label{tab:cost}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Model / data} & \textbf{Method} & \textbf{Rep.} & \textbf{Calls} & \textbf{Input} & \textbf{Output} & \textbf{Reasoning} & \textbf{Time (s)}\\
+\midrule
+DeepSeek D1 (66) & Whole-file & 3 & 198 & 1,220,472 & 313,344 & 269,360 & 1,438.6\\
+DeepSeek D1 (66) & Guard-aware & 3 & 217 & 638,410 & 1,506,495 & 1,383,203 & 6,751.0\\
+DeepSeek D2 (36) & Whole-file & 2 & 72 & 227,904 & 78,502 & 64,567 & 570.7\\
+DeepSeek D2 (36) & Guard-aware & 2 & 77 & 220,385 & 491,952 & 448,790 & 2,878.0\\
+Qwen D1 (24) & Whole-file & 1 & 24 & 192,279 & 4,776 & n/a & 2,458.1\\
+Qwen D1 (24) & Guard-aware & 1 & 26 & 85,199 & 14,276 & n/a & 1,161.5\\
+\bottomrule
+\end{tabular}
+\end{table}

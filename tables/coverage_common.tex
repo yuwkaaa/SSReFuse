@@ -1,0 +1,19 @@
+% generated from analysis/coverage/common_definite.csv
+\begin{table}[H]
+\centering
+\caption{Coverage and common-definite comparison. Common definite are variants where both LLM arms returned a definite \texttt{vulnerable}/\texttt{safe} verdict; accuracy is computed on that shared subset. ``W/G only'' counts variants only whole-file (W) or only guard-aware (G) classified correctly.}
+\label{tab:coverage}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrcrr@{}}
+\toprule
+\textbf{Data (rep)} & \textbf{N} & \textbf{W def.} & \textbf{G def.} & \textbf{Common} & \textbf{Acc W/G} & \textbf{W only} & \textbf{G only} & \textbf{G abst.}\\
+\midrule
+D1 r1 & 66 & 66 & 58 & 58 & 0.983/0.983 & 1 & 1 & 8\\
+D1 r2 & 66 & 66 & 57 & 57 & 1.000/0.982 & 1 & 0 & 9\\
+D1 r3 & 66 & 64 & 57 & 57 & 1.000/1.000 & 0 & 0 & 7\\
+D2 r1 & 36 & 36 & 32 & 32 & 1.000/1.000 & 0 & 0 & 4\\
+D2 r2 & 36 & 36 & 33 & 33 & 1.000/1.000 & 0 & 0 & 3\\
+\bottomrule
+\end{tabular}
+\end{table}

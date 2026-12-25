@@ -1,6 +1,6 @@
 # E1/E2 analysis — benchmark integrity and fair baselines
 
-This directory implements the first two P0 items of the EASE 2027 plan:
+This directory implements the first two P0 items of the SecDev 2027 plan:
 
 - **E1 (integrity)** — one variant-level table that reproduces all published
   counts; shared-helper attribution through `Corpus.attribute_all`; labels
@@ -40,6 +40,10 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
 | `analysis/repeatability/` | E4 raw and summarized repeatability, costs, flip rates, McNemar, bootstrap CI and report |
 | `analysis/e5_cross_model/` | E5 cross-model report, sample predictions/costs and agreement summaries |
 | `analysis/e6_e7_report.md` | E6 cost and E7 leakage/robustness summary |
+| `analysis/factorial/` | 2026-12-25 fresh cache-disabled arms (one-round, thinking-off, slice-generic, whole-file guard), summary and costs |
+| `analysis/repeatability_d2/` | D2 two completed cache-disabled repeats summary/flip/McNemar/costs |
+| `analysis/coverage/` | coverage, abstention, and common-definite analysis for D1/D2 |
+| `analysis/static_baselines/` | CodeQL 2.27.7 (Python/JS) and Psalm 7.51.1 (PHP) predictions, raw output, controls, and summary |
 | `analysis/transcripts/` | saved run transcripts |
 
 ## E3 / E4 / E8
