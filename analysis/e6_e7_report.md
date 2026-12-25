@@ -77,15 +77,15 @@ Sources: `docs/BENCHMARK-AUDIT.md`, `corpus/baselines/README.md`,
 | near-duplicate structural pairs at 0.80 | 5 (scaffolding / same-guard-client pairs; 1 cross-label pair, different guards/labels, same sink and flow) |
 | comments/docstrings naming a guard or label | 43 |
 | prompt preprocessing | comments and docstrings stripped; a test derives the leakage check from lab prose |
-| comments kept ablation (24-case sample, 3 fresh cache-disabled repeats) | comment-kept 12/0/0/12, 12/1/0/11, 12/0/0/12 (mean F1 0.987; 147,502/141,969/144,930 reasoning tokens) versus comment-stripped 12/1/0/11, 12/1/0/11, 12/0/0/12 (mean F1 0.973; 162,877/169,474/134,666 selected-variant tokens); stored single run was 12/0/0/12 vs 12/1/0/11 |
+| comments kept ablation (24-case sample, 3 fresh cache-disabled repeats per arm) | comment-kept 12/0/0/12, 12/1/0/11, 12/0/0/12 (mean F1 0.987; 147,502/141,969/144,930 reasoning tokens) versus same-batch comment-stripped 12/1/0/11, 12/2/0/10, 12/1/0/11 (mean F1 0.948; 153,674/169,353/166,629 tokens); 2 vs 4 false positives over 72 evaluations, ranges overlap, non-conclusive |
 | dead-assignment perturbation (4 cases) | 0/4 verdict flips; 96,246 reasoning tokens for the 4-case audit |
 | E4 fresh repeats (D1 paired 66, cache off) | whole-file verdict flips 3/66 (4.5%), guard-aware 4/66 (6.1%); flip rates by language and label in `analysis/repeatability/flip_rates.csv` |
 | E3 D2 held-out set | new applications, new guard taxonomy H0-H9; files hashed before detectors; 0/36 label mismatches with the dynamic prober |
 
-The comment-kept and comment-stripped arms differ by one safe-control verdict
-in one of three repeats, within repeat variance; we do not claim a leakage
-effect, but stripping comments remains the methodologically correct setting
-because the lab prose names guard behaviour. The perturbation check covers one
+The comment-kept and same-batch comment-stripped arms differ by 2 vs 4 false
+positives over 72 evaluations, with overlapping ranges; the difference is
+small and non-conclusive, but stripping comments remains the methodologically
+correct setting because the lab prose names guard behaviour. The perturbation check covers one
 semantics-preserving edit on four cases; it does not cover every possible
 source transformation. D2's independence is at the source-project and
 guard-taxonomy level, not a claim of production distribution.

@@ -7,9 +7,10 @@ D2 is a separately written 36-case benchmark for the E3 held-out evaluation:
 - `node_gateway/` — Node standard-library webhook relay gateway
 - `php_importer/` — PHP built-in-server media import gateway
 
-The apps share no routes, guard implementations, helper functions or source
-files with the D1 corpus. Guard taxonomy `H0`–`H9` is defined in
-`ground-truth.yaml`.
+The apps use new routes and a separate guard taxonomy `H0`–`H9` (defined in
+`ground-truth.yaml`); they share some boilerplate constants and router helpers
+with D1 (5-token shingle containment 62% JS, 58% Python, 25% PHP), so D2 tests
+new routes rather than fully independent source.
 
 The benchmark was frozen before any detector was run on it; file hashes are in
 `MANIFEST.sha256`. Labels are verified against the dynamic prober: every

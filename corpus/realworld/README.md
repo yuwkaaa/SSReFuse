@@ -77,12 +77,12 @@ ground truth, so it does not enter the precision/recall table.
 
 The seven CVE targets now have a static smoke test over the fetched sources and
 two reduced dynamic harnesses; see `cve2026/results.md`. Correction (2026-12-25):
-the base smoke bench omitted SAP's CVE sink file and scanned the sibling
-`agent_memory/_http_transport.py` instead, and its fixed-side entries carry
-`sink_line=0` so they cannot register a sink hit; base recall is therefore
-reported for three validly targeted vulnerable revisions (0/3), with SAP marked
-unmeasured. On those measured targets the base tiers are real-world false
-negatives: the rules see the lab's `requests.get`/`fetch`/`http.get` shapes, not
+the original base smoke bench omitted SAP's CVE sink file and scanned the
+sibling `agent_memory/_http_transport.py` instead; a targeted rescan of
+`destination/_http.py` returned 0 findings for both base configs, and
+fixed-side entries carry `sink_line=0` so they cannot register a sink hit;
+base recall is therefore 0/4 vulnerable revisions. The base tiers are
+real-world false negatives: the rules see the lab's `requests.get`/`fetch`/`http.get` shapes, not
 the session-method, OAuth-token, Playwright-navigation or proxy-hop shapes these
 products use.
 

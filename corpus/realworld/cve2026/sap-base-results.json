@@ -1,0 +1,19 @@
+{
+  "target": "sap-cloud-sdk 0.45.1",
+  "file": "sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py",
+  "note": "Targeted base-tier rescan of the SAP CVE sink file that the original smoke bench omitted; both configs returned 0 findings.",
+  "scans": [
+    {
+      "config": "python-inventory.yaml",
+      "findings": 0,
+      "errors": 0,
+      "scanned": ["/src/sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py"]
+    },
+    {
+      "config": "python-taint-nosan.yaml",
+      "findings": 0,
+      "errors": 0,
+      "scanned": ["/src/sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py"]
+    }
+  ]
+}

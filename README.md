@@ -379,8 +379,8 @@ The E3/E4/E5/E8 pass adds:
   2/36). The oracle-assisted cascade
   is excluded from independent comparisons. D3 covers four historical CVE
   revision pairs (8 revisions; 3/4 discrimination) as an exploratory case
-  study; a whole-file generic baseline also discriminates 3/4 pairs (misses
-  Firecrawl vulnerable, clears the mcp-atlassian residual). See
+  study; a whole-file generic baseline matches both tiered labels on 2/4 pairs
+  (misses Firecrawl vulnerable, clears the mcp-atlassian residual). See
   `analysis/heldout/` and `analysis/repeatability_d2/`.
 - **E4 repeatability:** three cache-disabled repeats of whole-file and
   guard-aware LLM methods on the 66 paired variants. Mean F1 is 0.994 ± 0.005

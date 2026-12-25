@@ -30,10 +30,11 @@ from ssrefuse.llm.cache import ResponseCache  # noqa: E402
 from ssrefuse.llm.client import LLMClient  # noqa: E402
 
 OUT = HERE / "keep-comments-repeats.json"
+OUT_STRIPPED = HERE / "keep-comments-stripped-repeats.json"
 _HEADERS: dict = {}
 
 
-def run_one(row: dict, repeat: int) -> dict:
+def run_one(row: dict, repeat: int, strip_comments: bool = False) -> dict:
     started = time.time()
     try:
         client = LLMClient(provider="deepseek", model="deepseek-flash",
@@ -42,7 +43,7 @@ def run_one(row: dict, repeat: int) -> dict:
                            extra_headers=_HEADERS)
         client.check_ready()
         judge = LLMJudge(client, max_rounds=2, slice_depth=2,
-                         strip_comments=False)
+                         strip_comments=strip_comments)
         judgement = judge.judge_location(
             row["file"], row["line"], "inventory",
             hint={"lang": row["lang"], "framework": row["framework"]})
@@ -71,7 +72,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repeats", default="1,2,3")
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--strip-comments", action="store_true",
+                        help="run the matched comment-stripped arm on the same sample")
     args = parser.parse_args()
+    strip_comments = bool(args.strip_comments)
+    out_path = OUT_STRIPPED if strip_comments else OUT
     repeats = [int(x) for x in args.repeats.split(",") if x.strip()]
     print("env:", describe(load()), flush=True)
     global _HEADERS
@@ -85,7 +90,7 @@ def main() -> int:
     lock = threading.Lock()
     started = time.time()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = {pool.submit(run_one, row, rep): (row, rep)
+        futures = {pool.submit(run_one, row, rep, strip_comments): (row, rep)
                    for row, rep in tasks}
         for future in as_completed(futures):
             rec = future.result()
@@ -113,7 +118,9 @@ def main() -> int:
             "errors": [r for r in sub if r.get("error")],
         }
     payload = {
-        "ablation": "comments kept (strip_comments=False), same 24 sample, cache disabled",
+        "ablation": ("comments stripped (strip_comments=True), same 24 sample, cache disabled"
+                     if strip_comments else
+                     "comments kept (strip_comments=False), same 24 sample, cache disabled"),
         "model": "deepseek-flash",
         "effort": "high",
         "temperature": 0.0,
@@ -123,11 +130,11 @@ def main() -> int:
         "results": results,
         "elapsed_seconds": round(time.time() - started, 1),
     }
-    OUT.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     for rep in repeats:
         print(f"repeat {rep}: {by_repeat[str(rep)]['scores']} "
               f"cost={by_repeat[str(rep)]['cost']}", flush=True)
-    print(f"wrote {OUT}", flush=True)
+    print(f"wrote {out_path}", flush=True)
     return 0
 
 

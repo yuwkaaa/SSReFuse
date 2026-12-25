@@ -17,3 +17,10 @@ Psalm `control.php` -> `TaintedSSRF` at line 3.
 
 Language coverage limits: CodeQL has no PHP query or extractor in this bundle;
 Psalm targets PHP only, so neither tool covers all 72/36 variants.
+
+Paired-subset note: the D1 CodeQL row above covers all 56 Python+JavaScript
+variants. On the 66-variant paired inventory subset (N=50) CodeQL is
+17/2/25/6 (P 0.895, R 0.405, F1 0.557, MCC 0.117, BA 0.577, specificity
+0.750); Python alone on the paired subset (N=25) is 17/2/4/2 (F1 0.850).
+The paper's Table 2 uses the paired N=50 row for consistency with the other
+baselines.

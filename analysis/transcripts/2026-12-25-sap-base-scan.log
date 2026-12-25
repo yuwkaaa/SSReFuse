@@ -1,0 +1,17 @@
+=== SAP Cloud SDK base-tier rescan (correct sink file) ===
+timestamp_utc=2026-12-25T11:05:00Z
+image=ssrefuse-bench:local
+target=/src/sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py
+configs=python-inventory.yaml,python-taint-nosan.yaml
+
+command:
+docker run --rm --network none --user 1000:1000 --cap-drop ALL --security-opt seccomp=unconfined --read-only --tmpfs /tmp:rw,noexec,nosuid,size=512m -v "$PWD/corpus/realworld/_src:/src:ro" -v "$PWD/rules:/work/rules:ro" -v "$PWD/results:/work/results:rw" -w /work ssrefuse-bench:local semgrep --config /work/rules/semgrep/python-inventory.yaml --json /src/sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py --output /work/results/sap_inv.json
+
+result: Findings: 0 (0 blocking); Rules run: 3; Targets scanned: 1; Parsed lines: ~100.0%
+
+command:
+docker run --rm --network none --user 1000:1000 --cap-drop ALL --security-opt seccomp=unconfined --read-only --tmpfs /tmp:rw,noexec,nosuid,size=512m -v "$PWD/corpus/realworld/_src:/src:ro" -v "$PWD/rules:/work/rules:ro" -v "$PWD/results:/work/results:rw" -w /work ssrefuse-bench:local semgrep --config /work/rules/semgrep/python-taint-nosan.yaml --json /src/sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py --output /work/results/sap_taint.json
+
+result: Findings: 0 (0 blocking); Rules run: 1; Targets scanned: 1; Parsed lines: ~100.0%
+
+summary: base inventory and base taint both return 0 candidates on SAP's correct CVE sink file; base recall is therefore 0/4 measured vulnerable revisions (mcp-atlassian 0.16.1, SAP 0.45.1, Firecrawl 2.11.585, Next.js 15.5.15). Fixed-side entries still carry no target line and are not counted as misses.
