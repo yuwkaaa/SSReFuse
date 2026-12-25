@@ -14,7 +14,18 @@ Execution status (2026-12-25):
 - D2 repeatability requested 3 repeats; only 2 completed due to the 402 error.
 - D3 expansion and multi-file benchmark were not attempted; stated as limits.
 - Paper, tables, figures and appendix updated; compiled at
-  `paper/main.pdf` (10 pages content + refs + appendix).
+  `paper/main.pdf` (14 pages total: content and Acknowledgment end p.10,
+  references p.10-11, appendix pp.12-14; 11 tables, 5 figures).
+- Three independent reviewer passes (statistics/repeatability/cost, benchmark/
+  static/ground-truth artifacts, venue/anonymity/claims) completed and all
+  MUST-FIX items applied in commit `2746198`; see
+  `docs/REVIEWER-TRIAGE-2026-12-25.md`.
+- E8 replication package rebuilt after final edits and passed clean-extraction
+  `verify_offline.py` (tar sha256
+  `e254624a5bfe22d93068f7f1c7598ff67bf02695cce449a4511a07fd49e5841b`);
+  independent human clean-room reproduction still pending.
+- Remaining external steps: E8 independent check by a teammate and SecDev 2027
+  HotCRP upload (deadline 29 Jan 2027 AoE).
 
 This file originally tracked the experimental follow-ups left after the paper-only fixes
 in commit `62dd66b`. Each item names the reviewer concern, the concrete run,
