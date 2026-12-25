@@ -30,6 +30,7 @@ sys.path.insert(0, str(REPO))
 
 from ssrefuse import slicing, slicing_js, slicing_php  # noqa: E402
 from ssrefuse.corpus import Corpus  # noqa: E402
+from ssrefuse.detectors.llm_judge import _extract_json  # noqa: E402
 from ssrefuse.env import describe, load  # noqa: E402
 from ssrefuse.llm.cache import ResponseCache  # noqa: E402
 from ssrefuse.llm.client import LLMClient  # noqa: E402
@@ -136,24 +137,17 @@ def _prompt(row: dict, lines: list[str]) -> str:
 
 
 def _parse(text: str) -> dict:
-    try:
-        answer = json.loads(text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        if not match:
-            return {"verdict": "parse_error", "confidence": 0.0,
-                    "reasoning": text[:300]}
-        try:
-            answer = json.loads(match.group(0))
-        except json.JSONDecodeError:
-            return {"verdict": "parse_error", "confidence": 0.0,
-                    "reasoning": text[:300]}
-    verdict = str(answer.get("verdict", "")).strip()
+    # Keep the JSON-extraction/brace-repair rule identical to LLMJudge so all
+    # arms share one deterministic parser (a missing trailing brace is repaired
+    # and recorded; other malformed JSON stays a parse error).
+    answer, parse_note = _extract_json(text)
+    verdict = str(answer.get("verdict", "")).strip() if answer else "parse_error"
     if verdict not in ("vulnerable", "safe", "needs_dynamic_test"):
         verdict = "parse_error"
     return {"verdict": verdict,
             "confidence": answer.get("confidence", 0.0),
-            "reasoning": str(answer.get("reasoning", ""))[:1200]}
+            "reasoning": str(answer.get("reasoning", ""))[:1200],
+            "parse_error": parse_note}
 
 
 def _scores(rows: list[dict], verdicts: dict[str, str]) -> dict:

@@ -52,7 +52,7 @@ an execution-validated SSRF benchmark and empirical evaluation methodology. D1
 contains 72 variants across Python, Node.js, and PHP (54 vulnerable, 18 safe;
 16 concrete guard mechanisms plus no-guard controls; 34 attack families and 137
 payloads) whose labels are confirmed in a hermetic dynamic testbed; D2 is a
-frozen 36-case held-out benchmark over three new applications. We add an
+frozen 36-case set over three new applications. We add an
 integrity and leakage audit, three reporting views with coverage and
 abstention, repeatability studies (three cache-disabled repeats on D1 and D2),
 static baselines (Semgrep, CodeQL, and Psalm), a thinking-budget ablation,
@@ -97,13 +97,12 @@ the \texttt{Host} header. Static pattern matchers see the same guard shape in
 both handlers; the true label depends on which value reaches the socket and how
 a specific runtime parses and fetches it.
 
-Current SSRF evaluation practice leaves two recurring gaps. First, labels in
-code-level vulnerability corpora are rarely execution-confirmed~\cite{ding2025},
-and static rules cannot distinguish an ineffective guard from an effective one
-without testing concrete bypass families against the live runtime. Second,
-LLM-assisted detector studies often report a single cached point estimate on a
-single denominator, conflating candidate-generator coverage, model abstention,
-comment leakage, and run-to-run instability~\cite{ullah2024,li2025}.
+Current SSRF evaluation practice leaves two gaps. First, code-level corpora
+rarely have execution-confirmed labels~\cite{ding2025}, and static rules cannot
+distinguish ineffective from effective guards without concrete bypass tests.
+Second, LLM-assisted studies often report one cached point estimate, conflating
+candidate coverage, abstention, comment leakage, and run-to-run
+instability~\cite{ullah2024,li2025}.
 
 We present \textsc{SSReFuse}, an execution-validated benchmark and empirical
 study of static and LLM-assisted SSRF detection across Python, Node.js, and
@@ -124,9 +123,7 @@ This paper makes three main contributions:
   guards \texttt{H0}--\texttt{H9}), and an exploratory D3 tier of four
   historical CVE revision pairs. Every modeled D1 and D2 label is confirmed
   dynamically with zero mismatches; D3 is an exploratory case study with tiered
-  label evidence. The corpus is accompanied by an integrity and comment-leakage
-  audit (deduplication, multi-owner shared-helper attribution, and stripping of
-  43 guard-naming comments).
+  label evidence.
 \item \textbf{Evaluation methodology.} A multi-view scoring protocol
   (end-to-end, paired inventory, and selective definite, always reported with
   coverage and abstention), cross-runtime static baselines, cache-disabled
@@ -138,27 +135,12 @@ This paper makes three main contributions:
   single-file labs whole-file prompting attains higher F1 than a sliced
   guard-aware judge at lower reasoning-token cost on reasoning-enabled models,
   while a non-reasoning second model reproduces the whole-file ordering on full
-  D2. Evidence on abstention, common-definite cases, and the exploratory CVE
-  tier is reported with its denominator and scope limits.
+  D2.
 \end{enumerate}
-An anonymous replication package (prompt templates, stored predictions,
-fresh-run summaries, cost tables, and table/figure generators) accompanies the
-paper; its offline verifier checks package data and selected regenerated
-tables, while some paper tables are static copies.
-
-Three findings shape the work. First, execution-confirmed labels expose
-cross-runtime and sink divergences invisible to static patterns (e.g., PHP's
-\texttt{parse\_url()}/\texttt{filter\_var()} vs.\ Node's \texttt{new URL()}).
-Second, on historical CVE code, candidate generation is the recall bottleneck:
-base rules produce zero candidates on all four vulnerable revisions (0/4),
-while fallback generators recover all 4/4 vulnerable sinks in the exploratory
-D3 tier. Third, on single-file labs, whole-file prompting outperforms the
-sliced guard-aware judge on D1 and D2 at lower reasoning-token cost on
-reasoning-enabled models; our factorial ablation and traces are consistent
-with missing local caller/store context, although schema and rounds co-vary.
-Attaching resolved imports yields 3/4 fixed-side safe verdicts plus one
-confirmed residual in stored D3 runs; an oracle-assisted cascade resolves
-abstentions but is excluded from independent comparisons by construction.
+An anonymous replication package accompanies the paper: its offline verifier
+regenerates stored E2/E4/D2 source tables from stored predictions, while
+fresh-run, static-baseline, factorial, coverage, cost, D3, and appendix tables
+are static copies under \texttt{expected/tables/}.
 
 \section{Background and Related Work}
 
@@ -174,10 +156,9 @@ extraction with inter-procedural, path-sensitive PHP taint analysis (207
 vulnerable paths, 106 SSRFs, 24 CVEs, 15 FPs across 250 apps).
 SSRFSeek~\cite{zhou2025} pairs CPG taint with DeepSeek~R1 on six PHP projects,
 while Al-talak and Abbass~\cite{altalak2021} framed SSRF as deep-learning
-classification over request features. Unlike discovery tools asking whether a
-production app has a reachable sink, \textsc{SSReFuse} pairs vulnerable guards
-with minimal safe controls across Python, Node.js, and PHP and verifies both
-dynamically.
+classification over request features. Unlike discovery tools, \textsc{SSReFuse}
+pairs vulnerable guards with minimal safe controls across three runtimes and
+verifies both dynamically.
 
 \subsection{LLM-Assisted Static Analysis and Reliability}
 
@@ -199,10 +180,9 @@ candidates.
 \subsection{Execution-Grounded Security Benchmarks}
 
 Recent benchmarks replace hand-assigned labels with executable oracles and
-controlled challenge axes. The OWASP Benchmark Project provides runnable
-Java/Python test suites with expected labels and scorecards across many CWE
-categories~\cite{owaspbenchmark}; its unit is a whole test case scored by
-aggregate youden/false-positive rate, whereas \textsc{SSReFuse} targets
+controlled challenge axes. OWASP Benchmark provides runnable Java/Python
+suites with expected labels across many CWE categories~\cite{owaspbenchmark};
+its unit is a whole test case scored by aggregate rate, whereas \textsc{SSReFuse} targets
 SSRF-specific guard semantics across three runtimes, pairs vulnerable guards
 with matched safe controls, and exposes per-variant bypass matrices alongside
 detector agreement, abstention, and prompt-sensitivity views.
@@ -251,9 +231,10 @@ comment leakage, and sandbox controls alongside accuracy.
 \subsection{Applications, Guards, and Runtime Divergence}
 
 The primary benchmark (D1) spans three runnable web applications written without
-third-party framework layers obscuring the sink: Flask/Python (28 variants;
-\texttt{requests}, \texttt{httpx}, \texttt{urllib}, and \texttt{subprocess}
-\texttt{curl}), Node.js standard library on v24.19.0 (28 variants;
+third-party framework layers obscuring the sink: Python 3.13.5 with Flask
+3.1.3 (28 variants; \texttt{requests} 2.34.2, \texttt{httpx} 0.28.1,
+\texttt{urllib} + \texttt{urllib3} 2.8.0, and \texttt{subprocess} curl 8.14.1),
+Node.js standard library on v24.19.0 (28 variants;
 \texttt{fetch}, \texttt{http.get}, and \texttt{execFile} \texttt{curl}), and
 PHP 8.4.27 built-in server (16 variants; \texttt{file\_get\_contents} and
 \texttt{curl\_exec}). PHP enforces a runtime floor of 8.4.27 in preflight checks
@@ -364,7 +345,7 @@ behavioral divergences measured directly on the running labs
   (\texttt{B25})---all listening on port~80---and redirects (\texttt{B13}).
 \end{itemize}
 
-% runtime divergence table moved to Appendix
+\input{../tables/runtime_divergence.tex}
 
 \subsection{Execution-Confirmed Ground Truth and Payload Catalog}
 
@@ -410,7 +391,12 @@ families. Similarly, a \emph{vulnerable} label is backed by at least one
 reproduced execution in the catalog, not by a theoretical reachability claim.
 
 Figure~\ref{fig:mechanism}(b) shows the execution-oracle classification tree
-across all 7,806 D1 probe rows. Keeping outcomes distinct avoids conflating
+across all 7,806 D1 probe rows. This is not the full $72 \times 141 = 10{,}152$
+Cartesian product: pairs inapplicable to a variant (no reachable sink or
+attacker-controlled URL, or a payload family unsupported by that
+runtime/client/scheme) are skipped before execution, while multi-hop flow
+probes contribute callback rows; 7,806 is the number of executed rows.
+Keeping outcomes distinct avoids conflating
 client failures (\texttt{sink\_error}, 862 rows, e.g., \texttt{fetch} throwing
 on credentials) with application refusals (\texttt{blocked}, 3,469 rows). Blind
 SSRF variants (\texttt{py-002}, \texttt{js-002}, \texttt{php-002}, which
@@ -439,7 +425,7 @@ Table~\ref{tab:audit} summarizes the corpus integrity audit. Exact duplicates
 are hashed over normalized token streams after stripping comments and
 docstrings; near-duplicates use 5-shingles over control-flow and operator
 skeletons with identifiers and literals normalized. Zero exact duplicates and
-zero same-behaviour duplicates exist in D1. The five near-duplicate structural
+zero same-behavior duplicates exist in D1. The five near-duplicate structural
 pairs at Jaccard~0.80 reflect scaffolding reuse (e.g., identical guard over
 different HTTP clients); the sole cross-label structural pair
 (\texttt{js-013} vs.\ \texttt{js-016}) differs in guard and label while sharing
@@ -602,6 +588,9 @@ are reported separately from mean F1 across repeats.
 
 \section{Results}\label{sec:results}
 
+Supplementary taxonomy, audit, factorial, coverage, cost, and D3 tables and two
+figures are in Appendix~\ref{app:supp}.
+
 \subsection{RQ1: Candidate Generation Is the Real-World Bottleneck}
 
 % D3 case-study table moved to Appendix
@@ -673,18 +662,16 @@ safe variants lack a reachable sink). Custom taint drops seven vulnerable
 variants (interprocedural, stored, and webhook/SSO flows) while flagging nine
 safe controls (F1~0.855, MCC~0.129).
 
-CodeQL~2.27.7 covers 50 of the 66 paired variants (25 Python and 25 JavaScript;
-the other 16 are PHP, and six further safe no-candidate variants lie outside
-the paired set) and scores
-17/2/25/6 (P~0.895, R~0.405, F1~0.557, MCC~0.117, BA~0.577,
-specificity~0.750); Python alone reaches F1~0.850 (17/2/4/2 on the 25 paired
-Python variants), while JavaScript yields zero on all 28 variants despite the
-positive control firing; taint is lost in the custom router transform
-(\texttt{entries()} $\rightarrow$ \texttt{fromEntries()} $\rightarrow$ plain
-\texttt{req}). A benchmark-specific custom source model keying on a parameter
-named \texttt{req} and its \texttt{query}/\texttt{params}/\texttt{body}
-properties restores JavaScript recall to 1.000 (D1~JS, all 28 variants:
-21/3/0/4, F1~0.933; D2~JS, 12 cases: 8/3/0/1, F1~0.842), with guard-unaware
+CodeQL~2.27.7 covers 50 paired variants (25 Python, 25 JavaScript; the other
+16 are PHP, and six further safe no-candidate variants lie outside the paired
+set). On Python it reaches 17/2/4/2 (F1~0.850; D2 Python alone 7/3/1/1,
+F1~0.778), while JavaScript out-of-box yields zero on all 28 JS variants
+despite the positive control firing; taint is lost in the custom router
+transform (\texttt{entries()} $\rightarrow$ \texttt{fromEntries()}
+$\rightarrow$ plain \texttt{req}). A benchmark-specific custom source model
+keying on a parameter named \texttt{req} and its
+\texttt{query}/\texttt{params}/\texttt{body} properties raises paired
+JavaScript to 21/3/0/1 (F1~0.933; D2 8/3/0/1, F1~0.842), with guard-unaware
 false positives. Psalm~7.51.1 flags 12/2/0/2 on
 the 16 PHP variants (P~0.857, R~1.000, F1~0.923, MCC~0.655; false positives
 \texttt{php-008} and \texttt{php-014}), and 7/3/1/1 on D2's 12 PHP cases
@@ -842,8 +829,9 @@ tokens per repeat on D2 and D1 (three repeats each). Static scans take
 vulnerable, 12 safe across three new apps and guards \texttt{H0}--\texttt{H9};
 all variants have candidates). Always-positive and inventory score F1~0.800
 (MCC~0.000); Semgrep drops to 0.585 (12/5/12/7) and taint to 0.778 (21/9/3/3).
-On covered subsets CodeQL scores 7/3/9/5 on Python+JavaScript (N=24, F1~0.538)
-and Psalm 7/3/1/1 on PHP (N=12, F1~0.778). Whole-file matches the oracle in
+On covered subsets CodeQL Python scores 7/3/1/1 (N=12, F1~0.778), JavaScript
+out-of-box 0/0/8/4, and JavaScript with the custom source model 8/3/0/1
+(F1~0.842); Psalm scores 7/3/1/1 on PHP (N=12, F1~0.778). Whole-file matches the oracle in
 repeats~1--2 (F1~1.000) and has one parse error in repeat~3 (F1~0.979; mean
 $0.993\pm0.012$). A route/handler-renamed whole-file replicate (neutral static
 route segments and handler tokens, parameter placeholders and line numbers
@@ -865,17 +853,16 @@ D1's stored-flow pattern with causal factors still confounded.
 \textbf{Exploratory D3 CVE pairs and oracle sanity checks.} D3 is an exploratory
 case study of four CVE-2026 revision pairs (eight revisions) from public
 advisories and fix patches, not a production sample. As shown in
-Table~\ref{tab:d3}, patch-differential judgement flags 4/4 vulnerable revisions
+Table~\ref{tab:d3}, the cache-disabled repeat flags 3/4 vulnerable revisions
 and marks 3/4 fixed revisions safe: SAP Cloud SDK 0.45.2 (RFC-1123 host-label
 regex), Firecrawl 2.11.586 (local proxy resolving and pinning once), and Next.js
-15.5.16 (rejecting absolute-form upgrade targets). In the stored run with
+15.5.16 (rejecting absolute-form upgrade targets); both \texttt{mcp-atlassian}
+sides return \texttt{needs\_dynamic\_test}. In the stored cached run with
 resolved imports/guard context attached, fixed-side judgements are 3/4 safe
 plus one confirmed residual on the fourth pair
 (\texttt{mcp-atlassian} 0.17.0), where validation and fetch use separate
 lookups and a reduced local rebinding proof confirmed the second-lookup gap
-(end-to-end server exploitability was not tested). A cache-disabled repeat
-discriminated 3/4 pairs and returned \texttt{needs\_dynamic\_test} on both
-\texttt{mcp-atlassian} sides, showing run sensitivity. Labels are tiered:
+(end-to-end server exploitability was not tested). Labels are tiered:
 \texttt{mcp-atlassian} (vulnerable and 0.17.0 fixed sides) and the SAP
 vulnerable side have reduced dynamic proofs; Firecrawl/Next.js (both sides) and
 the SAP fixed side rely on code review. D3 illustrates failure modes rather
@@ -915,11 +902,11 @@ report cumulative task time rather than a steady-state wall-clock claim.
 
 \section{Discussion and Implications}
 
-\textbf{Slicing vs.\ whole-file across single-file and multi-file code.}
+\textbf{Local-window slicing vs.\ whole-file across single-file and multi-file code.}
 On single-file apps (D1 586--814 lines; D2 210--332 lines), the full comment-stripped module
 fits in context and exposes store writers, shared helpers, and constants.
-Local slices omit those links---especially inline Flask/Express route callbacks
-that module-level ask-back cannot retrieve---and guard-aware abstention is
+Our local-window slicing omits those links---especially inline Flask/Express
+route callbacks that module-level-only ask-back cannot retrieve---and guard-aware abstention is
 13.1\% on D1 and 9.3\% on D2 (means over three repeats),
 with 5--7$\times$ more reasoning tokens. The fresh 2$\times$2 ablation in
 Table~\ref{tab:factorial} is consistent with a context effect: whole-file
@@ -957,22 +944,18 @@ Kubernetes/Docker-in-Docker setups) require a privileged sidecar or VM.
 
 \section{Threats to Validity}
 
-\textbf{Internal validity.} Comments are stripped before all LLM prompts; the
-comment-kept ablation has three fresh repeats per arm and shows a small,
-non-conclusive difference (1 vs.\ 4 false positives over 72 evaluations).
-Cascade results are excluded from independent tables because the
-cascade uses the ground-truth prober. Main tables use fresh cache-disabled
-runs; Table~\ref{tab:e4} reports D1 and D2 three-repeat means/SDs, and stored
-mixed-cache runs are historical contrast only. D2 repeat~1 ran in Docker and
-repeats~2--3 on the host with browser headers; the 2$\times$2 table mixes cells
-from 2026-12-17 and 2026-12-25 (all cache-disabled, temperature~0, high effort);
-one guard-aware repeat-2 response on \texttt{d2-py-006} was brace-repaired from
-truncated JSON and counted definite. All four factorial cells now have three cache-disabled
-repeats; no causal claim rests on the repeat-1 values alone. Route paths and
-handler names are descriptive and may signal guard semantics; a
-route/handler-renamed D2 whole-file replicate (static route segments and
-handler names replaced; parameter placeholders and line numbers preserved)
-scores 24/0/0/12, identical in this single run.
+\textbf{Internal validity.} Comments are stripped before LLM prompts; the
+comment-kept ablation differs by 1 vs.\ 4 FPs over 72 evaluations (small,
+non-conclusive). Cascade rows are excluded. Main tables use fresh cache-disabled
+runs (Table~\ref{tab:e4} reports D1/D2 three-repeat means/SDs); stored
+mixed-cache runs are historical only. D2 repeat~1 ran in Docker and repeats~2--3
+on the host with browser headers; the 2$\times$2 mixes 2026-12-17 and
+2026-12-25 batches. All arms share one deterministic JSON extractor (one
+guard-aware repeat-2 missing-brace repair on \texttt{d2-py-006} recorded; other
+malformed JSON is an abstention/parse error). All four factorial cells have
+three repeats, so no causal claim rests on repeat~1 alone. Route paths/handler
+names remain descriptive; a route/handler-renamed D2 whole-file replicate
+scores 24/0/0/12 in this single run.
 
 \textbf{Construct validity.} Dynamic probing confirms reachability without
 executing post-SSRF hops. A safe label is bounded: zero hits under the declared
@@ -990,7 +973,8 @@ prompting nears saturation (D1 mean 0.994, D2 0.993), motivating multi-file
 framework benchmarks. Static baselines include Semgrep~1.181.0, CodeQL~2.27.7
 (Python/JavaScript only; its JavaScript query loses taint in the custom router
 transform), and Psalm~7.51.1 (PHP only); Artemis and other SSRF-specific
-prototypes were not run. The JS slicer is a character scanner. D3 is an
+prototypes were not run. The JS slicer is a character scanner; our method is
+local-window slicing with module-level-only ask-back, not general program slicing. D3 is an
 exploratory four-pair study (two ecosystems, no PHP; whole-file generic
 baseline matches both tiered labels on 2/4 pairs), not a population estimate.
 
@@ -1007,36 +991,31 @@ or human adjudication study was run.
 
 \section{Conclusion and Data Availability}
 
-\textsc{SSReFuse} provides an execution-validated SSRF benchmark (D1 72
-variants, D2 36 held-out variants), an exploratory four-pair CVE case study
-(D3), a 34-family attack catalog, a hermetic dynamic prober, and a multi-view
-evaluation methodology. Every modeled D1 and D2 label reproduces with zero
-mismatches. In exploratory D3, base static tiers find 0/4 vulnerable revisions
-while fallback generators recover 4/4. On single-file labs, whole-file prompting attains
-higher F1 than the sliced guard-aware judge (D1 0.994 vs.\ 0.914; D2 0.993 vs.\
-0.941) with fewer reasoning tokens on DeepSeek; a clean full-D2 Qwen check
-reproduces the ordering (0.979 vs.\ 0.902). The 2$\times$2 ablation is
-consistent with context loss, though
-context, schema, and rounds co-vary; we frame slicing as a supported hypothesis.
-The contribution is an auditable, execution-grounded benchmark that makes SSRF
-detector claims falsifiable.
+\textsc{SSReFuse} provides an execution-validated SSRF benchmark (D1 72, D2 36),
+an exploratory four-pair CVE study (D3), a 34-family payload catalog, a
+hermetic prober, and a multi-view evaluation methodology. Every modeled D1/D2
+label reproduces with zero mismatches; D3 base tiers find 0/4 vulnerable
+revisions while fallback generators recover 4/4. On single-file labs, whole-file
+prompting attains higher F1 than local-window guard-aware slicing (D1 0.994
+vs.\ 0.914; D2 0.993 vs.\ 0.941) with fewer reasoning tokens on DeepSeek; a
+clean full-D2 Qwen check reproduces the ordering (0.979 vs.\ 0.902), and the
+2$\times$2 ablation is consistent with context loss though schema and rounds
+co-vary.
 
-\textbf{Data availability.} An anonymous replication package (predictions,
-costs, prompts, probe results, verifier) accompanies the submission and will
-be available under MIT upon acceptance.
+\textbf{Data availability.} The anonymous replication package will be available
+under MIT upon acceptance.
 
 \section*{Acknowledgment}
-Generative AI assistants (OpenCode/DeepSeek V4.1 Flash for analysis and prose;
-Antigravity for prose revision) drafted and revised text via short prompts; some
-prose is paraphrased model output. The authors verified all measurements against
-saved artifacts; AI tools are not authors.
+OpenCode/DeepSeek V4.1 Flash (analysis, prose) and Antigravity (prose revision)
+drafted and edited text via short prompts; the authors verified all measurements
+against saved artifacts and are the only authors.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 
 \appendix
 \onecolumn
-\section{Supplementary Tables and Figures}
+\section{Supplementary Tables and Figures}\label{app:supp}
 
 \begin{figure}[H]
 \centering
@@ -1064,7 +1043,6 @@ own labels.}
 \label{fig:decision}
 \end{figure}
 
-\input{../tables/runtime_divergence.tex}
 \input{../tables/taxonomy.tex}
 \input{../tables/corpus_audit.tex}
 \input{../tables/d3_case_study.tex}
