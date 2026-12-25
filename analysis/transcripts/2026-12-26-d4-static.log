@@ -1,0 +1,17 @@
+=== SSReFuse D4 multi-file static detectors ===
+timestamp_utc=2026-12-25T18:18:09Z
+commit=1642a2d40fd6f3d19e06f9ebd034a7c86d92d1e7
+command=./docker/run.sh python corpus/heldout/run_d4.py static
+ssrefuse container
+  python:  Python 3.13.5
+  node:    v24.19.0
+  php:     8.4.27
+  semgrep: 1.181.0
+  uid:gid: 197610:197121
+
+inventory    status=ok controls={'positive_control_python.py': 1, 'positive_control_javascript.js': 3, 'positive_control_php.php': 2} candidates=20
+taint-nosan  status=ok controls={'positive_control_python.py': 1, 'positive_control_javascript.js': 3, 'positive_control_php.php': 2} candidates=16
+taint-naive  status=ok controls={'positive_control_python.py': 1, 'positive_control_javascript.js': 3, 'positive_control_php.php': 2} candidates=16
+wrote /work/results/heldout/d4/static-runs.json (3 detector runs)
+
+=== end ===

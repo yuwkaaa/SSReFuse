@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -38,7 +39,12 @@ def main() -> int:
         "results/e5_d2_summary.json", "results/e5_d2_agreement.json",
         "results/d2_whole_file_anonymized.json",
         "results/d1_probe_result.json", "results/d2_probe_result.json",
+        "results/d4_probe_result.json", "results/d4_static_runs.json",
+        "results/d4_summary.json", "results/d4_report.md",
+        "results/d4_metrics.csv", "results/d4_predictions.csv",
+        "results/d4_overlap.json",
         "expected/tables/paper/e2_metrics.tex", "expected/tables/paper/e3_d2.tex",
+        "expected/tables/paper/d4_multifile.tex",
         "expected/tables/paper/e4_statistics.tex",
         "documentation/experimental_protocol.md",
         "documentation/labeling_guidelines.md",
@@ -81,6 +87,27 @@ def main() -> int:
     sb = list(csv.DictReader((root / "results" / "static_baseline_summary.csv").open(encoding="utf-8")))
     if len(sb) != 12:
         failures.append(f"static_baseline_summary.csv has {len(sb)} rows, expected 12")
+    # D4 multi-file external-validity tier sanity checks.
+    try:
+        d4_pred = list(csv.DictReader(
+            (root / "results" / "d4_predictions.csv").open(encoding="utf-8")))
+        d4_metrics = list(csv.DictReader(
+            (root / "results" / "d4_metrics.csv").open(encoding="utf-8")))
+        d4_summary = json.loads(
+            (root / "results" / "d4_summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        failures.append(f"cannot read D4 result artifacts: {exc}")
+    else:
+        if len(d4_pred) != 18:
+            failures.append(f"d4_predictions.csv has {len(d4_pred)} rows, expected 18")
+        d4_vuln = sum(1 for row in d4_pred if row.get("label") == "vulnerable")
+        d4_safe = sum(1 for row in d4_pred if row.get("label") == "safe")
+        if (d4_vuln, d4_safe) != (12, 6):
+            failures.append(f"D4 label counts {d4_vuln}/{d4_safe}, expected 12/6")
+        if len(d4_metrics) != 6:
+            failures.append(f"d4_metrics.csv has {len(d4_metrics)} rows, expected 6")
+        if d4_summary.get("residual_errors"):
+            failures.append(f"D4 residual errors: {d4_summary['residual_errors']}")
 
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:

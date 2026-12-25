@@ -85,6 +85,37 @@ The LLM arms above use the key in `.env` with cache disabled; saved results
 are in `results/heldout/d2/` and committed summaries are in
 `analysis/heldout/`.
 
+## D4 multi-file held-out tier (2026-12-26)
+
+D4 has 18 variants (12 vulnerable, 6 safe) over three three-file applications
+(route file plus imported policy/job-store helpers) with neutral identifiers.
+Validate and run the hermetic probe/static tiers:
+
+```sh
+python corpus/heldout/run_d4.py validate
+./docker/run.sh python corpus/heldout/run_d4.py probe
+./docker/run.sh python corpus/heldout/run_d4.py static
+```
+
+The LLM arms (route-only whole-file, guard-aware without imports, guard-aware
+with imported helper modules attached) run on the host with browser headers and
+a cache-disabled client:
+
+```sh
+UA_PY_PATH=/path/to/ua.py python analysis/d4_multifile_runner.py \
+  --repeats 1 --workers 3
+python analysis/d4_multifile_runner.py --summarize-only
+```
+
+The guard-with-context arm had 15 direct DeepSeek rows and 3 rows completed via
+`--provider opencode --model opencode-go/deepseek-v4.1-flash` after the direct
+API returned HTTP 402; the raw runner file is resumable and ignored by git.
+Results are under `results/heldout/d4/`; committed summaries are
+`analysis/d4_multifile/summary.json`, `analysis/heldout/d4_report.md`,
+`analysis/heldout/d4_{metrics,predictions}.csv`, and
+`analysis/heldout/d4_overlap.json`; transcripts are under
+`analysis/transcripts/2026-12-26-d4-*.log`.
+
 E4 repeatability (host Python environment with the key in `.env`;
 cache disabled inside the script for every call):
 

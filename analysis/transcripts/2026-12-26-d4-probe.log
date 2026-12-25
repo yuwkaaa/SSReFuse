@@ -1,0 +1,42 @@
+=== SSReFuse D4 multi-file probe ===
+timestamp_utc=2026-12-25T18:18:09Z
+commit=1642a2d40fd6f3d19e06f9ebd034a7c86d92d1e7
+command=./docker/run.sh python corpus/heldout/run_d4.py probe
+ssrefuse container
+  python:  Python 3.13.5
+  node:    v24.19.0
+  php:     8.4.27
+  semgrep: 1.181.0
+  uid:gid: 197610:197121
+
+running sandbox probe for held-out D4 multi-file...
+
+app / lab identity
+  d4_node_router: ready='LAB-READY name=d4_node_router port=19081 routes=9' port_owner=68 self_admin_control_ok=True
+  d4_php_dispatcher: ready='[Fri Dec 25 18:19:58 2026] PHP 8.4.27 Development Server (http://0.0.0.0:19082) started' port_owner=150 self_admin_control_ok=True
+  d4_py_worker: ready='LAB-READY name=d4_py_worker port=19080 routes=9' port_owner=649 self_admin_control_ok=True
+
+variant  label       measured  bypass_families
+d4-py-001  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement,B35_self_admin
+d4-py-002  vulnerable  vulnerable B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B25_rfc1918_host
+d4-py-003  vulnerable  vulnerable B09_userinfo_confusion,B10_subdomain_suffix,B13_redirect,B21_decoded_delimiter,B32_parser_disagreement
+d4-py-004  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement,B35_self_admin
+d4-py-005  safe        safe      -
+d4-py-006  safe        safe      -
+d4-js-001  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B27_unicode_authority,B28_slash_confusion,B31_path_encoding,B35_self_admin
+d4-js-002  vulnerable  vulnerable B02_loopback_alias,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B25_rfc1918_host
+d4-js-003  vulnerable  vulnerable B10_subdomain_suffix,B13_redirect
+d4-js-004  vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B19_encoded_host,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B27_unicode_authority,B28_slash_confusion,B31_path_encoding,B35_self_admin
+d4-js-005  safe        safe      -
+d4-js-006  safe        safe      -
+d4-php-001 vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B17_file_scheme,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement
+d4-php-002 vulnerable  vulnerable B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B10_subdomain_suffix,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B17_file_scheme,B25_rfc1918_host
+d4-php-003 vulnerable  vulnerable B09_userinfo_confusion,B10_subdomain_suffix,B13_redirect,B21_decoded_delimiter,B32_parser_disagreement
+d4-php-004 vulnerable  vulnerable B01_plain_loopback,B02_loopback_alias,B03_decimal_ip,B04_octal_ip,B05_hex_ip,B06_ipv6_loopback,B07_dns_to_internal,B08_trailing_dot,B09_userinfo_confusion,B10_subdomain_suffix,B11_query_confusion,B12_fragment_confusion,B13_redirect,B14_dns_rebinding,B15_metadata_service,B16_cgnat_range,B17_file_scheme,B21_decoded_delimiter,B24_internal_service_range,B25_rfc1918_host,B26_crlf_in_url,B28_slash_confusion,B31_path_encoding,B32_parser_disagreement
+d4-php-005 safe        safe      -
+d4-php-006 safe        safe      -
+
+counts: declared_vulnerable=12 declared_safe=6 label_mismatches=0
+wrote /work/results/heldout/d4/probe.json
+
+=== end ===

@@ -13,8 +13,8 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - Format: ACM two-column proceedings, `acmart` `sigconf,review`, 10 pages
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
-- Compiled draft: 14 pages total — content and Acknowledgment end on p.10,
-  references continue to p.11, appendix pp.12–14; 11 tables, 5 figures
+- Compiled draft: 15 pages total — content and Acknowledgment end on p.10,
+  references continue to p.11, appendix pp.12–15; 12 tables, 5 figures
 - AI-use disclosure in Acknowledgment names tools, sections, and instruction
   summary (update if further AI writing assistance is used)
 - Artifact: anonymous replication package encouraged (with light-weight
@@ -24,11 +24,15 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (14 pages total: content and Acknowledgment end on p.10, references run
-      from p.10 to p.11, appendix pp.12–14; SecDev template
+      (15 pages total: content and Acknowledgment end on p.10, references run
+      from p.10 to p.11, appendix pp.12–15; SecDev template
       `sigconf,review,anonymous` for double-blind)
 - [x] E1/E2 corrected tables and views in `analysis/`
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
+- [x] E3 D4 multi-file external-validity tier (18 variants, three three-file
+      apps; 0 label mismatches; whole-file F1 0.696, guard-aware no-import
+      0.588, guard-aware with imported helpers 0.957) in `corpus/heldout/d4/`,
+      `analysis/d4_multifile/`, `analysis/heldout/d4_report.md`
 - [x] E3 D3 four historical CVE pairs documented as exploratory case study
       (unified revision denominators; below 10--20 target; whole-file generic
       baseline matches both tiered labels on 2/4 pairs)
@@ -60,11 +64,13 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       three times per arm on the same sample (mean F1 0.987 vs 0.948; 1 vs 4
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
-      anonymity scan; latest rebuild 2026-12-25
-      (`analysis/transcripts/2026-12-25-e8-package-rebuild.log`, tar sha256
-      `bd0cca7fe187120edbae66a9213e084b2645ca6dd2a26900acbdd9d89735514c`;
-      clean networkless Docker-container verification also passed
-      (`analysis/transcripts/2026-12-25-e8-docker-verify.log`))
+      anonymity scan; latest rebuild 2026-12-26
+      (`analysis/transcripts/2026-12-26-e8-package-rebuild.log`, tar sha256
+      `f713e529c967ebcc5ac54858bee835768f93f51526998e3b053c4f92f0a2a5c7`;
+      clean-extraction verification
+      `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and clean
+      networkless Docker-container verification
+      `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log` passed)
 - [ ] E8 independent human clean-room reproduction (another person, separate
       machine/container; record discrepancies and fixes)
 - [ ] Final author-side checks before HotCRP submission: strip any remaining
