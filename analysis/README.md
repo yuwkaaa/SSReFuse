@@ -38,10 +38,11 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
 | `analysis/costs.csv` | measured cost table for E2/E3/E4/E5 methods from saved artifacts (`build_costs.py`) |
 | `analysis/heldout/` | E3 D2 predictions/metrics/costs/report and D3 historical-pair report |
 | `analysis/repeatability/` | E4 raw and summarized repeatability, costs, flip rates, McNemar, bootstrap CI and report |
-| `analysis/e5_cross_model/` | E5 cross-model report, sample predictions/costs and agreement summaries |
+| `analysis/e5_d2_cross_model/` | E5 clean full-D2 Qwen run (36 cases, both arms, reasoning disabled), summary, agreement and metadata |
+| `analysis/e5_cross_model/` | Historical E5 D1 24-case cross-model run |
 | `analysis/e6_e7_report.md` | E6 cost and E7 leakage/robustness summary |
-| `analysis/factorial/` | 2026-12-25 fresh cache-disabled arms (one-round, thinking-off, slice-generic, whole-file guard), summary and costs |
-| `analysis/repeatability_d2/` | D2 two completed cache-disabled repeats summary/flip/McNemar/costs |
+| `analysis/factorial/` | 2026-12-25 cache-disabled 2x2 arms (three repeats per cell: whole-file generic/guard-aware, slice generic/guard-aware; plus one-round and thinking-off), summary and costs |
+| `analysis/repeatability_d2/` | D2 three completed cache-disabled repeats summary/flip/McNemar/costs |
 | `analysis/coverage/` | coverage, abstention, and common-definite analysis for D1/D2 |
 | `analysis/static_baselines/` | CodeQL 2.27.7 (Python/JS) and Psalm 7.51.1 (PHP) predictions, raw output, controls, and summary |
 | `analysis/transcripts/` | saved run transcripts |
@@ -53,10 +54,13 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
 - E4 repeatability: `analysis/repeatability_runner.py`,
   `analysis/repeatability_summary.py`, `analysis/statistical_analysis.py`;
   all calls use the response cache disabled.
-- E5 cross-model: `analysis/e5_cross_model.py` (second model family on the
-  paired 24-case sample, cache disabled, browser headers from `ua.py`),
-  `analysis/finalize_e5.py`, `analysis/e5_compare.py`; saved outputs under
-  `analysis/e5_cross_model/`.
+- E5 cross-model: `analysis/d2_qwen_runner.py` (second model family on the
+  full 36-case D2 benchmark, both arms, cache disabled, reasoning disabled,
+  browser headers from `ua.py`), `analysis/e5_d2_full_summary.py`,
+  `analysis/e5_d2_agreement.py`, `analysis/e5_d2_table.py`; saved outputs
+  under `analysis/e5_d2_cross_model/`. The earlier D1 24-case runner
+  (`analysis/e5_cross_model.py`, `analysis/e5_compare.py`) and its outputs are
+  historical.
 - E6/E7 reporting: `analysis/costs.csv`, `analysis/e6_e7_report.md`.
 - E8 offline check and anonymous package builder:
   `analysis/offline_metrics.py`, `analysis/package/` and

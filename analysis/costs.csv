@@ -13,5 +13,5 @@ E4,D1,guard_aware_high,66,217,1383203,638410,1506495,6751.0,analysis/repeatabili
 E4,D1,whole_file_generic_high,66,198,269360,1220472,313344,1438.6,analysis/repeatability/costs.csv,"3 repeats, cache disabled, task seconds sum"
 E4,D2,guard_aware_high,36,116,652014,331941,716463,3775.0,analysis/repeatability_d2/costs.csv,"3 repeats, cache disabled, task seconds sum"
 E4,D2,whole_file_generic_high,36,108,93993,341856,114938,750.8,analysis/repeatability_d2/costs.csv,"3 repeats, cache disabled, task seconds sum"
-E5,D1,guard_aware_high,24,26,0,85199,14276,1161.5,analysis/e5_cross_model/sample/costs.csv,"paired 24-case sample, 1 repeat, cache disabled, Qwen UIT"
-E5,D1,whole_file_generic_high,24,24,0,192279,4776,2458.1,analysis/e5_cross_model/sample/costs.csv,"paired 24-case sample, 1 repeat, cache disabled, Qwen UIT"
+E5,D2,whole_file_generic_high,36,36,,142391,7591,3058.1,analysis/e5_d2_cross_model/summary.json,"full D2, 1 clean run, cache disabled, reasoning disabled; Qwen"
+E5,D2,guard_aware_high,36,38,,117638,22465,4072.3,analysis/e5_d2_cross_model/summary.json,"full D2, 1 clean run, cache disabled, reasoning disabled; Qwen"

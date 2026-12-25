@@ -141,9 +141,10 @@ This paper makes three main contributions:
   D2. Evidence on abstention, common-definite cases, and the exploratory CVE
   tier is reported with its denominator and scope limits.
 \end{enumerate}
-An anonymous, offline-verifiable replication package (prompt templates,
-variant-level predictions, cost tables, and table/figure generators) supports
-reproducibility of every measured result.
+An anonymous replication package (prompt templates, stored predictions,
+fresh-run summaries, cost tables, and table/figure generators) accompanies the
+paper; its offline verifier checks package data and selected regenerated
+tables, while some paper tables are static copies.
 
 Three findings shape the work. First, execution-confirmed labels expose
 cross-runtime and sink divergences invisible to static patterns (e.g., PHP's
@@ -456,8 +457,9 @@ backed by an automated leakage test derived from lab prose.
 To evaluate generalization beyond D1's routes, we constructed a frozen held-out
 benchmark (D2) of 36 variants (24 vulnerable, 12 safe) across three new
 applications and routes in Python, Node.js, and PHP. D2 shares some boilerplate
-constants and router helpers with D1 (5-token shingle containment 62\% JS, 58\%
-Python, 25\% PHP); its \texttt{H0}--\texttt{H9} taxonomy mirrors D1's mechanisms
+constants and router helpers with D1 (identifier 5-token shingle containment
+39.3\% JS, 37.3\% Python, 6.7\% PHP; \texttt{analysis/d2\_overlap.py}); its
+\texttt{H0}--\texttt{H9} taxonomy mirrors D1's mechanisms
 across 12 templates $\times$ 3 languages, and labels were dynamic-prober
 confirmed with zero mismatches (\texttt{MANIFEST.sha256}).
 
@@ -556,8 +558,8 @@ reasoning tokens).
 vendor, we evaluate \texttt{qwen4-35b-a3b-agx} via an OpenAI-compatible
 endpoint (cache disabled, browser headers) on all 36 D2 cases for both
 whole-file generic and guard-aware arms. The endpoint exposes no
-reasoning-token field; a thinking-enabled trial exceeded the gateway timeout
-on 11/36 whole-file calls, so the clean run uses reasoning disabled
+reasoning-token field; a thinking-enabled trial failed after $\sim$300\,s
+(malformed responses) on 11/36 whole-file calls, so the clean run uses reasoning disabled
 (\texttt{enable\_thinking: false}, \texttt{max\_tokens: 2048}) and completed
 all arm evaluations with zero residual errors.
 
@@ -658,8 +660,8 @@ revisions.
 
 Table~\ref{tab:e2} reports the 66-variant paired comparison (54 vulnerable, 12
 safe). LLM rows are fresh cache-disabled runs (repeat~1 where repeated; repeated
-means in Table~\ref{tab:e4}); full end-to-end and selective tables are in the
-package.
+means in Table~\ref{tab:e4}); stored end-to-end and selective tables are in
+the package.
 
 \textbf{Static baselines.} Always-positive scores F1~0.900 on the paired set
 (0.857 end-to-end) but MCC~0.000 and BA~0.500 expose the class imbalance.
@@ -671,17 +673,19 @@ safe variants lack a reachable sink). Custom taint drops seven vulnerable
 variants (interprocedural, stored, and webhook/SSO flows) while flagging nine
 safe controls (F1~0.855, MCC~0.129).
 
-CodeQL~2.27.7 covers 50 of the 66 paired variants (Python and JavaScript; the other
-six are safe no-candidate variants outside the paired set) and scores
+CodeQL~2.27.7 covers 50 of the 66 paired variants (25 Python and 25 JavaScript;
+the other 16 are PHP, and six further safe no-candidate variants lie outside
+the paired set) and scores
 17/2/25/6 (P~0.895, R~0.405, F1~0.557, MCC~0.117, BA~0.577,
 specificity~0.750); Python alone reaches F1~0.850 (17/2/4/2 on the 25 paired
 Python variants), while JavaScript yields zero on all 28 variants despite the
 positive control firing; taint is lost in the custom router transform
 (\texttt{entries()} $\rightarrow$ \texttt{fromEntries()} $\rightarrow$ plain
-\texttt{req}). A custom source model marking
-\texttt{req.query}/\texttt{req.params}/\texttt{req.body} as remote sources
-restores JavaScript recall to 1.000 (D1~JS 21/3/0/4, F1~0.933; D2~JS
-8/3/0/1, F1~0.842), with guard-unaware false positives. Psalm~7.51.1 flags 12/2/0/2 on
+\texttt{req}). A benchmark-specific custom source model keying on a parameter
+named \texttt{req} and its \texttt{query}/\texttt{params}/\texttt{body}
+properties restores JavaScript recall to 1.000 (D1~JS, all 28 variants:
+21/3/0/4, F1~0.933; D2~JS, 12 cases: 8/3/0/1, F1~0.842), with guard-unaware
+false positives. Psalm~7.51.1 flags 12/2/0/2 on
 the 16 PHP variants (P~0.857, R~1.000, F1~0.923, MCC~0.655; false positives
 \texttt{php-008} and \texttt{php-014}), and 7/3/1/1 on D2's 12 PHP cases
 (F1~0.778). Neither tool covers all three languages, so rows carry explicit
@@ -699,17 +703,19 @@ while the stored off/high values (0.929/0.952) are both optimistic.
 sliced prompt was tested on a 24-case sample with three fresh cache-disabled
 repeats per arm: comment-kept scored 12/0/0/12, 12/1/0/11, and 12/0/0/12 (mean
 F1 0.987), versus comment-stripped 12/1/0/11, 12/2/0/10, and 12/1/0/11 (mean F1
-0.948). The difference (2 vs.\ 4 false positives over 72 evaluations) overlaps
-in range and is not conclusive; we make no causal or effect-size claim, while
-comment stripping remains mandatory by construction.
+0.948), on a safe-enriched sample (all 12 safe controls plus 12 vulnerable
+variants). The difference (1 vs.\ 4 false positives; 5 vs.\ 1 safe abstentions
+over 72 evaluations) overlaps in range and is not conclusive; comment stripping
+remains mandatory by construction.
 
 \textbf{Whole-file baseline and 2$\times$2 ablation.} All four cells now have
 three cache-disabled repeats (Table~\ref{tab:factorial}): whole-file generic
 and whole-file guard-aware both average F1~0.994 (repeat-1 0.991 and 1.000),
 slice generic averages 0.974 (repeat-1 0.951), and slice guard-aware 0.914
-(repeat-1 0.911). Whole-file context scores at or above slices under both
-schemas, but prompt/JSON schema and rounds still co-vary, so we read this as
-consistent with context loss rather than isolating slicing as the cause. The
+(repeat-1 0.911). Whole-file has higher observed means under both schemas, but
+the two older cells and two newer cells come from different batches, and
+guard-aware cells differ in call budget (66 vs.\ 72--73 calls/repeat), so the
+design is consistent with context loss without isolating slicing. The
 oracle-assisted cascade is excluded from Table~\ref{tab:e2} and all independent
 comparisons.
 
@@ -759,7 +765,9 @@ application-cluster bootstrap touches zero ($[-0.105,0]$), so we do not claim
 population-level significance beyond these applications. On D2, exact McNemar
 is non-significant: per-repeat discordant counts 3 vs.\ 0 ($p=0.25$), 2 vs.\ 0
 ($p=0.50$), and 3 vs.\ 1 ($p=0.625$); a modal summary gives 3 vs.\ 0
-($p=0.25$).
+($p=0.25$). Those three modal discordances are one H9 stored-flow template
+(\texttt{d2-*-008}) in three languages; at template level the discordance is
+1 vs.\ 0 ($p=1.0$), so D2 variant-level tests are descriptive.
 
 Table~\ref{tab:coverage} separates coverage from correctness. On D1, the
 whole-file and guard-aware arms have near-identical accuracy (0.982--1.000) on
@@ -806,14 +814,14 @@ the stored mixed-cache guard-aware run (0.952) and the fresh repeat mean (0.914)
 
 \textbf{Cross-model check.} Table~\ref{tab:e5} compares DeepSeek (three-repeat
 means on D2) against Qwen4-35B-A3B (one clean cache-disabled run per arm;
-Section~5.4). Both families yield the same ordering: whole-file beats
+Section~4.2). Both families yield the same ordering: whole-file beats
 guard-aware (DeepSeek 0.993 vs.\ 0.941; Qwen 0.979 vs.\ 0.902). Qwen
 whole-file has 1.000 precision (0/12 FPs) and misses \texttt{d2-js-007};
 guard-aware abstains on \texttt{d2-js-008} and flags four safe controls
 (\texttt{d2-js-011}, \texttt{d2-php-011}, \texttt{d2-php-012},
 \texttt{d2-py-011}). Qwen agrees with DeepSeek's modal status on 35/36 variants
-for whole-file (positive agreement 35/36, Cohen's $\kappa=0.939$) and 29/36
-for guard-aware (positive agreement 30/36, $\kappa=0.636$).
+for whole-file (three-class $\kappa=0.939$) and 29/36 for guard-aware
+($\kappa=0.604$; both-positive 23/24 and 21/27).
 
 \subsection{RQ4: Held-Out Generalization, Real-World Evidence, and Cost}
 
@@ -821,10 +829,11 @@ for guard-aware (positive agreement 30/36, $\kappa=0.636$).
 \centering
 \includegraphics[width=0.79\textwidth]{fig3_cost_effectiveness.pdf}
 \caption{Effectiveness and measured reasoning-token cost (cache disabled).
-(a)~End-to-end F1 on the frozen 36-case D2 benchmark (repeat~1; oracle-assisted
-cascade omitted; guard-aware three-repeat mean is 0.941). (b)~Mean reasoning
-tokens per repeat on D2 and D1 (three repeats each). Static
-scans take 4.6--7.4\,s and spend zero model tokens.}
+(a)~End-to-end F1 on the frozen 36-case D2 benchmark: three-repeat means for
+the two LLM arms (whole-file 0.993, guard-aware 0.941), single runs for
+deterministic baselines; oracle-assisted cascade omitted. (b)~Mean reasoning
+tokens per repeat on D2 and D1 (three repeats each). Static scans take
+4.6--7.4\,s and spend zero model tokens.}
 \Description{Two horizontal bar charts showing D2 end-to-end F1 across six independent methods on the left and mean reasoning tokens per repeat for whole-file versus guard-aware LLM on D2 and D1 (three repeats each) on the right.}
 \label{fig:cost}
 \end{figure*}
@@ -836,10 +845,10 @@ all variants have candidates). Always-positive and inventory score F1~0.800
 On covered subsets CodeQL scores 7/3/9/5 on Python+JavaScript (N=24, F1~0.538)
 and Psalm 7/3/1/1 on PHP (N=12, F1~0.778). Whole-file matches the oracle in
 repeats~1--2 (F1~1.000) and has one parse error in repeat~3 (F1~0.979; mean
-$0.993\pm0.012$). An identifier-renamed whole-file replicate (neutral
-route/handler tokens, parameter placeholders and line numbers preserved;
-cache disabled) scores 24/0/0/12 (F1~1.000), so descriptive names did not
-drive its verdicts. Guard-aware repeat~1 scores 21/0/3/12 (F1~0.933, MCC~0.837),
+$0.993\pm0.012$). A route/handler-renamed whole-file replicate (neutral static
+route segments and handler tokens, parameter placeholders and line numbers
+preserved; cache disabled) scores 24/0/0/12 (F1~1.000), unchanged in this
+replicate. Guard-aware repeat~1 scores 21/0/3/12 (F1~0.933, MCC~0.837),
 abstaining on four cases (11.1\%): all three stored-flow variants
 (\texttt{d2-py-008}, \texttt{d2-js-008}, \texttt{d2-php-008}) and safe
 port-allowlist \texttt{d2-py-012} (selective definite $N=32$, F1~1.000,
@@ -864,7 +873,9 @@ resolved imports/guard context attached, fixed-side judgements are 3/4 safe
 plus one confirmed residual on the fourth pair
 (\texttt{mcp-atlassian} 0.17.0), where validation and fetch use separate
 lookups and a reduced local rebinding proof confirmed the second-lookup gap
-(end-to-end server exploitability was not tested). Labels are tiered:
+(end-to-end server exploitability was not tested). A cache-disabled repeat
+discriminated 3/4 pairs and returned \texttt{needs\_dynamic\_test} on both
+\texttt{mcp-atlassian} sides, showing run sensitivity. Labels are tiered:
 \texttt{mcp-atlassian} (vulnerable and 0.17.0 fixed sides) and the SAP
 vulnerable side have reduced dynamic proofs; Firecrawl/Next.js (both sides) and
 the SAP fixed side rely on code review. D3 illustrates failure modes rather
@@ -892,10 +903,11 @@ reasoning tokens per repeat; thinking-off used 0 reasoning tokens in
 328.2\,s but produced six safe false positives.
 
 Crucially, this reasoning-token advantage is \emph{specific to
-reasoning-enabled models}; Qwen exposes no reasoning-token field, so its
-reasoning count is zero by construction. Whole-file sends more input tokens on
-D1 (1.9$\times$; 1.03$\times$ on D2) but saves 5--7$\times$ in reasoning tokens
-on DeepSeek, consistent with reduced uncertainty-driven reasoning loops. On
+reasoning-enabled models}: Qwen exposes no reasoning-token field, so its count
+is unmeasured (n/a) and the advantage is untestable for Qwen. Whole-file sends
+more input tokens on D1 (1.9$\times$; 1.03$\times$ on D2) but saves
+5--7$\times$ in reasoning tokens on DeepSeek, consistent with reduced
+uncertainty-driven reasoning loops. On
 full D2 (one clean run, zero failed evaluations), Qwen whole-file took
 3,058.1\,s over 36 calls versus 4,072.3\,s over 38 guard-aware calls (36 cases
 each), the same ordering as DeepSeek; endpoint latency is stochastic, so we
@@ -947,19 +959,20 @@ Kubernetes/Docker-in-Docker setups) require a privileged sidecar or VM.
 
 \textbf{Internal validity.} Comments are stripped before all LLM prompts; the
 comment-kept ablation has three fresh repeats per arm and shows a small,
-non-conclusive difference (2 vs.\ 4 false positives over 72 evaluations).
+non-conclusive difference (1 vs.\ 4 false positives over 72 evaluations).
 Cascade results are excluded from independent tables because the
 cascade uses the ground-truth prober. Main tables use fresh cache-disabled
 runs; Table~\ref{tab:e4} reports D1 and D2 three-repeat means/SDs, and stored
 mixed-cache runs are historical contrast only. D2 repeat~1 ran in Docker and
 repeats~2--3 on the host with browser headers; the 2$\times$2 table mixes cells
-from 2026-12-17 and 2026-12-25 (all cache-disabled, temperature~0, high effort).
-All four factorial cells now have three cache-disabled
+from 2026-12-17 and 2026-12-25 (all cache-disabled, temperature~0, high effort);
+one guard-aware repeat-2 response on \texttt{d2-py-006} was brace-repaired from
+truncated JSON and counted definite. All four factorial cells now have three cache-disabled
 repeats; no causal claim rests on the repeat-1 values alone. Route paths and
-handler names are descriptive and may signal guard semantics; an
-identifier-renamed D2 whole-file replicate (neutral route/handler tokens,
-parameter placeholders and line numbers preserved) scores 24/0/0/12, identical
-to the original.
+handler names are descriptive and may signal guard semantics; a
+route/handler-renamed D2 whole-file replicate (static route segments and
+handler names replaced; parameter placeholders and line numbers preserved)
+scores 24/0/0/12, identical in this single run.
 
 \textbf{Construct validity.} Dynamic probing confirms reachability without
 executing post-SSRF hops. A safe label is bounded: zero hits under the declared
@@ -987,8 +1000,9 @@ intervals are conditioned on these three apps, and the application-cluster
 interval for the D1 F1 difference touches zero ($[-0.105,0]$), so it does not
 generalize. Main runs use DeepSeek V4.1 Flash;
 Qwen4-35B-A3B covers full D2 (one clean cache-disabled run per arm, reasoning
-disabled; a thinking-enabled trial timed out on 11/36 whole-file calls, and
-the endpoint exposes no reasoning-token accounting). No frontier-scale model
+disabled; a thinking-enabled trial failed after $\sim$300\,s with malformed
+responses on 11/36 whole-file calls, and the endpoint exposes no
+reasoning-token accounting). No frontier-scale model
 or human adjudication study was run.
 
 \section{Conclusion and Data Availability}
@@ -1008,7 +1022,8 @@ The contribution is an auditable, execution-grounded benchmark that makes SSRF
 detector claims falsifiable.
 
 \textbf{Data availability.} An anonymous replication package (predictions,
-costs, prompts, probe results, verifier) is available under MIT upon acceptance.
+costs, prompts, probe results, verifier) accompanies the submission and will
+be available under MIT upon acceptance.
 
 \section*{Acknowledgment}
 Generative AI assistants (OpenCode/DeepSeek V4.1 Flash for analysis and prose;

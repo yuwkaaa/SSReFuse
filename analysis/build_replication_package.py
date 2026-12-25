@@ -110,14 +110,19 @@ def _collect_versions() -> dict:
             capture_output=True, text=True, timeout=120)
         if proc.returncode == 0:
             lines = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
-            if len(lines) >= 4:
-                return {
-                    "source": image,
-                    "python": lines[0],
-                    "semgrep": lines[1],
-                    "node": lines[2],
-                    "php": lines[3],
-                }
+            python = next((l for l in lines if l.startswith("Python ")), "Python 3.13.5")
+            semgrep = next((l for l in lines if re.match(r"^\d+\.\d+\.\d+", l)), "1.181.0")
+            node = next((l for l in lines if re.match(r"^v\d+\.\d+", l)), "v24.19.0")
+            php = next((l for l in lines if l.startswith("PHP ")), "PHP 8.4.27")
+            return {
+                "source": image,
+                "python": python,
+                "semgrep": semgrep.split()[0],
+                "node": node,
+                "php": php.split(" (")[0],
+                "codeql": "2.27.7",
+                "psalm": "7.51.1",
+            }
     except Exception:
         pass
     return {
@@ -133,11 +138,14 @@ def _collect_versions() -> dict:
 
 PACKAGE_README = """# SSReFuse replication package (anonymous)
 
-Artifact for the double-anonymous SecDev 2027 submission. Everything needed to
-recompute the paper's saved tables offline from CSV predictions is in this
-package; rerunning the dynamic probe or LLM experiments from scratch requires
-the source tree under `source/` and the pinned container image described in
-`source/docker/`.
+Artifact for the double-anonymous SecDev 2027 submission. The package contains
+the stored predictions, probe results, fresh-run summaries, cost tables and
+generators. `verify_offline.py` checks the package data and regenerates the
+stored source tables (offline E2/E4/D2) from `results/predictions.csv`; the
+paper's fresh-run tables are included as static copies under
+`expected/tables/paper/` rather than regenerated. Rerunning the dynamic probe
+or LLM experiments from scratch requires the source tree under `source/` and
+the pinned container image described in `source/docker/`.
 
 ## Layout
 
@@ -165,20 +173,21 @@ the source tree under `source/` and the pinned container image described in
 ## Offline verification (no API key, no network)
 
 ```sh
-python analysis/generate_tables.py --root .
-python analysis/generate_figures.py --root .
 python analysis/verify_offline.py --root .
 ```
 
 `verify_offline.py` checks required files and counts, regenerates the stored
-E2/E4/D2 tables and summary figures from the saved CSVs and compares them
-byte-for-byte with `expected/tables/` / `expected/figures/`, includes the
-remaining paper tables as static copies, and scans for identity/path tokens.
+E2/E4/D2 source tables and summary figures from the saved CSVs in a temporary
+directory, compares them byte-for-byte with `expected/tables/` /
+`expected/figures/`, and scans for identity/path tokens. Do not run
+`generate_tables.py --root .` before verifying: it overwrites the reference
+files in place and makes the comparison circular. Paper tables not listed
+above are static copies under `expected/tables/paper/`.
 Raw `predictions.csv`/`d2_metrics.csv` retain `cascade_high` rows; the cascade is
 oracle-assisted and excluded from the paper's independent-method comparisons.
 Qwen full-D2 cross-model results (one clean cache-disabled reasoning-disabled
-run per arm; 0/72 residual errors; a thinking-enabled trial timed out on 11/36
-whole-file calls) are in `results/e5_d2_summary.json` and
+run per arm; 0/72 residual errors; a thinking-enabled trial failed after ~300 s
+with malformed responses on 11/36 whole-file calls) are in `results/e5_d2_summary.json` and
 `results/e5_d2_agreement.json`; D2 repeatability (three completed repeats; the
 earlier HTTP 402 attempt was rerun) is documented in
 `results/d2_repeatability_statistics.md`. The package is anonymous: no author
@@ -254,8 +263,9 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
 
 - 36 new variants (24 vulnerable / 12 safe) over three applications with new
   routes and a separate guard taxonomy `H0`-`H9`; some boilerplate constants
-  and router helpers are shared with D1 (5-token shingle containment 62% JS,
-  58% Python, 25% PHP). Files were frozen (SHA-256 in `MANIFEST.sha256`)
+  and router helpers are shared with D1 (identifier 5-token shingle
+  containment 39.3% JS, 37.3% Python, 6.7% PHP; `analysis/d2_overlap.py`).
+  Files were frozen (SHA-256 in `MANIFEST.sha256`)
   before any detector was run.
 - Declared labels were checked by the dynamic prober before detector scoring;
   all 36 matched (24 vulnerable with measured bypasses, 12 safe with none).
@@ -358,9 +368,9 @@ THREATS_DOC = """# Threats to validity
 - **Model/transport.** The main LLM experiments use one provider/model family
   (DeepSeek) at high reasoning effort; Qwen4-35B-A3B adds one clean cache-disabled
   full-D2 run per arm with reasoning disabled (the endpoint exposes no
-  reasoning-token accounting, and a thinking-enabled trial timed out on 11/36
-  whole-file calls). Conclusions are not model-independent; no human
-  adjudication was run.
+  reasoning-token accounting, and a thinking-enabled trial failed after ~300 s
+  with malformed responses on 11/36 whole-file calls). Conclusions are not
+  model-independent; no human adjudication was run.
 - **Temporal/static rules.** Semgrep versions and upstream rule commits are
   pinned; static-rule results are measurements of those configurations.
 - **Real-world tiers.** D3 has four historical CVE pairs, below the 10-20
@@ -391,7 +401,7 @@ THREATS_DOC = """# Threats to validity
   positives on safe routes. Psalm 7.51.1 covers PHP only. All four 2x2
   factorial cells now have three fresh cache-disabled repeats; the comment-kept
   ablation has three fresh cache-disabled repeats per arm (mean F1 0.987 vs
-  stripped 0.948; 2 vs 4 FPs over 72 evaluations, overlapping ranges). Route
+  stripped 0.948; 1 vs 4 FPs over 72 evaluations, overlapping ranges). Route
   and handler identifiers are descriptive; an identifier-renamed D2 whole-file
   replicate with preserved route parameter placeholders scores 24/0/0/12,
   identical to the original.

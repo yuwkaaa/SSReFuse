@@ -9,10 +9,12 @@ no network and no API key are required.
 2. From the extracted `replication-package/` directory run:
 
    ```sh
-   python analysis/generate_tables.py --root .
-   python analysis/generate_figures.py --root .
    python analysis/verify_offline.py --root .
    ```
+
+   Do not run `generate_tables.py --root .` or `generate_figures.py --root .`
+   before verifying; they overwrite the reference files under `expected/` and
+   make the comparison circular.
 
 3. Confirm the checker prints:
    - `table match` for `e2_metrics.md`, `e2_metrics.tex`,
@@ -26,7 +28,9 @@ no network and no API key are required.
    - E4 D1 means: whole-file F1 0.994 ± 0.005, guard-aware 0.914 ± 0.005;
    - D2 three completed repeats: whole-file F1 1.000/1.000/0.979 (mean 0.993 ±
      0.012), guard-aware mean 0.941 ± 0.013 (0.933, 0.957, 0.933; flip 2/36);
-   - E5 Qwen whole-file 0.909 vs guard-aware 0.828 on the 24-case sample;
+   - E5 Qwen full D2 (36 cases, both arms, one clean cache-disabled run,
+  reasoning disabled, 0/72 residual errors): whole-file F1 0.979 vs
+  guard-aware 0.902; agreement 35/36 and 29/36 (three-class kappa 0.939/0.604);
    - CodeQL 2.27.7 (Python/JS) and Psalm 7.51.1 (PHP) prediction counts in
      `results/static_baseline_summary.csv`;
    - coverage/common-definite table in
@@ -37,7 +41,7 @@ no network and no API key are required.
 
 Author-side status: the package has passed the clean-extraction offline check
 in `analysis/transcripts/2026-12-25-e8-package-rebuild.log` (tar sha256
-`9a1be806f91ed36f4d6aa7241de516016ce6093351422df953625b645ac6c7c1`) and earlier
+`2d4a6a2ddeda64119a345f079e6920ae716645bb58d891ba5bce0fd1b1289753`) and earlier
 clean networkless-container check. The package was rebuilt after adding the
 2026-12-25 factorial, D2 repeatability, coverage, and static-baseline artifacts;
 both clean-extraction and clean networkless Docker-container verification

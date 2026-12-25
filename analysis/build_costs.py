@@ -140,27 +140,17 @@ def main() -> int:
                 agg["tin"], agg["tout"], round(agg["sec"], 1),
                 "analysis/repeatability_d2/costs.csv",
                 f"{agg['repeats']} repeats, cache disabled, task seconds sum"))
-    # E5 cross-model costs if present.
-    e5_costs = HERE / "e5_cross_model" / "sample" / "costs.csv"
-    if not e5_costs.exists():
-        e5_costs = HERE / "e5_cross_model" / "costs.csv"
-    if e5_costs.exists():
-        grouped = {}
-        for item in csv.DictReader(e5_costs.open(encoding="utf-8")):
-            key = item["method"]
-            agg = grouped.setdefault(key, {"calls": 0, "tokens": 0,
-                                           "tin": 0, "tout": 0, "sec": 0.0})
-            agg["calls"] += int(item.get("calls") or 0)
-            agg["tokens"] += int(item.get("reasoning_tokens") or 0)
-            agg["tin"] += int(item.get("tokens_in") or 0)
-            agg["tout"] += int(item.get("tokens_out") or 0)
-            agg["sec"] += float(item.get("seconds_sum") or 0)
-        for method, agg in sorted(grouped.items()):
+    # E5 cross-model costs: clean full-D2 Qwen run, both arms.
+    e5_summary = _load(HERE / "e5_d2_cross_model" / "summary.json")
+    for method in ("whole_file_generic_high", "guard_aware_high"):
+        item = (e5_summary.get("methods") or {}).get(method)
+        if item:
             rows.append(_row(
-                "E5", "D1", method, 24, agg["calls"], agg["tokens"],
-                agg["tin"], agg["tout"], round(agg["sec"], 1),
-                "analysis/e5_cross_model/sample/costs.csv",
-                "paired 24-case sample, 1 repeat, cache disabled, Qwen UIT"))
+                "E5", "D2", method, 36, item.get("calls"),
+                None, item.get("tokens_in"), item.get("tokens_out"),
+                item.get("seconds_sum"),
+                "analysis/e5_d2_cross_model/summary.json",
+                "full D2, 1 clean run, cache disabled, reasoning disabled; Qwen"))
     out = HERE / "costs.csv"
     fields = ["experiment", "dataset", "method", "scope_n", "calls",
               "reasoning_tokens", "tokens_in", "tokens_out", "seconds",

@@ -79,8 +79,8 @@ def main() -> int:
     if len(cov) != 6:
         failures.append(f"coverage_common_definite.csv has {len(cov)} rows, expected 6")
     sb = list(csv.DictReader((root / "results" / "static_baseline_summary.csv").open(encoding="utf-8")))
-    if len(sb) != 10:
-        failures.append(f"static_baseline_summary.csv has {len(sb)} rows, expected 10")
+    if len(sb) != 12:
+        failures.append(f"static_baseline_summary.csv has {len(sb)} rows, expected 12")
 
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:

@@ -12,7 +12,7 @@ LOG="analysis/transcripts/2026-12-18-e8-docker-clean.log"
   tar -xzf results/ssrefuse-replication-package.tar.gz -C "$CLEAN"
   docker run --rm --network none --entrypoint sh \
     -v "$CLEAN:/pkg:ro" ssrefuse-bench:local -c \
-    'cp -r /pkg/replication-package /tmp/pkg && cd /tmp/pkg && python analysis/generate_tables.py --root . && python analysis/generate_figures.py --root . && python analysis/verify_offline.py --root .'
+    'cp -r /pkg/replication-package /tmp/pkg && cd /tmp/pkg && python analysis/verify_offline.py --root .'
   rm -rf "$CLEAN"
   echo "=== end ==="
 } 2>&1 | tee "$LOG"

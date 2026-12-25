@@ -1,5 +1,5 @@
 % Fig. 3: (a) held-out D2 F1 by independent method (N=36; 24 vulnerable, 12 safe;
-% repeat 1; cascade omitted because oracle-assisted);
+% LLM rows are three-repeat means, deterministic rows single runs; cascade omitted);
 % (b) mean reasoning tokens per repeat (cache disabled): D2 three repeats, D1 three.
 \documentclass[border=0pt]{standalone}
 \usepackage[T1]{fontenc}
@@ -17,7 +17,7 @@
   xbar=0pt, bar width=2.2mm, y dir=reverse, ymin=-0.6, ymax=5.6, ytick={0,...,5},
   yticklabels={Always-pos.,Semgrep up.,Inventory,Taint,Whole-file,Guard-aware},
   xmin=0, xmax=1.20, xtick={0,0.25,0.5,0.75,1}, xticklabels={0,0.25,0.5,0.75,1},
-  xmajorgrids, xlabel={D2 end-to-end F1 (repeat 1, $N=36$)}, enlarge y limits=false,
+  xmajorgrids, xlabel={D2 end-to-end F1 (LLM: 3-repeat mean; $N=36$)}, enlarge y limits=false,
   nodes near coords, nodes near coords align={horizontal},
   every node near coord/.append style={font=\tiny, text=inkK, /pgf/number format/.cd, fixed, fixed zerofill, precision=3}]
 \addplot[sGreen, draw=cbGreen!80!black, line width=0.35pt] table[x=f1, y=i, col sep=comma] {data/d2_f1.csv};

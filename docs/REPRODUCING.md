@@ -95,20 +95,24 @@ PYTHON_BIN=/tmp/ssrefuse-venv/bin/python bash analysis/run_repeatability.sh
 This writes raw per-call records and summary CSVs under
 `analysis/repeatability/` and a transcript in `analysis/transcripts/`.
 
-E5 cross-model (second model family on the paired 24-case sample; key in
+E5 cross-model (second model family, clean full-D2 36-case run per arm with
+reasoning disabled, 0/72 residual errors; key in
 `.env` as `UIT_API_KEY`, browser headers derived at runtime from `ua.py` passed
 through `UA_PY_PATH`; cache disabled):
 
 ```sh
-UA_PY_PATH=/path/to/ua.py python analysis/e5_cross_model.py \
-  --repeats 1 --workers 1 --sample-file corpus/baselines/whole-file-results.json
-python analysis/finalize_e5.py
+UA_PY_PATH=/path/to/ua.py python analysis/d2_qwen_runner.py \
+  --only both --workers 3 --enable-thinking off --max-tokens 2048
+python analysis/e5_d2_full_summary.py
+python analysis/e5_d2_agreement.py
 ```
 
-The E5 runner is resumable from `analysis/e5_cross_model/raw.jsonl`; the
-finalize step filters the 24-case sample, writes repeatability/cost CSVs and
-`analysis/e5_cross_model/cross_model_report.md`, and generates
-`tables/e5_cross_model.tex`.
+The full-D2 Qwen runner is resumable from
+`analysis/e5_d2_cross_model/raw.jsonl`; the summary and agreement scripts write
+`summary.json`, `summary.md`, `agreement.json` and provide the numbers for
+`tables/e5_cross_model.tex`. The older D1 24-case runner
+(`analysis/e5_cross_model.py`) and outputs under `analysis/e5_cross_model/` are
+historical.
 
 ## Anonymous replication package (E8)
 

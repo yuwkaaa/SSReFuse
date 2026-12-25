@@ -46,7 +46,7 @@ def _write_latex_e2(metrics_csv: Path, table_path: Path) -> None:
             f"{_fmt(row['f1'])} & {_fmt(row['mcc'])} & {_fmt(row['balanced_accuracy'])} & "
             f"{_fmt(row['specificity'])} & {_fmt(row['abstention_rate'])}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table*}", ""]
-    table_path.write_text("\n".join(lines), encoding="utf-8")
+    table_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def _write_latex_d2(root: Path, table_path: Path) -> None:
@@ -81,7 +81,7 @@ def _write_latex_d2(root: Path, table_path: Path) -> None:
             f"{_fmt(row['f1'])} & {_fmt(row['mcc'])} & {_fmt(row['balanced_accuracy'])} & "
             f"{_fmt(row['specificity'])} & {_fmt(row['abstention_rate'])}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table*}", ""]
-    table_path.write_text("\n".join(lines), encoding="utf-8")
+    table_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def _mean_std(values: list[float]) -> tuple[float | None, float | None]:
@@ -135,7 +135,7 @@ def _write_latex_e4(root: Path, table_path: Path) -> None:
         disp = label_map.get(method, method.replace("_", " "))
         lines.append(f"{disp} & {mean_text} & {rng} & {flip} & {abst}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
-    table_path.write_text("\n".join(lines), encoding="utf-8")
+    table_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def main() -> int:

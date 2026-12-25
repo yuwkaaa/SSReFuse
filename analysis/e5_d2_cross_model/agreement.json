@@ -2,8 +2,11 @@
   "whole_file_generic_high": {
     "n": 36,
     "exact_agreement": 35,
-    "positive_agreement": 35,
-    "cohen_kappa": 0.939,
+    "binary_vulnerable_agreement": 35,
+    "binary_kappa": 0.939,
+    "cohen_kappa_3class": 0.939,
+    "both_positive": 23,
+    "positive_union": 24,
     "disagreements": [
       {
         "variant": "d2-js-007",
@@ -15,8 +18,11 @@
   "guard_aware_high": {
     "n": 36,
     "exact_agreement": 29,
-    "positive_agreement": 30,
-    "cohen_kappa": 0.636,
+    "binary_vulnerable_agreement": 30,
+    "binary_kappa": 0.636,
+    "cohen_kappa_3class": 0.604,
+    "both_positive": 21,
+    "positive_union": 27,
     "disagreements": [
       {
         "variant": "d2-js-011",

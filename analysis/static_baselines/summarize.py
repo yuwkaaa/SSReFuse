@@ -56,6 +56,13 @@ def load_custom_codeql(path: Path):
 
 
 def main() -> int:
+    paired_d1 = set()
+    part_path = HERE.parent / "data" / "partitions.csv"
+    if part_path.exists():
+        with part_path.open(encoding="utf-8") as fh:
+            paired_d1 = {r["variant_id"] for r in csv.DictReader(fh)
+                         if r.get("dataset") == "D1"
+                         and str(r.get("paired_inventory", "")).lower() in ("1", "true")}
     rows = []
     for dataset in ("d1", "d2"):
         cq = load_codeql(HERE / "codeql" / f"{dataset}_predictions.csv")
@@ -64,6 +71,10 @@ def main() -> int:
         for lang in ("python", "javascript"):
             rows.append({"tool": "CodeQL 2.27.7 (CWE-918)", "dataset": dataset.upper(),
                          "subset": lang, **metrics([r for r in cq if r["lang"] == lang])})
+        if dataset == "d1" and paired_d1:
+            rows.append({"tool": "CodeQL 2.27.7 (CWE-918)", "dataset": "D1",
+                         "subset": "python+javascript (paired)",
+                         **metrics([r for r in cq if r["variant"] in paired_d1])})
         ps = load_psalm(HERE / "psalm" / f"{dataset}_php_predictions.csv")
         rows.append({"tool": "Psalm 7.51.1 (taint)", "dataset": dataset.upper(),
                      "subset": "php", **metrics(ps)})
@@ -72,6 +83,10 @@ def main() -> int:
             rows.append({"tool": "CodeQL 2.27.7 + custom source model",
                          "dataset": dataset.upper(), "subset": "javascript",
                          **metrics(cc)})
+            if dataset == "d1" and paired_d1:
+                rows.append({"tool": "CodeQL 2.27.7 + custom source model",
+                             "dataset": "D1", "subset": "javascript (paired)",
+                             **metrics([r for r in cc if r["variant"] in paired_d1])})
     fields = ["tool", "dataset", "subset", "n", "tp", "fp", "fn", "tn",
               "precision", "recall", "f1", "mcc", "ba", "specificity"]
     with (HERE / "summary.csv").open("w", newline="", encoding="utf-8") as fh:

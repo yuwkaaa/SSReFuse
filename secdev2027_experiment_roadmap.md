@@ -1,8 +1,10 @@
 # SecDev 2027 experiment roadmap (after blind review, 2026-12-25) — status updated same day
 
 Execution status (2026-12-25):
-- Factorial runner completed 260 fresh cache-disabled tasks, 0 errors
-  (`analysis/factorial/`, transcript `2026-12-25-factorial.log`).
+- Factorial runner completed 528 fresh cache-disabled task evaluations, 0
+  errors, including repeats 2-3 for the two initially single-run cells
+  (`analysis/factorial/`, transcripts `2026-12-25-factorial.log` and
+  `2026-12-25-factorial-repeats23.log`).
 - D2 repeats 3 completed after provider balance restored (repeat 3 transcript
   `2026-12-25-d2-repeat3.log`); summary in `analysis/repeatability_d2/`.
 - CodeQL 2.27.7 and Psalm 7.51.1 baselines completed with positive controls
@@ -10,9 +12,9 @@ Execution status (2026-12-25):
 - Coverage/common-definite analysis completed (`analysis/coverage/`).
 - Comment-kept ablation repeated three times per arm after balance restored
   (`analysis/transcripts/2026-12-25-keep-comments-repeats.log` and
-  `...-keep-comments-stripped-repeats.log`); mean F1 0.987 vs 0.948 (2 vs 4 FPs
-  over 72 evaluations, overlapping ranges); small, non-conclusive signal; no
-  causal claim.
+  `...-keep-comments-stripped-repeats.log`); mean F1 0.987 vs 0.948 (1 vs 4 FPs
+  and 5 vs 1 safe abstentions over 72 evaluations, overlapping ranges); small,
+  non-conclusive signal; no causal claim.
 - D2 repeatability requested 3 repeats; all 3 completed.
 - D3 whole-file generic baseline completed (matches both tiered labels on 2/4
   pairs; missed Firecrawl vulnerable, cleared mcp-atlassian residual); D3
@@ -24,11 +26,12 @@ Execution status (2026-12-25):
 - Three independent reviewer passes (statistics/repeatability/cost, benchmark/
   static/ground-truth artifacts, venue/anonymity/claims) completed and all
   MUST-FIX items applied in commit `2746198`; see
-  `docs/REVIEWER-TRIAGE-2026-12-25.md`.
+  `docs/REVIEWER-TRIAGE-2026-12-25.md` (historical round-1 record; later
+  full-D2 Qwen, CodeQL source-model, anonymized D2 and package fixes follow).
 - E8 replication package rebuilt after final edits and passed both
   clean-extraction and clean networkless Docker-container `verify_offline.py`
   (tar sha256
-  `9a1be806f91ed36f4d6aa7241de516016ce6093351422df953625b645ac6c7c1`,
+  `2d4a6a2ddeda64119a345f079e6920ae716645bb58d891ba5bce0fd1b1289753`,
   `analysis/transcripts/2026-12-25-e8-docker-verify.log`); independent human
   clean-room reproduction still pending.
 - Remaining external steps: E8 independent check by a teammate and SecDev 2027

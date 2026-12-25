@@ -26,11 +26,12 @@ anonymity leak and missing probe evidence; several stale numbers/claims.
   "E3" labels removed; parse-error direction corrected; D2 mean is 0.993 (not
   1.000).
 - **D2 source claim:** "zero shared source" removed from paper, D2 README,
-  ground-truth comment, and package protocol; 5-token shingle containment is
-  reported as 62% JS / 58% Python / 25% PHP; D2 manifest hashes updated.
+  ground-truth comment, and package protocol; identifier 5-token shingle
+  containment (reproducible via `analysis/d2_overlap.py`) is 39.3% JS / 37.3%
+  Python / 6.7% PHP; D2 manifest hashes updated after the comment edits.
 - **Comment leakage:** ran a matched same-batch comment-stripped arm (3 repeats,
   same 24-case sample, cache off, browser headers). Comment-kept mean F1 0.987
-  vs comment-stripped 0.948 (2 vs 4 FPs over 72 evaluations, overlapping
+  vs comment-stripped 0.948 (1 vs 4 FPs over 72 evaluations, overlapping
   ranges); reported as a small, non-conclusive difference, no causal claim.
 - **Template pseudo-replication:** paper reports 27 distinct guard/flow/label/
   payload templates in the 66 paired D1 variants; the eight discordant modal
@@ -54,7 +55,7 @@ anonymity leak and missing probe evidence; several stale numbers/claims.
   `Qwen UIT`; `verify_offline.py` scans for them and for the bare username;
   package now includes D1/D2 probe results, `fetch.sh`, SAP rescan results, and
   filled environment versions; rebuilt tar sha256
-  `9a1be806f91ed36f4d6aa7241de516016ce6093351422df953625b645ac6c7c1`;
+  `2d4a6a2ddeda64119a345f079e6920ae716645bb58d891ba5bce0fd1b1289753`;
   clean-extraction and clean networkless Docker verifications both pass.
 - **Paper length:** trimmed back to 10 pages content + Acknowledgment; references
   p.11; appendix pp.12-14; no overfull boxes.

@@ -324,6 +324,9 @@ fallback result, not averaged away.
 
 ## Current numbers
 
+> Historical stored-run tables from the early benchmark phase; the current
+> fresh cache-disabled paper tables are `tables/*.tex` and `paper/main.tex`.
+
 At a glance, over the 72 variants and the declared labels:
 
 | tier | TP | FP | FN | TN | P | R | F1 |
@@ -388,31 +391,41 @@ The E3/E4/E5/E8 pass adds:
   4/66; modal exact McNemar p=0.0078; paired variant bootstrap F1 difference
   (guard-aware minus whole-file) is -0.080 [-0.143, -0.030]. Full tables,
   costs and sensitivity analysis are in `analysis/repeatability/`.
-- **E5 cross-model:** a second model family (`qwen4-35b-a3b-agx` via the UIT
-  OpenAI-compatible endpoint, thinking disabled, cache off, browser headers)
-  on the paired 24-case sample gives whole-file F1 0.909 vs guard-aware 0.828,
-  the same ordering as DeepSeek on that sample (0.987 vs 0.973). Status
-  agreement with DeepSeek is 22/24 (kappa 0.833) for whole-file and 18/24
-  (kappa 0.583) for guard-aware; exact McNemar p=0.453 at N=24 is not
-  significant. See `analysis/e5_cross_model/cross_model_report.md` and
-  `tables/e5_cross_model.tex`.
+- **E5 cross-model (updated full-D2 clean run):** `qwen4-35b-a3b-agx` via the
+  UIT OpenAI-compatible endpoint, reasoning disabled, cache off, browser
+  headers, on all 36 D2 cases per arm (0/72 residual errors) gives whole-file
+  F1 0.979 (P 1.000/R 0.958; 36 calls, 3,058.1 s) vs guard-aware 0.902
+  (P 0.852/R 0.958, coverage 0.972; 38 calls, 4,072.3 s), reproducing the
+  ordering (DeepSeek means 0.993 vs 0.941). Three-class agreement with DeepSeek
+  modal status is 35/36 (kappa 0.939) and 29/36 (kappa 0.604). The endpoint
+  exposes no reasoning-token field; a thinking-enabled trial failed on 11/36
+  whole-file calls. See `analysis/e5_d2_cross_model/` and
+  `tables/e5_cross_model.tex`; the old D1 24-case run remains in
+  `analysis/e5_cross_model/` as historical.
 - **E6/E7:** measured cost table and figure in `analysis/costs.csv`,
   `figures/fig3_cost_effectiveness.pdf`; leakage/robustness summary in
   `analysis/e6_e7_report.md`.
 - **E8 artifact:** `python analysis/build_replication_package.py` builds an
-  anonymous replication package whose offline check regenerates its tables and
-  figures from saved CSV predictions; the clean-extraction transcript is in
-  `analysis/transcripts/2026-12-17-e8-package.log`. Paper figures and booktabs
-  tables in the muted reference style are under `figures/` and `tables/`.
+  anonymous replication package whose offline verifier checks package data and
+  regenerates stored E2/E4/D2 source tables/figures; paper fresh-run tables are
+  static copies under `expected/tables/paper/`. Clean-extraction and
+  networkless Docker transcripts are
+  `analysis/transcripts/2026-12-25-e8-clean-verify.log` and
+  `2026-12-25-e8-docker-verify.log` (tar sha256 recorded in
+  `docs/SECDEV-2027-COMPLIANCE.md`). Paper figures and booktabs tables in the
+  muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (SecDev 2027 anonymous `acmart`, 10 pages content + 1 page references + 2
-  pages appendix); compliance map in `docs/SECDEV-2027-COMPLIANCE.md`,
+  (SecDev 2027 anonymous `acmart`, 14 pages total: 10 pages content +
+  Acknowledgment, references pp.10--11, appendix pp.12--14; 11 tables,
+  5 figures); compliance map in `docs/SECDEV-2027-COMPLIANCE.md`,
   submission checklist in `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and
-  thinking-off reruns plus a pragmatic 2×2 ablation (`analysis/factorial/`),
-  CodeQL 2.27.7 and Psalm 7.51.1 static baselines with positive controls
+  thinking-off reruns plus a pragmatic 2x2 ablation with three repeats per cell
+  (`analysis/factorial/`), CodeQL 2.27.7 and Psalm 7.51.1 static baselines with
+  positive controls plus a custom CodeQL Node-router source model
   (`analysis/static_baselines/`), coverage/common-definite analysis
-  (`analysis/coverage/`), and cost/repeatability updates in `tables/`.
+  (`analysis/coverage/`), D2 identifier/route anonymized whole-file replicate,
+  D3 cache-disabled judge repeat, and cost/repeatability updates in `tables/`.
 
 Over all 72 variants, scored against the declared labels:
 
@@ -593,9 +606,10 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 
 ## Limitations
 
-- CodeQL was not run. The brief says "Semgrep/CodeQL"; Semgrep is the engine used here, and
-  its per-language controls are complete. CodeQL is not a missing requirement under the
-  either/or reading.
+- CodeQL 2.27.7 and Psalm 7.51.1 baselines were run for the SecDev 2027 draft
+  (`analysis/static_baselines/`), along with a benchmark-specific custom CodeQL
+  source model for the hand-written Node router; SSRF-specific external tools
+  (SSRFuzz, Artemis, SSRFSeek) were not run.
 - The PHP lab's declared bypasses are claims until the prober reproduces them. The report lists
   every declaration that has not reproduced, by variant, rather than reporting a coverage figure
   that counts them as met. In the current 72-variant run every declared bypass reproduced; the
@@ -631,12 +645,13 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 - Raw probe/scan/judge artifacts are gitignored; package them for submission
   (`docs/REPRODUCING.md`).
 - Java is static-only by design; there are no dynamic Java labels.
-- The LLM tier is one model with two thinking budgets; there is no second model and no
-  confidence interval. The four-case repeat audit found one flip, so a full 72-variant
-  three-repeat study is still missing; the current robustness result is a lower bound with one
-  perturbation kind.
-- The WAF/request-filter extension in `docs/waf-ssrf-variants.md` is designed but not implemented;
-  it is deliberately unscored so the 72-variant table is not re-baselined mid-project.
+- The LLM tier has DeepSeek V4.1 Flash with three cache-disabled repeats on D1
+  (66 paired variants) and D2 (36 cases), plus one clean full-D2 Qwen4-35B-A3B
+  run per arm with reasoning disabled (endpoint exposes no reasoning-token
+  field; a thinking-enabled trial failed on 11/36 whole-file calls). There is
+  no frontier model or human adjudication study.
+- The WAF/request-filter extension is implemented and oracle-checked (4/4 WAF
+  outcomes); it remains outside the scored D1/D2 tables.
 - No submission report or slides yet.
 
 ## Documentation

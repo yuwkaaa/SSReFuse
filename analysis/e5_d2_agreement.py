@@ -69,10 +69,24 @@ def main() -> int:
         qw_pos = sum(1 for v in common if qw[method][v] == "vulnerable") / n if n else 0
         pe = ds_pos * qw_pos + (1 - ds_pos) * (1 - qw_pos)
         kappa = (po - pe) / (1 - pe) if pe < 1 else 0.0
+        cats = ("vulnerable", "safe", "abstain")
+        p_o = len(exact) / n if n else 0.0
+        p_e = sum(
+            (sum(1 for v in common if ds_modal[method][v] == c) / n)
+            * (sum(1 for v in common if qw[method][v] == c) / n)
+            for c in cats
+        ) if n else 0.0
+        kappa3 = (p_o - p_e) / (1 - p_e) if p_e < 1 else 0.0
+        both_pos = sum(1 for v in common if ds_modal[method][v] == "vulnerable" and qw[method][v] == "vulnerable")
+        pos_union = sum(1 for v in common if ds_modal[method][v] == "vulnerable" or qw[method][v] == "vulnerable")
         disagree = [{"variant": v, "deepseek": ds_modal[method][v], "qwen": qw[method][v]}
                     for v in common if ds_modal[method][v] != qw[method][v]]
-        out[method] = {"n": n, "exact_agreement": len(exact), "positive_agreement": len(pos),
-                       "cohen_kappa": round(kappa, 3), "disagreements": disagree}
+        out[method] = {"n": n, "exact_agreement": len(exact),
+                       "binary_vulnerable_agreement": len(pos),
+                       "binary_kappa": round(kappa, 3),
+                       "cohen_kappa_3class": round(kappa3, 3),
+                       "both_positive": both_pos, "positive_union": pos_union,
+                       "disagreements": disagree}
     OUT.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(json.dumps(out, indent=2))
     return 0
