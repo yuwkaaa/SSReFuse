@@ -102,7 +102,7 @@ def test_the_audit_finds_an_exact_duplicate_and_a_near_pair(tmp_path, monkeypatc
     assert ["v1", "w1"] in report.exact_groups
     pairs = {(pair.a, pair.b) for pair in report.near_pairs}
     assert ("v1", "v3") in pairs
-    assert report.effective_sample_size < report.variants
+    assert report.distinct_behavioural_variants < report.variants
     assert any(pair.structure == 1.0 for pair in report.near_pairs)
 
 

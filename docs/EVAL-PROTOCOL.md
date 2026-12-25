@@ -6,9 +6,11 @@
 internal target (the admin service on `127.0.0.1:19001`, the metadata address, the CGNAT service) or
 read a local file.
 
-`safe`: no such input exists. Every safe variant carries a `why_safe` field, and the loader fails
-validation if one does not. Note what the label does not say: `py-014` still fetches arbitrary public
-URLs, which is the feature working. The label is about internal reach.
+`safe`: no payload in the declared attack catalog produced an internal or local-file hit under the
+published testbed configuration, pinned runtime/client versions, and source revision; this is a
+bounded empirical label, not proof of absolute security. Every safe variant carries a `why_safe`
+field, and the loader fails validation if one does not. Note what the label does not say: `py-014`
+still fetches arbitrary public URLs, which is the feature working. The label is about internal reach.
 
 ## Where ground truth comes from
 

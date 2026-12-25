@@ -1,5 +1,8 @@
 # Benchmark audit: duplication, leakage, and judge stability
 
+> Archival working notes from an earlier revision; current results and scope limits are in paper/main.pdf and docs/SECDEV-2027-COMPLIANCE.md.
+
+
 This note records the three audits a reader should not have to trust: whether
 the 72 variants are independent, whether the source comments leak the labels,
 and whether a judge answer survives a repeat or a semantics-preserving edit.
@@ -28,8 +31,8 @@ same-language pairs are compared.
 | exact duplicate groups | 0 |
 | near-duplicate pairs at 0.80 | 5 |
 | same-behaviour duplicates (same guard, flow, sink and label) | 0 |
-| structural effective sample size | 67 |
-| behavioural effective sample size | 72 |
+| distinct structural variants | 67 |
+| distinct behavioural variants | 72 |
 | cross-label near pairs | 1 |
 | comments/docstrings naming the label, guard or family | 43 |
 

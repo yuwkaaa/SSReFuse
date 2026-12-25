@@ -1,5 +1,15 @@
 # CVE-2026 real-world smoke test
 
+Correction (2026-12-25): the base static smoke bench has two measurement
+limitations: (1) for SAP Cloud SDK it scanned
+`sap_cloud_sdk/agent_memory/_http_transport.py` instead of the CVE sink
+`sap_cloud_sdk/destination/_http.py`, so SAP base recall is unmeasured; (2) for
+fixed-side entries it stored `sink_line=0`, so `sink_hit` cannot be true there
+and fixed sides are not valid base misses. The validly measured base targets are
+the three vulnerable revisions mcp-atlassian 0.16.1, Firecrawl 2.11.585, and
+Next.js 15.5.15 (0/3 candidates). The extension-rule scan covers the correct
+SAP destination file and all eight revisions (8/8).
+
 This directory holds seven CVE targets. This note records what was actually
 measured, what was only read, and what was blocked. It is not a scored corpus:
 the targets have no per-variant ground truth, and one is closed source.
@@ -147,7 +157,10 @@ it is enough to settle the patch-differential question for this pair.
 
 ## Arm D: LLM locator fallback when the static rules miss
 
-The base static scan returned 0/5 sink hits. Arm D isolates the two stages:
+The base static smoke scan returned zero candidates on its three validly
+targeted vulnerable revisions (0/3; the SAP sink file was omitted from that scan
+and fixed-side entries have no target line, as noted above). Arm D isolates the
+two stages:
 `agent_fallback.py` first asks the guard-aware judge at the known sink line
 (the oracle), then — because Semgrep found nothing — asks the model to locate
 sinks in the same file, and judges each proposed line. If the judge declines

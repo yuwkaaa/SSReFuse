@@ -35,3 +35,11 @@ Qwen rows are the final E5 sample run totals on the 24-case paired sample.
 Qwen was called with `enable_thinking: false` through an OpenAI-compatible
 endpoint and used browser headers; its `reasoning_tokens` is zero because the
 endpoint returns no reasoning field, not because thinking was measured as zero.
+
+Provenance note (2026-12-25): the 24 Qwen whole-file seconds include 7 calls
+completed in an earlier partial run (sum 1,345.4 s) and exclude 7 failed
+attempts (HTTP 429/JSON errors). The 43 calls executed in the resumed run sum to
+1,112.7 s for 17 whole-file calls versus 1,161.5 s for 26 guard-aware calls.
+The 2,458.1 s total (and 2.12x total ratio) is cumulative task time, not
+steady-state wall-clock; the paper reports it with this caveat and does not
+claim a general whole-file slowdown on Qwen.

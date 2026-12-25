@@ -114,12 +114,12 @@ class LeakageReport:
     notes: list[str] = field(default_factory=list)
 
     @property
-    def effective_sample_size(self) -> int:
+    def distinct_behavioural_variants(self) -> int:
         covered = sum(len(cluster) for cluster in self.clusters)
         return len(self.clusters) + (self.variants - covered)
 
     @property
-    def structural_effective_sample_size(self) -> int:
+    def distinct_structural_variants(self) -> int:
         covered = sum(len(cluster) for cluster in self.structural_clusters)
         return len(self.structural_clusters) + (self.variants - covered)
 
@@ -133,8 +133,8 @@ class LeakageReport:
             "variants": self.variants,
             "languages": self.languages,
             "threshold": self.threshold,
-            "effective_sample_size": self.effective_sample_size,
-            "structural_effective_sample_size": self.structural_effective_sample_size,
+            "distinct_behavioural_variants": self.distinct_behavioural_variants,
+            "distinct_structural_variants": self.distinct_structural_variants,
             "behavioural_duplicates": len(self.behavioural_duplicates),
             "exact_groups": self.exact_groups,
             "near_pairs": [pair.as_dict() for pair in self.near_pairs],
@@ -150,8 +150,8 @@ class LeakageReport:
         lines = [
             f"corpus duplication: {self.variants} variants, threshold "
             f"{self.threshold:.2f}",
-            f"  effective sample size: {self.effective_sample_size} "
-            f"(behavioural); {self.structural_effective_sample_size} "
+            f"  distinct behavioural variants: {self.distinct_behavioural_variants} "
+            f"(behavioural); {self.distinct_structural_variants} "
             f"(structural)",
             f"  exact duplicate groups: {len(self.exact_groups)}",
             f"  near-duplicate pairs: {len(self.near_pairs)} "
@@ -361,7 +361,7 @@ def analyze(corpus: Corpus, threshold: float = DEFAULT_THRESHOLD) -> LeakageRepo
         "cross-label near pairs are flagged for review; closeness alone is not "
         "label leakage, and the classification says which guard and sink differ",
         "same-behaviour pairs (same guard, flow, sink and label) are the ones "
-        "that reduce the effective sample size; scaffolding reuse is reported "
+        "that reduce the count of distinct behavioural variants; scaffolding reuse is reported "
         "but not counted as a duplicate",
         "the lab is synthetic and has no temporal order; the CVE-2026 set is a "
         "separate post-cutoff tier, so no train/test split is computed here",

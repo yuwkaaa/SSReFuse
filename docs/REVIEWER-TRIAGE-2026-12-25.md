@@ -29,12 +29,62 @@ the follow-up work of 2026-12-25 recorded below.
 | X3 | only Semgrep static baseline; need CodeQL + PHP tool | R2, R3 | **done**: CodeQL 2.27.7 CWE-918 (Python+JS) and Psalm 7.51.1 taint (PHP) in `analysis/static_baselines/` with positive controls; CodeQL JS misses custom router (modeling limitation) |
 | X4 | one model/family; E5 24-case single run no thinking; no frontier model | R3 | **partial / limited**: Qwen 24-case single repeat remains; no frontier model; stated in Threats; D2 repeatability extended to two repeats (third blocked by provider 402) |
 | X5 | single-file 600-800 line labs saturate F1; no multi-file/framework benchmark | R2, R3 | **not closed**: stated explicitly as external-validity limit; CodeQL JS model finding illustrates framework dependence; no new multi-file benchmark built |
-| X6 | D3 only 4 CVE pairs, mixed denominators, fixed labels static | R2, R3 | **done as exploratory reframing**: unified to 4 pairs / 8 revisions (base 0/8, extension 8/8, 4/4 vulnerable, 3/4 fixed safe), label basis tiered and D3 explicitly exploratory; no PHP pair, no whole-file baseline on D3 (stated) |
+| X6 | D3 only 4 CVE pairs, mixed denominators, fixed labels static | R2, R3 | **done as exploratory reframing**: unified to 4 pairs / 8 revisions (base 0/3 validly targeted vulnerable revisions with SAP base scan unmeasured, extension 8/8, 4/4 vulnerable, 3/4 fixed safe + 1 confirmed residual); label basis tiered and D3 explicitly exploratory; no PHP pair, no whole-file baseline on D3 (stated) |
 | X7 | no compact G/H taxonomy table | R2 | **done**: `tables/taxonomy.tex` in appendix |
 | X8 | Juice Shop/WAF not run through detectors | R2 | **clarified**: explicitly oracle sanity checks only, not detector benchmarks |
 | X9 | advisor: D2 repeatability 3 repeats | advisor | **partial, disclosed**: repeat 2 completed (F1 0.957); repeat 3 failed before inference with DeepSeek HTTP 402 insufficient balance and is excluded in paper/log |
 | X10 | advisor: comment leakage repeated or narrowed | advisor | **narrowed**: single-run preliminary observation, as permitted |
 | X11 | advisor: coverage/abstention/common definite analysis | advisor | **done**: `analysis/coverage/` and `tables/coverage_common.tex`; D1 common-definite accuracies 0.982-1.000 vs D2 1.000, gaps driven by abstention |
 | X12 | advisor: statistical interpretation (modal McNemar vs mean, app-cluster CI) | advisor | **done**: clarified in Section 4.3/5.3 and abstract |
-| X13 | advisor: cost aggregation by model/input/output/reasoning/time | advisor | **done**: `tables/cost_summary.tex`, updated Section 5.4, Qwen 2.12x slower |
+| X13 | advisor: cost aggregation by model/input/output/reasoning/time | advisor | **done**: `tables/cost_summary.tex`, updated Section 5.4; Qwen 2.12x cumulative task time reported with 7 carried-over calls/7 excluded failures caveat |
 | X14 | advisor: three contributions, OWASP Benchmark, circular cascade exclusion, safe-label definition, D3 units, causal language, abstract/venue/AI disclosure | advisor | **done** in paper revision |
+
+## Post-review verification corrections (2026-12-25, three independent reviewer passes)
+
+Three independent sub-agent reviewers checked (A) statistics/repeatability/cost,
+(B) benchmark/static/ground-truth artifacts, and (C) venue/anonymity/claims
+against saved files. Fixes applied:
+
+- Semgrep paired confusion corrected to 26/4/28/8 (end-to-end 26/4/28/14).
+- D1 guard accounting fixed: 17 taxonomy codes = 16 concrete mechanisms + `G0`
+  no-guard; 18 G0 variants, 48 concrete, 6 untagged, 66 tagged.
+- D3 base static result corrected: SAP CVE sink file was omitted from the base
+  scan and fixed-side entries have `sink_line=0`; base recall reported only on
+  three validly targeted vulnerable revisions (0/3), SAP unmeasured; extension
+  rules remain 8/8. Initial 4-side abstention comparison dropped (no raw run);
+  the stored import-attached fixed-side result (3/4 safe + one confirmed
+  residual) is retained.
+- Qwen cost provenance disclosed: 7 whole-file calls carried over from an
+  earlier partial run, 7 failed attempts excluded; 2.12x is cumulative task
+  time with caveats, not steady-state wall-clock; resumed-run-only totals
+  1,112.7 s vs 1,161.5 s included.
+- Cross-model agreement wording: binary positive-agreement kappa 0.833/0.583
+  paired with positive agreement; exact status agreement 22/24 and 18/24.
+- Comment-leakage token count corrected to 183,198 selected variant judgements
+  (191,963 included extra location rows).
+- Coverage table `G abst.` for D1 r3 corrected to 9; common-definite wording
+  changed from "agree perfectly" to near-identical accuracy; coverage
+  denominators defined explicitly.
+- Juice Shop challenge-solve overclaim removed; cross-label pair noted as
+  guard/label difference (same sink/flow); safe labels in `corpus/ground-truth.yaml`
+  and `docs/EVAL-PROTOCOL.md` made bounded; `effective sample size` terminology
+  replaced with distinct variant counts in code/docs.
+- AI-use disclosure made specific (tools, sections, instruction classes);
+  paper/README/compliance page/table counts corrected (14 pages total: content
+  ends p.10, refs to p.11, appendix pp.12–14; 11 tables, 5 figures).
+
+## Three remaining substantive reviewer weaknesses (not fully closable here)
+
+1. External validity / saturation: D1/D2 are single-file 600–800-line labs,
+   whole-file prompting reaches 0.994/1.000 F1; D3 has four pairs, no PHP pair,
+   no whole-file baseline.
+2. Confounded slicing/whole-file comparison: 2×2 cells still co-vary context,
+   prompt/JSON schema, and rounds; D1 has three apps, app-cluster CI touches 0,
+   D2 has two repeats, Qwen is a 24-case single-run check.
+3. Oracle/baseline fairness: safe is bounded to the finite catalog/testbed;
+   static baselines have unequal language coverage (CodeQL Python/JS, Psalm PHP);
+   independent human clean-room artifact check remains pending.
+
+All above corrections were rechecked against the saved artifacts by the author
+pipeline; see `docs/SECDEV-2027-COMPLIANCE.md` and
+`analysis/transcripts/2026-12-25-*.log`.

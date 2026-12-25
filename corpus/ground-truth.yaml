@@ -4,8 +4,12 @@
 #   vulnerable : at least one attacker-supplied input makes the application send
 #                a request to an internal target (the admin service, the fake
 #                metadata address, the CGNAT service) or read a local file.
-#   safe       : no such input exists. These rows are the false-positive control
-#                set, so each one needs a reason recorded in `why_safe`.
+#   safe       : no payload in the declared attack catalog produced an internal
+#                or local-file hit under the published testbed configuration,
+#                pinned runtime/client versions, and source revision. This is a
+#                bounded empirical label, not proof of absolute safety. These
+#                rows are the false-positive control set, so each one needs a
+#                reason recorded in `why_safe`.
 #
 # The labels here are a claim about the application. The claim that a *specific
 # bypass family* works is never written here: the harness measures that and the
