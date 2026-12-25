@@ -1,4 +1,5 @@
 scope,A,B,A_only_correct,B_only_correct,both_correct,neither_correct,exact_p
-modal,whole_file_generic_high,guard_aware_high,2,0,34,0,0.5
+modal,whole_file_generic_high,guard_aware_high,3,0,33,0,0.25
 repeat_1,whole_file_generic_high,guard_aware_high,3,0,33,0,0.25
 repeat_2,whole_file_generic_high,guard_aware_high,2,0,34,0,0.5
+repeat_3,whole_file_generic_high,guard_aware_high,3,1,32,0,0.625

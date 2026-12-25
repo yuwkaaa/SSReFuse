@@ -3,16 +3,18 @@
 Execution status (2026-12-25):
 - Factorial runner completed 260 fresh cache-disabled tasks, 0 errors
   (`analysis/factorial/`, transcript `2026-12-25-factorial.log`).
-- D2 repeats 2 completed; repeat 3 failed before inference with provider
-  HTTP 402 insufficient balance (72 error records) and is excluded; summary in
-  `analysis/repeatability_d2/`.
+- D2 repeats 3 completed after provider balance restored (repeat 3 transcript
+  `2026-12-25-d2-repeat3.log`); summary in `analysis/repeatability_d2/`.
 - CodeQL 2.27.7 and Psalm 7.51.1 baselines completed with positive controls
   (`analysis/static_baselines/`, `analysis/static_tools/`).
 - Coverage/common-definite analysis completed (`analysis/coverage/`).
-- Comment-kept ablation remains single-run preliminary (DeepSeek balance
-  depleted before repeats); no new claim.
-- D2 repeatability requested 3 repeats; only 2 completed due to the 402 error.
-- D3 expansion and multi-file benchmark were not attempted; stated as limits.
+- Comment-kept ablation repeated three times after balance restored
+  (`analysis/transcripts/2026-12-25-keep-comments-repeats.log`); mean F1 0.987
+  vs stripped 0.973, within repeat variance; no causal claim.
+- D2 repeatability requested 3 repeats; all 3 completed.
+- D3 whole-file generic baseline completed (3/4 pairs discriminated; missed
+  Firecrawl vulnerable, cleared mcp-atlassian residual); D3 expansion and
+  multi-file benchmark were not attempted; stated as limits.
 - Paper, tables, figures and appendix updated; compiled at
   `paper/main.pdf` (14 pages total: content and Acknowledgment end p.10,
   references p.10-11, appendix pp.12-14; 11 tables, 5 figures).
@@ -22,7 +24,7 @@ Execution status (2026-12-25):
   `docs/REVIEWER-TRIAGE-2026-12-25.md`.
 - E8 replication package rebuilt after final edits and passed clean-extraction
   `verify_offline.py` (tar sha256
-  `e254624a5bfe22d93068f7f1c7598ff67bf02695cce449a4511a07fd49e5841b`);
+  `5b2c87a67e6cb8b80a9c9e6c0995c2785c7f23e41ea887515b8274b012b78009`);
   independent human clean-room reproduction still pending.
 - Remaining external steps: E8 independent check by a teammate and SecDev 2027
   HotCRP upload (deadline 29 Jan 2027 AoE).

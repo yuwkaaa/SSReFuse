@@ -54,13 +54,14 @@ contains 72 variants across Python, Node.js, and PHP (54 vulnerable, 18 safe;
 payloads) whose labels are confirmed in a hermetic dynamic testbed; D2 is a
 frozen 36-case held-out benchmark over three new applications. We add an
 integrity and leakage audit, three reporting views with coverage and
-abstention, repeatability studies (three cache-disabled repeats on D1, two on
-D2), static baselines (Semgrep, CodeQL, and Psalm), a thinking-budget ablation,
+abstention, repeatability studies (three cache-disabled repeats on D1 and D2),
+static baselines (Semgrep, CodeQL, and Psalm), a thinking-budget ablation,
 and a second-model check. Upstream Semgrep reaches F1~0.619 and 0.585 on D1 and
 D2; on D1, CodeQL reaches 0.850 on Python and Psalm 0.923 on PHP. Whole-file
-prompting attains mean F1~0.994 on D1 and 1.000 on D2 versus 0.914 and 0.945
+prompting attains mean F1~0.994 on D1 and 0.993 on D2 versus 0.914 and 0.941
 for a sliced guard-aware judge; on D2 both are correct on every common-definite
-case, so the gap is driven by abstention. A 2$\times$2 ablation is consistent
+case, so the gap is driven by abstention and one whole-file parse error. A
+2$\times$2 ablation is consistent
 with context loss, although context, prompt/JSON schemas, and interaction
 rounds co-vary; reasoning-token advantages of whole-file prompting on DeepSeek
 do not translate into lower measured task time on non-reasoning Qwen. An
@@ -594,8 +595,7 @@ fraction of the relevant denominator (66 paired D1 variants, 36 D2 cases) with
 a definite verdict; abstention is its complement.
 
 For repeatability, we run fresh cache-disabled repeats on the paired D1 set
-(three repeats over 66 variants) and on D2 (two completed repeats over 36
-cases). We report per-repeat metrics, mean and standard deviation, verdict and
+(three repeats over 66 variants) and on D2 (three repeats over 36 cases). We report per-repeat metrics, mean and standard deviation, verdict and
 positive flip rates overall and stratified by language and label, abstention
 sensitivity (\texttt{abstain\_as\_negative} vs.\
 \texttt{selective\_definite}), and exact two-sided McNemar tests on paired
@@ -696,12 +696,12 @@ scores 50/6/4/6 (P~0.893, R~0.926, F1~0.909, MCC~0.458) versus fresh thinking
 high 46/1/8/11: reasoning buys precision (0.979 vs.\ 0.893) at similar F1,
 while the stored off/high values (0.929/0.952) are both optimistic.
 
-\textbf{Comment-leakage check (preliminary).} Keeping D1's 43 guard-naming
-comments in the sliced prompt changed one stored 24-case run from 12/1/0/11
-(selected variant judgements: 183,198 reasoning tokens) to 12/0/0/12 (152,292
-tokens, 856\,s). This is a single run and a one-variant shift within observed
-variance; we report it only as a preliminary observation and make no causal or
-effect-size claim, while comment stripping remains mandatory by construction.
+\textbf{Comment-leakage check.} Keeping D1's 43 guard-naming comments in the
+sliced prompt was tested on the 24-case sample with three fresh cache-disabled
+repeats: comment-kept scored 12/0/0/12, 12/1/0/11, and 12/0/0/12 (mean F1
+0.987), versus comment-stripped 12/1/0/11, 12/1/0/11, and 12/0/0/12 (mean F1
+0.973). The one-variant difference is within repeat variance; we make no causal
+or effect-size claim, while comment stripping remains mandatory by construction.
 
 \textbf{Whole-file baseline and 2$\times$2 ablation.} Whole-file generic scores
 54/1/0/11 on the fresh run (F1~0.991; three-repeat mean 0.994). The fresh
@@ -724,21 +724,21 @@ independent times across all 66 paired D1 variants at temperature~0, high
 reasoning effort, with the cache disabled for every call (396 variant
 evaluations; 198 live whole-file calls and 217 live guard-aware calls including
 ask-back rounds). On D2, repeat~1 is the earlier E3 cache-disabled run and
-repeat~2 is a fresh run under the same protocol (72 whole-file and 77
-guard-aware calls across both); a third D2 repeat was attempted but failed
-before inference because the provider returned HTTP~402 (insufficient balance)
-and is excluded rather than imputed.
+repeats~2--3 are fresh runs under the same protocol (108 whole-file and 116
+guard-aware calls across all three).
 
 \input{../tables/e4_statistics.tex}
 
 Table~\ref{tab:e4} summarizes the cache-disabled repeats. On D1, whole-file F1
 is 0.991, 1.000, and 0.991 (mean $0.994\pm0.005$, MCC~0.949--1.000), whereas
 guard-aware F1 is 0.911, 0.911, and 0.920 (mean $0.914\pm0.005$,
-MCC~0.655--0.715). On D2, whole-file is 1.000 in both repeats while guard-aware
-is 0.933 and 0.957 (mean $0.945\pm0.016$); whole-file flips 0/36 verdicts and
-guard-aware flips 1/36 (2.8\%, a stored-flow route that changed from abstention
-to vulnerable), with mean coverage 1.000 versus 0.903 and abstention 0.000
-versus 0.097.
+MCC~0.655--0.715). On D2, whole-file F1 is 1.000, 1.000, and 0.979 (mean
+$0.993\pm0.012$; one parse error on \texttt{d2-py-001} in repeat~3), while
+guard-aware is 0.933, 0.957, and 0.933 (mean $0.941\pm0.013$); whole-file flips
+1/36 verdicts (2.8\%) and guard-aware flips 2/36 (5.6\%; \texttt{d2-py-008}
+abstain$\leftrightarrow$vulnerable and \texttt{d2-py-012}
+abstain$\leftrightarrow$safe), with mean coverage 0.991 versus 0.907 and
+abstention 0.009 versus 0.093.
 
 Exact two-sided McNemar testing on D1 \emph{modal} predictions yields 8 variants
 where only whole-file is correct, 0 where only guard-aware is correct, and 58
@@ -749,21 +749,21 @@ bootstrap 95\% CI for F1 difference (guard-aware minus whole-file) is $-0.080$
 $[-0.143,-0.030]$, conditioned on D1's three applications; the
 application-cluster bootstrap touches zero ($[-0.105,0]$), so we do not claim
 population-level significance beyond these applications. On D2, exact McNemar
-is non-significant: per-repeat discordant counts 3 vs.\ 0 ($p=0.25$) and 2 vs.\
-0 ($p=0.50$); a modal summary (breaking the single
-\texttt{needs\_dynamic\_test}/\texttt{vulnerable} tie for \texttt{d2-py-008}
-toward \texttt{vulnerable}) gives 2 vs.\ 0 ($p=0.50$).
+is non-significant: per-repeat discordant counts 3 vs.\ 0 ($p=0.25$), 2 vs.\ 0
+($p=0.50$), and 3 vs.\ 1 ($p=0.625$); a modal summary gives 3 vs.\ 0
+($p=0.25$).
 
 Table~\ref{tab:coverage} separates coverage from correctness. On D1, the
 whole-file and guard-aware arms have near-identical accuracy (0.982--1.000) on
 common-definite cases, while guard-aware abstains or errors on 7--9 variants
 that whole-file classifies (and never the reverse); on D2 both arms are correct
-on all 32--33 common-definite cases, while guard-aware abstains on 3--4 variants.
-Thus the D2 F1 gap (1.000 vs.\ mean 0.945) and most of the D1 gap come from
-abstention coverage rather than contradictory definite verdicts. Selective
-definite scoring raises guard-aware F1 to 0.989--1.000 on D1 (coverage
-0.864--0.879) and 1.000 on D2 (coverage 0.889--0.917), but hides that coverage
-loss; we therefore keep end-to-end/paired scores as the headline and report
+on all 32--33 common-definite cases, while guard-aware abstains on 3--4 variants
+and whole-file has one parse error in repeat~3. Thus the D2 F1 gap (mean 0.993
+vs.\ 0.941) and most of the D1 gap come from abstention coverage and that parse
+error rather than contradictory definite verdicts. Selective definite scoring
+raises guard-aware F1 to 0.989--1.000 on D1 (coverage 0.864--0.879) and 1.000 on
+D2 (coverage 0.889--0.917), but hides that coverage loss; we therefore keep
+end-to-end/paired scores as the headline and report
 coverage beside every selective value.
 
 \textbf{Qualitative error analysis and why stored vs.\ fresh runs diverged.}
@@ -816,10 +816,10 @@ disagreement is \texttt{php-016} (safe versus DeepSeek abstain).
 \includegraphics[width=0.79\textwidth]{fig3_cost_effectiveness.pdf}
 \caption{Effectiveness and measured reasoning-token cost (cache disabled).
 (a)~End-to-end F1 on the frozen 36-case D2 benchmark (repeat~1; oracle-assisted
-cascade omitted; guard-aware two-repeat mean is 0.945). (b)~Mean reasoning
-tokens per repeat on D2 (two completed repeats) and D1 (three repeats). Static
+cascade omitted; guard-aware three-repeat mean is 0.941). (b)~Mean reasoning
+tokens per repeat on D2 and D1 (three repeats each). Static
 scans take 4.6--7.4\,s and spend zero model tokens.}
-\Description{Two horizontal bar charts showing D2 end-to-end F1 across six independent methods on the left and mean reasoning tokens per repeat for whole-file versus guard-aware LLM on D2 (two repeats) and D1 (three repeats) on the right.}
+\Description{Two horizontal bar charts showing D2 end-to-end F1 across six independent methods on the left and mean reasoning tokens per repeat for whole-file versus guard-aware LLM on D2 and D1 (three repeats each) on the right.}
 \label{fig:cost}
 \end{figure*}
 
@@ -829,14 +829,18 @@ all variants have candidates). Always-positive and inventory score F1~0.800
 (MCC~0.000); Semgrep drops to 0.585 (12/5/12/7) and taint to 0.778 (21/9/3/3).
 On covered subsets CodeQL scores 7/3/9/5 on Python+JavaScript (N=24, F1~0.538)
 and Psalm 7/3/1/1 on PHP (N=12, F1~0.778). Whole-file matches the oracle in
-both repeats (F1~1.000). Guard-aware repeat~1 scores 21/0/3/12 (F1~0.933,
-MCC~0.837), abstaining on four cases (11.1\%): all three stored-flow variants
+repeats~1--2 (F1~1.000) and has one parse error in repeat~3 (F1~0.979; mean
+$0.993\pm0.012$). Guard-aware repeat~1 scores 21/0/3/12 (F1~0.933, MCC~0.837),
+abstaining on four cases (11.1\%): all three stored-flow variants
 (\texttt{d2-py-008}, \texttt{d2-js-008}, \texttt{d2-php-008}) and safe
 port-allowlist \texttt{d2-py-012} (selective definite $N=32$, F1~1.000,
-coverage~0.889). Repeat~2 resolves \texttt{d2-py-008} to 22/0/2/12 (F1~0.957),
-giving mean $0.945\pm0.016$, 2.8\% verdict flips, and coverage 0.903. Both arms
-are correct on every common-definite case (32/32, 33/33), so the gap is purely
-abstention coverage. An oracle-assisted cascade would resolve abstentions but
+coverage~0.889). Repeat~2 resolves \texttt{d2-py-008} to 22/0/2/12 (F1~0.957);
+repeat~3 returns to 21/0/3/12 (F1~0.933) and resolves \texttt{d2-py-012} to
+safe (33 definite, coverage~0.917). Across three repeats guard-aware mean F1 is
+$0.941\pm0.013$ with 5.6\% verdict flips (2.8\% positive) and mean coverage
+0.907. Both arms are correct on every common-definite case (32/32, 33/33,
+32/32), so the gap is driven by abstention coverage and one whole-file parse
+error. An oracle-assisted cascade would resolve abstentions but
 is excluded because the prober defines the labels; D2 descriptively reproduces
 D1's stored-flow pattern with causal factors still confounded.
 
@@ -856,7 +860,13 @@ lookups and a reduced local rebinding proof confirmed the second-lookup gap
 while the Firecrawl and Next.js sides (both revisions) and the SAP fixed side
 rely on source inspection and code review rather than full dynamic deployment.
 With four pairs and heterogeneous evidence, D3 illustrates failure modes rather
-than estimating real-world performance. Separately, our oracle sanity checks
+than estimating real-world performance. On the same eight revisions, a
+whole-file generic baseline (single-shot, comments stripped, with or without
+the related context files) called 3/4 vulnerable revisions vulnerable and 4/4
+fixed revisions safe (3/4 pairs discriminated): it missed the Firecrawl
+vulnerable revision and cleared the \texttt{mcp-atlassian} 0.17.0 residual, so
+whole-file prompting does not dominate the import-attached judge on D3.
+Separately, our oracle sanity checks
 confirm live canary reachability on pinned OWASP Juice Shop v20.1.1
 (\texttt{POST /profile/image/url}), reduced loopback proofs for
 \texttt{mcp-atlassian} and SAP Cloud SDK, and 4/4 expected outcomes on the
@@ -869,10 +879,10 @@ cache-disabled blocks. On DeepSeek D1 (three repeats), whole-file spent 198
 calls, 1,220,472 input, 313,344 output, 269,360 reasoning tokens, and 1,438.6
 task seconds; guard-aware spent 217 calls, 638,410 input, 1,506,495 output,
 1,383,203 reasoning tokens, and 6,751.0\,s (5.1$\times$ reasoning tokens,
-4.7$\times$ time). On D2 (two repeats), whole-file spent 72 calls, 227,904
-input, 78,502 output, 64,567 reasoning tokens, and 570.7\,s; guard-aware spent
-77 calls, 220,385 input, 491,952 output, 448,790 reasoning tokens, and
-2,878.0\,s (7.0$\times$ reasoning tokens, 5.0$\times$ time). Static scans took
+4.7$\times$ time). On D2 (three repeats), whole-file spent 108 calls, 341,856
+input, 114,938 output, 93,993 reasoning tokens, and 750.8\,s; guard-aware spent
+116 calls, 331,941 input, 716,463 output, 652,014 reasoning tokens, and
+3,775.0\,s (6.9$\times$ reasoning tokens, 5.0$\times$ time). Static scans took
 4.64\,s (inventory) and 5.60\,s (taint); the full D2 probe took 66.9\,s. Fresh
 factorial cells used 201,643 reasoning tokens (whole-file guard-aware, 1,269.1\,s)
 and 140,446 (slice generic, 864.9\,s); thinking-off used 0 reasoning tokens in
@@ -901,7 +911,7 @@ On single-file apps (D1 586--814 lines; D2 210--332 lines), the full comment-str
 fits in context and exposes store writers, shared helpers, and constants.
 Local slices omit those links---especially inline Flask/Express route callbacks
 that module-level ask-back cannot retrieve---and guard-aware abstention is
-13.1\% on D1 (mean over three repeats) and 9.7\% on D2 (mean over two repeats),
+13.1\% on D1 and 9.3\% on D2 (means over three repeats),
 with 5--7$\times$ more reasoning tokens. The fresh 2$\times$2 ablation in
 Table~\ref{tab:factorial} is consistent with a context effect: whole-file
 context scores higher under both generic and guard-aware schemas, while adding
@@ -938,9 +948,8 @@ guards to a hermetic oracle makes these runtime gaps testable in CI.
 comment-kept ablation is a single-run preliminary observation. Cascade results
 are excluded from independent tables because the cascade uses the ground-truth
 prober. Main tables use fresh cache-disabled runs; Table~\ref{tab:e4} reports
-D1 three-repeat and D2 two-repeat means/SDs, and stored mixed-cache runs are
-historical contrast only. A third D2 repeat failed before inference with a
-provider HTTP~402 balance error and is excluded; the new factorial cells are
+D1 and D2 three-repeat means/SDs, and stored mixed-cache runs are
+historical contrast only; the new factorial cells are
 single fresh runs (the two repeated cells have three repeats), and no causal
 claim rests on the unreplicated cells alone.
 
@@ -983,8 +992,8 @@ miss. In D3, base static tiers find 0/3 validly targeted vulnerable revisions wh
 fallback generators recover 4/4 vulnerable revisions; SAP base scan is
 unmeasured, and the tier is exploratory, not a population estimate. On single-file labs, whole-file prompting attains higher F1 than the
 sliced guard-aware judge on D1 (three-repeat mean 0.994 vs.\ 0.914; modal
-McNemar $p=0.0078$ conditioned on three apps) and D2 (1.000 vs.\ mean 0.945 over
-two repeats), with fewer reasoning tokens on reasoning-enabled DeepSeek; on
+McNemar $p=0.0078$ conditioned on three apps) and D2 (0.993 vs.\ mean 0.941 over
+three repeats), with fewer reasoning tokens on reasoning-enabled DeepSeek; on
 non-reasoning Qwen its measured cumulative task time did not favor whole-file,
 subject to the provenance caveat in Section~5.4. The fresh 2$\times$2 ablation
 and error traces are consistent with context loss, though context, prompt/JSON

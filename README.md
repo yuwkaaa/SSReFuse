@@ -374,12 +374,14 @@ The E3/E4/E5/E8 pass adds:
 - **E3 held-out D2 (updated 2026-12-25):** a frozen 36-case benchmark over
   three new applications (`corpus/heldout/d2/`, 24 vulnerable / 12 safe, new
   guards `H0`-`H9`), with zero label mismatches against the dynamic probe.
-  Two cache-disabled repeats give whole-file F1 1.000 in both and guard-aware
-  F1 0.933/0.957 (mean 0.945±0.016; flip 1/36); a third attempt was blocked
-  pre-inference by provider HTTP 402 and excluded. The oracle-assisted cascade
+  Three cache-disabled repeats give whole-file F1 1.000/1.000/0.979 (mean
+  0.993±0.012) and guard-aware F1 0.933/0.957/0.933 (mean 0.941±0.013; flip
+  2/36). The oracle-assisted cascade
   is excluded from independent comparisons. D3 covers four historical CVE
   revision pairs (8 revisions; 3/4 discrimination) as an exploratory case
-  study. See `analysis/heldout/` and `analysis/repeatability_d2/`.
+  study; a whole-file generic baseline also discriminates 3/4 pairs (misses
+  Firecrawl vulnerable, clears the mcp-atlassian residual). See
+  `analysis/heldout/` and `analysis/repeatability_d2/`.
 - **E4 repeatability:** three cache-disabled repeats of whole-file and
   guard-aware LLM methods on the 66 paired variants. Mean F1 is 0.994 ± 0.005
   for whole-file and 0.914 ± 0.005 for guard-aware; verdict flips are 3/66 vs

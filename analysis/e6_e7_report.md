@@ -7,8 +7,9 @@ as zero.
 
 ## E6: measured cost and effectiveness
 
-The full machine-readable table is `analysis/costs.csv` (12 rows); E4's
-per-repeat costs are in `analysis/repeatability/costs.csv`; E3's are in
+The full machine-readable table is `analysis/costs.csv` (16 rows); E4's
+per-repeat costs are in `analysis/repeatability/costs.csv` and
+`analysis/repeatability_d2/costs.csv`; E3's are in
 `analysis/heldout/d2_costs.csv`; and Figure 3 is
 `figures/fig3_cost_effectiveness.pdf` (data in `figures/data/`).
 
@@ -36,6 +37,11 @@ same-dataset (three independent repeats per method):
 | whole-file generic LLM | 3 | 198 | 1,220,472 | 313,344 | 269,360 | 1,438.6 | 0.994 |
 | guard-aware LLM | 3 | 217 | 638,410 | 1,506,495 | 1,383,203 | 6,751.0 | 0.914 |
 
+On D2, the three cache-disabled repeats total: whole-file 108 calls, 341,856
+input, 114,938 output, 93,993 reasoning tokens, 750.8 s (mean F1 0.993);
+guard-aware 116 calls, 331,941 input, 716,463 output, 652,014 reasoning tokens,
+3,775.0 s (mean F1 0.941).
+
 The 3-repeat E4 run used four workers and finished in 2,111.2 s wall-clock;
 the per-run task-time sum is cumulative worker time, not wall-clock. The
 stored E2 runs have mixed cache states (e.g. the high arm's 39 live calls and
@@ -47,9 +53,10 @@ rather than pooled into a same-cache comparison. E3's D2 static scans took
 ### Interpretation
 
 Within each fresh same-dataset block, the whole-file generic baseline is both
-cheaper and at least as effective as the guard-aware pipeline: on D2 it uses
-36 calls / 23,309 reasoning tokens versus 39 calls / 229,395, while reaching F1
-1.000 vs 0.933; on D1's three repeats it has mean F1 0.994 vs 0.914 while
+cheaper and at least as effective as the guard-aware pipeline: on D2 repeat 1
+it uses 36 calls / 23,309 reasoning tokens versus 39 calls / 229,395, while
+reaching F1 1.000 vs 0.933 (three-repeat means 0.993 vs 0.941); on D1's three
+repeats it has mean F1 0.994 vs 0.914 while
 spending about one fifth of the reasoning tokens and one fifth of the
 cumulative task time. The cascade buys recall/completeness on D2 through the
 prober at no extra model-token cost beyond the judge, but its cost on cells the
@@ -67,18 +74,18 @@ Sources: `docs/BENCHMARK-AUDIT.md`, `corpus/baselines/README.md`,
 |---|---|
 | exact duplicate groups in D1 | 0 |
 | same-behaviour duplicate groups | 0 |
-| near-duplicate structural pairs at 0.80 | 5 (scaffolding / same-guard-client pairs; 1 cross-label pair, different guards and sinks) |
+| near-duplicate structural pairs at 0.80 | 5 (scaffolding / same-guard-client pairs; 1 cross-label pair, different guards/labels, same sink and flow) |
 | comments/docstrings naming a guard or label | 43 |
 | prompt preprocessing | comments and docstrings stripped; a test derives the leakage check from lab prose |
-| comments kept ablation (24-case sample) | 12/0/0/12, 152,292 reasoning tokens, 856 s versus comment-stripped sliced arm 12/1/0/11 and 183,198 tokens (selected 24 variant judgements) |
+| comments kept ablation (24-case sample, 3 fresh cache-disabled repeats) | comment-kept 12/0/0/12, 12/1/0/11, 12/0/0/12 (mean F1 0.987; 147,502/141,969/144,930 reasoning tokens) versus comment-stripped 12/1/0/11, 12/1/0/11, 12/0/0/12 (mean F1 0.973; 162,877/169,474/134,666 selected-variant tokens); stored single run was 12/0/0/12 vs 12/1/0/11 |
 | dead-assignment perturbation (4 cases) | 0/4 verdict flips; 96,246 reasoning tokens for the 4-case audit |
 | E4 fresh repeats (D1 paired 66, cache off) | whole-file verdict flips 3/66 (4.5%), guard-aware 4/66 (6.1%); flip rates by language and label in `analysis/repeatability/flip_rates.csv` |
 | E3 D2 held-out set | new applications, new guard taxonomy H0-H9; files hashed before detectors; 0/36 label mismatches with the dynamic prober |
 
-The comment-kept result is a positive leakage signal, not a reason to retain
-comments: the lab prose names guard behaviour and flatters a detector that
-reads it. Stripping comments is the methodologically correct setting. The
-perturbation check covers one semantics-preserving edit on four cases; it does
-not cover every possible source transformation. D2's independence is at the
-source-project and guard-taxonomy level, not a claim of production
-distribution.
+The comment-kept and comment-stripped arms differ by one safe-control verdict
+in one of three repeats, within repeat variance; we do not claim a leakage
+effect, but stripping comments remains the methodologically correct setting
+because the lab prose names guard behaviour. The perturbation check covers one
+semantics-preserving edit on four cases; it does not cover every possible
+source transformation. D2's independence is at the source-project and
+guard-taxonomy level, not a claim of production distribution.

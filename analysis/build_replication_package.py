@@ -236,24 +236,29 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
 - Methods scored on D2: always-positive, upstream Semgrep, inventory, taint,
   whole-file generic LLM (high, cache disabled), guard-aware LLM (high, cache
   disabled), plus covered-subset CodeQL (Python/JS) and Psalm (PHP) baselines.
-  Two cache-disabled repeats completed (a third failed pre-inference with
-  provider HTTP 402 and is excluded); the oracle-assisted cascade is excluded
-  from independent comparisons. Three views (36 / paired inventory / selective
-  definite) and costs are reported.
+  Three cache-disabled repeats completed (an earlier repeat-3 attempt failed
+  pre-inference with provider HTTP 402 and was rerun after balance restored);
+  the oracle-assisted cascade is excluded from independent comparisons. Three
+  views (36 / paired inventory / selective definite) and costs are reported.
 
 ## D3 historical revision pairs (E3)
 
 Exploratory case study of four public CVE revision pairs (eight revisions):
-base static tiers produce 0/8 sink hits, the recall extension finds 8/8, and
-patch-differential judgement flags 4/4 vulnerable revisions and 3/4 fixed sides
-safe. Label evidence is tiered (reduced dynamic proof vs code review), with no
-PHP pair and no whole-file baseline; not a population estimate.
+base static tiers produce 0/3 candidates on the validly targeted vulnerable
+revisions (SAP base scan unmeasured; fixed-side entries have no sink line), the
+recall extension finds 8/8, and patch-differential judgement flags 4/4
+vulnerable revisions and 3/4 fixed sides safe. A whole-file generic baseline
+(with and without related context) calls 3/4 vulnerable revisions vulnerable
+and 4/4 fixed revisions safe (3/4 pairs discriminated; missed Firecrawl
+vulnerable, cleared the mcp-atlassian residual). Label evidence is tiered
+(reduced dynamic proof vs code review), with no PHP pair; not a population
+estimate.
 
 ## E4 repeatability, factorial, and statistics
 
 - Two LLM methods (`whole_file_generic_high`, `guard_aware_high`) over the
   corrected 66-variant paired inventory set, three independent repeats on D1
-  and two completed repeats on D2, temperature 0, high reasoning effort,
+  and three completed repeats on D2, temperature 0, high reasoning effort,
   response cache disabled for every call. Per-repeat metrics; verdict/positive
   flip rates; abstention sensitivity; exact Mcnemar tests on modal and
   per-repeat paired correctness; paired variant bootstrap (10,000 resamples)
@@ -262,8 +267,8 @@ PHP pair and no whole-file baseline; not a population estimate.
   cache-disabled one-round, thinking-off, slice-generic, and whole-file
   guard-aware cells; context, schema, and rounds remain partly confounded and
   the paper treats slicing attribution as a supported hypothesis, not an
-  isolated cause. A third D2 repeat was blocked by provider balance and is
-  excluded, not imputed.
+  isolated cause. An earlier repeat-3 attempt was blocked by provider balance;
+  it was rerun after balance was restored.
 """
 
 LABEL_DOC = """# Labeling guidelines
@@ -333,16 +338,17 @@ THREATS_DOC = """# Threats to validity
   rerun the containerized source commands when Docker and an API key are
   available.
 - **E4 budget/coverage.** E4 measures repeatability on the corrected 66 paired
-  D1 variants with three repeats and on 36 D2 cases with two completed repeats;
+  D1 variants with three repeats and on 36 D2 cases with three completed repeats;
   guard-aware ask-back rounds can add extra calls beyond the nominal sample
-  evaluations, and per-call costs are recorded. A third D2 repeat failed
-  pre-inference with provider HTTP 402 (insufficient balance) and is excluded.
+  evaluations, and per-call costs are recorded. An earlier repeat-3 attempt
+  failed pre-inference with provider HTTP 402 (insufficient balance) and was
+  rerun after the balance was restored.
 - **Newer baselines and ablations.** CodeQL 2.27.7 covers Python/JavaScript
   only (its JavaScript query misses the custom router because the framework
   source model does not recognize it; positive control fires); Psalm 7.51.1
   covers PHP only. The fresh factorial cells are single runs except the two
-  repeated LLM arms, and the comment-kept ablation remains a single-run
-  preliminary observation.
+  repeated LLM arms; the comment-kept ablation has three fresh cache-disabled
+  repeats (mean F1 0.987 vs stripped 0.973, within repeat variance).
 """
 
 
