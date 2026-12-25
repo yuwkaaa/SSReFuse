@@ -27,10 +27,10 @@
 
 \node[box, fill=hlMint!65, text width=37mm] (probe) at (67.5,47)
   {\textbf{Hermetic prober}\\
-   34 attack families (137 values);\\
+   34 attack families (137 values)\\
+   + OOB \& benign controls;\\
    fake internal services, DNS\\
-   rebinding, OOB canary;\\
-   positive controls per language};
+   rebinding, positive controls};
 
 \node[box, fill=hlYellow!55, text width=37mm] (labels) at (113,47)
   {\textbf{Execution-confirmed}\\\textbf{labels}\\
@@ -50,32 +50,32 @@
 \draw[harrow] (probe.east) -- (labels.west);
 \draw[harrow] (labels.east) -- (methods.west);
 
-% Bottom row: 4 evaluation blocks covering E1-E8
+% Bottom row: 4 self-explanatory evaluation stages
 \node[box, fill=hlPink!48, text width=38mm] (e12) at (22,17.5)
-  {\textbf{E1--E2: integrity + baselines}\\
+  {\textbf{Integrity \& baselines}\\
    single variant table; 3 views:\\
    72 end-to-end, 66 paired,\\
    selective; P/R/F1/MCC/BA\\
    + coverage/abstention};
 
 \node[box, fill=hlPink!48, text width=37mm] (e3) at (67.5,17.5)
-  {\textbf{E3: held-out + real-world}\\
+  {\textbf{Held-out \& CVE checks}\\
    D2 36 frozen cases (new apps\\
    \& guards \texttt{H0--H9}); D3 4 CVE\\
    revision pairs; Juice Shop\\
-   \& WAF reported separately};
+   \& WAF oracle checks separate};
 
 \node[box, fill=hlPink!48, text width=37mm] (e45) at (113,17.5)
-  {\textbf{E4--E5: stability + models}\\
+  {\textbf{Repeatability \& models}\\
    3 cache-off repeats (66 cases),\\
    exact McNemar, bootstrap CI,\\
    flip rates; Qwen4-35B check\\
    on 24-case paired sample};
 
 \node[box, fill=hlPink!48, text width=38mm] (e68) at (159,17.5)
-  {\textbf{E6--E8: cost, audit, artifact}\\
+  {\textbf{Cost, leakage \& artifact}\\
    measured calls/tokens/time;\\
-   duplicate \& leakage audit;\\
+   duplicate \& comment audit;\\
    offline package regenerates\\
    tables/figures from CSVs};
 
@@ -89,8 +89,8 @@
 \draw[pencilarrow] (113,30.5) -- (e45.north);
 \draw[pencilarrow] (159,30.5) -- (e68.north);
 
-% Bottom annotation
+% Accurate bottom annotation (fixes reviewer misunderstanding about prompt templates!)
 \node[note, anchor=south west] at (2,1.5)
-  {runner scripts keep D1 results untouched; raw prompts and API keys are excluded from the anonymous package.};
+  {raw model response logs and API keys are excluded from the package; all prompt templates are included in source/.};
 \end{tikzpicture}
 \end{document}

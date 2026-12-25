@@ -27,7 +27,7 @@
 % Panel (b): Reasoning-token cost comparison (D2 single run & D1 E4 3-repeat)
 \begin{axis}[xc, at={(117mm,20mm)}, anchor=south west, width=59mm, height=34mm, scale only axis,
   xbar=0pt, bar width=3.2mm, y dir=reverse, ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
-  yticklabels={D2 Whole-file,D2 Guard-aware,D1 E4 Whole-file,D1 E4 Guard-aware},
+  yticklabels={D2 Whole-file,D2 Guard-aware,D1 Repeat Whole-file,D1 Repeat Guard-aware},
   xmin=0, xmax=1780, xtick={0,400,800,1200,1600},
   xmajorgrids, xlabel={Reasoning tokens (thousands, cache disabled)},
   enlarge y limits=false,
@@ -44,6 +44,6 @@
 
 % Clean bottom annotation with generous vertical clearance below x-axis labels
 \node[font=\handfont\scriptsize, anchor=south west, text=pencil] at (2,1.5)
-  {D2: 36 vs 39 calls (157.5 s vs 1,050.5 s); D1 E4 (3x66): 198 vs 217 calls (1,438.6 s vs 6,751.0 s task-time sum).};
+  {D2: 36 vs 39 calls (157.5 s vs 1,050.5 s); D1 3-repeat (3x66): 198 vs 217 calls (1,438.6 s vs 6,751.0 s task-time sum).};
 \end{tikzpicture}
 \end{document}
