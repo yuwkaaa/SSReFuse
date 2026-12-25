@@ -5,44 +5,68 @@
 \usepackage{handdrawn}
 \input{plotstyle.tex}
 \begin{document}%
-\def\FigureWidthMM{181}\def\FigureHeightMM{68}%
+\def\FigureWidthMM{181}\def\FigureHeightMM{72}%
 \begin{tikzpicture}[x=1mm,y=1mm, font=\scriptsize,
-  box/.style={sketch, fill=white, inner sep=2pt, align=center},
-  leaf/.style={sketch, inner sep=2pt, align=left},
-  lab/.style={font=\scriptsize, inner sep=1pt},
+  box/.style={sketch, fill=white, inner sep=2.5pt, align=center},
+  lab/.style={font=\scriptsize, inner sep=1.2pt},
   note/.style={font=\handfont\scriptsize, text=pencil, align=left, inner sep=1pt}]
 \sketchseed{29}
 \hyphenpenalty=10000
 \path[use as bounding box] (0,0) rectangle (\FigureWidthMM,\FigureHeightMM);
-\node[box, fill=hlSky!55, text width=28mm] (variant) at (18,51)
+
+% Row 1: Variant -> Inventory candidate -> no_candidate
+\node[box, fill=hlSky!55, text width=23mm] (variant) at (14,59)
   {\textbf{Variant}\\ labelled V or S};
-\node[box, fill=hlYellow!55, text width=34mm] (cand) at (57,51)
+
+\node[box, fill=hlYellow!55, text width=35mm] (cand) at (54,59)
   {\textbf{Inventory candidate}\\ each location mapped to\\ every variant it covers};
-\node[box, fill=white, text width=26mm] (nocand) at (97,51)
-  {\textbf{no\_candidate}\\ not proposed; no alert};
+
+\node[box, fill=black!7, text width=27mm] (nocand) at (104,59)
+  {\textbf{\texttt{no\_candidate}}\\ not proposed; no alert};
+
 \draw[harrow] (variant.east) -- (cand.west);
-\draw[harrow] (cand.east) -- node[above, lab] {not covered} (nocand.west);
-\node[box, fill=hlMint!60, text width=37mm] (judge) at (57,29)
-  {\textbf{Judge verdict}\\ vulnerable / safe /\\ needs\_dynamic\_test};
-\draw[harrow] (cand.south) -- node[right, lab] {covered} (judge.north);
-\node[box, fill=white, text width=31mm] (definite) at (18,10)
-  {\textbf{definite}\\ vulnerable or safe;\\ counted in selective};
-\node[box, fill=white, text width=31mm] (abstain) at (58,10)
-  {\textbf{abstain}\\ needs\_dynamic\_test;\\ not a negative fact};
-\node[box, fill=hlPeach!65, text width=41mm] (cascade) at (104,10)
-  {\textbf{prober\_resolved} (cascade)\\ judge abstains, prober settles;\\ not in the judge-decided row};
-\draw[harrow] (judge.south) -- node[right, lab] {V/S} (18,17) -- (definite.north);
-\draw[harrow] (judge.south) -- node[left, lab] {needs} (abstain.north);
-\draw[harrow] (abstain.east) -- node[above, lab] {prober} (cascade.west);
-% right side: three views
-\node[box, fill=hlPink!50, text width=52mm, align=left] (views) at (151,37)
-  {\textbf{Three reported views}\\[1pt]
-   \textbf{End-to-end 72:} all variants;\\ no candidate or abstain = no alert.\\
-   \textbf{Paired inventory 66:} common\\ sample for candidate methods.\\
-   \textbf{Selective definite:} definite\\ answers only, with N and coverage.};
-\node[note, anchor=north west] at (113,22)
-  {For the cascade, never score a\\ prober-settled cell against the\\ prober's own label.};
-\draw[pencilarrow] (cascade.north) to[bend left=18] (views.south west);
-\draw[pencilarrow] (definite.west) .. controls (1.5,15) and (1.5,39) .. (views.west);
+\draw[harrow] (cand.east) -- node[above=1.5pt, lab] {not covered} (nocand.west);
+
+% Row 2: Judge verdict
+\node[box, fill=hlMint!65, text width=35mm] (judge) at (54,36)
+  {\textbf{Judge verdict}\\ \texttt{vulnerable} / \texttt{safe} /\\ \texttt{needs\_dynamic\_test}};
+
+\draw[harrow] (cand.south) -- node[right=2pt, lab] {covered} (judge.north);
+
+% Row 3: definite / abstain / prober_resolved (cascade)
+\node[box, fill=white, text width=28mm] (definite) at (17,11)
+  {\textbf{definite}\\ \texttt{vulnerable} or \texttt{safe};\\ counted in selective};
+
+\node[box, fill=white, text width=28mm] (abstain) at (54,11)
+  {\textbf{abstain}\\ \texttt{needs\_dynamic\_test};\\ not a negative fact};
+
+\node[box, fill=hlPeach!68, text width=36mm] (cascade) at (101,11)
+  {\textbf{\texttt{prober\_resolved}} (cascade)\\ judge abstains, prober settles;\\ excluded from selective row};
+
+% Orthogonal clean arrows from judge to Row 3 (no diagonal label overlap)
+\draw[harrow] (judge.west) -| node[pos=0.22, above=1.2pt, lab] {V / S} (definite.north);
+\draw[harrow] (judge.south) -- node[right=2pt, lab] {abstain} (abstain.north);
+\draw[harrow] (abstain.east) -- node[above=1.2pt, lab] {prober} (cascade.west);
+
+% Right panel: Three reported views (generous spacing, zero collisions)
+\node[box, fill=hlPink!48, text width=50mm, align=left] (views) at (154,48)
+  {\textbf{Three reported views}\\[2pt]
+   \textbf{End-to-end 72:} all variants;\\
+   no candidate or abstain = no alert.\\[1.5pt]
+   \textbf{Paired inventory 66:} common\\
+   sample for candidate methods.\\[1.5pt]
+   \textbf{Selective definite:} definite\\
+   answers only, with $N$ and coverage.};
+
+% Pencil callout placed cleanly below views box with no border collision
+\node[note, anchor=north west] (pnote) at (127.5,24)
+  {For the cascade, never score a\\
+   prober-settled cell against the\\
+   prober's own label.};
+
+% Dashed routing to Three reported views (completely clear of all boxes)
+\draw[pencilarrow] (nocand.east) -- (126,59) -- (126,55) -- (views.west |- 0,55);
+\draw[pencilarrow] (cascade.east) -- (124,11) |- (views.west |- 0,38);
+\draw[pencilarrow] (definite.south) -- (17,2.2) -- (124,2.2) -- (124,11);
 \end{tikzpicture}
 \end{document}
