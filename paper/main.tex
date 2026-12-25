@@ -897,7 +897,7 @@ slower. We report reasoning-token savings and cumulative task time separately.
 \section{Discussion and Implications}
 
 \textbf{Slicing vs.\ whole-file across single-file and multi-file code.}
-On single-file apps (D1/D2, 600--800 lines), the full comment-stripped module
+On single-file apps (D1 586--814 lines; D2 210--332 lines), the full comment-stripped module
 fits in context and exposes store writers, shared helpers, and constants.
 Local slices omit those links---especially inline Flask/Express route callbacks
 that module-level ask-back cannot retrieve---and guard-aware abstention is

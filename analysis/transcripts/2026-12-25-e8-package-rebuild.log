@@ -1,11 +1,11 @@
 === SSReFuse E8 package rebuild and clean-extraction offline verification ===
-timestamp=2026-12-25T09:10:25Z
-tar_sha256=e254624a5bfe22d93068f7f1c7598ff67bf02695cce449a4511a07fd49e5841b
-tar_bytes=1249334
+timestamp=2026-12-25T10:53:17Z
+tar_sha256=a1b161e8754fc98ef518495823cfa15df077ed70407fcbb31730fea82e1d63fb
+tar_bytes=1248559
 command=python analysis/build_replication_package.py && extract tar to clean temp && python analysis/verify_offline.py --root <pkg>
 
 exit=0
-wrote C:\Users\Nam\AppData\Local\Temp\tmp_k963008\results\offline_metrics\metrics.csv and C:\Users\Nam\AppData\Local\Temp\tmp_k963008\expected\tables\e2_metrics.md
+wrote C:\Users\Nam\AppData\Local\Temp\tmp8ci0mi5u\results\offline_metrics\metrics.csv and C:\Users\Nam\AppData\Local\Temp\tmp8ci0mi5u\expected\tables\e2_metrics.md
 # E4 repeatability and statistical analysis
 
 - paired inventory variants: N=66
@@ -82,9 +82,9 @@ The app-cluster bootstrap resamples only the three applications in D1;
 it is reported for transparency and its interval should be read with that
 small number of clusters in mind. Repeated runs do not add independent
 applications.
-wrote C:\Users\Nam\AppData\Local\Temp\tmp_k963008\expected\tables\e4_statistics.md
-tables regenerated under C:\Users\Nam\AppData\Local\Temp\tmp_k963008\expected\tables
-figures written under C:\Users\Nam\AppData\Local\Temp\tmp_k963008\expected\figures
+wrote C:\Users\Nam\AppData\Local\Temp\tmp8ci0mi5u\expected\tables\e4_statistics.md
+tables regenerated under C:\Users\Nam\AppData\Local\Temp\tmp8ci0mi5u\expected\tables
+figures written under C:\Users\Nam\AppData\Local\Temp\tmp8ci0mi5u\expected\figures
 table match: expected/tables/e2_metrics.md sha256=a28a4a51cf6859ff
 table match: expected/tables/e2_metrics.tex sha256=e076d22bfecf4c79
 table match: expected/tables/e4_statistics.md sha256=9ca3c3cfb53e3ad2
