@@ -55,7 +55,7 @@ anonymity leak and missing probe evidence; several stale numbers/claims.
   `Qwen UIT`; `verify_offline.py` scans for them and for the bare username;
   package now includes D1/D2 probe results, `fetch.sh`, SAP rescan results, and
   filled environment versions; rebuilt tar sha256
-  `2d4a6a2ddeda64119a345f079e6920ae716645bb58d891ba5bce0fd1b1289753`;
+  `bd0cca7fe187120edbae66a9213e084b2645ca6dd2a26900acbdd9d89735514c`;
   clean-extraction and clean networkless Docker verifications both pass.
 - **Paper length:** trimmed back to 10 pages content + Acknowledgment; references
   p.11; appendix pp.12-14; no overfull boxes.

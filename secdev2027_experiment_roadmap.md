@@ -31,7 +31,7 @@ Execution status (2026-12-25):
 - E8 replication package rebuilt after final edits and passed both
   clean-extraction and clean networkless Docker-container `verify_offline.py`
   (tar sha256
-  `2d4a6a2ddeda64119a345f079e6920ae716645bb58d891ba5bce0fd1b1289753`,
+  `bd0cca7fe187120edbae66a9213e084b2645ca6dd2a26900acbdd9d89735514c`,
   `analysis/transcripts/2026-12-25-e8-docker-verify.log`); independent human
   clean-room reproduction still pending.
 - Remaining external steps: E8 independent check by a teammate and SecDev 2027

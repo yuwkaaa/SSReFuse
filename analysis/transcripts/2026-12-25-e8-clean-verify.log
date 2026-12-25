@@ -1,7 +1,7 @@
 ﻿=== SSReFuse E8 clean-extraction verification (current package) ===
-timestamp_utc=2026-12-25T17:09:30Z
-tar_sha256=2d4a6a2ddeda64119a345f079e6920ae716645bb58d891ba5bce0fd1b1289753
-wrote C:\Users\Nam\AppData\Local\Temp\tmp5r5_g6gs\results\offline_metrics\metrics.csv and C:\Users\Nam\AppData\Local\Temp\tmp5r5_g6gs\expected\tables\e2_metrics.md
+timestamp_utc=2026-12-25T17:34:57Z
+tar_sha256=bd0cca7fe187120edbae66a9213e084b2645ca6dd2a26900acbdd9d89735514c
+wrote C:\Users\Nam\AppData\Local\Temp\tmpmgry3xbf\results\offline_metrics\metrics.csv and C:\Users\Nam\AppData\Local\Temp\tmpmgry3xbf\expected\tables\e2_metrics.md
 # E4 repeatability and statistical analysis
 
 - paired inventory variants: N=66
@@ -78,9 +78,9 @@ The app-cluster bootstrap resamples only the three applications in D1;
 it is reported for transparency and its interval should be read with that
 small number of clusters in mind. Repeated runs do not add independent
 applications.
-wrote C:\Users\Nam\AppData\Local\Temp\tmp5r5_g6gs\expected\tables\e4_statistics.md
-tables regenerated under C:\Users\Nam\AppData\Local\Temp\tmp5r5_g6gs\expected\tables
-figures written under C:\Users\Nam\AppData\Local\Temp\tmp5r5_g6gs\expected\figures
+wrote C:\Users\Nam\AppData\Local\Temp\tmpmgry3xbf\expected\tables\e4_statistics.md
+tables regenerated under C:\Users\Nam\AppData\Local\Temp\tmpmgry3xbf\expected\tables
+figures written under C:\Users\Nam\AppData\Local\Temp\tmpmgry3xbf\expected\figures
 table match: expected/tables/e2_metrics.md sha256=1f6153aa50434eb7
 table match: expected/tables/e2_metrics.tex sha256=870dadb3c0b1a460
 table match: expected/tables/e4_statistics.md sha256=135ae13f9f7047a5

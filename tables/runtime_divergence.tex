@@ -1,10 +1,10 @@
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \caption{Measured cross-runtime and sink divergences on D1 under identical guard logic (from the 7,806-row dynamic probe).}
 \label{tab:runtime}
-\footnotesize
-\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}r>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}r>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
 \toprule
 \textbf{Guard} & \textbf{Variant} & \textbf{Runtime / Sink} & \textbf{Key difference} & \textbf{Byp.} & \textbf{Distinguishing surviving families}\\
 \midrule
@@ -17,4 +17,4 @@
 \texttt{G0} & \texttt{py-018}/\texttt{js-018} & Subprocess \texttt{curl} & Non-HTTP scheme handlers enabled & 29/29 & Adds \texttt{B17} (\texttt{file}), \texttt{B22} (\texttt{gopher}), \texttt{B23}, \texttt{B33}\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
