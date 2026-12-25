@@ -257,6 +257,27 @@ The dynamic result is in `dynamic-results.json`.
 - **Plex** — closed source, rejected for the corpus in the YAML; no static
   analysis is possible, and the record is disputed.
 
+## Whole-file generic baseline
+
+`whole_file_baseline.py` runs the single-shot generic whole-file prompt
+(comments stripped, high reasoning effort, cache disabled) on the same eight
+revisions used by the patch-differential judge, in two conditions: the target
+file only (`file`) and the target file followed by the same related context
+files used by `patch_diff.py` (`with_context`). Results are in
+`whole-file-results.json`.
+
+| condition | vulnerable called vulnerable | fixed called safe | pairs discriminated |
+|---|---:|---:|---:|
+| file | 3/4 | 4/4 | 3/4 |
+| with_context | 3/4 | 4/4 | 3/4 |
+
+Both conditions miss the Firecrawl vulnerable revision (called safe) and clear
+the mcp-atlassian 0.17.0 fixed revision (called safe, although the local
+rebinding proof shows the residual); the import-attached guard-aware judge
+instead flags 4/4 vulnerable revisions and 3/4 fixed revisions safe (calling
+mcp-atlassian 0.17.0 vulnerable). Whole-file prompting therefore does not
+dominate the import-attached judge on D3.
+
 ## Reproduction
 
 Static:

@@ -70,11 +70,11 @@ def main() -> int:
     if len(fact) != 10:
         failures.append(f"factorial_summary.csv has {len(fact)} rows, expected 10")
     d2rep = list(csv.DictReader((root / "results" / "d2_repeatability_summary.csv").open(encoding="utf-8")))
-    if len(d2rep) != 4:
-        failures.append(f"d2_repeatability_summary.csv has {len(d2rep)} rows, expected 4")
+    if len(d2rep) != 6:
+        failures.append(f"d2_repeatability_summary.csv has {len(d2rep)} rows, expected 6")
     cov = list(csv.DictReader((root / "results" / "coverage_common_definite.csv").open(encoding="utf-8")))
-    if len(cov) != 5:
-        failures.append(f"coverage_common_definite.csv has {len(cov)} rows, expected 5")
+    if len(cov) != 6:
+        failures.append(f"coverage_common_definite.csv has {len(cov)} rows, expected 6")
     sb = list(csv.DictReader((root / "results" / "static_baseline_summary.csv").open(encoding="utf-8")))
     if len(sb) != 8:
         failures.append(f"static_baseline_summary.csv has {len(sb)} rows, expected 8")

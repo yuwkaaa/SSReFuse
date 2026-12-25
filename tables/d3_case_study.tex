@@ -22,5 +22,6 @@ $^*$Firecrawl oracle at \texttt{page.goto} (L299) abstained; judge flagged the r
 $^\dagger$Next.js required one import-following pass (\texttt{getResolveRoutes}, \texttt{proxyRequest}).
 $^\ddagger$The 0.17.0 fixed revision remains DNS-rebinding-vulnerable by local proof; its \texttt{vulnerable} verdict is a true residual, not a judge error.
 $^\S$Base scan omitted SAP's CVE sink file (\texttt{destination/\_http.py}) and scanned the sibling \texttt{agent\_memory/\_http\_transport.py} instead; SAP base recall is unmeasured. Fixed-side base entries have no target line and are not counted as misses, so the base denominator is three measured vulnerable revisions, not eight.
+$^\P$Whole-file generic baseline (single-shot, comments stripped, with or without the related context files): 3/4 vulnerable revisions called vulnerable, 4/4 fixed revisions called safe, 3/4 pairs discriminated; it missed the Firecrawl vulnerable revision and cleared the \texttt{mcp-atlassian} 0.17.0 residual.
 Pair IDs: CVE-2026-27826/27825 (mcp-atlassian), CVE-2026-89111 (SAP), CVE-2026-116066 (Firecrawl), CVE-2026-44578 (Next.js).
 \end{table}

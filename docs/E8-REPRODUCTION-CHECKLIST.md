@@ -24,9 +24,8 @@ no network and no API key are required.
    `expected/tables/paper/` and the saved result CSVs:
    - 72 cases (54 vulnerable / 18 safe), 66 paired inventory;
    - E4 D1 means: whole-file F1 0.994 ± 0.005, guard-aware 0.914 ± 0.005;
-   - D2 two completed repeats: whole-file F1 1.000, guard-aware mean 0.945 ±
-     0.016 (repeat 1 0.933, repeat 2 0.957); third attempt excluded with provider
-     HTTP 402 and logged in `results/d2_repeatability_statistics.md`;
+   - D2 three completed repeats: whole-file F1 1.000/1.000/0.979 (mean 0.993 ±
+     0.012), guard-aware mean 0.941 ± 0.013 (0.933, 0.957, 0.933; flip 2/36);
    - E5 Qwen whole-file 0.909 vs guard-aware 0.828 on the 24-case sample;
    - CodeQL 2.27.7 (Python/JS) and Psalm 7.51.1 (PHP) prediction counts in
      `results/static_baseline_summary.csv`;
@@ -38,7 +37,7 @@ no network and no API key are required.
 
 Author-side status: the package has passed the clean-extraction offline check
 in `analysis/transcripts/2026-12-25-e8-package-rebuild.log` (tar sha256
-`a1b161e8754fc98ef518495823cfa15df077ed70407fcbb31730fea82e1d63fb`) and earlier
+`5b2c87a67e6cb8b80a9c9e6c0995c2785c7f23e41ea887515b8274b012b78009`) and earlier
 clean networkless-container check. The package was rebuilt after adding the
 2026-12-25 factorial, D2 repeatability, coverage, and static-baseline artifacts;
 Docker was not running for this rebuild, so only the clean-extraction check is

@@ -11,6 +11,7 @@ CVE-2026 tier; none of it changes the scored corpus.
 | `semgrep_official.py` | upstream `semgrep/semgrep-rules` SSRF rules (Python, JS/TS, PHP), commit `bcee624` | `semgrep-official-results.json` |
 | `whole_file.py` | whole file + flagged line, single-shot generic prompt, no slice/ask-back/prober | `whole-file-results.json` (24 sample), `whole-file-all-results.json` (66 inventory-covered) |
 | `keep_comments.py` | same sliced guard-aware judge with comments/docstrings kept | `keep-comments-results.json` |
+| `keep_comments_repeat.py` | three fresh cache-disabled repeats of the comment-kept arm | `keep-comments-repeats.json` |
 | `rounds_ablation.py` | same judge with `max_rounds=1` (first-round prompts cache-served) | `rounds-1-results.json` |
 | `context_ablation.py` | fixed-CVE lines without guard/import context (cache-served) | `context-ablation-results.json` |
 | `arm_e_lab.py` | plain-regex candidate generator over the 72 variant spans, no model | `arm-e-lab-results.json` |
@@ -37,6 +38,7 @@ python corpus/baselines/arm_e_lab.py
 | whole-file generic LLM, high | paired 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
 | slice + guard-aware LLM, high | same 24 sample | 12 | 1 | 0 | 11 | 0.923 | 1.000 | 0.960 |
 | slice + guard-aware, comments kept | same 24 sample | 12 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 |
+| slice + guard-aware, comments kept (3 fresh repeats) | same 24 sample | 12/12/12 | 0/1/0 | 0/0/0 | 12/11/12 | mean F1 0.987 | | |
 | one-round judge (no ask-back), high | 72 variants, 66 inventory candidates | 46 | 1 | 8 | 17 | 0.979 | 0.852 | 0.911 |
 | two-round judge, high | 72 variants (main table) | 50 | 1 | 4 | 17 | 0.980 | 0.926 | 0.952 |
 | plain-regex generator (arm E) | 72 variants, regex in span | 52 | 12 | 2 | 6 | 0.812 | 0.963 | 0.881 |
@@ -52,6 +54,7 @@ mcp-atlassian is `vulnerable` (the B14 residual).
 | whole-file sample 24 | 24 | 40,575 | 198.7 |
 | whole-file full 66 (64-call live run) | 64 | 106,597 | 513.8 |
 | keep-comments 24 | 24 | 152,292 | 856.3 |
+| keep-comments repeats 3x24 | 72 | 434,401 | 1,905.7 |
 | rounds-1 ablation | 0 (66 cache hits) | 511,544 cached | 0 |
 | context ablation | 2 | 37,734 | — |
 

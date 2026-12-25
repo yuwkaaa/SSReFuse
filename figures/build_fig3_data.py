@@ -37,10 +37,10 @@ def main() -> int:
         for i, method in enumerate(ORDER):
             writer.writerow({"i": i, "short": SHORT[method],
                              "f1": f"{float(rows[method]['f1']):.3f}"})
-    # Per-repeat reasoning-token means (D2: two completed repeats; D1: three).
+    # Per-repeat reasoning-token means (D2: three completed repeats; D1: three).
     token_rows = [
-        ("D2 whole-file", round(64567 / 2 / 1000, 1)),
-        ("D2 guard-aware", round(448790 / 2 / 1000, 1)),
+        ("D2 whole-file", round(93993 / 3 / 1000, 1)),
+        ("D2 guard-aware", round(652014 / 3 / 1000, 1)),
         ("D1 whole-file", round(269360 / 3 / 1000, 1)),
         ("D1 guard-aware", round(1383203 / 3 / 1000, 1)),
     ]
