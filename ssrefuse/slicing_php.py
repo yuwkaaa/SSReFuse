@@ -327,7 +327,7 @@ def slice_php(path: str | Path, line: int, depth: int = 2, strip: bool = True,
               include_values: list[str] | None = None) -> CodeSlice:
     """Slice a PHP file around ``line``. See the module docstring."""
     path = Path(path)
-    source = path.read_text()
+    source = path.read_text(encoding="utf-8", errors="replace")
     statements = top_level_statements(source)
     if strip:
         rendered, removed = strip_annotations(source)

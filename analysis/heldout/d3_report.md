@@ -29,6 +29,17 @@ on both revisions); no number was retyped from memory.
 - The four pairs cover two language ecosystems (Python and JavaScript/Node)
   and four different guard shapes.
 
+## Cache-disabled judge repeat (2026-12-25)
+
+A fresh cache-disabled rerun of the same four pairs, judge configuration, and
+resolved context (`analysis/d3_patch_diff_fresh.py`, transcript
+`analysis/transcripts/2026-12-25-d3-patch-diff-fresh.log`,
+`results/patch-diff-fresh.json`) discriminated **3/4** pairs: SAP, Firecrawl,
+and Next.js were vulnerable/safe; both mcp-atlassian sides returned
+`needs_dynamic_test`. This shows run-to-run sensitivity on the exploratory
+tier; the paper table reports the stored run and notes this repeat in a
+footnote.
+
 ## Why there are only four pairs
 
 The repository has seven CVE targets in total. Two more are unusable as

@@ -85,7 +85,9 @@ def _copy_tree(src: Path, dest: Path) -> None:
         rel = path.relative_to(src)
         if any(part in SKIP_DIR_NAMES for part in rel.parts):
             continue
-        if path.name in SKIP_NAMES or path.suffix.lower() in SKIP_SUFFIXES:
+        if (path.name in SKIP_NAMES
+                or path.name.startswith("raw-")
+                or path.suffix.lower() in SKIP_SUFFIXES):
             continue
         _copy_file(path, dest / rel)
 
@@ -237,8 +239,9 @@ inventory, custom taint, whole-file generic LLM (high), one-round sliced LLM,
 guard-aware sliced LLM (high), and an oracle-assisted cascade. The cascade
 uses the ground-truth prober to resolve abstentions and is reported separately,
 excluded from independent-method comparisons. The 2026-12-25 update adds fresh
-cache-disabled slice-generic and whole-file guard-aware cells, CodeQL 2.27.7
-(Python/JavaScript) and Psalm 7.51.1 (PHP) static baselines, and coverage /
+cache-disabled slice-generic and whole-file guard-aware cells (three repeats
+per 2x2 cell), CodeQL 2.27.7 (Python/JavaScript, plus a custom Node-router
+source model) and Psalm 7.51.1 (PHP) static baselines, and coverage /
 common-definite analysis. A safe label is bounded to the declared payload
 catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
 
