@@ -8,12 +8,15 @@ Execution status (2026-12-25):
 - CodeQL 2.27.7 and Psalm 7.51.1 baselines completed with positive controls
   (`analysis/static_baselines/`, `analysis/static_tools/`).
 - Coverage/common-definite analysis completed (`analysis/coverage/`).
-- Comment-kept ablation repeated three times after balance restored
-  (`analysis/transcripts/2026-12-25-keep-comments-repeats.log`); mean F1 0.987
-  vs stripped 0.973, within repeat variance; no causal claim.
+- Comment-kept ablation repeated three times per arm after balance restored
+  (`analysis/transcripts/2026-12-25-keep-comments-repeats.log` and
+  `...-keep-comments-stripped-repeats.log`); mean F1 0.987 vs 0.948 (2 vs 4 FPs
+  over 72 evaluations, overlapping ranges); small, non-conclusive signal; no
+  causal claim.
 - D2 repeatability requested 3 repeats; all 3 completed.
-- D3 whole-file generic baseline completed (3/4 pairs discriminated; missed
-  Firecrawl vulnerable, cleared mcp-atlassian residual); D3 expansion and
+- D3 whole-file generic baseline completed (matches both tiered labels on 2/4
+  pairs; missed Firecrawl vulnerable, cleared mcp-atlassian residual); D3
+  expansion and
   multi-file benchmark were not attempted; stated as limits.
 - Paper, tables, figures and appendix updated; compiled at
   `paper/main.pdf` (14 pages total: content and Acknowledgment end p.10,
@@ -24,7 +27,7 @@ Execution status (2026-12-25):
   `docs/REVIEWER-TRIAGE-2026-12-25.md`.
 - E8 replication package rebuilt after final edits and passed clean-extraction
   `verify_offline.py` (tar sha256
-  `5b2c87a67e6cb8b80a9c9e6c0995c2785c7f23e41ea887515b8274b012b78009`);
+  `59fe4afa9eb04656eff0486b6f4ceb94c2320306790be00d04d1788a63b1063e`);
   independent human clean-room reproduction still pending.
 - Remaining external steps: E8 independent check by a teammate and SecDev 2027
   HotCRP upload (deadline 29 Jan 2027 AoE).

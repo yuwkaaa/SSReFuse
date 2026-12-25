@@ -1,6 +1,6 @@
 \begin{table}[H]
 \centering
-\caption{Guard taxonomy from the two frozen ground-truth files. D1 uses non-contiguous codes \texttt{G0}--\texttt{G14}, \texttt{G17}, and \texttt{G19}; \texttt{G15}, \texttt{G16}, and \texttt{G18} are reserved for out-of-scope external/WAF layers. D2 uses an independent \texttt{H0}--\texttt{H9} taxonomy.}
+\caption{Guard taxonomy from the two frozen ground-truth files. D1 uses non-contiguous codes \texttt{G0}--\texttt{G14}, \texttt{G17}, and \texttt{G19}; \texttt{G15}, \texttt{G16}, and \texttt{G18} are reserved for out-of-scope external/WAF layers. D2 uses a separate \texttt{H0}--\texttt{H9} taxonomy that largely relabels D1's mechanisms across 12 templates $\times$ 3 languages.}
 \label{tab:taxonomy}
 \footnotesize
 \begin{tabular}{@{}l p{0.78\columnwidth}@{}}
@@ -19,7 +19,7 @@
 \texttt{G9} & scheme restricted to http/https, nothing else checked\\
 \texttt{G10} & allowlist expressed as a pattern not anchored at the end\\
 \texttt{G11} & correct check applied to a value other than the one fetched\\
-\texttt{G12} & URL assembled from a fixed host and an unvalidated path\\
+\texttt{G12} & URL assembled from a fixed host and an unvalidated path (route shape; safe path-only controls \texttt{py-023}/\texttt{js-023} share the tag)\\
 \texttt{G13} & hostname denylist applied to output of a parser that does not canonicalise the authority\\
 \texttt{G14} & privileged route grants access on the source address of the request\\
 \texttt{G17} & only ports a web service answers on are permitted\\

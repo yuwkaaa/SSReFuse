@@ -31,7 +31,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
 - [x] E3 D3 four historical CVE pairs documented as exploratory case study
       (unified revision denominators; below 10--20 target; whole-file generic
-      baseline 3/4 pairs discriminated)
+      baseline matches both tiered labels on 2/4 pairs)
 - [x] E4 three cache-disabled D1 repeats, exact McNemar on modal predictions,
       bootstrap CIs, flip rates, abstention sensitivity in `analysis/repeatability/`
 - [x] D2 repeatability: three cache-disabled repeats completed in
@@ -48,11 +48,12 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E6 cost table/figure and `analysis/e6_e7_report.md` updated for models,
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation repeated
-      three times (mean F1 0.987 vs stripped 0.973; within repeat variance)
+      three times per arm on the same sample (mean F1 0.987 vs 0.948; 2 vs 4
+      FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-25
       (`analysis/transcripts/2026-12-25-e8-package-rebuild.log`, tar sha256
-      `5b2c87a67e6cb8b80a9c9e6c0995c2785c7f23e41ea887515b8274b012b78009`; Docker
+      `59fe4afa9eb04656eff0486b6f4ceb94c2320306790be00d04d1788a63b1063e`; Docker
       was not running for this latest rebuild, so earlier container verification
       remains historical)
 - [ ] E8 independent human clean-room reproduction (another person, separate

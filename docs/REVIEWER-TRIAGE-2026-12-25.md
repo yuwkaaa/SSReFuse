@@ -17,7 +17,7 @@ the follow-up work of 2026-12-25 recorded below.
 | undefined internal shorthand (E1-E8, Arm D/E, H0-H9, "below 10-20 pair goal") | R1 | fixed: work-package labels removed; H0-H9 and G0-G19 fully tabulated in the appendix |
 | misleading "3-app cluster bootstrap" wording | R1 | fixed: paper states variant-level CI conditioned on three apps and that app-cluster CI touches zero |
 | `reached_not_disclosed` not explained | R2 | fixed in Section 3.3: metadata service withheld the secret; no bypass credit |
-| comment-leakage ablation overclaim | R3 | fixed: repeated three times; one-variant difference within repeat variance, no effect-size/causal claim |
+| comment-leakage ablation overclaim | R3 | fixed: repeated three times per arm on same sample; small difference (2 vs 4 FPs over 72 evaluations, overlapping ranges), no effect-size/causal claim |
 | cost conclusion contradicted non-reasoning Qwen | R3 | fixed: reasoning-token advantage distinguished from Qwen 2.12x wall-clock slowdown |
 
 ## Follow-up experiments and remaining limits (2026-12-25)
@@ -26,14 +26,14 @@ the follow-up work of 2026-12-25 recorded below.
 |---|---|---|---|
 | X1 | E2 stale cached rows; one-round/thinking-off never cache-off | R1, R3 | **done**: fresh cache-disabled one-round F1 0.920, thinking-off 0.909, guard-aware r1 0.911, whole-file r1 0.991 in `analysis/factorial/`; `tables/e2_metrics.tex` updated |
 | X2 | missing 2x2 whole-file + guard-aware schema / confounded factors | R3 | **done with caveat**: fresh 4-cell table in appendix (`tables/factorial.tex`); context effect consistent, but schema/JSON schema/rounds still co-vary, paper frames as hypothesis not isolated cause |
-| X3 | only Semgrep static baseline; need CodeQL + PHP tool | R2, R3 | **done**: CodeQL 2.27.7 CWE-918 (Python+JS) and Psalm 7.51.1 taint (PHP) in `analysis/static_baselines/` with positive controls; CodeQL JS misses custom router (modeling limitation) |
+| X3 | only Semgrep static baseline; need CodeQL + PHP tool | R2, R3 | **done**: CodeQL 2.27.7 CWE-918 (Python+JS) and Psalm 7.51.1 taint (PHP) in `analysis/static_baselines/` with positive controls; CodeQL JS loses taint in the custom router transform (modeling limitation) |
 | X4 | one model/family; E5 24-case single run no thinking; no frontier model | R3 | **partial / limited**: Qwen 24-case single repeat remains; no frontier model; stated in Threats; D2 repeatability extended to three repeats |
 | X5 | single-file 600-800 line labs saturate F1; no multi-file/framework benchmark | R2, R3 | **not closed**: stated explicitly as external-validity limit; CodeQL JS model finding illustrates framework dependence; no new multi-file benchmark built |
-| X6 | D3 only 4 CVE pairs, mixed denominators, fixed labels static | R2, R3 | **done as exploratory reframing**: unified to 4 pairs / 8 revisions (base 0/3 validly targeted vulnerable revisions with SAP base scan unmeasured, extension 8/8, 4/4 vulnerable, 3/4 fixed safe + 1 confirmed residual); whole-file generic baseline 3/4 pairs discriminated (missed Firecrawl vulnerable, cleared mcp-atlassian residual); label basis tiered and D3 explicitly exploratory; no PHP pair (stated) |
+| X6 | D3 only 4 CVE pairs, mixed denominators, fixed labels static | R2, R3 | **done as exploratory reframing**: unified to 4 pairs / 8 revisions (base 0/4 vulnerable revisions including targeted SAP rescan, extension 8/8, 4/4 vulnerable, 3/4 fixed safe + 1 confirmed residual); whole-file generic baseline matches both tiered labels on 2/4 pairs (missed Firecrawl vulnerable, cleared mcp-atlassian residual); label basis tiered and D3 explicitly exploratory; no PHP pair (stated) |
 | X7 | no compact G/H taxonomy table | R2 | **done**: `tables/taxonomy.tex` in appendix |
 | X8 | Juice Shop/WAF not run through detectors | R2 | **clarified**: explicitly oracle sanity checks only, not detector benchmarks |
 | X9 | advisor: D2 repeatability 3 repeats | advisor | **done**: three cache-disabled repeats completed after provider balance restored; guard-aware mean F1 0.941±0.013 vs whole-file 0.993±0.012, flip 2/36 vs 1/36; transcript `2026-12-25-d2-repeat3.log` |
-| X10 | advisor: comment leakage repeated or narrowed | advisor | **done**: three fresh cache-disabled repeats; comment-kept mean F1 0.987 vs stripped 0.973, one-variant difference within repeat variance; no causal claim |
+| X10 | advisor: comment leakage repeated or narrowed | advisor | **done**: three fresh cache-disabled repeats per arm on the same sample; comment-kept mean F1 0.987 vs stripped 0.948 (2 vs 4 FPs over 72 evaluations, overlapping ranges); small, non-conclusive signal, no causal claim |
 | X11 | advisor: coverage/abstention/common definite analysis | advisor | **done**: `analysis/coverage/` and `tables/coverage_common.tex`; D1 common-definite accuracies 0.982-1.000 vs D2 1.000, gaps driven by abstention |
 | X12 | advisor: statistical interpretation (modal McNemar vs mean, app-cluster CI) | advisor | **done**: clarified in Section 4.3/5.3 and abstract |
 | X13 | advisor: cost aggregation by model/input/output/reasoning/time | advisor | **done**: `tables/cost_summary.tex`, updated Section 5.4; Qwen 2.12x cumulative task time reported with 7 carried-over calls/7 excluded failures caveat |
@@ -48,10 +48,10 @@ against saved files. Fixes applied:
 - Semgrep paired confusion corrected to 26/4/28/8 (end-to-end 26/4/28/14).
 - D1 guard accounting fixed: 17 taxonomy codes = 16 concrete mechanisms + `G0`
   no-guard; 18 G0 variants, 48 concrete, 6 untagged, 66 tagged.
-- D3 base static result corrected: SAP CVE sink file was omitted from the base
-  scan and fixed-side entries have `sink_line=0`; base recall reported only on
-  three validly targeted vulnerable revisions (0/3), SAP unmeasured; extension
-  rules remain 8/8. Initial 4-side abstention comparison dropped (no raw run);
+- D3 base static result corrected: SAP CVE sink file was omitted from the
+  original base scan and fixed-side entries have `sink_line=0`; a targeted
+  rescan of SAP's destination/_http.py returned 0 findings, so base recall is
+  0/4 vulnerable revisions; extension rules remain 8/8. Initial 4-side abstention comparison dropped (no raw run);
   the stored import-attached fixed-side result (3/4 safe + one confirmed
   residual) is retained.
 - Qwen cost provenance disclosed: 7 whole-file calls carried over from an
@@ -77,19 +77,22 @@ against saved files. Fixes applied:
   0.993±0.012; flip 2/36 vs 1/36; earlier HTTP 402 failure retained in
   `analysis/transcripts/2026-12-25-d2-repeatability.log`, completed repeat 3 in
   `2026-12-25-d2-repeat3.log`.
-- Comment-kept ablation repeated three times cache-disabled: comment-kept mean
-  F1 0.987 vs comment-stripped 0.973, one-variant difference within repeat
-  variance (`analysis/transcripts/2026-12-25-keep-comments-repeats.log`).
+- Comment-kept ablation repeated three times cache-disabled per arm on the same
+  sample: comment-kept mean F1 0.987 vs comment-stripped 0.948 (2 vs 4 FPs over
+  72 evaluations, overlapping ranges); small, non-conclusive signal
+  (`analysis/transcripts/2026-12-25-keep-comments-repeats.log`,
+  `2026-12-25-keep-comments-stripped-repeats.log`).
 - D3 whole-file generic baseline added (8 revisions, with and without related
-  context): 3/4 vulnerable called vulnerable, 4/4 fixed called safe, 3/4 pairs
-  discriminated; missed Firecrawl vulnerable and cleared the mcp-atlassian
-  0.17.0 residual (`analysis/transcripts/2026-12-25-d3-whole-file.log`).
+  context): 3/4 vulnerable called vulnerable, 4/4 fixed called safe, but only
+  2/4 pairs match both tiered labels (missed Firecrawl vulnerable, cleared the
+  mcp-atlassian 0.17.0 residual)
+  (`analysis/transcripts/2026-12-25-d3-whole-file.log`).
 
 ## Three remaining substantive reviewer weaknesses (not fully closable here)
 
 1. External validity / saturation: D1/D2 are single-file 600–800-line labs,
    whole-file prompting reaches 0.994/0.993 F1; D3 has four pairs, no PHP pair;
-   whole-file baseline added (3/4 pairs discriminated).
+   whole-file baseline added (matches both tiered labels on 2/4 pairs).
 2. Confounded slicing/whole-file comparison: 2×2 cells still co-vary context,
    prompt/JSON schema, and rounds; D1 has three apps, app-cluster CI touches 0,
    D2 has three repeats, Qwen is a 24-case single-run check.

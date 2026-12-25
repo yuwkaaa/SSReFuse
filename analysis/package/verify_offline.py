@@ -35,6 +35,7 @@ def main() -> int:
         "results/factorial_summary.csv", "results/d2_repeatability_summary.csv",
         "results/coverage_common_definite.csv",
         "results/static_baseline_summary.csv",
+        "results/d1_probe_result.json", "results/d2_probe_result.json",
         "expected/tables/paper/e2_metrics.tex", "expected/tables/paper/e3_d2.tex",
         "expected/tables/paper/e4_statistics.tex",
         "documentation/experimental_protocol.md",

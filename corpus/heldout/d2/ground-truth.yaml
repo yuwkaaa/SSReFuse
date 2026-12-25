@@ -1,9 +1,10 @@
 # Held-out D2 controlled benchmark (E3).
 #
 # Frozen before any detector is run on it. It uses three new applications with
-# their own routes and guard implementations, and does not share source,
-# helpers or route names with the D1 corpus. Labels are verified by the
-# dynamic prober; a mismatch is a defect in the lab or in this file.
+# their own routes and a separate H0-H9 guard taxonomy; some boilerplate
+# constants and router helpers are shared with D1 (5-token shingle containment
+# 62% JS, 58% Python, 25% PHP). Labels are verified by the dynamic prober; a
+# mismatch is a defect in the lab or in this file.
 meta:
   version: 1
   guards:

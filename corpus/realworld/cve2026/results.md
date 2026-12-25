@@ -1,14 +1,14 @@
 # CVE-2026 real-world smoke test
 
-Correction (2026-12-25): the base static smoke bench has two measurement
-limitations: (1) for SAP Cloud SDK it scanned
-`sap_cloud_sdk/agent_memory/_http_transport.py` instead of the CVE sink
-`sap_cloud_sdk/destination/_http.py`, so SAP base recall is unmeasured; (2) for
-fixed-side entries it stored `sink_line=0`, so `sink_hit` cannot be true there
-and fixed sides are not valid base misses. The validly measured base targets are
-the three vulnerable revisions mcp-atlassian 0.16.1, Firecrawl 2.11.585, and
-Next.js 15.5.15 (0/3 candidates). The extension-rule scan covers the correct
-SAP destination file and all eight revisions (8/8).
+Correction (2026-12-25): the original base static smoke bench omitted SAP's
+CVE sink file (`sap_cloud_sdk/destination/_http.py`) and scanned the sibling
+`agent_memory/_http_transport.py` instead; a targeted rescan of
+`destination/_http.py` returned 0 findings for both base configs
+(`sap-base-results.json`, transcript `2026-12-25-sap-base-scan.log`). Fixed-side
+entries stored `sink_line=0`, so `sink_hit` cannot be true there and fixed sides
+are not valid base misses. Base recall is therefore 0/4 vulnerable revisions
+(mcp-atlassian 0.16.1, SAP 0.45.1, Firecrawl 2.11.585, Next.js 15.5.15). The
+extension-rule scan covers all eight revisions (8/8).
 
 This directory holds seven CVE targets. This note records what was actually
 measured, what was only read, and what was blocked. It is not a scored corpus:
@@ -157,10 +157,9 @@ it is enough to settle the patch-differential question for this pair.
 
 ## Arm D: LLM locator fallback when the static rules miss
 
-The base static smoke scan returned zero candidates on its three validly
-targeted vulnerable revisions (0/3; the SAP sink file was omitted from that scan
-and fixed-side entries have no target line, as noted above). Arm D isolates the
-two stages:
+The base static smoke scan returned zero candidates on all four vulnerable
+revisions (0/4, including the targeted SAP rescan; fixed-side entries have no
+target line, as noted above). Arm D isolates the two stages:
 `agent_fallback.py` first asks the guard-aware judge at the known sink line
 (the oracle), then — because Semgrep found nothing — asks the model to locate
 sinks in the same file, and judges each proposed line. If the judge declines
@@ -266,12 +265,15 @@ file only (`file`) and the target file followed by the same related context
 files used by `patch_diff.py` (`with_context`). Results are in
 `whole-file-results.json`.
 
-| condition | vulnerable called vulnerable | fixed called safe | pairs discriminated |
+| condition | vulnerable called vulnerable | fixed called safe | pairs matching both tiered labels |
 |---|---:|---:|---:|
-| file | 3/4 | 4/4 | 3/4 |
-| with_context | 3/4 | 4/4 | 3/4 |
+| file | 3/4 | 4/4 | 2/4 |
+| with_context | 3/4 | 4/4 | 2/4 |
 
-Both conditions miss the Firecrawl vulnerable revision (called safe) and clear
+Under the naive public-fix label the table would read 3/4 pairs discriminated,
+but that counts the mcp-atlassian pair even though calling 0.17.0 safe
+contradicts the tiered residual label. Both conditions miss the Firecrawl
+vulnerable revision (called safe) and clear
 the mcp-atlassian 0.17.0 fixed revision (called safe, although the local
 rebinding proof shows the residual); the import-attached guard-aware judge
 instead flags 4/4 vulnerable revisions and 3/4 fixed revisions safe (calling
