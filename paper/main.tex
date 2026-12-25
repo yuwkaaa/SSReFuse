@@ -43,29 +43,28 @@
 \begin{document}
 
 \begin{abstract}
-Server-side request forgery (SSRF) detection is often evaluated as if sink
-reachability were the whole problem. In practice applications validate URLs, and
-the deciding question is whether validation constrains the value that actually
-reaches the socket and survives redirects, second DNS resolution, alternative
-address spellings, and parser/client differences. We present \textsc{SSReFuse},
-an execution-validated SSRF benchmark and empirical evaluation methodology. D1
+SSRF detection is often evaluated as if sink reachability were the whole
+problem. In practice applications validate URLs, and the deciding question is
+whether validation constrains the value reaching the socket across redirects,
+second DNS resolution, alternative spellings, and parser/client differences.
+We present \textsc{SSReFuse},
+an execution-validated SSRF benchmark and measurement-discipline protocol. D1
 contains 72 variants across Python, Node.js, and PHP (54 vulnerable, 18 safe;
-16 concrete guard mechanisms plus no-guard controls; 34 attack families and 137
-payloads) whose labels are confirmed in a hermetic dynamic testbed; D2 is a
-frozen 36-case set over three new applications. We add an
-integrity and leakage audit, three reporting views with coverage and
-abstention, repeatability studies (three cache-disabled repeats on D1 and D2),
-static baselines (Semgrep, CodeQL, and Psalm), a thinking-budget ablation,
-and a second-model check. Upstream Semgrep reaches F1~0.619 and 0.585 on D1 and
-D2; on D1, CodeQL reaches 0.850 on Python and Psalm 0.923 on PHP. Whole-file
-prompting attains mean F1~0.994 on D1 and 0.993 on D2 versus 0.914 and 0.941
-for a sliced guard-aware judge; on D2 both are correct on every common-definite
-case, so the gap is driven by abstention coverage (whole-file has one parse
-error in repeat~3). A 2$\times$2 ablation is consistent
-with context loss, although context, prompt/JSON schemas, and interaction
-rounds co-vary; a clean full-D2 second-model check reproduces the whole-file
-ordering (0.979 vs.\ 0.902). An offline-verifiable anonymous replication
-package accompanies the paper.
+16 concrete guard mechanisms; 34 attack families and 137 payloads) whose labels
+are confirmed in a hermetic dynamic testbed; D2 is a frozen 36-case set over
+three new applications. We contribute an integrity and comment-leakage audit,
+three reporting views with coverage and abstention, and cache-disabled
+repeatability studies: stored cached runs overstate guard-aware F1 (0.952 vs.
+0.914), temperature-0 safe-control verdicts flip up to 16.7\%, and D2's F1 gap
+is driven by abstention coverage rather than contradictory definite verdicts.
+Generic static baselines reach F1~0.619 (Semgrep), 0.850 (CodeQL Python;
+JavaScript out-of-box 0.000), and 0.923 (Psalm PHP). Under our protocol,
+whole-file prompting attains mean F1~0.994 on D1 and 0.993 on D2 versus 0.914
+and 0.941 for a local-window guard-aware judge; a 2$\times$2 ablation is
+consistent with context loss while schema and rounds co-vary; a clean full-D2
+second-model check (one reasoning-disabled run per arm) reproduces the ordering
+(0.979 vs.\ 0.902). An offline-verifiable anonymous replication package
+accompanies the paper.
 \end{abstract}
 
 \begin{CCSXML}
@@ -118,24 +117,25 @@ tables.
 
 This paper makes three main contributions:
 \begin{enumerate}
-\item \textbf{Execution-validated benchmark.} D1 (72 variants across Python,
-  Node.js, and PHP), frozen D2 (36 variants across three new applications and
-  guards \texttt{H0}--\texttt{H9}), and an exploratory D3 tier of four
-  historical CVE revision pairs. Every modeled D1 and D2 label is confirmed
-  dynamically with zero mismatches; D3 is an exploratory case study with tiered
-  label evidence.
-\item \textbf{Evaluation methodology.} A multi-view scoring protocol
-  (end-to-end, paired inventory, and selective definite, always reported with
-  coverage and abstention), cross-runtime static baselines, cache-disabled
-  repeatability on D1 and D2 with exact paired tests and flip rates, a
-  cross-model check, and measured token/time accounting.
-\item \textbf{Empirical findings.} Execution-confirmed labels expose runtime
-  and sink divergences invisible to static patterns; static candidate
-  generation and framework modeling remain major failure modes; and on
-  single-file labs whole-file prompting attains higher F1 than a sliced
-  guard-aware judge at lower reasoning-token cost on reasoning-enabled models,
-  while a non-reasoning second model reproduces the whole-file ordering on full
-  D2.
+\item \textbf{Execution-validated benchmark and integrity audit.} D1 (72
+  variants across Python, Node.js, and PHP), frozen D2 (36 variants across
+  three new applications and guards \texttt{H0}--\texttt{H9}), and an
+  exploratory D3 tier of four historical CVE revision pairs. Every modeled D1
+  and D2 label is confirmed dynamically with zero mismatches; we pair the
+  corpus with deduplication, multi-owner attribution, and comment-leakage
+  audits.
+\item \textbf{Measurement-discipline protocol.} Multi-view scoring with
+  coverage/abstention, comment stripping, cache-disabled repeats with exact
+  tests and flip rates, a clean full-D2 second-model check, and token/time
+  accounting---the primary contribution, since it exposes stored-cache
+  inflation and abstention effects.
+\item \textbf{Empirical findings on evaluation fragility.} Execution-confirmed
+  labels expose runtime/sink divergences invisible to static patterns;
+  candidate generation and framework modeling remain failure modes; stored
+  cached runs overstate guard-aware F1 (0.952 vs.\ 0.914), safe controls flip
+  up to 16.7\% at temperature~0, and D2's F1 gap is abstention coverage rather
+  than contradictory verdicts. Whole-file vs.\ local-window slicing is a
+  secondary, confounded observation.
 \end{enumerate}
 An anonymous replication package accompanies the paper: its offline verifier
 regenerates stored E2/E4/D2 source tables from stored predictions, while
@@ -369,7 +369,8 @@ attack families, 9 values: \texttt{file}, \texttt{gopher}, \texttt{dict},
 DNS rebinding, and discovery-document pivot, plus 1 out-of-band callback
 instrument / 2 values), and \emph{control} (1 benign partner family / 2
 values)---yielding exactly 34 attack families (137 payloads), 1 OOB instrument,
-and 1 benign control.
+and 1 benign control; the 137 attack payloads exclude the 2+2 OOB/benign
+values of the 36-family/141-value catalog.
 
 Every probe executes inside an unprivileged Linux network namespace
 (\texttt{unshare -r -n -m}) with no external route. We use
@@ -902,6 +903,18 @@ report cumulative task time rather than a steady-state wall-clock claim.
 
 \section{Discussion and Implications}
 
+\textbf{Methodological lessons.} Three audits sharpened our conclusions:
+(1)~\emph{multi-owner attribution and explicit views} prevent silent sample
+loss and keep selective precision from hiding abstentions; (2)~\emph{automated
+comment stripping} mitigates prose leakage from D1's 43 guard-naming comments,
+though the comment-kept ablation shows only a small, non-conclusive difference
+(mean F1 0.987 vs.\ 0.948, overlapping ranges); and (3)~\emph{cache-disabled
+repeats} expose 2.8\%--6.1\% flip
+rates at temperature~0 (16.7\% on D1 safe controls) and lower guard-aware F1
+from 0.952 (stored mixed-cache run) to 0.914 (fresh three-repeat mean), while
+D2 has three completed repeats and stable whole-file verdicts (one parse error
+in repeat~3).
+
 \textbf{Local-window slicing vs.\ whole-file across single-file and multi-file code.}
 On single-file apps (D1 586--814 lines; D2 210--332 lines), the full comment-stripped module
 fits in context and exposes store writers, shared helpers, and constants.
@@ -920,18 +933,6 @@ stored import-attached judgement marks 3/4 fixed sides safe plus one confirmed
 residual. Practically, \emph{whole-file prompting is an essential baseline}
 whenever a module fits in context, whereas slicing/retrieval must justify its
 cost on cross-file flows.
-
-\textbf{Methodological lessons.} Three audits sharpened our conclusions:
-(1)~\emph{multi-owner attribution and explicit views} prevent silent sample
-loss and keep selective precision from hiding abstentions; (2)~\emph{automated
-comment stripping} mitigates prose leakage from D1's 43 guard-naming comments,
-though the comment-kept ablation shows only a small, non-conclusive difference
-(mean F1 0.987 vs.\ 0.948, overlapping ranges); and (3)~\emph{cache-disabled
-repeats} expose 2.8\%--6.1\% flip
-rates at temperature~0 (16.7\% on D1 safe controls) and lower guard-aware F1
-from 0.952 (stored mixed-cache run) to 0.914 (fresh three-repeat mean), while
-D2 has three completed repeats and stable whole-file verdicts (one parse error
-in repeat~3).
 
 \textbf{Practitioner guidance.} SSRF exploitability depends on \emph{value-flow
 equivalence at the socket boundary} and \emph{runtime/client semantics}, not
@@ -973,7 +974,9 @@ prompting nears saturation (D1 mean 0.994, D2 0.993), motivating multi-file
 framework benchmarks. Static baselines include Semgrep~1.181.0, CodeQL~2.27.7
 (Python/JavaScript only; its JavaScript query loses taint in the custom router
 transform), and Psalm~7.51.1 (PHP only); Artemis and other SSRF-specific
-prototypes were not run. The JS slicer is a character scanner; our method is
+prototypes were not run: Artemis needs Joern, Java~21, php-ast, OSTRICH,
+and an OpenAI key; SSRFuzz needs a PHP fuzzing harness; no runnable SSRFSeek
+artifact was located. The JS slicer is a character scanner; our method is
 local-window slicing with module-level-only ask-back, not general program slicing. D3 is an
 exploratory four-pair study (two ecosystems, no PHP; whole-file generic
 baseline matches both tiered labels on 2/4 pairs), not a population estimate.
