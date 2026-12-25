@@ -52,18 +52,23 @@ fetched 2026-12-25).
   0.982--1.000 D1 / 1.000 D2).
 - **D3 thin, stored judge run not cache-disabled:** true. Patch-diff results
   came from a cached run (12 hits, 0 misses); no cache-disabled rerun was done.
-- **Qwen cross-model noisy:** true. `enable_thinking: false` confounds model
-  with reasoning; 24-case sample; one run, p=0.453; 7 carry-over and 7 failed
-  attempts excluded from timing. All disclosed.
+- **Qwen cross-model noisy:** addressed with a clean full-D2 36-case run, both
+  arms, one cache-disabled run per arm (reasoning disabled; 0/72 residual
+  errors): whole-file F1 0.979 vs guard-aware 0.902; agreement with DeepSeek
+  modal status 35/36 and 29/36. The endpoint exposes no reasoning-token
+  accounting and a thinking-enabled trial timed out on 11/36 whole-file calls;
+  both are disclosed, and the old 24-case run is kept only as historical.
 - **2x2 ablation:** true. All four cells now have three cache-disabled repeats:
   whole-file generic 0.994 and whole-file guard-aware 0.994 mean F1, slice
   generic 0.974, slice guard-aware 0.914; the table is in the appendix and mixes
   2026-12-17/25 batches. The paper frames the ablation as a hypothesis with
   co-varying factors; the table stays in the appendix for space.
-- **Top-3 ROI suggestions:** two now ran (identifier/route-renamed D2 whole-file
-  rerun identical at 24/0/0/12; custom CodeQL JS source model D1 F1 0.933 / D2
-  F1 0.842 with recall 1.000); the clean full-D2 Qwen run is in progress and
-  still pending at the time of this note; the remaining gaps stay disclosed.
+- **Top-3 ROI suggestions:** all three now ran: identifier/route-renamed D2
+  whole-file rerun identical at 24/0/0/12; custom CodeQL JS source model D1 F1
+  0.933 / D2 F1 0.842 with recall 1.000; clean full-D2 Qwen run per arm
+  (whole-file 0.979, guard-aware 0.902, 0/72 residual errors, reasoning
+  disabled). Remaining caveats (reasoning not matched, endpoint latency) stay
+  disclosed.
 - **Acceptance-probability estimates (35--45% / 70--80%):** subjective and
   unverified; the three independent sub-agent reviewers returned Weak Reject
   (4, 4, 5/10), so the current evidence points lower.

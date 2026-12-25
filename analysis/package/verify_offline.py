@@ -35,6 +35,8 @@ def main() -> int:
         "results/factorial_summary.csv", "results/d2_repeatability_summary.csv",
         "results/coverage_common_definite.csv",
         "results/static_baseline_summary.csv",
+        "results/e5_d2_summary.json", "results/e5_d2_agreement.json",
+        "results/d2_whole_file_anonymized.json",
         "results/d1_probe_result.json", "results/d2_probe_result.json",
         "expected/tables/paper/e2_metrics.tex", "expected/tables/paper/e3_d2.tex",
         "expected/tables/paper/e4_statistics.tex",
@@ -68,8 +70,8 @@ def main() -> int:
 
     # New 2026-12-25 result artifacts: row-count sanity checks.
     fact = list(csv.DictReader((root / "results" / "factorial_summary.csv").open(encoding="utf-8")))
-    if len(fact) != 10:
-        failures.append(f"factorial_summary.csv has {len(fact)} rows, expected 10")
+    if len(fact) != 14:
+        failures.append(f"factorial_summary.csv has {len(fact)} rows, expected 14")
     d2rep = list(csv.DictReader((root / "results" / "d2_repeatability_summary.csv").open(encoding="utf-8")))
     if len(d2rep) != 6:
         failures.append(f"d2_repeatability_summary.csv has {len(d2rep)} rows, expected 6")
@@ -77,8 +79,8 @@ def main() -> int:
     if len(cov) != 6:
         failures.append(f"coverage_common_definite.csv has {len(cov)} rows, expected 6")
     sb = list(csv.DictReader((root / "results" / "static_baseline_summary.csv").open(encoding="utf-8")))
-    if len(sb) != 8:
-        failures.append(f"static_baseline_summary.csv has {len(sb)} rows, expected 8")
+    if len(sb) != 10:
+        failures.append(f"static_baseline_summary.csv has {len(sb)} rows, expected 10")
 
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:

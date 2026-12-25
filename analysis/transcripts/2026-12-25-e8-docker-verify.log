@@ -1,19 +1,175 @@
-=== SSReFuse E8 clean-container verification (current package) ===
-timestamp_utc=2026-12-25T11:35:00Z
-tar_sha256=720d100d847d8cfd26d5515ba7d5b30bcfb66507a63360451e9d1f428a40e082
-command=extract results/ssrefuse-replication-package.tar.gz into temp dir; docker run --rm --network none --entrypoint sh -v <clean>:/pkg:ro ssrefuse-bench:local -c 'cp -r /pkg/replication-package /tmp/pkg && cd /tmp/pkg && python analysis/generate_tables.py --root . && python analysis/generate_figures.py --root . && python analysis/verify_offline.py --root .'
+﻿=== SSReFuse E8 clean-container verification (current package) ===
+timestamp_utc=2026-12-25T16:23:14Z
+tar_sha256=9a1be806f91ed36f4d6aa7241de516016ce6093351422df953625b645ac6c7c1
 image=ssrefuse-bench:local
 network=none
-
 result:
-tables regenerated under /tmp/tmp.../expected/tables
-figures written under /tmp/tmp.../expected/figures
-table match: expected/tables/e2_metrics.md
-table match: expected/tables/e2_metrics.tex
-table match: expected/tables/e4_statistics.md
-table match: expected/tables/e4_statistics.tex
-table match: expected/tables/e3_d2.tex
-figure match: expected/figures/f1_methods.svg
-figure match: expected/figures/f1_repeatability.svg
+wrote /tmp/pkg/results/offline_metrics/metrics.csv and /tmp/pkg/expected/tables/e2_metrics.md
+# E4 repeatability and statistical analysis
+
+- paired inventory variants: N=66
+- methods: guard_aware_high, whole_file_generic_high
+- repeats: 1, 2, 3
+- cache: disabled for every call
+- bootstrap resamples: 10000 (seed 20261217)
+
+## Per-repeat metrics on the paired set
+
+| method | repeat | TP | FP | FN | TN | P | R | F1 | MCC | coverage | abstain/err. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| guard_aware_high | 1 | 46 | 1 | 8 | 11 | 0.979 | 0.852 | 0.911 | 0.655 | 66/66 | 0.121 |
+| guard_aware_high | 2 | 46 | 1 | 8 | 11 | 0.979 | 0.852 | 0.911 | 0.655 | 66/66 | 0.136 |
+| guard_aware_high | 3 | 46 | 0 | 8 | 12 | 1.000 | 0.852 | 0.920 | 0.715 | 66/66 | 0.136 |
+| whole_file_generic_high | 1 | 54 | 1 | 0 | 11 | 0.982 | 1.000 | 0.991 | 0.949 | 66/66 | 0.000 |
+| whole_file_generic_high | 2 | 54 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 | 1.000 | 66/66 | 0.000 |
+| whole_file_generic_high | 3 | 53 | 0 | 1 | 12 | 1.000 | 0.981 | 0.991 | 0.952 | 66/66 | 0.030 |
+
+## Flip rates across repeats
+
+| method | scope | group | variants | verdict flips | rate | positive flips | rate |
+|---|---|---|---:|---:|---:|---:|---:|
+| guard_aware_high | all | all | 66 | 4 | 0.061 | 4 | 0.061 |
+| guard_aware_high | language | javascript | 25 | 1 | 0.040 | 1 | 0.040 |
+| guard_aware_high | language | php | 16 | 2 | 0.125 | 2 | 0.125 |
+| guard_aware_high | language | python | 25 | 1 | 0.040 | 1 | 0.040 |
+| guard_aware_high | label | safe | 12 | 2 | 0.167 | 2 | 0.167 |
+| guard_aware_high | label | vulnerable | 54 | 2 | 0.037 | 2 | 0.037 |
+| whole_file_generic_high | all | all | 66 | 3 | 0.045 | 2 | 0.030 |
+| whole_file_generic_high | language | javascript | 25 | 1 | 0.040 | 1 | 0.040 |
+| whole_file_generic_high | language | php | 16 | 1 | 0.062 | 0 | 0.000 |
+| whole_file_generic_high | language | python | 25 | 1 | 0.040 | 1 | 0.040 |
+| whole_file_generic_high | label | safe | 12 | 2 | 0.167 | 1 | 0.083 |
+| whole_file_generic_high | label | vulnerable | 54 | 1 | 0.018 | 1 | 0.018 |
+
+## Sensitivity to abstention
+
+| method | repeat | policy | N | P | R | F1 | coverage |
+|---|---:|---|---:|---:|---:|---:|---:|
+| guard_aware_high | 1 | selective_definite | 58 | 0.979 | 1.000 | 0.989 | 0.879 |
+| guard_aware_high | 1 | abstain_as_negative | 66 | 0.979 | 0.852 | 0.911 | 1.000 |
+| guard_aware_high | 2 | selective_definite | 57 | 0.979 | 1.000 | 0.989 | 0.864 |
+| guard_aware_high | 2 | abstain_as_negative | 66 | 0.979 | 0.852 | 0.911 | 1.000 |
+| guard_aware_high | 3 | selective_definite | 57 | 1.000 | 1.000 | 1.000 | 0.864 |
+| guard_aware_high | 3 | abstain_as_negative | 66 | 1.000 | 0.852 | 0.920 | 1.000 |
+| whole_file_generic_high | 1 | selective_definite | 66 | 0.982 | 1.000 | 0.991 | 1.000 |
+| whole_file_generic_high | 1 | abstain_as_negative | 66 | 0.982 | 1.000 | 0.991 | 1.000 |
+| whole_file_generic_high | 2 | selective_definite | 66 | 1.000 | 1.000 | 1.000 | 1.000 |
+| whole_file_generic_high | 2 | abstain_as_negative | 66 | 1.000 | 1.000 | 1.000 | 1.000 |
+| whole_file_generic_high | 3 | selective_definite | 64 | 1.000 | 1.000 | 1.000 | 0.970 |
+| whole_file_generic_high | 3 | abstain_as_negative | 66 | 1.000 | 0.981 | 0.991 | 1.000 |
+
+## Exact McNemar (paired correctness)
+
+| method A | method B | scope | A only correct | B only correct | both correct | odds ratio | exact p |
+|---|---|---|---:|---:|---:|---:|---:|
+| whole_file_generic_high | guard_aware_high | modal | 8 | 0 | 58 | inf | 0.007812 |
+| whole_file_generic_high | guard_aware_high | repeat_1 | 9 | 1 | 56 | 9.0 | 0.021484 |
+| whole_file_generic_high | guard_aware_high | repeat_2 | 9 | 0 | 57 | inf | 0.003906 |
+| whole_file_generic_high | guard_aware_high | repeat_3 | 7 | 0 | 58 | inf | 0.015625 |
+
+## Bootstrap 95% CI for F1 difference (method B minus method A)
+
+| A | B | scheme | point | CI low | CI high | note |
+|---|---|---|---:|---:|---:|---|
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_modal | -0.080 | -0.143 | -0.030 | b is minus a |
+| whole_file_generic_high | guard_aware_high | app_cluster_bootstrap_modal | -0.080 | -0.105 | 0.000 | b is minus a; resamples 3 apps |
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_r1 | -0.080 | -0.146 | -0.022 | b is minus a |
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_r2 | -0.089 | -0.155 | -0.037 | b is minus a |
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_r3 | -0.071 | -0.130 | -0.027 | b is minus a |
+
+The app-cluster bootstrap resamples only the three applications in D1;
+it is reported for transparency and its interval should be read with that
+small number of clusters in mind. Repeated runs do not add independent
+applications.
+wrote /tmp/pkg/expected/tables/e4_statistics.md
+tables regenerated under /tmp/pkg/expected/tables
+figures written under /tmp/pkg/expected/figures
+wrote /tmp/tmpr7nuy283/results/offline_metrics/metrics.csv and /tmp/tmpr7nuy283/expected/tables/e2_metrics.md
+# E4 repeatability and statistical analysis
+
+- paired inventory variants: N=66
+- methods: guard_aware_high, whole_file_generic_high
+- repeats: 1, 2, 3
+- cache: disabled for every call
+- bootstrap resamples: 10000 (seed 20261217)
+
+## Per-repeat metrics on the paired set
+
+| method | repeat | TP | FP | FN | TN | P | R | F1 | MCC | coverage | abstain/err. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| guard_aware_high | 1 | 46 | 1 | 8 | 11 | 0.979 | 0.852 | 0.911 | 0.655 | 66/66 | 0.121 |
+| guard_aware_high | 2 | 46 | 1 | 8 | 11 | 0.979 | 0.852 | 0.911 | 0.655 | 66/66 | 0.136 |
+| guard_aware_high | 3 | 46 | 0 | 8 | 12 | 1.000 | 0.852 | 0.920 | 0.715 | 66/66 | 0.136 |
+| whole_file_generic_high | 1 | 54 | 1 | 0 | 11 | 0.982 | 1.000 | 0.991 | 0.949 | 66/66 | 0.000 |
+| whole_file_generic_high | 2 | 54 | 0 | 0 | 12 | 1.000 | 1.000 | 1.000 | 1.000 | 66/66 | 0.000 |
+| whole_file_generic_high | 3 | 53 | 0 | 1 | 12 | 1.000 | 0.981 | 0.991 | 0.952 | 66/66 | 0.030 |
+
+## Flip rates across repeats
+
+| method | scope | group | variants | verdict flips | rate | positive flips | rate |
+|---|---|---|---:|---:|---:|---:|---:|
+| guard_aware_high | all | all | 66 | 4 | 0.061 | 4 | 0.061 |
+| guard_aware_high | language | javascript | 25 | 1 | 0.040 | 1 | 0.040 |
+| guard_aware_high | language | php | 16 | 2 | 0.125 | 2 | 0.125 |
+| guard_aware_high | language | python | 25 | 1 | 0.040 | 1 | 0.040 |
+| guard_aware_high | label | safe | 12 | 2 | 0.167 | 2 | 0.167 |
+| guard_aware_high | label | vulnerable | 54 | 2 | 0.037 | 2 | 0.037 |
+| whole_file_generic_high | all | all | 66 | 3 | 0.045 | 2 | 0.030 |
+| whole_file_generic_high | language | javascript | 25 | 1 | 0.040 | 1 | 0.040 |
+| whole_file_generic_high | language | php | 16 | 1 | 0.062 | 0 | 0.000 |
+| whole_file_generic_high | language | python | 25 | 1 | 0.040 | 1 | 0.040 |
+| whole_file_generic_high | label | safe | 12 | 2 | 0.167 | 1 | 0.083 |
+| whole_file_generic_high | label | vulnerable | 54 | 1 | 0.018 | 1 | 0.018 |
+
+## Sensitivity to abstention
+
+| method | repeat | policy | N | P | R | F1 | coverage |
+|---|---:|---|---:|---:|---:|---:|---:|
+| guard_aware_high | 1 | selective_definite | 58 | 0.979 | 1.000 | 0.989 | 0.879 |
+| guard_aware_high | 1 | abstain_as_negative | 66 | 0.979 | 0.852 | 0.911 | 1.000 |
+| guard_aware_high | 2 | selective_definite | 57 | 0.979 | 1.000 | 0.989 | 0.864 |
+| guard_aware_high | 2 | abstain_as_negative | 66 | 0.979 | 0.852 | 0.911 | 1.000 |
+| guard_aware_high | 3 | selective_definite | 57 | 1.000 | 1.000 | 1.000 | 0.864 |
+| guard_aware_high | 3 | abstain_as_negative | 66 | 1.000 | 0.852 | 0.920 | 1.000 |
+| whole_file_generic_high | 1 | selective_definite | 66 | 0.982 | 1.000 | 0.991 | 1.000 |
+| whole_file_generic_high | 1 | abstain_as_negative | 66 | 0.982 | 1.000 | 0.991 | 1.000 |
+| whole_file_generic_high | 2 | selective_definite | 66 | 1.000 | 1.000 | 1.000 | 1.000 |
+| whole_file_generic_high | 2 | abstain_as_negative | 66 | 1.000 | 1.000 | 1.000 | 1.000 |
+| whole_file_generic_high | 3 | selective_definite | 64 | 1.000 | 1.000 | 1.000 | 0.970 |
+| whole_file_generic_high | 3 | abstain_as_negative | 66 | 1.000 | 0.981 | 0.991 | 1.000 |
+
+## Exact McNemar (paired correctness)
+
+| method A | method B | scope | A only correct | B only correct | both correct | odds ratio | exact p |
+|---|---|---|---:|---:|---:|---:|---:|
+| whole_file_generic_high | guard_aware_high | modal | 8 | 0 | 58 | inf | 0.007812 |
+| whole_file_generic_high | guard_aware_high | repeat_1 | 9 | 1 | 56 | 9.0 | 0.021484 |
+| whole_file_generic_high | guard_aware_high | repeat_2 | 9 | 0 | 57 | inf | 0.003906 |
+| whole_file_generic_high | guard_aware_high | repeat_3 | 7 | 0 | 58 | inf | 0.015625 |
+
+## Bootstrap 95% CI for F1 difference (method B minus method A)
+
+| A | B | scheme | point | CI low | CI high | note |
+|---|---|---|---:|---:|---:|---|
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_modal | -0.080 | -0.143 | -0.030 | b is minus a |
+| whole_file_generic_high | guard_aware_high | app_cluster_bootstrap_modal | -0.080 | -0.105 | 0.000 | b is minus a; resamples 3 apps |
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_r1 | -0.080 | -0.146 | -0.022 | b is minus a |
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_r2 | -0.089 | -0.155 | -0.037 | b is minus a |
+| whole_file_generic_high | guard_aware_high | variant_bootstrap_r3 | -0.071 | -0.130 | -0.027 | b is minus a |
+
+The app-cluster bootstrap resamples only the three applications in D1;
+it is reported for transparency and its interval should be read with that
+small number of clusters in mind. Repeated runs do not add independent
+applications.
+wrote /tmp/tmpr7nuy283/expected/tables/e4_statistics.md
+tables regenerated under /tmp/tmpr7nuy283/expected/tables
+figures written under /tmp/tmpr7nuy283/expected/figures
+table match: expected/tables/e2_metrics.md sha256=1f6153aa50434eb7
+table match: expected/tables/e2_metrics.tex sha256=870dadb3c0b1a460
+table match: expected/tables/e4_statistics.md sha256=135ae13f9f7047a5
+table match: expected/tables/e4_statistics.tex sha256=682b25310ec9528b
+table match: expected/tables/e3_d2.tex sha256=4976b1b2c9540c65
+figure match: expected/figures/f1_methods.svg sha256=808ccff3606562ad
+figure match: expected/figures/f1_repeatability.svg sha256=cc1e59dc32210a61
 OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables, anonymity scan
 exit=0

@@ -1,0 +1,58 @@
+{
+  "whole_file_generic_high": {
+    "n": 36,
+    "exact_agreement": 35,
+    "positive_agreement": 35,
+    "cohen_kappa": 0.939,
+    "disagreements": [
+      {
+        "variant": "d2-js-007",
+        "deepseek": "vulnerable",
+        "qwen": "safe"
+      }
+    ]
+  },
+  "guard_aware_high": {
+    "n": 36,
+    "exact_agreement": 29,
+    "positive_agreement": 30,
+    "cohen_kappa": 0.636,
+    "disagreements": [
+      {
+        "variant": "d2-js-011",
+        "deepseek": "safe",
+        "qwen": "vulnerable"
+      },
+      {
+        "variant": "d2-php-008",
+        "deepseek": "abstain",
+        "qwen": "vulnerable"
+      },
+      {
+        "variant": "d2-php-011",
+        "deepseek": "safe",
+        "qwen": "vulnerable"
+      },
+      {
+        "variant": "d2-php-012",
+        "deepseek": "safe",
+        "qwen": "vulnerable"
+      },
+      {
+        "variant": "d2-py-008",
+        "deepseek": "abstain",
+        "qwen": "vulnerable"
+      },
+      {
+        "variant": "d2-py-011",
+        "deepseek": "safe",
+        "qwen": "vulnerable"
+      },
+      {
+        "variant": "d2-py-012",
+        "deepseek": "abstain",
+        "qwen": "safe"
+      }
+    ]
+  }
+}
