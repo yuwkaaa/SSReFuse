@@ -51,7 +51,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-25
       (`analysis/transcripts/2026-12-25-e8-package-rebuild.log`, tar sha256
-      `e254624a5bfe22d93068f7f1c7598ff67bf02695cce449a4511a07fd49e5841b`; Docker
+      `a1b161e8754fc98ef518495823cfa15df077ed70407fcbb31730fea82e1d63fb`; Docker
       was not running for this latest rebuild, so earlier container verification
       remains historical)
 - [ ] E8 independent human clean-room reproduction (another person, separate

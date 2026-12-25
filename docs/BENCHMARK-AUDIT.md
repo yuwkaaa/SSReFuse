@@ -44,7 +44,8 @@ The five near pairs are scaffolding reuse, not accidents:
   share the app's helpers and call shape.
 - `js-013 ~ js-016`: safe `G6` route vs vulnerable `G9` route on the same
   Express-shaped scaffold. This is the only cross-label pair; the guards and
-  sinks differ, so it is not duplicated evidence.
+  labels differ while the sink and flow are shared, so it is not duplicated
+  evidence.
 
 The 43 annotation leaks are comments such as "the allowlist is correct about
 the first request" or "no validation at all". The LLM slicer strips comments and

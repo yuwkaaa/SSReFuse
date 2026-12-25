@@ -38,7 +38,7 @@ no network and no API key are required.
 
 Author-side status: the package has passed the clean-extraction offline check
 in `analysis/transcripts/2026-12-25-e8-package-rebuild.log` (tar sha256
-`e254624a5bfe22d93068f7f1c7598ff67bf02695cce449a4511a07fd49e5841b`) and earlier
+`a1b161e8754fc98ef518495823cfa15df077ed70407fcbb31730fea82e1d63fb`) and earlier
 clean networkless-container check. The package was rebuilt after adding the
 2026-12-25 factorial, D2 repeatability, coverage, and static-baseline artifacts;
 Docker was not running for this rebuild, so only the clean-extraction check is
