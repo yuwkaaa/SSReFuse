@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\caption{D1 corpus characteristics and integrity audit. The distinct structural count discounts the five scaffolding near-duplicate pairs; all 72 variants are behaviourally distinct across the (guard, flow, sink, label) tuple.}
+\label{tab:audit}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{0.50\columnwidth}@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Variants & 72 (54 vulnerable, 18 safe) \\
+Languages & Python 28, JavaScript 28, PHP 16 \\
+Guards & 17 mechanisms; 66 guarded variants \\
+Flow shapes & direct 52, stored 8, assembled 5, interprocedural 4, container 3 \\
+Attack families / values & 34 / 137 (+ 1 OOB instrument, 1 benign control) \\
+Probe rows / label mismatches & 7,806 / 0 \\
+Exact duplicate groups & 0 \\
+Near-duplicate structural pairs ($\ge 0.80$) & 5 (scaffolding / client pairs) \\
+Same-behaviour duplicate groups & 0 \\
+Distinct structural variants & 67 (behaviourally 72) \\
+Comments naming guard or label & 43 (stripped before all LLM prompts) \\
+\bottomrule
+\end{tabular}
+\end{table}

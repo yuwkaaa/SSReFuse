@@ -1,0 +1,72 @@
+# SecDev 2027 experiment roadmap (after blind review, 2026-12-25) — status updated same day
+
+Execution status (2026-12-25):
+- Factorial runner completed 260 fresh cache-disabled tasks, 0 errors
+  (`analysis/factorial/`, transcript `2026-12-25-factorial.log`).
+- D2 repeats 2 completed; repeat 3 failed before inference with provider
+  HTTP 402 insufficient balance (72 error records) and is excluded; summary in
+  `analysis/repeatability_d2/`.
+- CodeQL 2.27.7 and Psalm 7.51.1 baselines completed with positive controls
+  (`analysis/static_baselines/`, `analysis/static_tools/`).
+- Coverage/common-definite analysis completed (`analysis/coverage/`).
+- Comment-kept ablation remains single-run preliminary (DeepSeek balance
+  depleted before repeats); no new claim.
+- D2 repeatability requested 3 repeats; only 2 completed due to the 402 error.
+- D3 expansion and multi-file benchmark were not attempted; stated as limits.
+- Paper, tables, figures and appendix updated; compiled at
+  `paper/main.pdf` (10 pages content + refs + appendix).
+
+This file originally tracked the experimental follow-ups left after the paper-only fixes
+in commit `62dd66b`. Each item names the reviewer concern, the concrete run,
+and the completion criterion. Do not edit lab ground truth or fabricate
+numbers; if a tool or endpoint is unavailable, record the exact failure.
+
+## Priority order
+
+1. **Fresh cache-disabled LLM arms on D1 66 paired variants**
+   - `one_round_guard_high` (slice + guard-aware schema, 1 round)
+   - `guard_aware_off` (slice + guard-aware, thinking disabled)
+   - `whole_file_guard_high` (whole file + guard-aware schema, 1 call)
+   - `slice_generic_high` (slice + generic schema, 1 call)
+   - runner: `analysis/factorial_runner.py`; raw: `analysis/factorial/raw.jsonl`
+   - completion: all 264 tasks successful, cache-disabled, same 66 variants,
+     scoring table + transcript saved; replace stale RQ2 LLM rows or clearly
+     mark the stored runs as historical.
+
+2. **CodeQL static baseline (Python + JavaScript) on D1 and D2**
+   - download CodeQL bundle; create Python/JavaScript databases for D1 and D2
+     apps; run SSRF/request-forgery queries (or a documented custom query if
+     the standard pack lacks one for the language).
+   - completion: per-variant predictions on D1 (72/66) and D2 (36), positive
+     controls, scanner version/query pack hashes, transcript saved.
+
+3. **Dedicated PHP taint baseline on D1 and D2**
+   - try Psalm taint analysis (or Progpilot/Artemis if Psalm cannot model
+     SSRF sinks); portable PHP runtime + composer; run on the 16 D1 PHP
+     variants and 12 D2 PHP cases.
+   - completion: per-variant predictions, version and command recorded, failure
+     mode documented if the tool cannot install or run.
+
+4. **2x2 factorial ablation summary on D1 66**
+   - whole-file generic (E4 3 repeats), slice generic (new), slice guard-aware
+     (E4 3 repeats), whole-file guard-aware schema (new).
+   - completion: table + paired bootstrap/McNemar where meaningful, reported
+     without claiming the factors are fully isolateable.
+
+5. **D3 whole-file generic baseline + possible expansion**
+   - run the whole-file generic baseline on the 4 existing CVE pairs (8
+     revisions) with the same prompt/model.
+   - expand D3 only with pairs whose vulnerable and fixed revisions both exist
+     locally and whose labels can be grounded; PHP pair preferred.
+
+6. **Cross-model extension**
+   - UIT endpoint supports `qwen4-35b-a3b-agx` and `qwen3.6-27b`; the endpoint
+     is slow (~50-100 s/call) and rejects high concurrency.
+   - optionally run Qwen on D2 (36) or full D1 if the time budget allows,
+     sequential/1-2 workers; record any 429/timeout honestly.
+   - check whether DeepSeek's larger `deepseek-v4-pro` model is affordable for
+     a 24/36-case probe; do not run without explicit budget if cost is unclear.
+
+7. **Paper intake of new results**
+   - update `tables/`, `analysis/`, `paper/main.tex`, compliance docs, E8
+     replication package and offline verification.

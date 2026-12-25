@@ -1,0 +1,72 @@
+=== SSReFuse static baselines (CodeQL + Psalm) ===
+timestamp_utc=2026-12-25T07:56:43Z
+commit=62dd66b28e33ad9c8c2fd6c835f8dde0bfbb7840
+CodeQL CLI version:
+CodeQL command-line toolchain release 2.27.7.
+Copyright (C) 2019-2026 GitHub, Inc.
+Unpacked in: C:\Users\Nam\AppData\Local\Temp\opencode\codeql\codeql
+   Analysis results depend critically on separately distributed query and
+   extractor modules. To list modules that are visible to the toolchain,
+   use 'codeql resolve packs' and 'codeql resolve languages'.
+
+Query packs downloaded from GitHub Container Registry via `codeql pack download`:
+  codeql/python-queries@1.9.2
+  codeql/javascript-queries@2.5.2
+
+CodeQL databases created from source roots corpus/labs and corpus/heldout/d2:
+  d1-python: python, source corpus/labs
+  d1-javascript: javascript, source corpus/labs
+  d2-python: python, source corpus/heldout/d2
+  d2-javascript: javascript, source corpus/heldout/d2
+Queries analysed:
+  codeql/python-queries:Security/CWE-918/FullServerSideRequestForgery.ql
+  codeql/python-queries:Security/CWE-918/PartialServerSideRequestForgery.ql
+  codeql/javascript-queries:Security/CWE-918/RequestForgery.ql
+
+Positive controls (same CodeQL queries and same Psalm taint command):
+  control.py -> py/full-ssrf at control.py line 10
+  control.js -> js/request-forgery at control.js line 5
+  control.php -> TaintedSSRF at control.php line 3
+
+Psalm version via WSL self-contained PHP 8.4.28:
+PHP 8.4.28 (cli) (built: Nov 20 2026 13:53:59) (NTS)
+Psalm 7.51.1@79679b225750c38143608851553b83814227a74c
+Psalm runs: --taint-analysis --no-cache --output-format=json on corpus/labs/php_ssrf/app.php
+and corpus/heldout/d2/php_importer/index.php
+
+Artifacts under analysis/static_baselines:
+  analysis/static_baselines/codeql/controls/control.py  bytes=176  sha256=fef4132db330f3d6
+  analysis/static_baselines/codeql/d1_predictions.csv  bytes=2234  sha256=4d5f329ed5f7e65a
+  analysis/static_baselines/codeql/d2_predictions.csv  bytes=1060  sha256=b8a288af907145d0
+  analysis/static_baselines/psalm/control_raw.json  bytes=3853  sha256=e8a8e3ae6b1251eb
+  analysis/static_baselines/psalm/d1_php_predictions.csv  bytes=486  sha256=271c78aa94fb8763
+  analysis/static_baselines/psalm/d1_php_raw.json  bytes=117121  sha256=b9d4d33bb3212192
+  analysis/static_baselines/psalm/d2_php_predictions.csv  bytes=395  sha256=fdfa6b3f90ff7e58
+  analysis/static_baselines/psalm/d2_php_raw.json  bytes=76730  sha256=ab954b214089050c
+  analysis/static_baselines/score_codeql.py  bytes=4385  sha256=923e4cf40fbfe180
+  analysis/static_baselines/score_psalm.py  bytes=2961  sha256=4273b32940928ccb
+  analysis/static_baselines/summarize.py  bytes=4051  sha256=03744bac5f9c834f
+  analysis/static_baselines/summary.csv  bytes=992  sha256=fa6b180d76858744
+
+Prediction summary (analysis/static_baselines/report.md):
+# Static baseline summary (CodeQL + Psalm)
+
+| tool | dataset | subset | N | TP | FP | FN | TN | P | R | F1 | MCC | BA | Spec |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| CodeQL 2.27.7 (CWE-918) | D1 | python+javascript | 56 | 17 | 2 | 25 | 12 | 0.895 | 0.405 | 0.557 | 0.240 | 0.631 | 0.857 |
+| CodeQL 2.27.7 (CWE-918) | D1 | python | 28 | 17 | 2 | 4 | 5 | 0.895 | 0.810 | 0.850 | 0.486 | 0.762 | 0.714 |
+| CodeQL 2.27.7 (CWE-918) | D1 | javascript | 28 | 0 | 0 | 21 | 7 | n/a | 0.000 | 0.000 | 0.000 | 0.500 | 1.000 |
+| Psalm 7.51.1 (taint) | D1 | php | 16 | 12 | 2 | 0 | 2 | 0.857 | 1.000 | 0.923 | 0.655 | 0.750 | 0.500 |
+| CodeQL 2.27.7 (CWE-918) | D2 | python+javascript | 24 | 7 | 3 | 9 | 5 | 0.700 | 0.438 | 0.538 | 0.060 | 0.531 | 0.625 |
+| CodeQL 2.27.7 (CWE-918) | D2 | python | 12 | 7 | 3 | 1 | 1 | 0.700 | 0.875 | 0.778 | 0.158 | 0.562 | 0.250 |
+| CodeQL 2.27.7 (CWE-918) | D2 | javascript | 12 | 0 | 0 | 8 | 4 | n/a | 0.000 | 0.000 | 0.000 | 0.500 | 1.000 |
+| Psalm 7.51.1 (taint) | D2 | php | 12 | 7 | 3 | 1 | 1 | 0.700 | 0.875 | 0.778 | 0.158 | 0.562 | 0.250 |
+
+Controls: CodeQL `control.py` -> `py/full-ssrf` at line 10;
+`control.js` -> `js/request-forgery` at line 5;
+Psalm `control.php` -> `TaintedSSRF` at line 3.
+
+Language coverage limits: CodeQL has no PHP query or extractor in this bundle;
+Psalm targets PHP only, so neither tool covers all 72/36 variants.
+
+=== end ===

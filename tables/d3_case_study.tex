@@ -1,0 +1,23 @@
+\begin{table}[H]
+\centering
+\caption{Exploratory D3 case study (four CVE-2026 revision pairs, eight revisions, two ecosystems): static sink recall, non-Semgrep fallback generators on vulnerable revisions, and patch-differential judgement. Units are revisions unless noted; labels are based on public fix patches with reduced local proofs or code review, not full production deployments.}
+\label{tab:d3}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}llccccc>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+\textbf{Target (Lang.)} & \textbf{Vuln./fixed} & \textbf{Base} & \textbf{Ext.} & \textbf{Loc.\ (4 v.)} & \textbf{Regex (4 v.)} & \textbf{Judge V/F} & \textbf{Label basis / residual}\\
+\midrule
+\texttt{mcp-atlassian} (Py) & 0.16.1 / 0.17.0 & 0/2 & 2/2 & hit L194 & hit L194 & vuln./vuln. & Reduced dyn.\ proof; DNS rebind residual\\
+SAP Cloud SDK (Py) & 0.45.1 / 0.45.2 & 0/2 & 2/2 & hit L74 & hit L74 & vuln./safe & Reduced dyn.\ vuln.; code-reviewed fix\\
+Firecrawl (TS/JS) & 2.11.585 / 2.11.586 & 0/2 & 2/2 & hit L299* & hit L299* & vuln./safe & Review; proxy pins resolved IP\\
+Next.js (JS) & 15.5.15 / 15.5.16 & 0/2 & 2/2 & hit L628$^\dagger$ & hit L628$^\dagger$ & vuln./safe & Review; rejects absolute target\\
+\midrule
+\textbf{Total (4 pairs)} & \textbf{8 revisions} & \textbf{0/8} & \textbf{8/8} & \textbf{4/4 v.} & \textbf{4/4 v.} & \textbf{4/4; 3/4} & \textbf{3/4 pairs discriminated (+1 residual)}\\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\raggedright\scriptsize
+$^*$Firecrawl oracle at \texttt{page.goto} (L299) abstained; judge flagged the related route-interception sink (L263).
+$^\dagger$Next.js required one import-following pass (\texttt{getResolveRoutes}, \texttt{proxyRequest}).
+\end{table}
