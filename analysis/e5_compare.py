@@ -241,13 +241,17 @@ def main() -> int:
         "\\textbf{Status agree} & \\textbf{Positive agree}\\\\",
         "\\midrule",
     ]
+    label_map = {
+        "guard_aware_high": "LLM guard-aware",
+        "whole_file_generic_high": "Whole-file generic LLM",
+    }
     for method in methods:
         ds = summary_by_key.get(("DeepSeek", method))
         qw = summary_by_key.get(("Qwen", method))
         ag = agree_by_key.get(method)
         if not ds or not qw or not ag:
             continue
-        name = method.replace("_high", "").replace("_", " ")
+        name = label_map.get(method, method.replace("_high", "").replace("_", " "))
         tex.append(
             f"{name} & {_fmt(ds['f1_mean'])} & {_fmt(qw['f1_mean'])} & "
             f"{ag['exact_status_rate']:.3f} & {ag['positive_agreement_rate']:.3f}\\\\")

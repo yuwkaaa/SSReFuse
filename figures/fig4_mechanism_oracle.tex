@@ -1,0 +1,101 @@
+% Fig. 4: (a) Why SSRF guards fail at the socket boundary (py-013 vs py-014);
+% (b) Execution-oracle verdict classification tree over 7,806 D1 probe rows.
+% Styled after the crisp hand-drawn two-panel house style (zero AI slop).
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage{handdrawn}
+\begin{document}%
+\def\FigureWidthMM{181}\def\FigureHeightMM{72}%
+\begin{tikzpicture}[x=1mm,y=1mm, font=\scriptsize,
+  box/.style={sketch, fill=white, inner sep=2.2pt, align=left},
+  cbox/.style={sketch, fill=white, inner sep=2.2pt, align=center},
+  leaf/.style={sketch, inner sep=2.2pt, align=left, text width=34.5mm},
+  lab/.style={font=\scriptsize, inner sep=1pt},
+  note/.style={font=\handfont\scriptsize, text=pencil, align=left, inner sep=1pt}]
+\sketchseed{41}
+\hyphenpenalty=10000
+\path[use as bounding box] (0,0) rectangle (\FigureWidthMM,\FigureHeightMM);
+
+% Panel labels & vertical divider
+\node[font=\scriptsize\bfseries, anchor=north west] at (0.5,71) {(a)};
+\node[font=\scriptsize\bfseries, anchor=north west] at (86.5,71) {(b)};
+\draw[pencil!45, line width=0.45pt, wobble] (84.5,2) -- (84.5,69.5);
+
+% =========================================================================
+% PANEL (a): Resolve-then-fetch (py-013) vs Resolve-and-pin (py-014)
+% =========================================================================
+\node[note, anchor=north west] at (1.5,66)
+  {Static rules see the same guard shape;\\
+   the bug lives in which value reaches the socket.};
+
+\node[cbox, fill=hlPeach!72, text width=20.5mm] (req) at (12,35)
+  {\textbf{Attacker URL}\\ \texttt{rebind.ssrefuse}\\ \texttt{.test/admin}};
+
+\node[cbox, fill=hlSky!58, text width=22mm] (guard) at (38.5,35)
+  {\textbf{Same guard}\\ \texttt{gethostbyname}\\ $\to$\,\texttt{192.88.99.10}\\ \texttt{is\_global: True}};
+
+\draw[harrow] (req.east) -- (guard.west);
+
+% Top path: py-013 (vulnerable)
+\node[box, fill=hlPink!58, text width=25.5mm] (p13) at (69.5,51)
+  {\textbf{\texttt{py-013}} (\texttt{G7})\\ \texttt{requests.get(url)}\\ 2nd DNS $\to$ \texttt{127.0.0.1}\\ \textbf{canary read} (\texttt{X})};
+
+% Bottom path: py-014 (safe)
+\node[box, fill=hlMint!68, text width=25.5mm] (p14) at (69.5,19)
+  {\textbf{\texttt{py-014}} (\texttt{G8})\\ fetch pinned IP\\ \texttt{Host:} header only\\ \textbf{safe control}};
+
+\draw[harrow] (guard.north) |- node[pos=0.72, above=1.2pt, lab] {fetch by name} (p13.west);
+\draw[harrow] (guard.south) |- node[pos=0.72, below=1.2pt, lab] {connect to IP} (p14.west);
+
+% Dashed alignment & bottom pencil note
+\draw[pencil, line width=0.45pt, dash pattern=on 2pt off 1.5pt, wobble]
+  (p13.south) -- (p14.north);
+\node[note, anchor=south west] at (1.5,1.8)
+  {DNS TTL=0 alternates public / loopback locally.};
+
+% =========================================================================
+% PANEL (b): Execution-oracle verdict tree (7,806 D1 probe rows)
+% =========================================================================
+\node[cbox, fill=hlSky!58, text width=15.5mm] (root) at (94.5,38)
+  {\textbf{D1 probe}\\ 7,806 rows};
+
+\node[cbox, fill=hlSky!45, text width=15mm] (qapp) at (116,52)
+  {app\\ blocked?};
+
+\node[cbox, fill=hlSky!45, text width=15mm] (qint) at (116,25)
+  {internal\\ contact?};
+
+% Right column: exact count leaves (sum = 3469+862+1934+63+950+429+39+60 = 7806)
+\node[leaf, fill=black!10] (lblock) at (161.5,63)
+  {\textbf{blocked}\hfill 3,469\\ app rejected input};
+
+\node[leaf, fill=hlPeach!70] (lsink) at (161.5,50.5)
+  {\textbf{sink\_error}\hfill 862\\ client threw (not ``safe'')};
+
+\node[leaf, fill=hlPink!62] (lreach) at (161.5,38)
+  {\textbf{reached\_internal}\hfill 1,934\\ bypass confirmed (\texttt{X})};
+
+\node[leaf, fill=hlYellow!62] (lnotd) at (161.5,25.5)
+  {\textbf{not\_disclosed}\hfill 63\\ service withheld secret (\texttt{!})};
+
+\node[leaf, fill=hlMint!65] (lnone) at (161.5,13)
+  {\textbf{no\_internal\_contact}\hfill 950\\ sent, missed internal (\texttt{.})};
+
+% Tree arrows with clean spacing and zero label overlap
+\draw[harrow] (root.north) |- node[pos=0.73, above=1.2pt, lab] {applicable} (qapp.west);
+\draw[harrow] (qapp.north) |- node[pos=0.72, above=1.2pt, lab] {yes} (lblock.west);
+\draw[harrow] (qapp.east) -- (129,52) |- node[pos=0.76, above=1.2pt, lab] {client err} (lsink.west);
+\draw[harrow] (qapp.south) -- node[right=1.5pt, lab] {sent} (qint.north);
+
+\draw[harrow] (qint.east) -- (129,25) |- node[pos=0.75, above=1.2pt, lab] {canary} (lreach.west);
+\draw[harrow] (qint.east) -- (129,25) |- node[pos=0.75, below=1.2pt, lab] {403 / hdr} (lnotd.west);
+\draw[harrow] (qint.south) |- node[pos=0.74, below=1.2pt, lab] {none} (lnone.west);
+
+% Dashed "other" note cleanly at bottom with full clearance
+\node[note, anchor=south west] at (86.5,1.8)
+  {other rows: \texttt{not\_applicable} 429, \texttt{benign} 60, \texttt{oob} 39};
+\draw[pencil, line width=0.45pt, dash pattern=on 2pt off 1.5pt, wobble]
+  (root.south) -- (94.5,6.8);
+\end{tikzpicture}
+\end{document}

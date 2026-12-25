@@ -7,43 +7,90 @@
 \begin{document}%
 \def\FigureWidthMM{181}\def\FigureHeightMM{68}%
 \begin{tikzpicture}[x=1mm,y=1mm, font=\scriptsize,
-  box/.style={sketch, fill=white, inner sep=2pt, align=left},
-  lab/.style={font=\scriptsize, inner sep=1pt},
+  box/.style={sketch, fill=white, inner sep=2.4pt, align=left},
   note/.style={font=\handfont\scriptsize, text=pencil, align=left, inner sep=1pt}]
 \sketchseed{17}
 \hyphenpenalty=10000
 \path[use as bounding box] (0,0) rectangle (\FigureWidthMM,\FigureHeightMM);
-% benchmark panel
-\node[box, fill=hlSky!55, text width=38mm] (bench) at (21,47)
-  {\textbf{Benchmarks}\\ D1: 72 lab variants (54V/18S),\\ 3 apps; D2: 36 frozen cases\\ (24V/12S), 3 new apps;\\ D3: 4 historical CVE pairs};
-% prober panel
-\node[box, fill=hlMint!70, text width=36mm] (probe) at (62,47)
-  {\textbf{Hermetic prober}\\ 34 attack families in catalog;\\ fake internal services, DNS,\\ OOB canary; positive controls\\ per language};
-% label panel
-\node[box, fill=hlYellow!55, text width=36mm] (labels) at (102,47)
-  {\textbf{Execution-confirmed}\\\textbf{labels}\\ vulnerable = $\ge 1$ measured bypass;\\ safe = 0 bypasses + why\_safe;\\ D2 hashed before detectors};
-% methods panel
-\node[box, fill=hlPeach!70, text width=38mm] (methods) at (144,47)
-  {\textbf{Methods on the same set}\\ upstream Semgrep, inventory, taint;\\ whole-file LLM, guard-aware LLM;\\ cascade (judge + prober on\\ abstain)};
-% arrows
+
+% Top annotation
+\node[note, anchor=north west] at (2,66.5)
+  {D2 files are frozen and hashed before any detector runs; arrows show data flow, not a training loop.};
+
+% Top row: 4 evenly spaced pipeline stages
+\node[box, fill=hlSky!55, text width=38mm] (bench) at (22,47)
+  {\textbf{Benchmarks}\\
+   D1: 72 lab variants (54V/18S),\\
+   3 apps; D2: 36 frozen cases\\
+   (24V/12S), 3 new apps;\\
+   D3: 4 historical CVE pairs};
+
+\node[box, fill=hlMint!65, text width=37mm] (probe) at (67.5,47)
+  {\textbf{Hermetic prober}\\
+   34 attack families (137 values);\\
+   fake internal services, DNS\\
+   rebinding, OOB canary;\\
+   positive controls per language};
+
+\node[box, fill=hlYellow!55, text width=37mm] (labels) at (113,47)
+  {\textbf{Execution-confirmed}\\\textbf{labels}\\
+   vulnerable = $\ge 1$ bypass;\\
+   safe = 0 bypasses + \texttt{why\_safe};\\
+   D2 hashed before detectors};
+
+\node[box, fill=hlPeach!68, text width=38mm] (methods) at (159,47)
+  {\textbf{Detectors on same set}\\
+   upstream Semgrep, custom\\
+   inventory \& taint; whole-file\\
+   LLM, guard-aware LLM;\\
+   cascade (judge + prober)};
+
+% Main forward arrows
 \draw[harrow] (bench.east) -- (probe.west);
 \draw[harrow] (probe.east) -- (labels.west);
 \draw[harrow] (labels.east) -- (methods.west);
-% bottom analysis strip
-\node[box, fill=hlPink!55, text width=40mm] (e12) at (23,18)
-  {\textbf{E1/E2: integrity + baselines}\\ one variant table; three views:\\ 72 end-to-end, 66 paired, selective;\\ P/R/F1/MCC/BA +\\ coverage/abstention};
-\node[box, fill=hlPink!55, text width=40mm] (e3) at (76,18)
-  {\textbf{E3: independent evaluation}\\ D2 36 cases, no shared code or\\ guards; D3 historical CVE pairs;\\ separate results per tier};
-\node[box, fill=hlPink!55, text width=42mm] (e4) at (134,18)
-  {\textbf{E4/E8: stability + artifact}\\ 3 cache-off LLM repeats, 95\% CI,\\ exact McNemar, flip rates;\\ offline tables/figures from CSV};
-% arrows from methods to analysis
-\draw[pencilarrow] (methods.south) .. controls (144,33) and (134,32) .. (e4.north);
-\draw[pencilarrow] (methods.south) .. controls (128,32) and (78,31) .. (e3.north);
-\draw[pencilarrow] (labels.south) .. controls (100,32) and (32,32) .. (e12.north);
-% pencil notes
-\node[note, anchor=south west] at (2,2)
-  {runner scripts keep the D1 results tree untouched; raw prompts/results are not in the offline package.};
-\node[note, anchor=north west] at (2,65.5)
-  {D2 files are frozen and hashed before any detector runs; arrows show the data flow, not a training loop.};
+
+% Bottom row: 4 evaluation blocks covering E1-E8
+\node[box, fill=hlPink!48, text width=38mm] (e12) at (22,17.5)
+  {\textbf{E1--E2: integrity + baselines}\\
+   single variant table; 3 views:\\
+   72 end-to-end, 66 paired,\\
+   selective; P/R/F1/MCC/BA\\
+   + coverage/abstention};
+
+\node[box, fill=hlPink!48, text width=37mm] (e3) at (67.5,17.5)
+  {\textbf{E3: held-out + real-world}\\
+   D2 36 frozen cases (new apps\\
+   \& guards \texttt{H0--H9}); D3 4 CVE\\
+   revision pairs; Juice Shop\\
+   \& WAF reported separately};
+
+\node[box, fill=hlPink!48, text width=37mm] (e45) at (113,17.5)
+  {\textbf{E4--E5: stability + models}\\
+   3 cache-off repeats (66 cases),\\
+   exact McNemar, bootstrap CI,\\
+   flip rates; Qwen4-35B check\\
+   on 24-case paired sample};
+
+\node[box, fill=hlPink!48, text width=38mm] (e68) at (159,17.5)
+  {\textbf{E6--E8: cost, audit, artifact}\\
+   measured calls/tokens/time;\\
+   duplicate \& leakage audit;\\
+   offline package regenerates\\
+   tables/figures from CSVs};
+
+% Clean orthogonal dashed routing from top to bottom
+\draw[pencil, line width=0.45pt, dash pattern=on 2.2pt off 1.2pt, wobble]
+  (labels.south) -- (113,32.5) -- (22,32.5);
+\draw[pencilarrow] (22,32.5) -- (e12.north);
+\draw[pencil, line width=0.45pt, dash pattern=on 2.2pt off 1.2pt, wobble]
+  (methods.south) -- (159,30.5) -- (67.5,30.5);
+\draw[pencilarrow] (67.5,30.5) -- (e3.north);
+\draw[pencilarrow] (113,30.5) -- (e45.north);
+\draw[pencilarrow] (159,30.5) -- (e68.north);
+
+% Bottom annotation
+\node[note, anchor=south west] at (2,1.5)
+  {runner scripts keep D1 results untouched; raw prompts and API keys are excluded from the anonymous package.};
 \end{tikzpicture}
 \end{document}
