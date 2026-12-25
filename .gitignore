@@ -14,7 +14,10 @@ corpus/realworld/_src/
 analysis/repeatability/raw.jsonl
 analysis/e5_cross_model/raw.jsonl
 analysis/e5_cross_model/raw_sample.jsonl
+analysis/e5_d2_cross_model/raw.jsonl
+analysis/e5_d2_cross_model/raw-*.jsonl
 analysis/factorial/raw.jsonl
+paper/build.log
 analysis/repeatability_d2/raw.jsonl
 paper/main.aux
 paper/main.log

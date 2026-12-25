@@ -14,7 +14,7 @@ from generated reports, scripts, and transcripts under `analysis/`.
 | E6 cost-effectiveness | done | `analysis/costs.csv`, `analysis/e6_e7_report.md`, `tables/cost_summary.tex`, `figures/fig3_cost_effectiveness.pdf`; accounting by model/data/method (calls, input, output, reasoning, time); no unverified dollar price |
 | E7 leakage / robustness | done; comment ablation repeated | `analysis/e6_e7_report.md`, `docs/BENCHMARK-AUDIT.md`, `corpus/baselines/keep-comments-results.json`, `corpus/baselines/keep-comments-repeats.json`, `corpus/baselines/keep-comments-stripped-repeats.json`; three fresh cache-disabled repeats per arm on the same 24-case sample: comment-kept mean F1 0.987 vs comment-stripped 0.948 (2 vs 4 false positives over 72 evaluations, overlapping ranges, non-conclusive; no causal claim); stored single run 12/0/0/12 vs 12/1/0/11; comments stripped by construction; 0 exact/same-behaviour duplicates |
 | E8 anonymous replication package | offline verified; independent human pending | `analysis/build_replication_package.py`, `analysis/package/`, `analysis/run_e8_package.sh`, `analysis/run_e8_docker_verify.sh`; rebuilt 2026-12-25 with factorial/D2-repeatability/coverage/static-baseline artifacts and passed clean-extraction `verify_offline.py` (`analysis/transcripts/2026-12-25-e8-package-rebuild.log`); clean networkless Docker-container verification also passed (`analysis/transcripts/2026-12-25-e8-docker-verify.log`); independent human reproduction pending |
-| New 2026-12-25 experiments | done / partial | `analysis/factorial/`: 260 fresh cache-disabled tasks (one-round 0.920, thinking-off 0.909, slice generic 0.951, whole-file guard-aware 1.000, plus E4 whole/guard repeats); `analysis/coverage/`: common-definite analysis D1/D2; `analysis/static_baselines/`: CodeQL 2.27.7 Python/JS and Psalm 7.51.1 PHP with positive controls; all non-raw outputs tracked |
+| New 2026-12-25 experiments | done / partial | `analysis/factorial/`: 528 fresh cache-disabled tasks (one-round, thinking-off, slice generic x3, whole-file guard-aware x3, plus E4 whole/guard x3); all four 2x2 cells three repeats (means whole-file generic 0.994, whole-file guard-aware 0.994, slice generic 0.974, slice guard-aware 0.914); `analysis/coverage/`: common-definite analysis D1/D2; `analysis/static_baselines/`: CodeQL 2.27.7 Python/JS + custom Node-router source model, and Psalm 7.51.1 PHP with positive controls; D2 identifier/route anonymized whole-file replicate 24/0/0/12 (`results/heldout/d2/whole-file-anonymized-results.json`); all non-raw outputs tracked |
 | Paper draft | draft compiled | `paper/main.tex`, `paper/refs.bib`, `paper/main.pdf`: 14 pages total — content and Acknowledgment end on p.10 (within 10-page content limit), references continue to p.11, appendix pp.12–14; 11 tables and 5 figures total; SecDev `acmart` anonymous; specific AI-use disclosure in Acknowledgment |
 
 ## Known scope limits recorded rather than hidden
@@ -32,11 +32,13 @@ from generated reports, scripts, and transcripts under `analysis/`.
 - E5 uses the paired 24-case sample and one fresh cache-disabled repeat per
   method; it is a directional cross-model check, not a second full study.
 - Static baselines are tool- and language-limited: Semgrep 1.181.0 covers all
-  three languages; CodeQL 2.27.7 covers Python/JS only and loses taint in the
-  custom router transform on JavaScript variants (searchParams.entries() ->
-  Object.fromEntries -> plain req={query}); the positive control fires. Psalm
-  7.51.1 covers PHP only;
-  Artemis was not run.
+  three languages; CodeQL 2.27.7 covers Python/JS only and its stock JavaScript
+  query loses taint in the custom router transform (searchParams.entries() ->
+  Object.fromEntries -> plain req={query}); the positive control fires. A
+  custom source model marking req.query/req.params/req.body as sources restores
+  JavaScript recall to 1.000 (D1 JS F1 0.933, D2 JS F1 0.842) with guard-unaware
+  false positives on safe routes. Psalm 7.51.1 covers PHP only; Artemis was not
+  run.
 - The comment-kept ablation has three fresh cache-disabled repeats per arm on
   the same 24-case sample; comment-kept mean F1 0.987 vs comment-stripped
   0.948 (2 vs 4 false positives over 72 evaluations, overlapping ranges), so

@@ -46,6 +46,15 @@ def load_psalm(path: Path):
     return out
 
 
+def load_custom_codeql(path: Path):
+    out = []
+    with path.open(encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            out.append({"variant": row["variant"], "label": row["label"],
+                        "positive": row["custom_positive"]})
+    return out
+
+
 def main() -> int:
     rows = []
     for dataset in ("d1", "d2"):
@@ -58,6 +67,11 @@ def main() -> int:
         ps = load_psalm(HERE / "psalm" / f"{dataset}_php_predictions.csv")
         rows.append({"tool": "Psalm 7.51.1 (taint)", "dataset": dataset.upper(),
                      "subset": "php", **metrics(ps)})
+        if (HERE / "codeql" / "custom" / f"{dataset}_js_custom_predictions.csv").exists():
+            cc = load_custom_codeql(HERE / "codeql" / "custom" / f"{dataset}_js_custom_predictions.csv")
+            rows.append({"tool": "CodeQL 2.27.7 + custom source model",
+                         "dataset": dataset.upper(), "subset": "javascript",
+                         **metrics(cc)})
     fields = ["tool", "dataset", "subset", "n", "tp", "fp", "fn", "tn",
               "precision", "recall", "f1", "mcc", "ba", "specificity"]
     with (HERE / "summary.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -75,6 +89,12 @@ def main() -> int:
     lines += ["", "Controls: CodeQL `control.py` -> `py/full-ssrf` at line 10;",
               "`control.js` -> `js/request-forgery` at line 5;",
               "Psalm `control.php` -> `TaintedSSRF` at line 3.",
+              "",
+              "Custom-model rows add a query-defined source class marking",
+              "`req.query`/`req.params`/`req.body` on a parameter named `req`",
+              "as remote sources (`codeql/custom/CustomRequestForgery.ql`),",
+              "then run the same CWE-918 sinks. False positives are safe routes",
+              "whose guards are custom code the query does not model.",
               "",
               "Language coverage limits: CodeQL has no PHP query or extractor in this bundle;",
               "Psalm targets PHP only, so neither tool covers all 72/36 variants."]
