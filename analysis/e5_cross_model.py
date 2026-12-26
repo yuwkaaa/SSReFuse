@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E5 cross-model runner: a second model family on the D1 paired set.
 
-Defaults to the UIT OpenAI-compatible endpoint and model, using the `.env`
+Defaults to an OpenAI-compatible endpoint and model, using the `.env`
 key `UIT_API_KEY`. Outbound requests carry the browser header set derived from
 `ua.py` (pass its path in `UA_PY_PATH`, or pass `SSREFUSE_BROWSER_HEADERS_JSON`).
 Every call runs with the response cache disabled.

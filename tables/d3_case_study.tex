@@ -1,22 +1,22 @@
 \begin{table}[H]
 \centering
-\caption{Exploratory D3 case study (four CVE-2026 revision pairs, eight revisions, two ecosystems). Base is hit vulnerable revisions / measured vulnerable revisions (fixed sides lack a declared base sink line); Ext.\ is recovered sink rows over both revisions; Loc./Regex are non-Semgrep fallback generators on vulnerable revisions (hit line); Judge V/F is the cache-disabled repeat (\texttt{n.d.}=\texttt{needs\_dynamic\_test}). Labels are tiered (reduced local proofs or code review), not full production deployments.}
+\caption{Exploratory D3 case study (four CVE-2026 revision pairs, eight revisions, two ecosystems). Base is hit vulnerable revisions / measured vulnerable revisions (fixed sides lack a declared base sink line); Ext.\ is recovered sink rows over both revisions; Loc./Regex are non-Semgrep fallback generators on vulnerable revisions (hit line); Judge V/F is the cache-disabled fresh repeat (\texttt{n.d.}=\texttt{needs\_dynamic\_test}). Labels are tiered (reduced local proofs or code review), not full production deployments.}
 \label{tab:d3}
 \scriptsize
-\setlength{\tabcolsep}{2.0pt}
-\begin{tabular}{@{}lccccc>{\raggedright\arraybackslash}p{0.15\columnwidth}@{}}
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular}{@{}lccccc>{\raggedright\arraybackslash}p{0.17\columnwidth}@{}}
 \toprule
-\textbf{Target (Lang.)} & \textbf{Vuln./fixed} & \textbf{Base} & \textbf{Ext.} & \textbf{Loc./Regex} & \textbf{Judge V/F} & \textbf{Residual}\\
+\textbf{Target (Lang.)} & \textbf{Vuln./fixed} & \textbf{Base} & \textbf{Ext.} & \textbf{Loc./Regex} & \textbf{Judge V/F} & \textbf{Note}\\
 \midrule
 \texttt{mcp-atl.} (Py) & 0.16.1/0.17.0 & 0/1 & 2/2 & L194/L194 & n.d./n.d.$^\ddagger$ & DNS rebind residual\\
-SAP SDK (Py) & 0.45.1/0.45.2 & 0/1$^\S$ & 2/2 & L74/L74 & vuln./safe & code-reviewed fix\\
+SAP SDK (Py) & 0.45.1/0.45.2 & 0/1$^\S$ & 2/2 & L74/L74 & vuln./safe & fix reviewed\\
 Firecrawl (TS) & 2.11.585/586 & 0/1 & 2/2 & L299*/L299* & vuln./safe & proxy pins IP\\
-Next.js (JS) & 15.5.15/16 & 0/1 & 2/2 & L628$^\dagger$/L628$^\dagger$ & vuln./safe & rejects abs.\ target\\
+Next.js (JS) & 15.5.15/16 & 0/1 & 2/2$^\dagger$ & L628$^\dagger$/L628$^\dagger$ & vuln./safe & rejects abs.\ target\\
 \midrule
-\textbf{Total} & \textbf{8 rev.} & \textbf{0/4} & \textbf{8/8} & \textbf{4/4 v.} & \textbf{3/4; 3/4} & \textbf{3/4 pairs}\\
+\textbf{Total} & \textbf{8 rev.} & \textbf{0/4} & \textbf{7/8 exact + 1 adj.$^\dagger$} & \textbf{4/4 v.} & \textbf{3/4; 3/4} & \textbf{1/4 residual}\\
 \bottomrule
 \end{tabular}
 \\[1pt]
 \raggedright\scriptsize
-$^*$Firecrawl oracle at \texttt{page.goto} (L299) abstained; judge flagged related route-interception sink (L263). $^\dagger$Next.js needed one import-following pass. $^\ddagger$Fresh judge returns \texttt{n.d.} on both sides; stored cached run returned vulnerable/vulnerable (0.17.0 remains DNS-rebinding-vulnerable by local proof). $^\S$Base bench omitted SAP's CVE file (\texttt{destination/\_http.py}); targeted rescan found 0 for both configs (fixed-side base entries are not misses). \textbf{Whole-file baseline:} comments stripped, with/without related context, called 3/4 vulnerable revisions vulnerable and 4/4 fixed safe, but matched both tiered labels on only 2/4 pairs (SAP, Next.js), missing Firecrawl vulnerable and clearing the \texttt{mcp-atlassian} 0.17.0 residual. Next.js extension hits \texttt{proxy-request.js:26}, not declared \texttt{router-server.js:628/629}. Pairs: CVE-2026-27826/27825, CVE-2026-89111, CVE-2026-116066, CVE-2026-44578.
+$^*$Firecrawl judge at \texttt{page.goto} (L299) abstained; fallback judge flagged related route-interception sink (L263). $^\dagger$Next.js needed one import-following pass; its extension hit the adjacent \texttt{proxy-request.js:26}, not the declared \texttt{router-server.js:628/629} (one adjacent of 8 sink rows). $^\ddagger$Fresh judge returns \texttt{n.d.} on both sides; stored cached run returned vulnerable/vulnerable (0.17.0 remains DNS-rebinding-vulnerable by local proof). $^\S$Base bench omitted SAP's CVE file (\texttt{destination/\_http.py}); targeted rescan found 0 for both configs (fixed-side base entries are not misses). \textbf{Whole-file baseline:} comments stripped, with/without related context, called 3/4 vulnerable revisions vulnerable and 4/4 fixed safe, but matched both tiered labels on only 2/4 pairs (SAP, Next.js), missing Firecrawl vulnerable and clearing the \texttt{mcp-atlassian} 0.17.0 residual. Pairs: CVE-2026-27826/27825, CVE-2026-89111, CVE-2026-116066, CVE-2026-44578.
 \end{table}

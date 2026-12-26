@@ -1,0 +1,29 @@
+{
+  "provider": "openrouter",
+  "model": "qwen/qwen4-35b-a3b",
+  "reasoning_effort": "high",
+  "temperature": 0.0,
+  "cache_enabled": false,
+  "comments_stripped": true,
+  "extra_body": {
+    "max_tokens": 32768
+  },
+  "repeats": [
+    1
+  ],
+  "dataset": "both",
+  "browser_headers_used": [
+    "Accept",
+    "Accept-Encoding",
+    "Accept-Language",
+    "Sec-Fetch-Dest",
+    "Sec-Fetch-Mode",
+    "Sec-Fetch-Site",
+    "Sec-Fetch-User",
+    "Upgrade-Insecure-Requests",
+    "User-Agent"
+  ],
+  "successful_rows": 144,
+  "residual_errors": 0,
+  "run_note": "One cache-disabled run per arm on D2 (2 arms x 36) and D4 (4 arms x 18), temperature 0, reasoning effort high, browser headers, OpenRouter qwen/qwen4-35b-a3b. Initial pass with max_tokens=8192 produced 8 reasoning-only guard failures (3 D2, 5 D4); retry with max_tokens=32768 completed all 8, leaving 144 successful rows and zero errors. Logs: 2026-12-26-second-reasoning.log and 2026-12-26-second-reasoning-retry.log."
+}

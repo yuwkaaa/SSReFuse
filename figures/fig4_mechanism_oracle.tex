@@ -92,9 +92,11 @@
 \draw[harrow] (qint.east) -- (129,25) |- node[pos=0.75, below=1.2pt, lab] {403 / hdr} (lnotd.west);
 \draw[harrow] (qint.south) |- node[pos=0.74, below=1.2pt, lab] {none} (lnone.west);
 
-% Dashed "other" note cleanly at bottom with full clearance
-\node[note, anchor=south west] at (86.5,1.8)
-  {other rows: \texttt{not\_applicable} 429, \texttt{benign} 60, \texttt{oob} 39};
+% Dashed notes: skipped rows separate from executed instrument rows
+\node[note, anchor=south west] at (86.5,5.6)
+  {skipped before execution: \texttt{not\_applicable} 429};
+\node[note, anchor=south west] at (86.5,2.0)
+  {executed applicable instruments: \texttt{benign} 60, \texttt{oob} 39};
 \draw[pencil, line width=0.45pt, dash pattern=on 2pt off 1.5pt, wobble]
   (root.south) -- (94.5,6.8);
 \end{tikzpicture}

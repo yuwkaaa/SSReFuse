@@ -396,6 +396,7 @@
       "providers_used": {
         "deepseek/deepseek-flash": 54
       },
+      "missing_provider_rows": 0,
       "usage_unreported_rows": 0,
       "direct_api_rows": 54,
       "context_files": []
@@ -767,6 +768,7 @@
       "providers_used": {
         "deepseek/deepseek-flash": 54
       },
+      "missing_provider_rows": 0,
       "usage_unreported_rows": 0,
       "direct_api_rows": 54,
       "context_files": [
@@ -1157,6 +1159,7 @@
       "providers_used": {
         "deepseek/deepseek-flash": 54
       },
+      "missing_provider_rows": 0,
       "usage_unreported_rows": 0,
       "direct_api_rows": 54,
       "context_files": []
@@ -1532,6 +1535,7 @@
       "providers_used": {
         "deepseek/deepseek-flash": 54
       },
+      "missing_provider_rows": 0,
       "usage_unreported_rows": 0,
       "direct_api_rows": 54,
       "context_files": [

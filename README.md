@@ -404,15 +404,20 @@ The E3/E4/E5/E8 pass adds:
   4/66; modal exact McNemar p=0.0078; paired variant bootstrap F1 difference
   (guard-aware minus whole-file) is -0.080 [-0.143, -0.030]. Full tables,
   costs and sensitivity analysis are in `analysis/repeatability/`.
-- **E5 cross-model (updated full-D2 clean run):** `qwen4-35b-a3b-agx` via the
-  UIT OpenAI-compatible endpoint, reasoning disabled, cache off, browser
+- **E5 cross-model (updated full-D2 clean run):** `qwen4-35b-a3b-agx` via an
+  OpenAI-compatible endpoint, reasoning disabled, cache off, browser
   headers, on all 36 D2 cases per arm (0/72 residual errors) gives whole-file
   F1 0.979 (P 1.000/R 0.958; 36 calls, 3,058.1 s) vs guard-aware 0.902
   (P 0.852/R 0.958, coverage 0.972; 38 calls, 4,072.3 s), reproducing the
   ordering (DeepSeek means 0.993 vs 0.941). Three-class agreement with DeepSeek
   modal status is 35/36 (kappa 0.939) and 29/36 (kappa 0.604). The endpoint
   exposes no reasoning-token field; a thinking-enabled trial failed on 11/36
-  whole-file calls. See `analysis/e5_d2_cross_model/` and
+  whole-file calls. A second reasoning-enabled Qwen run (`qwen/qwen4-35b-a3b`
+  via OpenRouter, effort high, cache disabled) on D2 and D4 confirms the D2
+  ordering (whole-file 1.000 vs guard-aware 0.909, zero safe FPs vs four
+  reasoning-off safe FPs) and the D4 helper pattern (0.353->1.000 whole-file;
+  0.400->0.957 guard-aware). See `analysis/e5_d2_cross_model/`,
+  `analysis/second_reasoning/`, and
   `tables/e5_cross_model.tex`; the old D1 24-case run remains in
   `analysis/e5_cross_model/` as historical.
 - **E6/E7:** measured cost table and figure in `analysis/costs.csv`,
@@ -423,8 +428,9 @@ The E3/E4/E5/E8 pass adds:
   regenerates all nine data-driven paper tables (E2, E3-D2, E4, E5, D4,
   factorial, coverage, cost, runtime) from saved CSV/JSON artifacts and
   compares them byte-for-byte with `expected/tables/paper/`; the build fails on
-  any drift. Only taxonomy, corpus-audit, and D3 case-study tables are static
-  copies (D3 is in the body; taxonomy/audit are appendix tables). Clean-extraction and networkless Docker transcripts are
+  any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
+  case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
+  are appendix tables). Clean-extraction and networkless Docker transcripts are
   `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and
   `2026-12-26-d4-e8-docker-verify.log` (tar sha256 recorded in
   `docs/SECDEV-2027-COMPLIANCE.md`). The verifier regenerates all nine
@@ -433,8 +439,8 @@ The E3/E4/E5/E8 pass adds:
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
   (SecDev 2027 anonymous `acmart`, 14 pages total: content + Acknowledgment end
-  on p.10, references pp.10--11, appendix pp.12--14; 12 tables: 10 body tables
-  in first-mention order including D3, 2 appendix tables; 5 figures);
+  on p.10, references pp.10--11, appendix pp.12--14; 13 tables: 10 body tables
+  in first-mention order including D3, 3 appendix tables; 5 figures);
   compliance map in `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in
   `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and

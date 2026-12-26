@@ -144,8 +144,8 @@ generators. `verify_offline.py` checks the package data and regenerates all
 nine data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
 2x2 factorial, coverage, cost, runtime divergence) byte-for-byte from saved
 CSV/JSON artifacts under `results/`, and also checks the stored-prediction
-E2/E4/D2 intermediate tables. Only the three definition/manual-review tables
-(taxonomy, corpus audit, D3 case study) are static copies under
+E2/E4/D2 intermediate tables. Only the four definition/manual-review tables
+(taxonomy, corpus audit, attack-family legend, D3 case study) are static copies under
 `expected/tables/paper/`. The package build fails if any fresh table differs
 from its paper copy. Rerunning the dynamic probe or LLM experiments from
 scratch requires the source tree under `source/` and the pinned container image
@@ -159,7 +159,7 @@ described in `source/docker/`.
   `repeatability.csv` (E4), `costs.csv` (measured costs), E5 full-D2 Qwen summaries
   (`e5_d2_summary.json`, `e5_d2_agreement.json`, `e5_d2_summary.md`) plus the earlier
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
-  D4 multi-file external-validity summary/report/metrics/predictions/repeatability/static baselines,
+  D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, Qwen second-reasoning summaries,
   `factorial_summary.csv` / `d2_repeatability_summary.csv`,
   `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
   follow-up), D2 identifier-anonymized whole-file result, and
@@ -191,8 +191,8 @@ compares them byte-for-byte with `expected/tables/` and
 `expected/tables/paper/`, and scans for identity/path tokens. Do not run
 `generate_tables.py --root .` or `generate_fresh_tables.py --root .` before
 verifying: they overwrite reference files in place and make comparison
-circular. The only static paper tables are the taxonomy, corpus-audit, and D3
-case-study tables under `expected/tables/paper/`.
+circular. The only static paper tables are the taxonomy, corpus-audit, attack-family
+legend, and D3 case-study tables under `expected/tables/paper/`.
 Raw `predictions.csv`/`d2_metrics.csv` retain `cascade_high` rows; the cascade is
 oracle-assisted and excluded from the paper's independent-method comparisons.
 Qwen full-D2 cross-model results (one clean cache-disabled reasoning-disabled
@@ -318,8 +318,10 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
 Exploratory case study of four public CVE revision pairs (eight revisions):
 base static tiers produce 0/4 candidates on the vulnerable revisions (including
 a targeted SAP destination/_http.py rescan with 0 findings; fixed-side entries
-have no sink line), the recall extension finds 8/8, and patch-differential
-judgement flags 4/4 vulnerable revisions and 3/4 fixed sides safe. A whole-file
+have no sink line), the recall extension finds 8/8 sink rows (7/8 exact + 1
+adjacent), and the cache-disabled patch-differential judge flags 3/4 vulnerable
+revisions and 3/4 fixed sides safe (mcp-atlassian both sides n.d.; stored run
+was 4/4 vulnerable and 3/4 fixed safe with one residual). A whole-file
 generic baseline
 (with and without related context) calls 3/4 vulnerable revisions vulnerable
 and 4/4 fixed revisions safe, but matches both tiered labels on only 2/4
@@ -330,6 +332,12 @@ estimate.
 
 ## E4 repeatability, factorial, and statistics
 
+- Second reasoning-enabled model check: `qwen/qwen4-35b-a3b` via OpenRouter,
+  effort high, cache disabled, one run per arm on D2 (both arms) and D4 (four
+  arms); all 144 rows completed (the initial 8192 max-token cap caused 8
+  reasoning-only failures, retried with max_tokens 32768). D2 whole-file F1
+  1.000 vs guard-aware 0.909; D4 whole-file 0.353->1.000 with helpers and
+  guard-aware 0.400->0.957.
 - Two LLM methods (`whole_file_generic_high`, `guard_aware_high`) over the
   corrected 66-variant paired inventory set, three independent repeats on D1
   and three completed repeats on D2, temperature 0, high reasoning effort,
@@ -544,6 +552,7 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "d4_metrics.csv": HERE / "heldout" / "d4_metrics.csv",
         "d4_predictions.csv": HERE / "heldout" / "d4_predictions.csv",
         "d4_repeatability.csv": HERE / "heldout" / "d4_repeatability.csv",
+        "d4_repeat_status.csv": HERE / "heldout" / "d4_repeat_status.csv",
         "d4_static_metrics.json": HERE / "heldout" / "d4_static_metrics.json",
         "d4_overlap.json": HERE / "heldout" / "d4_overlap.json",
         "static_codeql_d1_predictions.csv": HERE / "static_baselines" / "codeql" / "d1_predictions.csv",
@@ -564,6 +573,9 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "e5_d2_summary.json": HERE / "e5_d2_cross_model" / "summary.json",
         "e5_d2_summary.md": HERE / "e5_d2_cross_model" / "summary.md",
         "e5_d2_agreement.json": HERE / "e5_d2_cross_model" / "agreement.json",
+        "second_reasoning_summary.json": HERE / "second_reasoning" / "summary.json",
+        "second_reasoning_d2_predictions.csv": HERE / "second_reasoning" / "d2_predictions.csv",
+        "second_reasoning_d4_predictions.csv": HERE / "second_reasoning" / "d4_predictions.csv",
         "e6_e7_report.md": HERE / "e6_e7_report.md",
     }.items():
         if src.exists():
@@ -609,7 +621,7 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
     for name in ("e2_metrics.tex", "e3_d2.tex", "e4_statistics.tex", "e5_cross_model.tex",
                  "factorial.tex", "coverage_common.tex", "cost_summary.tex",
                  "d3_case_study.tex", "runtime_divergence.tex", "corpus_audit.tex",
-                 "taxonomy.tex", "d4_multifile.tex"):
+                 "taxonomy.tex", "attack_families.tex", "d4_multifile.tex"):
         src = REPO / "tables" / name
         if src.exists():
             _copy_file(src, paper_tables / name, sanitize=False)

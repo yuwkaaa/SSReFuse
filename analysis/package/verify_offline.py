@@ -6,6 +6,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -43,13 +44,17 @@ def main() -> int:
         "results/static_codeql_d1_js_custom_predictions.csv",
         "results/static_psalm_d1_php_predictions.csv",
         "results/e5_d2_summary.json", "results/e5_d2_agreement.json",
+        "results/second_reasoning_summary.json",
+        "results/second_reasoning_d2_predictions.csv",
+        "results/second_reasoning_d4_predictions.csv",
         "results/d2_whole_file_anonymized.json",
         "results/d1_probe_result.json", "results/d2_probe_result.json",
         "results/d4_probe_result.json", "results/d4_static_runs.json",
         "results/d4_summary.json", "results/d4_report.md",
         "results/d4_metrics.csv", "results/d4_predictions.csv",
-        "results/d4_repeatability.csv", "results/d4_static_metrics.json",
-        "results/d4_overlap.json",
+        "results/d4_repeatability.csv", "results/d4_repeat_status.csv",
+        "results/d4_static_metrics.json", "results/d4_overlap.json",
+        "expected/tables/paper/attack_families.tex",
         "expected/tables/paper/e2_metrics.tex", "expected/tables/paper/e3_d2.tex",
         "expected/tables/paper/d4_multifile.tex",
         "expected/tables/paper/e4_statistics.tex",
@@ -146,6 +151,7 @@ def main() -> int:
             "static_codeql_d1_js_custom_predictions.csv",
             "static_psalm_d1_php_predictions.csv",
             "e5_d2_summary.json", "e5_d2_agreement.json",
+            "second_reasoning_summary.json",
             "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
         ]
         for name in copied_results:
@@ -214,8 +220,8 @@ def main() -> int:
         "yuw" + "kaaa",
         "/mnt/c/" + "Users",
         "uith" + "acking",
-        "UIT_" + "API_KEY",
-        "Qwen " + "UIT",
+        "U" + "IT_" + "API_KEY",
+        "Qwen " + "U" + "IT",
     ]
     hits = []
     for path in root.rglob("*"):
@@ -228,6 +234,12 @@ def main() -> int:
         for token in tokens:
             if token in text:
                 hits.append((str(path.relative_to(root)), token))
+        if re.search(r"\b" + "U" + "IT" + r"\b", text):
+            hits.append((str(path.relative_to(root)), "standalone U" + "IT"))
+    # Positive control for the standalone-initialism rule, built from pieces so
+    # this checker does not match itself.
+    assert re.search(r"\b" + "U" + "IT" + r"\b",
+                     "via " + "U" + "IT" + " endpoint")
     if hits:
         failures.append(f"identity/path tokens remain: {hits[:5]}")
 

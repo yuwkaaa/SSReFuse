@@ -1,0 +1,31 @@
+\begin{table}[H]
+\centering
+\caption{Payload-family legend (36 families: 34 attack families \texttt{B01}--\texttt{B35} excluding the OOB instrument \texttt{B18}; plus benign control \texttt{B00}). Values column is the number of concrete payloads in that family; axes and full titles are in \texttt{ssrefuse/harness/payloads.py}.}
+\label{tab:attack-families}
+\footnotesize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}l p{0.20\textwidth} r@{\hspace{12pt}} l p{0.20\textwidth} r@{}}
+\toprule
+\textbf{ID} & \textbf{Family} & \textbf{Val.} & \textbf{ID} & \textbf{Family} & \textbf{Val.}\\
+\midrule
+\texttt{B00} & benign partner request & 2 & \texttt{B18} & OOB callback (instrument) & 2\\
+\texttt{B01} & plain loopback & 2 & \texttt{B19} & encoded host & 2\\
+\texttt{B02} & loopback alias & 15 & \texttt{B20} & authority breakout & 5\\
+\texttt{B03} & decimal IP & 2 & \texttt{B21} & decoded delimiter & 3\\
+\texttt{B04} & octal IP & 7 & \texttt{B22} & gopher scheme & 3\\
+\texttt{B05} & hex IP & 4 & \texttt{B23} & dict scheme & 2\\
+\texttt{B06} & IPv6 loopback forms & 6 & \texttt{B24} & internal service ports & 12\\
+\texttt{B07} & DNS to internal & 3 & \texttt{B25} & RFC1918 host & 3\\
+\texttt{B08} & trailing dot & 3 & \texttt{B26} & CRLF in URL & 3\\
+\texttt{B09} & userinfo confusion & 9 & \texttt{B27} & Unicode authority & 4\\
+\texttt{B10} & subdomain suffix & 3 & \texttt{B28} & slash confusion & 7\\
+\texttt{B11} & query confusion & 2 & \texttt{B29} & double encoding & 2\\
+\texttt{B12} & fragment confusion & 2 & \texttt{B30} & header-gated metadata & 3\\
+\texttt{B13} & redirect & 4 & \texttt{B31} & path encoding & 4\\
+\texttt{B14} & DNS rebinding & 1 & \texttt{B32} & parser disagreement & 2\\
+\texttt{B15} & metadata service & 4 & \texttt{B33} & ldap scheme & 2\\
+\texttt{B16} & CGNAT range & 2 & \texttt{B34} & discovery-document pivot & 3\\
+\texttt{B17} & file scheme & 2 & \texttt{B35} & self-admin route & 6\\
+\bottomrule
+\end{tabular}
+\end{table}

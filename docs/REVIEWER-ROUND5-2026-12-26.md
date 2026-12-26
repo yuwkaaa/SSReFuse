@@ -134,3 +134,27 @@ package `UIT` scrub + verifier rule; package README/hygiene fixes.
 P1 evidence strengthening if time/budget: D4 paired CIs/tests, matched-batch
 2x2 or matched rounds/schema, Qwen repeats, at least one SSRF-specific baseline
 or broader real multi-file tier; narrow claims where not run.
+
+## Fixes applied after round 5 / Gemini review (2026-12-26)
+
+- Corrected D4 static-baseline abstract/body denominators (Semgrep N=18 0.133;
+  CodeQL/Psalm N=6 subsets; JS out-of-box 0.000), flip-rate scope (D1/D2 16.7%
+  vs D4 route-only 3/6 safe, 66.7% overall), MCC vs MCC_ai wording, D2 repeat
+  counts/safe abstentions, D3 table labels/footnotes/total (Ext 7/8 exact + 1
+  adjacent; 1/4 residual), Table 10 cross-reference, B17 in Sec 3.2, Figure 3b
+  skipped vs executed instrument split, D4 helper static-discovery wording,
+  and guard-aware terminology.
+- Added second reasoning-enabled Qwen run (`qwen/qwen4-35b-a3b`, OpenRouter,
+  effort high, cache disabled, one run per arm): D2 whole-file F1 1.000 vs
+  guard-aware 0.909 (zero safe FPs vs four reasoning-off safe FPs; D2 safe
+  abstention noted); D4 route-only whole-file 0.353 vs +helpers 1.000,
+  guard-aware 0.400 vs +helpers 0.957. Added to Table 7 and D2/D4/cost text.
+- Added attack-family legend table (Table 13), CodeQL/Psalm/D4 static timings,
+  anonymous artifact URL placeholder, refs for CWE-918/OWASP/Semgrep/CodeQL/
+  Psalm; strengthened D3 docs sync, OOB-safe definition, same-run control
+  wording, D4 provider metadata backfill and per-repeat status CSV, and
+  package standalone-`UIT` scanner rule.
+- Final paper: 14 pages total, content + Acknowledgment end p.10, 13 tables,
+  5 figures, no overfull boxes. Package sha256
+  `0f1bbe73ccc3381133129deb85e437d0635a0e444e63ba70d49536ab72b81f6c`;
+  clean-extraction and networkless Docker verification pass.

@@ -71,7 +71,7 @@ Notes:
 - D4 LLM arms are three repeats per arm in direct DeepSeek API calls
   (cache disabled, temperature 0, high effort); no OpenCode transport rows.
 
-Raw predictions: `analysis/heldout/d4_predictions.csv`; metrics:
+Modal per-variant predictions: `analysis/heldout/d4_predictions.csv` (tie broken toward safe; aggregate metrics are computed from per-repeat records in `d4_repeat_status.csv` and `d4_repeatability.csv`); metrics:
 `analysis/heldout/d4_metrics.csv`; per-repeat metrics:
 `analysis/heldout/d4_repeatability.csv`; static summaries:
 `analysis/heldout/d4_static_metrics.json`; run summary:

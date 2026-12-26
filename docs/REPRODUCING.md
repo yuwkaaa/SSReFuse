@@ -133,6 +133,24 @@ summaries are `analysis/d4_multifile/summary.json`,
 `analysis/heldout/d4_overlap.json`; transcripts are under
 `analysis/transcripts/2026-12-26-d4-*.log`.
 
+Second reasoning-enabled model check (Qwen4-35B-A3B via OpenRouter, effort high,
+cache disabled, one run per arm; requires `UA_PY_PATH` and `OPENROUTER_API_KEY`
+in `.env`, browser headers from `ua.py`):
+
+```sh
+UA_PY_PATH=/path/to/ua.py python analysis/second_reasoning_runner.py \
+  --dataset both --provider openrouter --model qwen/qwen4-35b-a3b \
+  --effort high --workers 4 --repeats 1
+python analysis/second_reasoning_summary.py
+```
+
+The runner writes raw rows under ignored `results/second_reasoning/`; committed
+summaries are `analysis/second_reasoning/{summary.json,summary.md,d2_predictions.csv,d4_predictions.csv}`
+and transcripts are `analysis/transcripts/2026-12-26-second-reasoning*.log`.
+The final rerun used `max_tokens: 32768` after eight guard rows hit the initial
+8192 cap with reasoning-only responses; all 72+72 rows completed with zero
+residual errors.
+
 E4 repeatability (host Python environment with the key in `.env`;
 cache disabled inside the script for every call):
 

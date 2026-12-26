@@ -14,7 +14,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
 - Compiled draft: 14 pages total - content and Acknowledgment end on p.10,
-  references pp.10-11, appendix pp.12-14; 12 tables, 5 figures (ten body tables in first-mention order, including D3 as Table 2)
+  references pp.10-11, appendix pp.12-14; 13 tables, 5 figures (ten body tables in first-mention order, including D3 as Table 2; three appendix tables)
 - AI-use disclosure in Acknowledgment names tools, sections, and instruction
   summary (update if further AI writing assistance is used)
 - Artifact: anonymous replication package encouraged (with light-weight
@@ -26,8 +26,9 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
       (14 pages total: content and Acknowledgment end on p.10, references
       pp.10-11, appendix pp.12-14; body tables 1-10 in first-mention order
-      including D3 Table 2, appendix tables 11-12; Figure 5 cited; appendix
-      figures marked Appendix A; SecDev template `sigconf,review,anonymous`)
+      including D3 Table 2, appendix tables 11-13 including attack-family
+      legend; Figure 5 cited; appendix figures marked Appendix A; SecDev
+      template `sigconf,review,anonymous`)
 - [x] E1/E2 corrected tables and views in `analysis/`
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
 - [x] E3 D4 multi-file external-validity tier (18 variants, three three-file
@@ -66,6 +67,11 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       both arms, one cache-disabled reasoning-disabled run per arm, 0/72
       residual errors; whole-file F1 0.979 vs guard-aware 0.902; agreement with
       DeepSeek 35/36 and 29/36)
+- [x] Second reasoning-enabled Qwen run on D2/D4 via OpenRouter (effort high,
+      cache disabled, one run per arm): D2 whole-file F1 1.000 vs guard-aware
+      0.909 (zero safe FPs vs four reasoning-off safe FPs); D4 whole-file
+      0.353->1.000 with helpers, guard-aware 0.400->0.957; 144 rows zero
+      residual errors, transcripts `2026-12-26-second-reasoning*.log`
 - [x] E6 cost table/figure and `analysis/e6_e7_report.md` updated for models,
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation repeated
@@ -73,7 +79,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-26 (tar sha256
-      `040300f6918ca30618f5750b3f46f72d5ee7aa102b0f8c8f653d9f26ac3f58b1`;
+      `0f1bbe73ccc3381133129deb85e437d0635a0e444e63ba70d49536ab72b81f6c`;
       fresh paper tables byte-verified; clean-extraction verification
       `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and clean
       networkless Docker-container verification

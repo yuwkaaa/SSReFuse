@@ -1,0 +1,20 @@
+=== SSReFuse second reasoning-enabled model check ===
+timestamp_utc=2026-12-26T02:57:41Z
+commit=fa1806723b62243c984fe4f38fd6f5cca849e230
+command=python -u analysis/second_reasoning_runner.py --dataset both --provider openrouter --model qwen/qwen4-35b-a3b --effort high --workers 4 --repeats 1
+env: API keys loaded (names redacted)
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+d2: tasks=72 done=69 pending=3
+[1/3] d2 guard_aware_high r1 corpus/heldout/d2/py_service/app.py:167 -> safe sec=17.138 elapsed=17.2
+[2/3] d2 guard_aware_high r1 corpus/heldout/d2/py_service/app.py:75 -> vulnerable sec=17.158 elapsed=17.2
+[3/3] d2 guard_aware_high r1 corpus/heldout/d2/node_gateway/server.js:107 -> vulnerable sec=41.195 elapsed=41.2
+d2 done=3 errors=0 elapsed=41.2
+d4: tasks=72 done=67 pending=5
+[1/5] d4 guard_no_context r1 corpus/heldout/d4/node_router/server.js:114 -> needs_dynamic_test sec=21.993 elapsed=22.0
+[2/5] d4 guard_with_context r1 corpus/heldout/d4/node_router/server.js:67 -> vulnerable sec=25.244 elapsed=25.2
+[3/5] d4 guard_with_context r1 corpus/heldout/d4/py_worker/app.py:101 -> safe sec=16.49 elapsed=38.5
+[4/5] d4 guard_with_context r1 corpus/heldout/d4/php_dispatcher/index.php:66 -> vulnerable sec=43.471 elapsed=43.5
+[5/5] d4 guard_with_context r1 corpus/heldout/d4/node_router/server.js:92 -> vulnerable sec=52.822 elapsed=52.8
+d4 done=5 errors=0 elapsed=52.8
+
+=== end ===
