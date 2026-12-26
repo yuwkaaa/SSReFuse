@@ -1,16 +1,26 @@
 % generated from D2 repeatability, Qwen cross-model, and second reasoning model summaries
 \begin{table}[t]
 \centering
-\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, three cache-disabled repeats per arm, mean F1 shown). P/R, status agreement, and three-class $\kappa$ compare Qwen-off with DeepSeek modal status.}
+\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, three cache-disabled repeats per arm, mean metrics shown). P/R, F1$_{ai}$, coverage, status agreement, and three-class $\kappa$ are reported for Qwen-off and Qwen-on; agreement is against DeepSeek modal status.}
 \label{tab:e5}
 \scriptsize
-\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{1.2pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Method} & \textbf{DeepSeek F1} & \textbf{Qwen off} & \textbf{Qwen on} & \textbf{Qwen off P/R} & \textbf{Agree / $\kappa$}\\
+\textbf{Method} & \textbf{DS F1} & \textbf{Q off F1} & \textbf{Q on F1} & \textbf{Q-off P/R} & \textbf{Q-on P/R}\\
 \midrule
-Whole-file generic LLM & 0.993 & 0.979 & 1.000 & 1.000/0.958 & 35/36; 0.939 \\
-LLM guard-aware & 0.941 & 0.902 & 0.956 & 0.852/0.958 & 29/36; 0.604 \\
+Whole-file & 0.993 & 0.979 & 1.000 & 1.000/0.958 & 1.000/1.000\\
+Guard-aware & 0.941 & 0.902 & 0.956 & 0.852/0.958 & 1.000/0.917\\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Q-on F1$_{ai}$} & \textbf{Q-on Cov.} & \textbf{Q-off agree/$\kappa$} & \textbf{Q-on agree/$\kappa$}\\
+\midrule
+Whole-file & 1.000 & 1.000 & 35/36; 0.939 & 36/36; 1.000\\
+Guard-aware & 0.949 & 0.935 & 29/36; 0.604 & 34/36; 0.896\\
 \bottomrule
 \end{tabular}
 \end{table}

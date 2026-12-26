@@ -367,47 +367,44 @@ def _table_e4(root: Path) -> list[str]:
     results = root / "results"
     d1 = list(csv.DictReader((results / "repeatability_summary.csv").open(encoding="utf-8")))
     d2 = list(csv.DictReader((results / "d2_repeatability_summary.csv").open(encoding="utf-8")))
-    d1_flip = list(csv.DictReader((results / "flip_rates.csv").open(encoding="utf-8")))
-    d2_flip = list(csv.DictReader((results / "d2_repeatability_flip_rates.csv").open(encoding="utf-8")))
+    flips = {(r["dataset"], r["method"]): r for r in
+             csv.DictReader((results / "repeatability_flip_split.csv").open(encoding="utf-8"))}
+    second = json.loads((results / "second_reasoning_summary.json").read_text(encoding="utf-8"))
 
-    def flip(rows: list[dict], method: str) -> str:
-        row = next(r for r in rows if r["method"] == method and r["scope"] == "all")
-        return _num(row.get("verdict_flip_rate", row.get("verdict_rate")))
+    def flip_pair(dataset: str, method: str) -> str:
+        r = flips[(dataset, method)]
+        return f"{float(r['semantic_rate']):.3f} / {float(r['parse_rate']):.3f}"
 
     lines = [
-        "% generated from analysis/repeatability, repeatability_d2, and D4 summary",
+        "% generated from analysis/repeatability, repeatability_d2, D4 summary, flip split, and Qwen repeats",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Repeatability with cache disabled: D1 (66 paired variants) and D2 (36 cases) each have three repeats; D4 (18 variants) has three direct-API repeats per arm. SD is sample standard deviation; flip is the share of variants whose verdict changes across repeats; coverage and abstention are repeat means. F1 is end-to-end (abstention as no alert); per-repeat F1$_{ai}$ and definite-TN views are in the D4 report and package CSVs.}",
+        "\\caption{Repeatability with cache disabled: D1 (66 paired variants), D2 (36 cases), and D4 (18 variants) each have three repeats; Qwen-on rows are the second reasoning-enabled model with three cache-disabled repeats per arm. SD is sample standard deviation; Flip S/P separates semantic verdict changes from parse-induced changes (D1/D2/D4 DeepSeek from per-repeat records; Qwen-on from three-repeat raw records). Coverage and abstention are repeat means; F1 is end-to-end (abstention as no alert).}",
         "\\label{tab:e4}",
-        "\\footnotesize",
-        "\\setlength{\\tabcolsep}{2.0pt}",
+        "\\scriptsize",
+        "\\renewcommand{\\arraystretch}{0.88}",
+        "\\setlength{\\tabcolsep}{1.6pt}",
         "\\begin{tabular}{@{}llrrrrr@{}}",
         "\\toprule",
-        "\\textbf{Dataset} & \\textbf{Method} & \\textbf{Rep.} & \\textbf{F1 mean} & \\textbf{Range} & \\textbf{Flip} & \\textbf{Cov./Abst.}\\\\",
+        "\\textbf{Dataset} & \\textbf{Method} & \\textbf{Rep.} & \\textbf{F1 mean} & \\textbf{Range} & \\textbf{Flip S/P} & \\textbf{Cov./Abst.}\\\\",
         "\\midrule",
     ]
-    # D1 summary has definite + n_paired rather than a coverage column; D2 has coverage.
     d1_cov = []
     for row in d1:
         clone = dict(row)
         clone["_cov"] = float(row["definite"]) / float(row["n_paired"])
         d1_cov.append(clone)
     specs = [
-        ("D1 (66)", "Guard-aware", d1_cov, "guard_aware_high", "_cov",
-         flip(d1_flip, "guard_aware_high")),
-        ("D1 (66)", "Whole-file", d1_cov, "whole_file_generic_high", "_cov",
-         flip(d1_flip, "whole_file_generic_high")),
-        ("D2 (36)", "Guard-aware", d2, "guard_aware_high", "coverage",
-         flip(d2_flip, "guard_aware_high")),
-        ("D2 (36)", "Whole-file", d2, "whole_file_generic_high", "coverage",
-         flip(d2_flip, "whole_file_generic_high")),
+        ("D1 (66)", "Guard-aware", "guard_aware_high", d1_cov, "guard_aware_high", "_cov"),
+        ("D1 (66)", "Whole-file", "whole_file_generic_high", d1_cov, "whole_file_generic_high", "_cov"),
+        ("D2 (36)", "Guard-aware", "guard_aware_high", d2, "guard_aware_high", "coverage"),
+        ("D2 (36)", "Whole-file", "whole_file_generic_high", d2, "whole_file_generic_high", "coverage"),
     ]
-    for dataset, label, rows, method, cov_key, flip_val in specs:
+    for dataset, label, method, rows, flip_method, cov_key in specs:
         mean, std, rng, cov, abst, reps = _summary_stats(rows, method, cov_key)
         lines.append(
             f"{dataset} & {label} & {reps} & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
-            f"{flip_val} & {cov:.3f} / {abst:.3f}\\\\")
+            f"{flip_pair(dataset.split()[0], flip_method)} & {cov:.3f} / {abst:.3f}\\\\")
     d4_summary = json.loads((results / "d4_summary.json").read_text(encoding="utf-8"))
     d4_specs = [
         ("Whole-file", "whole_file_generic"),
@@ -421,14 +418,59 @@ def _table_e4(root: Path) -> list[str]:
         mean = statistics.mean(vals)
         std = statistics.stdev(vals)
         rng = f"{min(vals):.3f}--{max(vals):.3f}"
-        flip_rate = data["flips"]["verdict_flip_rate"]
         cov = data["mean"]["coverage"]
         abst = data["mean"]["abstention_rate"]
         lines.append(
             f"D4 (18) & {label} & 3 & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
-            f"{flip_rate:.3f} & {cov:.3f} / {abst:.3f}\\\\")
+            f"{flip_pair('D4', method)} & {cov:.3f} / {abst:.3f}\\\\")
+    qwen_specs = [
+        ("D2 (36)", "Qwen whole-file", "d2", "whole_file_generic_high", "qwen_whole_file_generic_high"),
+        ("D2 (36)", "Qwen guard-aware", "d2", "guard_aware_high", "qwen_guard_aware_high"),
+        ("D4 (18)", "Qwen whole-file", "d4", "whole_file_generic", "qwen_whole_file_generic"),
+        ("D4 (18)", "Qwen whole-file+help", "d4", "whole_file_with_context", "qwen_whole_file_with_context"),
+        ("D4 (18)", "Qwen guard-aware", "d4", "guard_no_context", "qwen_guard_no_context"),
+        ("D4 (18)", "Qwen guard-aware+help", "d4", "guard_with_context", "qwen_guard_with_context"),
+    ]
+    for dataset_label, label, ds, method, flip_method in qwen_specs:
+        data = second[ds][method]
+        pr = data["per_repeat"]
+        f1s = [float(p["metrics"]["f1"]) for p in pr]
+        mean = statistics.mean(f1s)
+        std = statistics.stdev(f1s) if len(f1s) > 1 else 0.0
+        rng = f"{min(f1s):.3f}--{max(f1s):.3f}"
+        cov = statistics.mean(float(p["metrics"]["coverage"]) for p in pr)
+        abst = statistics.mean(float(p["metrics"]["abstention_rate"]) for p in pr)
+        reps = data["repeats"]
+        lines.append(
+            f"{dataset_label} & {label} & {reps} & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
+            f"{flip_pair('Qwen ' + dataset_label.split()[0], flip_method)} & {cov:.3f} / {abst:.3f}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return lines
+
+
+def _d2_agreement_on(results: Path, method: str, second: dict) -> tuple:
+    rows = list(csv.DictReader((results / "d2_variant_status.csv").open(encoding="utf-8")))
+    by: dict[tuple[str, str], list[str]] = {}
+    for r in rows:
+        st = r["status"] if r["status"] in ("vulnerable", "safe") else "abstain"
+        by.setdefault((r["method"], r["variant"]), []).append(st)
+    ds_modal = {}
+    for (m, v), vals in by.items():
+        if m != method:
+            continue
+        top = sorted(((vals.count(c), c) for c in ("vulnerable", "safe", "abstain")), reverse=True)
+        ds_modal[v] = top[0][1] if top[0][0] > top[1][0] else "abstain"
+    q = second["d2"][method]["verdicts"]
+    qn = {v: (s if s in ("vulnerable", "safe") else "abstain") for v, s in q.items()}
+    common = sorted(set(ds_modal) & set(qn))
+    n = len(common)
+    exact = sum(1 for v in common if ds_modal[v] == qn[v])
+    cats = ("vulnerable", "safe", "abstain")
+    p_e = sum((sum(1 for v in common if ds_modal[v] == c) / n) *
+              (sum(1 for v in common if qn[v] == c) / n) for c in cats) if n else 0.0
+    p_o = exact / n if n else 0.0
+    kappa = (p_o - p_e) / (1 - p_e) if p_e < 1 else 0.0
+    return exact, n, kappa
 
 
 def _table_e5(root: Path) -> list[str]:
@@ -437,32 +479,52 @@ def _table_e5(root: Path) -> list[str]:
     qwen = json.loads((results / "e5_d2_summary.json").read_text(encoding="utf-8"))
     agreement = json.loads((results / "e5_d2_agreement.json").read_text(encoding="utf-8"))
     second = json.loads((results / "second_reasoning_summary.json").read_text(encoding="utf-8"))
-    labels = {"whole_file_generic_high": "Whole-file generic LLM",
-              "guard_aware_high": "LLM guard-aware"}
-    lines = [
-        "% generated from D2 repeatability, Qwen cross-model, and second reasoning model summaries",
-        "\\begin{table}[t]",
-        "\\centering",
-        "\\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, three cache-disabled repeats per arm, mean F1 shown). P/R, status agreement, and three-class $\\kappa$ compare Qwen-off with DeepSeek modal status.}",
-        "\\label{tab:e5}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{1.6pt}",
-        "\\begin{tabular}{@{}lrrrrr@{}}",
-        "\\toprule",
-        "\\textbf{Method} & \\textbf{DeepSeek F1} & \\textbf{Qwen off} & \\textbf{Qwen on} & \\textbf{Qwen off P/R} & \\textbf{Agree / $\\kappa$}\\\\",
-        "\\midrule",
-    ]
+    labels = {"whole_file_generic_high": "Whole-file",
+              "guard_aware_high": "Guard-aware"}
+    rows1 = []
+    rows2 = []
     for method in ("whole_file_generic_high", "guard_aware_high"):
         ds_rows = [r for r in d2 if r["method"] == method]
         ds_f1 = statistics.mean(float(r["f1"]) for r in ds_rows)
         q = qwen["methods"][method]
         a = agreement[method]
-        on_f1 = second["d2"][method]["metrics"]["f1"]
-        lines.append(
-            f"{labels[method]} & {ds_f1:.3f} & {q['f1']:.3f} & {on_f1:.3f} & "
-            f"{q['precision']:.3f}/{q['recall']:.3f} & "
-            f"{a['exact_agreement']}/{a['n']}; {a['cohen_kappa_3class']:.3f} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+        on_m = second["d2"][method]["metrics"]
+        ex_on, n_on, k_on = _d2_agreement_on(results, method, second)
+        rows1.append(
+            f"{labels[method]} & {ds_f1:.3f} & {q['f1']:.3f} & {on_m['f1']:.3f} & "
+            f"{q['precision']:.3f}/{q['recall']:.3f} & {on_m['precision']:.3f}/{on_m['recall']:.3f}"
+        )
+        rows2.append(
+            f"{labels[method]} & {on_m['f1_ai']:.3f} & {on_m['coverage']:.3f} & "
+            f"{a['exact_agreement']}/{a['n']}; {a['cohen_kappa_3class']:.3f} & "
+            f"{ex_on}/{n_on}; {k_on:.3f}"
+        )
+    lines = [
+        "% generated from D2 repeatability, Qwen cross-model, and second reasoning model summaries",
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, three cache-disabled repeats per arm, mean metrics shown). P/R, F1$_{ai}$, coverage, status agreement, and three-class $\\kappa$ are reported for Qwen-off and Qwen-on; agreement is against DeepSeek modal status.}",
+        "\\label{tab:e5}",
+        "\\scriptsize",
+        "\\renewcommand{\\arraystretch}{0.88}",
+        "\\setlength{\\tabcolsep}{1.2pt}",
+        "\\begin{tabular}{@{}lrrrrr@{}}",
+        "\\toprule",
+        "\\textbf{Method} & \\textbf{DS F1} & \\textbf{Q off F1} & \\textbf{Q on F1} & \\textbf{Q-off P/R} & \\textbf{Q-on P/R}\\\\",
+        "\\midrule",
+        *[r + "\\\\" for r in rows1],
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\par\\vspace{2pt}",
+        "\\begin{tabular}{@{}lrrrr@{}}",
+        "\\toprule",
+        "\\textbf{Method} & \\textbf{Q-on F1$_{ai}$} & \\textbf{Q-on Cov.} & \\textbf{Q-off agree/$\\kappa$} & \\textbf{Q-on agree/$\\kappa$}\\\\",
+        "\\midrule",
+        *[r + "\\\\" for r in rows2],
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\end{table}",
+    ]
     return lines
 
 

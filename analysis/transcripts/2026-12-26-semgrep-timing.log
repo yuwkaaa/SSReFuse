@@ -1,0 +1,11 @@
+=== SSReFuse upstream Semgrep D4 timing (2026-12-26) ===
+host: WSL (semgrep 1.181.0, /tmp/ssrefuse-venv/bin/semgrep)
+target: corpus/heldout/d4 (15 files, 76K on /mnt/c)
+rules: 9 local YAML configs from /tmp/semgrep-rules (no registry fetch; all passed as --config paths)
+command shape: /tmp/ssrefuse-venv/bin/semgrep --json --quiet --metrics=off --disable-version-check <9 --config args> corpus/heldout/d4
+configs=9
+warm_run_1=173.83s results=5
+warm_run_2=185.44s results=5
+warm_run_3=167.26s results=5
+default_flags_run=180.42s
+notes: local YAML rule files only (no Semgrep registry network download); repeated warm runs vary 167.26-185.44 s, so the earlier 141.5 s measurement is same-order engine/rule-pack overhead plus WSL mount behavior, not a cold registry fetch. A per-rule probe with 60 s timeouts later timed out on all individual configs in this environment, so no per-rule split is claimed. Custom Semgrep timings in the paper (3.75-4.44 s D4) were measured in the Docker scan environment and are not a controlled head-to-head runtime benchmark against these WSL runs.

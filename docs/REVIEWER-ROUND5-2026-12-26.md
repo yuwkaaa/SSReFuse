@@ -167,5 +167,5 @@ or broader real multi-file tier; narrow claims where not run.
   0.971 +/- 0.025.
 - Final paper: 14 pages total, content + Acknowledgment end p.10, references
   p.11, appendix pp.12-14, 14 tables, 5 figures, no overfull boxes. Package sha256
-  `12dbf4bb1e6c820b988b8d0821825e06e812725dee29b206f2cc2a7ecb421532`;
+  `7fb49d32c07d605c116b18c8310d8d90c5685d35aa8ddd6ea9f2d4cbb692e1bb`;
   clean-extraction and networkless Docker verification pass.

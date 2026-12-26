@@ -1,6 +1,6 @@
 ﻿=== SSReFuse E8 clean-extraction verification (2026-12-26 final) ===
-timestamp_utc=2026-12-26T11:38:39
-tar_sha256=12dbf4bb1e6c820b988b8d0821825e06e812725dee29b206f2cc2a7ecb421532
+timestamp_utc=2026-12-26T17:13:02
+tar_sha256=7fb49d32c07d605c116b18c8310d8d90c5685d35aa8ddd6ea9f2d4cbb692e1bb
 extract_dir=<temp>
 wrote <temp>\results\offline_metrics\metrics.csv and <temp>\expected\tables\e2_metrics.md
 # E4 repeatability and statistical analysis
@@ -90,8 +90,8 @@ stored table match: expected/tables/e4_statistics.tex sha256=682b25310ec9528b
 stored table match: expected/tables/e3_d2.tex sha256=4976b1b2c9540c65
 fresh table match: expected/tables/paper/e2_metrics.tex sha256=e3d7d0d3d7047e5d
 fresh table match: expected/tables/paper/e3_d2.tex sha256=c1a0e2323ae99a05
-fresh table match: expected/tables/paper/e4_statistics.tex sha256=f33e697b4349d3a0
-fresh table match: expected/tables/paper/e5_cross_model.tex sha256=ae38601d0ece20f2
+fresh table match: expected/tables/paper/e4_statistics.tex sha256=3a76f6cc412eba97
+fresh table match: expected/tables/paper/e5_cross_model.tex sha256=88d079586648bbf2
 fresh table match: expected/tables/paper/d4_multifile.tex sha256=7ffcd6261b5d9549
 fresh table match: expected/tables/paper/factorial.tex sha256=cc59eacb15f4187f
 fresh table match: expected/tables/paper/factorial_clean.tex sha256=364660aa2542039f

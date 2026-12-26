@@ -1,0 +1,15 @@
+dataset,method,repeats,n,semantic_flips,parse_flips,semantic_rate,parse_rate,source
+D1,whole_file_generic_high,3,66,1,2,0.0152,0.0303,analysis/repeatability/raw.jsonl
+D1,guard_aware_high,3,66,3,1,0.0455,0.0152,analysis/repeatability/raw.jsonl
+D2,whole_file_generic_high,3,36,0,1,0.0000,0.0278,analysis/repeatability_d2/raw.jsonl
+D2,guard_aware_high,3,36,2,0,0.0556,0.0000,analysis/repeatability_d2/raw.jsonl
+D4,whole_file_generic,3,18,12,0,0.6667,0.0000,results/heldout/d4/llm-raw.jsonl
+D4,whole_file_with_context,3,18,0,0,0.0000,0.0000,results/heldout/d4/llm-raw.jsonl
+D4,guard_no_context,3,18,4,0,0.2222,0.0000,results/heldout/d4/llm-raw.jsonl
+D4,guard_with_context,3,18,0,0,0.0000,0.0000,results/heldout/d4/llm-raw.jsonl
+Qwen D2,qwen_whole_file_generic_high,3,36,0,0,0.0000,0.0000,results/second_reasoning/d2-raw.jsonl
+Qwen D2,qwen_guard_aware_high,3,36,1,4,0.0278,0.1111,results/second_reasoning/d2-raw.jsonl
+Qwen D4,qwen_whole_file_generic,3,18,10,0,0.5556,0.0000,results/second_reasoning/d4-raw.jsonl
+Qwen D4,qwen_whole_file_with_context,3,18,1,0,0.0556,0.0000,results/second_reasoning/d4-raw.jsonl
+Qwen D4,qwen_guard_no_context,3,18,9,3,0.5000,0.1667,results/second_reasoning/d4-raw.jsonl
+Qwen D4,qwen_guard_with_context,3,18,1,1,0.0556,0.0556,results/second_reasoning/d4-raw.jsonl

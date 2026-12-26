@@ -161,7 +161,7 @@ described in `source/docker/`.
   (`e5_d2_summary.json`, `e5_d2_agreement.json`, `e5_d2_summary.md`) plus the earlier
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
   D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, Qwen second-reasoning summaries,
-  `factorial_summary.csv`, `clean_factorial_summary.csv`, `d2_repeatability_summary.csv`,
+  `factorial_summary.csv`, `clean_factorial_summary.csv`, `repeatability_flip_split.csv`, `d2_repeatability_summary.csv`,
   `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
   follow-up), D2 identifier-anonymized whole-file result, and
   `d1_probe_result.json` / `d2_probe_result.json` / `d4_probe_result.json`
@@ -536,6 +536,7 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "d2_costs.csv": HERE / "heldout" / "d2_costs.csv",
         "factorial_summary.csv": HERE / "factorial" / "summary.csv",
         "clean_factorial_summary.csv": HERE / "clean_factorial" / "summary.csv",
+        "repeatability_flip_split.csv": HERE / "heldout" / "repeatability_flip_split.csv",
         "factorial_costs.csv": HERE / "factorial" / "costs.csv",
         "factorial_2x2.csv": HERE / "factorial" / "factorial_2x2.csv",
         "d1_variant_status.csv": HERE / "factorial" / "variant_status.csv",
