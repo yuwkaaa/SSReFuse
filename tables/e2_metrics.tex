@@ -1,7 +1,7 @@
 % generated from analysis factorials/status, static baselines, and repeatability statuses
 \begin{table}[t]
 \centering
-\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP); whole-file and guard-aware LLM rows are three-repeat means, while one-round and thinking-off rows are fresh single runs. Scoring conventions are defined in Section~4.3.}
+\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP); whole-file and guard-aware LLM rows are three-repeat means, while one-round and thinking-off rows are fresh single runs; the dataflow row is the parser-backed backward slice from one matched fresh OpenRouter DeepSeek V4.1 Flash run. Scoring conventions are defined in Section~4.3.}
 \label{tab:e2}
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
@@ -21,6 +21,7 @@ Whole-file (mean 3) & 66 & 53.7/0.3/0/11.3 & 0.3/0.3 & 0.994 & 0.991 & 0.949 & 0
 One-round (fresh) & 66 & 46/0/0/10 & 8/2 & 0.920 & 0.902 & 0.593 & 0.843/0.833\\
 Guard-aware (mean 3) & 66 & 46/0.7/0/10.7 & 8/0.7 & 0.914 & 0.908 & 0.634 & 0.870/0.889\\
 Guard-aware (think off) & 66 & 50/6/0/6 & 4/0 & 0.909 & 0.909 & 0.458 & 0.713/0.500\\
+Dataflow + guard (fresh) & 66 & 53/2/1/10 & 0/0 & 0.973 & 0.973 & 0.843 & 0.907/0.833\\
 \bottomrule
 \end{tabular}
 \end{table}

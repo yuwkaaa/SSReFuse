@@ -3,9 +3,9 @@
 Anonymous `acmart` full paper draft in the ACM SecDev 2027 Research Track
 format. The compiled PDF is 14 pages total: content and Acknowledgment end on
 p.10 (within the 10-page content limit excluding references/appendices),
-references occupy p.11, and the well-marked appendix runs on pp.12-14. The
-paper contains 14 tables and 5 figures in total: 10 body tables in first-mention
-order, 4 appendix tables, and 5 figures.
+references begin on p.10 and continue on p.11, and the well-marked appendix
+runs on pp.12-14. The paper contains 14 tables and 5 figures in total: 10 body
+tables in first-mention order, 4 appendix tables, and 5 figures.
 
 Compile from this directory:
 

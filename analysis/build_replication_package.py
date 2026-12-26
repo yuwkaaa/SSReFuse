@@ -144,7 +144,8 @@ generators. `verify_offline.py` checks the package data and regenerates all
 ten data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
 three-repeat 2x2 factorial, clean 2x2 factorial, coverage, cost, runtime
 divergence) byte-for-byte from saved
-CSV/JSON artifacts under `results/`, and also checks the stored-prediction
+CSV/JSON artifacts under `results/`, including the matched five-arm
+parser-backed dataflow-slice summary, and also checks the stored-prediction
 E2/E4/D2 intermediate tables. Only the four definition/manual-review tables
 (taxonomy, corpus audit, attack-family legend, D3 case study) are static copies under
 `expected/tables/paper/`. The package build fails if any fresh table differs
@@ -162,6 +163,8 @@ described in `source/docker/`.
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
   D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, Qwen second-reasoning summaries,
   `factorial_summary.csv`, `clean_factorial_summary.csv`, `repeatability_flip_split.csv`, `d2_repeatability_summary.csv`,
+  `dataflow_slice_summary.json` (matched five-arm tree-sitter backward dataflow slice run on D1/D2/D4) and
+  `dataflow_slice_stats.csv` (slice-size audit over the 118 paired inventory locations),
   `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
   follow-up), D2 identifier-anonymized whole-file result, and
   `d1_probe_result.json` / `d2_probe_result.json` / `d4_probe_result.json`
@@ -587,6 +590,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "second_reasoning_d4_predictions.csv": HERE / "second_reasoning" / "d4_predictions.csv",
         "second_reasoning_d2_repeat_status.csv": HERE / "second_reasoning" / "d2_repeat_status.csv",
         "second_reasoning_d4_repeat_status.csv": HERE / "second_reasoning" / "d4_repeat_status.csv",
+        "dataflow_slice_summary.json": HERE / "dataflow_slice" / "summary.json",
+        "dataflow_slice_stats.csv": HERE / "dataflow_slice" / "slice_stats.csv",
         "e6_e7_report.md": HERE / "e6_e7_report.md",
     }.items():
         if src.exists():

@@ -46,6 +46,8 @@ def main() -> int:
         "results/static_codeql_d1_js_custom_predictions.csv",
         "results/static_psalm_d1_php_predictions.csv",
         "results/e5_d2_summary.json", "results/e5_d2_agreement.json",
+        "results/dataflow_slice_summary.json",
+        "results/dataflow_slice_stats.csv",
         "results/second_reasoning_summary.json",
         "results/second_reasoning_d2_predictions.csv",
         "results/second_reasoning_d4_predictions.csv",
@@ -136,6 +138,28 @@ def main() -> int:
             if method.get("repeats") != [1, 2, 3]:
                 failures.append(f"D4 arm repeats {method.get('repeats')} != [1, 2, 3]")
 
+    # Dataflow-slice arm sanity checks.
+    try:
+        df_summary = json.loads(
+            (root / "results" / "dataflow_slice_summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        failures.append(f"cannot read dataflow-slice summary: {exc}")
+    else:
+        expected_keys = {
+            f"{ds}|{m}"
+            for ds in ("d1", "d2", "d4")
+            for m in ("whole_file_generic", "local_slice_generic",
+                      "local_slice_guard", "dataflow_slice_generic",
+                      "dataflow_slice_guard")
+        }
+        missing = sorted(expected_keys - set(df_summary.get("aggregate", {})))
+        if missing:
+            failures.append(f"dataflow-slice summary missing arms: {missing}")
+        if df_summary.get("residual_missing"):
+            failures.append(
+                f"dataflow-slice summary has residual missing: "
+                f"{df_summary['residual_missing']}")
+
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:
         troot = Path(tmp)
@@ -157,6 +181,7 @@ def main() -> int:
             "static_codeql_d1_js_custom_predictions.csv",
             "static_psalm_d1_php_predictions.csv",
             "e5_d2_summary.json", "e5_d2_agreement.json",
+            "dataflow_slice_summary.json", "dataflow_slice_stats.csv",
             "second_reasoning_summary.json",
             "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
         ]

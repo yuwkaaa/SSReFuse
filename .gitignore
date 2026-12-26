@@ -20,6 +20,7 @@ analysis/factorial/raw.jsonl
 analysis/clean_factorial/raw.jsonl
 paper/build.log
 analysis/repeatability_d2/raw.jsonl
+analysis/dataflow_slice/raw*.jsonl
 paper/main.aux
 paper/main.log
 paper/main.out

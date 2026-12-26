@@ -194,6 +194,24 @@ def _write(path: Path, lines: list[str]) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def _dataflow_row(root: Path, dataset: str, method: str):
+    """Mean metrics and repeat count for a dataflow-slice arm, if measured."""
+    path = root / "results" / "dataflow_slice_summary.json"
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    agg = data.get("aggregate", {}).get(f"{dataset}|{method}")
+    if not agg:
+        return None
+    return dict(agg["mean"]), list(agg.get("repeats", []))
+
+
+def _dataflow_label(prefix: str, repeats: list[int]) -> str:
+    if len(repeats) <= 1:
+        return f"{prefix} (fresh)"
+    return f"{prefix} (mean {len(repeats)})"
+
+
 def _paired_ids(data: Path) -> set[str]:
     return {row["variant_id"] for row in
             csv.DictReader((data / "partitions.csv").open(encoding="utf-8"))
@@ -278,7 +296,7 @@ def _table_e2(root: Path) -> list[str]:
         "% generated from analysis factorials/status, static baselines, and repeatability statuses",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP); whole-file and guard-aware LLM rows are three-repeat means, while one-round and thinking-off rows are fresh single runs. Scoring conventions are defined in Section~4.3.}",
+        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP); whole-file and guard-aware LLM rows are three-repeat means, while one-round and thinking-off rows are fresh single runs; the dataflow row is the parser-backed backward slice from one matched fresh OpenRouter DeepSeek V4.1 Flash run. Scoring conventions are defined in Section~4.3.}",
         "\\label{tab:e2}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -298,6 +316,12 @@ def _table_e2(root: Path) -> list[str]:
         _row_latex("One-round (fresh)", 66, single("one_round_guard_high")),
         _row_latex("Guard-aware (mean 3)", 66, mean_method("guard_aware_high")),
         _row_latex("Guard-aware (think off)", 66, single("guard_aware_off")),
+    ]
+    item = _dataflow_row(root, "d1", "dataflow_slice_guard")
+    if item:
+        m, reps = item
+        lines.append(_row_latex(_dataflow_label("Dataflow + guard", reps), 66, m))
+    lines += [
         "\\bottomrule",
         "\\end{tabular}",
         "\\end{table}",
@@ -323,7 +347,7 @@ def _table_e3(root: Path) -> list[str]:
         "% generated from analysis/heldout/d2_metrics, static baselines, and D2 repeat statuses",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two LLM rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \\texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\\ S=0.7) and is not a definite TN. Conventions as in Section~4.3.}",
+        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two direct-API LLM rows; the dataflow row is one matched fresh OpenRouter DeepSeek V4.1 Flash run. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \\texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\\ S=0.7) and is not a definite TN. Conventions as in Section~4.3.}",
         "\\label{tab:e3d2}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -345,6 +369,12 @@ def _table_e3(root: Path) -> list[str]:
                    static_row("Psalm 7.51.1 (taint)", "php")),
         _row_latex("Whole-file (mean 3)", 36, mean_method("whole_file_generic_high")),
         _row_latex("Guard-aware (mean 3)", 36, mean_method("guard_aware_high")),
+    ]
+    item = _dataflow_row(root, "d2", "dataflow_slice_guard")
+    if item:
+        m, reps = item
+        lines.append(_row_latex(_dataflow_label("Dataflow + guard", reps), 36, m))
+    lines += [
         "\\bottomrule",
         "\\end{tabular}",
         "\\end{table}",
@@ -739,7 +769,7 @@ def _table_d4(root: Path) -> list[str]:
         "% D4 multi-file held-out tier (18 variants; three direct-API repeats per LLM arm; static baselines)",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps). Static tools receive all three files per app (N=6 for CodeQL Python/JS and Psalm subsets; N=18 otherwise); DeepSeek LLM arms are three direct-API repeats (216 evaluations, zero residual errors), averaged over repeats. Qwen-on rows are a second reasoning-enabled model (\\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high) with three cache-disabled repeats per arm (mean over repeats; 216 evaluations). Context pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Conventions as in Section~4.3.}",
+        "\\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps). Static tools receive all three files per app (N=6 for CodeQL Python/JS and Psalm subsets; N=18 otherwise); DeepSeek LLM arms are three direct-API repeats (216 evaluations, zero residual errors), averaged over repeats; the dataflow row is one matched fresh OpenRouter DeepSeek V4.1 Flash run with auto-sliced helpers. Qwen-on rows are a second reasoning-enabled model (\\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high) with three cache-disabled repeats per arm (mean over repeats; 216 evaluations). Context pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Conventions as in Section~4.3.}",
         "\\label{tab:d4}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -751,6 +781,10 @@ def _table_d4(root: Path) -> list[str]:
     for key, label in labels:
         m = by_label[key]
         lines.append(_row_latex(label, m["n"], m))
+    item = _dataflow_row(root, "d4", "dataflow_slice_guard")
+    if item:
+        m, reps = item
+        lines.append(_row_latex(_dataflow_label("Dataflow + guard", reps), 18, m))
     second = json.loads((root / "results" / "second_reasoning_summary.json").read_text(encoding="utf-8"))
     qwen_rows = [
         ("whole_file_generic", "Qwen-on whole-file route"),

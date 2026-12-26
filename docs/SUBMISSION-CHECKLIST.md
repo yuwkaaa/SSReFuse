@@ -14,9 +14,10 @@ Key dates and rules from the SecDev 2027 Research Track CFP
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
 - Compiled draft: 14 pages total - content and Acknowledgment end on p.10,
-  references p.11, appendix pp.12-14; 14 tables, 5 figures (ten body tables in
-  first-mention order, including D3 Table 2 and clean 2x2 Table 4; four appendix
-  tables: taxonomy, corpus audit, attack-family legend, three-repeat 2x2)
+  references begin on p.10 and continue on p.11, appendix pp.12-14; 14 tables,
+  5 figures (ten body tables in first-mention order, including D3 Table 2 and
+  clean 2x2 Table 4; four appendix tables: taxonomy, corpus audit,
+  attack-family legend, three-repeat 2x2)
 - AI-use disclosure in Acknowledgment names tools, sections, and instruction
   summary (update if further AI writing assistance is used)
 - Artifact: anonymous replication package encouraged (with light-weight
@@ -26,11 +27,12 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (14 pages total: content and Acknowledgment end on p.10, references p.11,
-      appendix pp.12-14; body tables 1-10 in first-mention order including D3
-      Table 2 and clean 2x2 Table 4, appendix tables 11-14 including attack-family
-      legend and three-repeat 2x2; Figure 5 cited; appendix figures marked
-      Appendix A; SecDev template `sigconf,review,anonymous`)
+      (14 pages total: content and Acknowledgment end on p.10, references begin
+      on p.10 and continue on p.11, appendix pp.12-14; body tables 1-10 in
+      first-mention order including D3 Table 2 and clean 2x2 Table 4, appendix
+      tables 11-14 including attack-family legend and three-repeat 2x2; Figure 5
+      cited; appendix figures marked Appendix A; SecDev template
+      `sigconf,review,anonymous`)
 - [x] E1/E2 corrected tables and views in `analysis/`
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
 - [x] E3 D4 multi-file external-validity tier (18 variants, three three-file
@@ -89,18 +91,28 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       arm/model and semgrep timing context stated; 6 untagged vs 6 no-sink
       variants clarified
 - [x] Reviewer-9 paper fixes: D3 4/4 fallback vs 3/4 fresh repeat disambiguated; Figure 1 no label-to-detector arrow; Section 4.2 vs Table 4 rounds wording; stored local-disk cache mechanism (29/66 hits) explained; 24-case ablation sample composition; E2-E5 codes replaced by Table numbers; D4 added to Intro/RQ4/Sec 4.3/Figure 4; timing labels; showstringspaces=false; Data availability states anonymized supplementary material
+- [x] R2 dataflow-slicing response: parser-backed tree-sitter backward slicer
+      (`ssrefuse/dataflow_slicing.py`), dataflow mode in `LLMJudge`, matched
+      five-arm run over 118 paired locations/120 variants (D1/D2/D4; 592 calls,
+      zero errors, cache disabled, browser headers, OpenRouter DeepSeek V4.1
+      Flash), slice audit (sink 118/118; source marker 112/112 input-bearing;
+      D1/D2/D4 slice lines 14.1/12.8/17.8 vs 35.3/26.8/96.4), results (D1
+      dataflow+guard F1 0.973 vs local 0.893; D2 0.980 vs 0.936; D4 1.000 vs
+      local guard+full helpers 0.957), paper Tables 3/8/9 rows and
+      RQ2/RQ4/Discussion/Threats updates, `docs/R2-DATAFLOW-SLICE-2026-12-26.md`
 - [x] E6 cost table/figure and `analysis/e6_e7_report.md` updated for models,
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation repeated
       three times per arm on the same sample (mean F1 0.987 vs 0.948; 1 vs 4
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
-      anonymity scan; latest rebuild 2026-12-26 (tar sha256
-      `f9fa757cb3d3377d4d480e272f14ec9be1e7387fcc9c6323bc31761a737d3a4a`;
-      fresh paper tables byte-verified; clean-extraction verification
-      `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` passed;
-      networkless Docker verification passed for the prior build
-      (daemon unavailable at final rebuild; log
+      anonymity scan; latest rebuild 2026-12-26 after the dataflow-slice arm
+      and paper updates (tar sha256
+      `dcfec7b77b2656969d13c9b3abe5cf1631e08aeb8f8024b9ad0010242fc48f6c`; fresh
+      paper tables byte-verified; clean-extraction verification
+      `analysis/transcripts/2026-12-26-dataflow-e8-clean-verify.log` passed;
+      networkless Docker verification passed for the prior build (daemon
+      unavailable at final rebuild; log
       `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`))
 - [ ] E8 independent human clean-room reproduction (another person, separate
       machine/container; record discrepancies and fixes)

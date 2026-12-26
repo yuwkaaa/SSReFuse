@@ -1,7 +1,7 @@
 % generated from analysis/heldout/d2_metrics, static baselines, and D2 repeat statuses
 \begin{table}[t]
 \centering
-\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two LLM rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\ S=0.7) and is not a definite TN. Conventions as in Section~4.3.}
+\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two direct-API LLM rows; the dataflow row is one matched fresh OpenRouter DeepSeek V4.1 Flash run. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\ S=0.7) and is not a definite TN. Conventions as in Section~4.3.}
 \label{tab:e3d2}
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
@@ -19,6 +19,7 @@ CodeQL (JS custom) & 12 & 8/3/0/1 & 0/0 & 0.842 & 0.842 & 0.426 & 0.625/0.250\\
 Psalm (PHP) & 12 & 7/3/1/1 & 0/0 & 0.778 & 0.778 & 0.158 & 0.562/0.250\\
 Whole-file (mean 3) & 36 & 23.7/0/0/12 & 0.3/0 & 0.993 & 0.993 & 0.980 & 0.993/1.000\\
 Guard-aware (mean 3) & 36 & 21.3/0/0/11.3 & 2.7/0.7 & 0.941 & 0.928 & 0.807 & 0.917/0.944\\
+Dataflow + guard (fresh) & 36 & 24/1/0/10 & 0/1 & 0.980 & 0.960 & 0.877 & 0.917/0.833\\
 \bottomrule
 \end{tabular}
 \end{table}

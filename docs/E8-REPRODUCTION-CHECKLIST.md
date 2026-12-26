@@ -51,12 +51,11 @@ no network and no API key are required.
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
-Author-side status: the package was rebuilt on 2026-12-26 after the D4
-four-arm update, clean 2x2 table, three-repeat Qwen update, flip-split table
-support, and reviewer-8 paper fixes (tar sha256
-`f9fa757cb3d3377d4d480e272f14ec9be1e7387fcc9c6323bc31761a737d3a4a`) and passed
+Author-side status: the package was rebuilt on 2026-12-26 after the
+matched parser-backed dataflow-slice arm and paper updates (tar sha256
+`dcfec7b77b2656969d13c9b3abe5cf1631e08aeb8f8024b9ad0010242fc48f6c`) and passed
 clean-extraction offline verification
-(`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`). Networkless Docker
+(`analysis/transcripts/2026-12-26-dataflow-e8-clean-verify.log`). Networkless Docker
 verification passed for the prior build sha `12dbf4bb...`; the Docker daemon
 was unavailable at the final rebuild (see
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent
