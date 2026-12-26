@@ -54,7 +54,7 @@ no network and no API key are required.
 Author-side status: the package was rebuilt on 2026-12-26 after the D4
 four-arm update, clean 2x2 table, three-repeat Qwen update, flip-split table
 support, and reviewer-8 paper fixes (tar sha256
-`7fb49d32c07d605c116b18c8310d8d90c5685d35aa8ddd6ea9f2d4cbb692e1bb`) and passed
+`f9fa757cb3d3377d4d480e272f14ec9be1e7387fcc9c6323bc31761a737d3a4a`) and passed
 clean-extraction offline verification
 (`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`). Networkless Docker
 verification passed for the prior build sha `12dbf4bb...`; the Docker daemon

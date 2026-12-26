@@ -14,7 +14,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
 - Compiled draft: 14 pages total - content and Acknowledgment end on p.10,
-  references pp.10-11, appendix pp.12-14; 14 tables, 5 figures (ten body tables in
+  references p.11, appendix pp.12-14; 14 tables, 5 figures (ten body tables in
   first-mention order, including D3 Table 2 and clean 2x2 Table 4; four appendix
   tables: taxonomy, corpus audit, attack-family legend, three-repeat 2x2)
 - AI-use disclosure in Acknowledgment names tools, sections, and instruction
@@ -26,7 +26,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (14 pages total: content and Acknowledgment end on p.10, references pp.10-11,
+      (14 pages total: content and Acknowledgment end on p.10, references p.11,
       appendix pp.12-14; body tables 1-10 in first-mention order including D3
       Table 2 and clean 2x2 Table 4, appendix tables 11-14 including attack-family
       legend and three-repeat 2x2; Figure 5 cited; appendix figures marked
@@ -88,6 +88,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       fresh n.d./n.d.; Figure 1 and mechanism caption updated; comment-leakage
       arm/model and semgrep timing context stated; 6 untagged vs 6 no-sink
       variants clarified
+- [x] Reviewer-9 paper fixes: D3 4/4 fallback vs 3/4 fresh repeat disambiguated; Figure 1 no label-to-detector arrow; Section 4.2 vs Table 4 rounds wording; stored local-disk cache mechanism (29/66 hits) explained; 24-case ablation sample composition; E2-E5 codes replaced by Table numbers; D4 added to Intro/RQ4/Sec 4.3/Figure 4; timing labels; showstringspaces=false; Data availability states anonymized supplementary material
 - [x] E6 cost table/figure and `analysis/e6_e7_report.md` updated for models,
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation repeated
@@ -95,7 +96,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-26 (tar sha256
-      `7fb49d32c07d605c116b18c8310d8d90c5685d35aa8ddd6ea9f2d4cbb692e1bb`;
+      `f9fa757cb3d3377d4d480e272f14ec9be1e7387fcc9c6323bc31761a737d3a4a`;
       fresh paper tables byte-verified; clean-extraction verification
       `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` passed;
       networkless Docker verification passed for the prior build

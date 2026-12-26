@@ -187,5 +187,5 @@ Current baseline for comparison (before tomorrow's changes):
   (10 body + 2 appendix), 5 figures; no overfull boxes.
 - Replication package rebuilt after verifier extension (fresh-table
   regeneration + row counts): tar sha256
-  `7fb49d32c07d605c116b18c8310d8d90c5685d35aa8ddd6ea9f2d4cbb692e1bb`;
+  `f9fa757cb3d3377d4d480e272f14ec9be1e7387fcc9c6323bc31761a737d3a4a`;
   clean-extraction and networkless Docker verification passed.
