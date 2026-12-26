@@ -440,7 +440,7 @@ The E3/E4/E5/E8 pass adds:
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
   (SecDev 2027 anonymous `acmart`, 14 pages total: content + Acknowledgment end
-  on p.10, references pp.10--11, appendix pp.12--14; 14 tables: 10 body tables
+  on p.10, references p.11, appendix pp.12--14; 14 tables: 10 body tables
   in first-mention order including D3 Table 2 and clean 2x2 Table 4, 4 appendix
   tables (taxonomy, corpus audit, attack-family legend, three-repeat 2x2); 5 figures);
   compliance map in `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in

@@ -15,7 +15,7 @@
 
 % Top annotation
 \node[note, anchor=north west] at (2,66.5)
-  {D2 files are frozen and hashed before any detector runs; arrows show data flow, not a training loop.};
+  {D2 files are frozen and hashed before any detector runs; labels are used only for scoring, never as detector inputs.};
 
 % Top row: 4 evenly spaced pipeline stages
 \node[box, fill=hlSky!55, text width=38mm] (bench) at (22,47)
@@ -45,10 +45,10 @@
    Psalm subsets; whole-file\\
    LLM \& guard-aware LLM};
 
-% Main forward arrows
+% Main forward arrows: labels come from the prober and are used only for scoring;
+% detectors run on benchmark inputs (no label arrow into the detector box).
 \draw[harrow] (bench.east) -- (probe.west);
 \draw[harrow] (probe.east) -- (labels.west);
-\draw[harrow] (labels.east) -- (methods.west);
 
 % Bottom row: 4 self-explanatory evaluation stages
 \node[box, fill=hlPink!48, text width=38mm] (e12) at (22,17.5)

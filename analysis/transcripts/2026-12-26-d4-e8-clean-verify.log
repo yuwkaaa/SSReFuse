@@ -1,6 +1,6 @@
 ﻿=== SSReFuse E8 clean-extraction verification (2026-12-26 final) ===
-timestamp_utc=2026-12-26T17:13:02
-tar_sha256=7fb49d32c07d605c116b18c8310d8d90c5685d35aa8ddd6ea9f2d4cbb692e1bb
+timestamp_utc=2026-12-26T19:59:21
+tar_sha256=f9fa757cb3d3377d4d480e272f14ec9be1e7387fcc9c6323bc31761a737d3a4a
 extract_dir=<temp>
 wrote <temp>\results\offline_metrics\metrics.csv and <temp>\expected\tables\e2_metrics.md
 # E4 repeatability and statistical analysis
