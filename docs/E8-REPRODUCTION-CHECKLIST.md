@@ -52,11 +52,13 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-26 after the D4
-four-arm update and fresh-table verifier extension (tar sha256
-`12dbf4bb1e6c820b988b8d0821825e06e812725dee29b206f2cc2a7ecb421532`) and passed
+four-arm update, clean 2x2 table, three-repeat Qwen update, flip-split table
+support, and reviewer-8 paper fixes (tar sha256
+`7fb49d32c07d605c116b18c8310d8d90c5685d35aa8ddd6ea9f2d4cbb692e1bb`) and passed
 clean-extraction offline verification
-(`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`) and clean
-networkless Docker-container verification
-(`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent
+(`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`). Networkless Docker
+verification passed for the prior build sha `12dbf4bb...`; the Docker daemon
+was unavailable at the final rebuild (see
+`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent
 person's signature/date and discrepancy log remain to be filled before
 submission.
