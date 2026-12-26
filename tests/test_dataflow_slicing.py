@@ -208,3 +208,173 @@ def test_judge_dataflow_mode_renders_helper_slice(tmp_path):
     assert judgement.slice_mode == "dataflow"
     assert judgement.slice_files == ["policy.py"]
     assert judgement.slice_lines >= 10
+
+
+def test_lhs_assignment_target_does_not_create_self_use_or_pull_main_block(tmp_path):
+    target = tmp_path / "app.py"
+    target.write_text(
+        "import requests\n"
+        "ALLOWED = 'public.example'\n"
+        "\n"
+        "def handler(request):\n"
+        "    url = request.args.get('url', '')\n"
+        "    target = url\n"
+        "    resp = requests.get(target)\n"
+        "    return resp.text\n"
+        "\n"
+        "if __name__ == '__main__':\n"
+        "    target = 'fixed'\n"
+        "    port = 8080\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 7)
+    text = res.primary.render()
+    assert "request.args.get" in text
+    assert "target = url" in text
+    assert "requests.get(target)" in text
+    assert "__main__" not in text
+    assert "target = 'fixed'" not in text
+    assert "port = 8080" not in text
+
+
+def test_for_and_with_headers_bind_variables(tmp_path):
+    target = tmp_path / "app.py"
+    target.write_text(
+        "import requests\n"
+        "def handler(request):\n"
+        "    for target in [request.args.get('url', '')]:\n"
+        "        pass\n"
+        "    resp = requests.get(target)\n"
+        "    return resp.text\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 5)
+    text = res.primary.render()
+    assert "for target in" in text
+    assert "request.args.get" in text
+    assert "requests.get(target)" in text
+
+
+def test_string_containing_return_is_not_an_early_exit_guard(tmp_path):
+    target = tmp_path / "app.py"
+    target.write_text(
+        "import requests\n"
+        "def handler(request):\n"
+        "    url = request.args.get('url', '')\n"
+        "    if request.args.get('mode') == 'return':\n"
+        "        unrelated = 1\n"
+        "    resp = requests.get(url)\n"
+        "    return resp.text\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 6)
+    text = res.primary.render()
+    assert "request.args.get('url'" in text
+    assert "requests.get(url)" in text
+    assert "unrelated = 1" not in text
+    assert "mode" not in text
+
+
+def test_javascript_for_in_and_catch_headers_bind_variables(tmp_path):
+    target = tmp_path / "app.js"
+    target.write_text(
+        "const http = require('node:http');\n"
+        "function handler(req) {\n"
+        "  for (const target of [req.query.url || '']) {}\n"
+        "  try {}\n"
+        "  catch (err) {}\n"
+        "  const request = http.get(target, { timeout: 1000 });\n"
+        "  return request;\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 6)
+    text = res.primary.render()
+    assert "for (const target of" in text
+    assert "req.query.url" in text
+    assert "http.get(target" in text
+
+def test_php_foreach_header_binds_variable_and_drops_unrelated(tmp_path):
+    target = tmp_path / "app.php"
+    target.write_text(
+        "<?php\n"
+        "function handler() {\n"
+        "    foreach (['http://public.example'] as $target) {\n"
+        "        $noise = 1;\n"
+        "    }\n"
+        "    $body = file_get_contents($target);\n"
+        "    return $body;\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 6)
+    text = res.primary.render()
+    assert "foreach" in text
+    assert "$target" in text
+    assert "file_get_contents($target)" in text
+    assert "$noise" not in text
+
+
+def test_python_with_header_binds_alias(tmp_path):
+    target = tmp_path / "app.py"
+    target.write_text(
+        "import requests\n"
+        "def handler():\n"
+        "    with open('config.txt') as target:\n"
+        "        pass\n"
+        "    return requests.get(target)\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 5)
+    text = res.primary.render()
+    assert "with open('config.txt') as target" in text
+    assert "requests.get(target)" in text
+
+
+def test_unresolved_call_counts_and_prompt_note(tmp_path):
+    target = tmp_path / "app.py"
+    target.write_text(
+        "import requests\n"
+        "def handler(request):\n"
+        "    url = request.args.get('url', '')\n"
+        "    target = external.resolve(url)\n"
+        "    return requests.get(target)\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 5)
+    assert res.stats["unresolved_call_sites"] >= 2
+    assert "external.resolve" in res.stats["unresolved_calls"]
+    assert any("external/dynamic calls not expanded" in n for n in res.notes)
+
+def test_php_stored_flow_keeps_request_globals_bootstrap_only(tmp_path):
+    target = tmp_path / "app.php"
+    target.write_text(
+        "<?php\n"
+        "function handler(): void {\n"
+        "    $body = $GLOBALS['BODY'] ?? [];\n"
+        "    $id = store_put($body['url'] ?? '');\n"
+        "}\n"
+        "$path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);\n"
+        "if ($path === '/internal/admin') {\n"
+        "    $caller = $_SERVER['REMOTE_ADDR'] ?? '';\n"
+        "    out_json(200, ['secret' => LOCAL_SECRET, 'caller' => $caller]);\n"
+        "    return;\n"
+        "}\n"
+        "if ($path === '/healthz') { return; }\n"
+        "$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';\n"
+        "$content_type = $_SERVER['CONTENT_TYPE'] ?? '';\n"
+        "if ($method === 'POST' && str_contains($content_type, 'application/json')) {\n"
+        "    $decoded = json_decode((string) file_get_contents('php://input'), true);\n"
+        "    $GLOBALS['BODY'] = is_array($decoded) ? $decoded : [];\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 4)
+    text = res.primary.render()
+    assert "store_put" in text
+    assert "$GLOBALS['BODY']" in text
+    assert "php://input" in text
+    assert "LOCAL_SECRET" not in text
+    assert "/internal/admin" not in text
+    assert "/healthz" not in text
+

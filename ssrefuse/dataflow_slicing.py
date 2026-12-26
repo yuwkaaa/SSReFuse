@@ -344,10 +344,13 @@ class _PythonAdapter(_BaseAdapter):
             params=params, parent_id=parent_id,
             is_route=False)
 
-    def _uses(self, node, source_bytes) -> set[str]:
+    def _uses(self, node, source_bytes, skip_ids=None) -> set[str]:
         out: set[str] = set()
+        skip = skip_ids or set()
 
         def rec(n):
+            if n.id in skip:
+                return
             if n.type in self.function_types or n.type == "lambda":
                 return
             if n.type == "attribute":
@@ -493,18 +496,25 @@ class _PythonAdapter(_BaseAdapter):
                             defs.add(_text(child, source_bytes))
             return {"defs": defs, "writes": writes, "uses": uses, "calls": calls}
 
+        skip_ids: set[int] = set()
         for n in _walk_no_functions(node, self.function_types):
             if n.type == "assignment":
                 left = n.child_by_field_name("left")
+                if left is not None:
+                    skip_ids.add(left.id)
                 self._collect_target(left, source_bytes, defs, writes, uses)
             elif n.type == "augmented_assignment":
                 left = n.child_by_field_name("left")
+                if left is not None:
+                    skip_ids.add(left.id)
                 self._collect_target(left, source_bytes, defs, writes, uses,
                                      augmented=True)
             elif n.type == "named_expression":
                 left = n.child_by_field_name("name")
+                if left is not None:
+                    skip_ids.add(left.id)
                 self._collect_target(left, source_bytes, defs, writes, uses)
-        uses.update(self._uses(node, source_bytes))
+        uses.update(self._uses(node, source_bytes, skip_ids))
         for c in calls:
             if c.name in self.mutator_names:
                 # method call on a receiver: x.append(...) / d.set(...)
@@ -515,12 +525,30 @@ class _PythonAdapter(_BaseAdapter):
         return {"defs": defs, "writes": writes, "uses": uses, "calls": calls}
 
     def extract_header(self, node, header_nodes, source_bytes):
+        defs: set[str] = set()
+        writes: set[str] = set()
         uses: set[str] = set()
         calls: list[CallInfo] = []
+        skip_ids: set[int] = set()
+        if node.type == "for_statement":
+            left = node.child_by_field_name("left")
+            if left is not None:
+                for n in _walk(left):
+                    skip_ids.add(n.id)
+                self._collect_target(left, source_bytes, defs, writes, uses)
         for hn in header_nodes:
-            uses.update(self._uses(hn, source_bytes))
+            # `with ... as target` and `except X as target` bind the target;
+            # skip the binding target when collecting header reads.
+            for n in _walk(hn):
+                if n.type == "as_pattern_target":
+                    for child in n.named_children:
+                        if child.type == "identifier":
+                            defs.add(_text(child, source_bytes))
+                    for m in _walk(n):
+                        skip_ids.add(m.id)
+            uses.update(self._uses(hn, source_bytes, skip_ids))
             calls.extend(self._calls(hn, source_bytes))
-        return {"defs": set(), "writes": set(), "uses": uses, "calls": calls}
+        return {"defs": defs, "writes": writes, "uses": uses, "calls": calls}
 
 
 class _JsAdapter(_BaseAdapter):
@@ -639,11 +667,14 @@ class _JsAdapter(_BaseAdapter):
             body_end_byte=body.end_byte if body else node.end_byte,
             params=params, parent_id=parent_id, is_route=is_route)
 
-    def _uses(self, node, source_bytes) -> set[str]:
+    def _uses(self, node, source_bytes, skip_ids=None) -> set[str]:
         out: set[str] = set()
+        skip = skip_ids or set()
 
         def rec(n):
             t = n.type
+            if n.id in skip:
+                return
             if t in ("property_identifier", "private_property_identifier",
                      "comment", "string",
                      "string_fragment", "regex", "number", "true", "false",
@@ -768,10 +799,16 @@ class _JsAdapter(_BaseAdapter):
                 self._collect_target(c, source_bytes, defs, writes, uses,
                                      augmented)
 
+    def _skip_subtree(self, node, skip_ids: set[int]):
+        if node is not None:
+            for n in _walk(node):
+                skip_ids.add(n.id)
+
     def extract_leaf(self, node, source_bytes):
         defs: set[str] = set()
         writes: set[str] = set()
         uses: set[str] = set()
+        skip_ids: set[int] = set()
         calls = self._calls(node, source_bytes)
 
         if node.type in ("lexical_declaration", "variable_declaration"):
@@ -779,17 +816,20 @@ class _JsAdapter(_BaseAdapter):
                 if c.type == "variable_declarator":
                     name = c.child_by_field_name("name")
                     self._collect_target(name, source_bytes, defs, writes, uses)
-                    uses.update(self._uses(c, source_bytes))
+                    self._skip_subtree(name, skip_ids)
+                    uses.update(self._uses(c, source_bytes, skip_ids))
         elif node.type == "expression_statement":
             for n in _walk_no_functions(node, self.function_types):
                 if n.type == "assignment_expression":
                     left = n.child_by_field_name("left")
                     self._collect_target(left, source_bytes, defs, writes, uses)
+                    self._skip_subtree(left, skip_ids)
                 elif n.type == "augmented_assignment_expression":
                     left = n.child_by_field_name("left")
                     self._collect_target(left, source_bytes, defs, writes, uses,
                                          augmented=True)
-            uses.update(self._uses(node, source_bytes))
+                    self._skip_subtree(left, skip_ids)
+            uses.update(self._uses(node, source_bytes, skip_ids))
         else:
             uses.update(self._uses(node, source_bytes))
 
@@ -801,12 +841,45 @@ class _JsAdapter(_BaseAdapter):
         return {"defs": defs, "writes": writes, "uses": uses, "calls": calls}
 
     def extract_header(self, node, header_nodes, source_bytes):
+        defs: set[str] = set()
+        writes: set[str] = set()
         uses: set[str] = set()
         calls: list[CallInfo] = []
+        skip_ids: set[int] = set()
+        if node.type == "for_in_statement":
+            left = node.child_by_field_name("left")
+            if left is not None:
+                self._collect_target(left, source_bytes, defs, writes, uses)
+                self._skip_subtree(left, skip_ids)
+        if node.type == "catch_clause":
+            param = node.child_by_field_name("parameter")
+            if param is None:
+                for c in node.children:
+                    if c.type in ("identifier", "object_pattern",
+                                  "array_pattern"):
+                        param = c
+                        break
+            if param is not None:
+                self._collect_target(param, source_bytes, defs, writes, uses)
+                self._skip_subtree(param, skip_ids)
         for hn in header_nodes:
-            uses.update(self._uses(hn, source_bytes))
+            for n in _walk(hn):
+                if n.type == "variable_declarator":
+                    name = n.child_by_field_name("name")
+                    self._collect_target(name, source_bytes, defs, writes, uses)
+                    self._skip_subtree(name, skip_ids)
+                elif n.type == "assignment_expression":
+                    left = n.child_by_field_name("left")
+                    self._collect_target(left, source_bytes, defs, writes, uses)
+                    self._skip_subtree(left, skip_ids)
+                elif n.type == "augmented_assignment_expression":
+                    left = n.child_by_field_name("left")
+                    self._collect_target(left, source_bytes, defs, writes, uses,
+                                         augmented=True)
+                    self._skip_subtree(left, skip_ids)
+            uses.update(self._uses(hn, source_bytes, skip_ids))
             calls.extend(self._calls(hn, source_bytes))
-        return {"defs": set(), "writes": set(), "uses": uses, "calls": calls}
+        return {"defs": defs, "writes": writes, "uses": uses, "calls": calls}
 
 
 class _PhpAdapter(_BaseAdapter):
@@ -870,11 +943,14 @@ class _PhpAdapter(_BaseAdapter):
             body_end_byte=body.end_byte if body else node.end_byte,
             params=params, parent_id=parent_id, is_route=False)
 
-    def _uses(self, node, source_bytes) -> set[str]:
+    def _uses(self, node, source_bytes, skip_ids=None) -> set[str]:
         out: set[str] = set()
+        skip = skip_ids or set()
 
         def rec(n):
             t = n.type
+            if n.id in skip:
+                return
             if t in self.function_types:
                 return
             if t == "variable_name":
@@ -985,22 +1061,30 @@ class _PhpAdapter(_BaseAdapter):
                 self._collect_target(c, source_bytes, defs, writes, uses,
                                      augmented)
 
+    def _skip_subtree(self, node, skip_ids: set[int]):
+        if node is not None:
+            for n in _walk(node):
+                skip_ids.add(n.id)
+
     def extract_leaf(self, node, source_bytes):
         defs: set[str] = set()
         writes: set[str] = set()
         uses: set[str] = set()
+        skip_ids: set[int] = set()
         calls = self._calls(node, source_bytes)
 
         for n in _walk_no_functions(node, self.function_types):
             if n.type == "assignment_expression":
                 left = n.child_by_field_name("left")
                 self._collect_target(left, source_bytes, defs, writes, uses)
+                self._skip_subtree(left, skip_ids)
             elif n.type in ("augmented_assignment_expression",
                             "reference_assignment_expression"):
                 left = n.child_by_field_name("left")
                 self._collect_target(left, source_bytes, defs, writes, uses,
                                      augmented=True)
-        uses.update(self._uses(node, source_bytes))
+                self._skip_subtree(left, skip_ids)
+        uses.update(self._uses(node, source_bytes, skip_ids))
 
         # `const NAME = ...` / top-level constants bind names.
         if node.type == "const_declaration":
@@ -1034,12 +1118,46 @@ class _PhpAdapter(_BaseAdapter):
                 "state_calls": state_calls}
 
     def extract_header(self, node, header_nodes, source_bytes):
+        defs: set[str] = set()
+        writes: set[str] = set()
         uses: set[str] = set()
         calls: list[CallInfo] = []
+        skip_ids: set[int] = set()
+        if node.type == "foreach_statement":
+            saw_as = False
+            for c in node.children:
+                if c.type == "as":
+                    saw_as = True
+                    continue
+                if c.type == "compound_statement":
+                    break
+                if saw_as:
+                    for n in _walk(c):
+                        if n.type == "variable_name":
+                            defs.add(_norm_php(_text(n, source_bytes)))
+                    self._skip_subtree(c, skip_ids)
+        if node.type == "catch_clause":
+            param = node.child_by_field_name("name")
+            if param is not None:
+                for n in _walk(param):
+                    if n.type == "variable_name":
+                        defs.add(_norm_php(_text(n, source_bytes)))
+                self._skip_subtree(param, skip_ids)
         for hn in header_nodes:
-            uses.update(self._uses(hn, source_bytes))
+            for n in _walk(hn):
+                if n.type == "assignment_expression":
+                    left = n.child_by_field_name("left")
+                    self._collect_target(left, source_bytes, defs, writes, uses)
+                    self._skip_subtree(left, skip_ids)
+                elif n.type in ("augmented_assignment_expression",
+                                "reference_assignment_expression"):
+                    left = n.child_by_field_name("left")
+                    self._collect_target(left, source_bytes, defs, writes, uses,
+                                         augmented=True)
+                    self._skip_subtree(left, skip_ids)
+            uses.update(self._uses(hn, source_bytes, skip_ids))
             calls.extend(self._calls(hn, source_bytes))
-        return {"defs": set(), "writes": set(), "uses": uses, "calls": calls}
+        return {"defs": defs, "writes": writes, "uses": uses, "calls": calls}
 
 
 ADAPTERS = {"python": _PythonAdapter(), "javascript": _JsAdapter(),
@@ -1371,6 +1489,7 @@ class _Builder:
         self.callers_done: set[tuple[Path, int, Path, int]] = set()
         self.sink_keys: set[tuple[Path, int]] = set()
         self.unresolved: set[str] = set()
+        self.unresolved_counts: dict[str, int] = {}
         self.notes: list[str] = []
         self.stats = {
             "elements_included": 0,
@@ -1486,13 +1605,51 @@ class _Builder:
                 reason = f"data dependence on {name}"
                 out.extend((model, o, reason) for o in candidates)
                 return out
-        # Module-level definitions/constants.
+        # Module-level definitions/constants are lexically resolved up to the
+        # outermost function containing this element (module assignments after
+        # the function are not constants in scope).  PHP request-global
+        # bootstrap assignments are the deliberate exception: D4's dispatcher
+        # decodes php://input into $GLOBALS after its handler definitions.
+        if elem.func_id is not None:
+            outermost = model.funcs[model.enclosing_func_ids(elem.func_id)[-1]]
+            limit_byte = outermost.start_byte
+        else:
+            limit_byte = elem.start_byte
+        request_globals = {"GLOBALS", "_SERVER", "_GET", "_POST", "_REQUEST",
+                           "_ENV", "_COOKIE", "_FILES", "_SESSION"}
         for other in model.elems:
             if other.func_id is not None:
                 continue
-            if name in other.defs or name in other.writes:
-                out.append((model, other, f"module value {name}"))
+            if name not in other.defs and name not in other.writes:
+                continue
+            if other.start_byte >= limit_byte:
+                if not (model.lang == "php" and name in request_globals):
+                    continue
+            out.append((model, other, f"module value {name}"))
         return out
+
+    def _control_has_early_exit(self, model: FileModel, control: Elem) -> bool:
+        """True when the control node directly contains an early-exit leaf.
+
+        Uses AST node types of statement elements in the same function rather
+        than searching the source text, so a string literal containing
+        ``return`` or a nested function's return does not count.
+        """
+        node = control.node
+        if node is None:
+            return False
+        early = {"return_statement", "raise_statement", "throw_statement",
+                 "throw_expression"}
+        for elem in model.elems:
+            if elem.kind != "stmt":
+                continue
+            if elem.func_id != control.func_id:
+                continue
+            if elem.start_byte < node.start_byte or elem.end_byte > node.end_byte:
+                continue
+            if elem.node is not None and elem.node.type in early:
+                return True
+        return False
 
     def _preceding_guards(self, model: FileModel, elem: Elem
                           ) -> list[Elem]:
@@ -1531,11 +1688,10 @@ class _Builder:
                         "catch_clause", "else_clause", "elif_clause",
                         "else_if_clause", "do_statement"}:
                     continue
-                text = other.text
-                if any(tok in text for tok in ("return", "raise", "throw",
-                                               "break", "continue")):
-                    guards.append(other)
-                    seen.add(other.id)
+                if not self._control_has_early_exit(model, other):
+                    continue
+                guards.append(other)
+                seen.add(other.id)
             child_start = model.funcs[fid].start_byte
         return guards
 
@@ -1578,9 +1734,12 @@ class _Builder:
                 continue
             resolved = self.resolve_call(model, call)
             if resolved is None:
-                # A module-qualified call whose module alias is known but whose
-                # symbol could not be resolved is worth reporting; ordinary
-                # library calls are left in the visible source line.
+                # Record every processed call that was not expanded.  The
+                # prompt note reports the total; the stats dict carries the
+                # names so a slice audit can separate external library calls
+                # from unresolved application functions.
+                name = call.callee or call.name
+                self.unresolved_counts[name] = self.unresolved_counts.get(name, 0) + 1
                 root = call.base.split(".")[-1] if call.base else ""
                 if root and root in model.module_aliases:
                     self.unresolved.add(call.callee)
@@ -1954,14 +2113,22 @@ class _Builder:
             primary = self._render_file_slice(model, path)
 
         self.unresolved = {u for u in self.unresolved if u}
+        unresolved_sites = sum(self.unresolved_counts.values())
+        if unresolved_sites:
+            self.notes.append(
+                f"external/dynamic calls not expanded: {unresolved_sites} "
+                f"call site(s)")
         if self.unresolved:
             self.notes.append(
-                "calls the dataflow slicer did not expand: "
+                "module-qualified calls the dataflow slicer did not expand: "
                 + ", ".join(sorted(self.unresolved)[:12]))
         total_code = sum(
             1 for _ in model.lines)
         self.stats["primary_code_lines"] = total_code
         self.stats["files_touched"] = len(all_paths)
+        self.stats["unresolved_call_sites"] = unresolved_sites
+        self.stats["unresolved_calls"] = dict(sorted(
+            self.unresolved_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:20])
         return DataflowResult(
             primary=primary, contexts=contexts,
             unresolved_calls=sorted(self.unresolved),

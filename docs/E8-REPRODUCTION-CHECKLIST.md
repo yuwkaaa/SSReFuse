@@ -19,11 +19,14 @@ no network and no API key are required.
 3. Confirm the checker prints:
    - `stored table match` for `e2_metrics.md`, `e2_metrics.tex`,
      `e4_statistics.md`, `e4_statistics.tex`, `e3_d2.tex`;
+   - `dataflow recompute:` line reporting per-location prediction,
+     variant-status, and slice-audit rows recomputed against
+     `dataflow_slice_summary.json`;
    - `fresh table match` for `expected/tables/paper/e2_metrics.tex`,
      `e3_d2.tex`, `e4_statistics.tex`, `e5_cross_model.tex`, `d4_multifile.tex`,
      `factorial.tex`, `factorial_clean.tex`, `coverage_common.tex`,
-     `cost_summary.tex`, `runtime_divergence.tex` (all ten regenerated from
-     saved CSV/JSON);
+     `cost_summary.tex`, `runtime_divergence.tex`, `matched_batch.tex`,
+     `paired_tests.tex` (all twelve regenerated from saved CSV/JSON);
    - `figure match` for `f1_methods.svg`, `f1_repeatability.svg`;
    - `OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables,
      anonymity scan`.
@@ -48,16 +51,21 @@ no network and no API key are required.
      0.525 with F1_ai 0.385 and definite TN 0, guard-aware with imported
      helpers 0.957; `d4_summary.json` successful rows 216 = 4 arms x 18 x 3,
      residual errors empty).
+   - matched dataflow batch in `results/dataflow_slice_summary.json` and
+     `results/dataflow_slice_{predictions,variant_status,stats}.csv`: 728
+     evaluation rows from 752 API calls (repeat 1 all arms; repeat 2
+     dataflow+guard), 118 slice-audit locations (sink 118/118), D1/D2/D4
+     dataflow+guard mean F1 0.986/0.970/0.958; `verify_offline.py` recomputes
+     these aggregates from the per-location rows.
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
-Author-side status: the package was rebuilt on 2026-12-26 after the
-matched parser-backed dataflow-slice arm and paper updates (tar sha256
-`dcfec7b77b2656969d13c9b3abe5cf1631e08aeb8f8024b9ad0010242fc48f6c`) and passed
-clean-extraction offline verification
-(`analysis/transcripts/2026-12-26-dataflow-e8-clean-verify.log`). Networkless Docker
-verification passed for the prior build sha `12dbf4bb...`; the Docker daemon
-was unavailable at the final rebuild (see
+Author-side status: the package was rebuilt on 2026-12-27 after the
+fixed-slicer repeat, matched-batch/paired-test tables, and review fixes (tar
+sha256 `acbd58d9eee582c6758ac74cce3f426e5560cf2e15f1048185120acc260d1791`) and passed clean-extraction offline verification
+(`analysis/transcripts/2026-12-27-e8-clean-verify.log`). Networkless Docker
+verification passed for a prior build (`12dbf4bb...`); the Docker daemon was
+unavailable at this rebuild (prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent
 person's signature/date and discrepancy log remain to be filled before
 submission.

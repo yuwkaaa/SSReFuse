@@ -48,6 +48,8 @@ def main() -> int:
         "results/e5_d2_summary.json", "results/e5_d2_agreement.json",
         "results/dataflow_slice_summary.json",
         "results/dataflow_slice_stats.csv",
+        "results/dataflow_slice_predictions.csv",
+        "results/dataflow_slice_variant_status.csv",
         "results/second_reasoning_summary.json",
         "results/second_reasoning_d2_predictions.csv",
         "results/second_reasoning_d4_predictions.csv",
@@ -151,7 +153,7 @@ def main() -> int:
             for m in ("whole_file_generic", "local_slice_generic",
                       "local_slice_guard", "dataflow_slice_generic",
                       "dataflow_slice_guard")
-        }
+        } | {"d4|whole_file_with_context"}
         missing = sorted(expected_keys - set(df_summary.get("aggregate", {})))
         if missing:
             failures.append(f"dataflow-slice summary missing arms: {missing}")
@@ -159,6 +161,133 @@ def main() -> int:
             failures.append(
                 f"dataflow-slice summary has residual missing: "
                 f"{df_summary['residual_missing']}")
+        # Recompute metrics and API accounting from the per-location
+        # predictions and per-variant status rows shipped alongside.
+        try:
+            df_pred = list(csv.DictReader(
+                (root / "results" / "dataflow_slice_predictions.csv").open(encoding="utf-8")))
+            df_vs = list(csv.DictReader(
+                (root / "results" / "dataflow_slice_variant_status.csv").open(encoding="utf-8")))
+            df_stats = list(csv.DictReader(
+                (root / "results" / "dataflow_slice_stats.csv").open(encoding="utf-8")))
+        except (OSError, ValueError) as exc:
+            failures.append(f"cannot read dataflow per-row artifacts: {exc}")
+        else:
+            expected_n = {"d1": 66, "d2": 36, "d4": 18}
+            by_key = {}
+            for row in df_vs:
+                key = (row["dataset"], row["method"], int(row["repeat"]))
+                by_key.setdefault(key, []).append(row)
+            per_arm = {}
+            for key, rows in sorted(by_key.items()):
+                ds, method, rep = key
+                if len(rows) != expected_n.get(ds):
+                    failures.append(
+                        f"dataflow variant_status {ds}|{method}|r{rep} has "
+                        f"{len(rows)} rows, expected {expected_n.get(ds)}")
+                    continue
+                dtp = dfp = dfn = dtn = abv = abs_ = 0
+                for row in rows:
+                    status = row["verdict"]
+                    label = row["label"]
+                    if status == "vulnerable":
+                        if label == "vulnerable":
+                            dtp += 1
+                        else:
+                            dfp += 1
+                    elif status == "safe":
+                        if label == "vulnerable":
+                            dfn += 1
+                        else:
+                            dtn += 1
+                    elif label == "vulnerable":
+                        abv += 1
+                    else:
+                        abs_ += 1
+                n = len(rows)
+                tp, fp, fn, tn = dtp, dfp, dfn + abv, dtn + abs_
+                p = tp / (tp + fp) if tp + fp else 0.0
+                r = tp / (tp + fn) if tp + fn else 0.0
+                f1 = 2 * p * r / (p + r) if p + r else 0.0
+                ai_fp, ai_fn = dfp + abs_, dfn + abv
+                pa = dtp / (dtp + ai_fp) if dtp + ai_fp else 0.0
+                ra = dtp / (dtp + ai_fn) if dtp + ai_fn else 0.0
+                f1ai = 2 * pa * ra / (pa + ra) if pa + ra else 0.0
+                denom = ((dtp + ai_fp) * (dtp + ai_fn)
+                         * (dtn + ai_fp) * (dtn + ai_fn)) ** 0.5
+                mcc_ai = ((dtp * dtn - ai_fp * ai_fn) / denom) if denom else 0.0
+                per_arm.setdefault((ds, method), []).append({
+                    "f1": f1, "f1_ai": f1ai, "mcc_ai": mcc_ai,
+                    "definite_tp": dtp, "definite_fp": dfp,
+                    "definite_fn": dfn, "definite_tn": dtn,
+                    "abstain_vuln": abv, "abstain_safe": abs_,
+                })
+            for (ds, method), items in sorted(per_arm.items()):
+                agg = df_summary["aggregate"].get(f"{ds}|{method}")
+                if not agg:
+                    failures.append(f"dataflow aggregate missing {ds}|{method}")
+                    continue
+                mean = agg["mean"]
+                if len(items) != len(agg.get("repeats", [])):
+                    failures.append(
+                        f"dataflow summary {ds}|{method} has repeats "
+                        f"{agg.get('repeats')} but variant_status has {len(items)}")
+                for field in items[0]:
+                    rec_mean = sum(item[field] for item in items) / len(items)
+                    if abs(float(mean[field]) - rec_mean) > 1.5e-3:
+                        failures.append(
+                            f"dataflow summary {ds}|{method} {field}="
+                            f"{mean[field]} disagrees with variant_status mean "
+                            f"{rec_mean:.4f}")
+            # Calls/tokens/time from per-location prediction rows: aggregate
+            # repeat sums must average back to the summary means.
+            pred_sums = {}
+            for row in df_pred:
+                key = (row["dataset"], row["method"], int(row["repeat"]))
+                bucket = pred_sums.setdefault(key, {"calls": 0.0, "tokens_in": 0.0,
+                                                    "tokens_out": 0.0,
+                                                    "reasoning_tokens": 0.0,
+                                                    "seconds_sum": 0.0, "n": 0})
+                bucket["calls"] += float(row.get("calls") or 0)
+                bucket["tokens_in"] += float(row.get("tokens_in") or 0)
+                bucket["tokens_out"] += float(row.get("tokens_out") or 0)
+                bucket["reasoning_tokens"] += float(row.get("reasoning_tokens") or 0)
+                bucket["seconds_sum"] += float(row.get("seconds") or 0)
+                bucket["n"] += 1
+            for ds in ("d1", "d2", "d4"):
+                for method in sorted({m for (d, m, _) in pred_sums if d == ds}):
+                    keys = sorted(k for k in pred_sums if k[0] == ds and k[1] == method)
+                    agg = df_summary["aggregate"].get(f"{ds}|{method}")
+                    if not agg:
+                        failures.append(f"dataflow aggregate missing {ds}|{method}")
+                        continue
+                    mean = agg["mean"]
+                    for field in ("calls", "tokens_in", "tokens_out",
+                                  "reasoning_tokens", "seconds_sum"):
+                        rec_mean = sum(pred_sums[k][field] for k in keys) / len(keys)
+                        if abs(float(mean[field]) - rec_mean) > 1.0:
+                            failures.append(
+                                f"dataflow summary {ds}|{method} {field}="
+                                f"{mean[field]} disagrees with predictions mean "
+                                f"{rec_mean:.2f}")
+            stats_summary = df_summary.get("slice_stats", {})
+            if len(df_stats) != 118:
+                failures.append(
+                    f"dataflow_slice_stats.csv has {len(df_stats)} rows, expected 118")
+            for ds in ("d1", "d2", "d4"):
+                sr = [r for r in df_stats if r["dataset"] == ds]
+                ss = stats_summary.get(ds, {})
+                if len(sr) != ss.get("locations"):
+                    failures.append(
+                        f"slice_stats {ds} locations {len(sr)} != summary {ss.get('locations')}")
+                for field, col in (("sink_included", "sink_included"),
+                                   ("source_marker", "source_marker")):
+                    got = sum(int(r[col]) for r in sr)
+                    if got != ss.get(field):
+                        failures.append(
+                            f"slice_stats {ds} {field}={got} != summary {ss.get(field)}")
+            print(f"dataflow recompute: {len(df_pred)} prediction rows, "
+                  f"{len(df_vs)} variant-status rows, {len(df_stats)} slice-audit rows")
 
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:
@@ -182,6 +311,8 @@ def main() -> int:
             "static_psalm_d1_php_predictions.csv",
             "e5_d2_summary.json", "e5_d2_agreement.json",
             "dataflow_slice_summary.json", "dataflow_slice_stats.csv",
+            "dataflow_slice_predictions.csv",
+            "dataflow_slice_variant_status.csv",
             "second_reasoning_summary.json",
             "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
         ]
@@ -227,6 +358,7 @@ def main() -> int:
             "e5_cross_model.tex", "d4_multifile.tex", "factorial.tex",
             "factorial_clean.tex",
             "coverage_common.tex", "cost_summary.tex", "runtime_divergence.tex",
+            "matched_batch.tex", "paired_tests.tex",
         ]
         for name in fresh_names:
             got_path = troot / "expected" / "tables" / "fresh" / name

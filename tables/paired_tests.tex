@@ -1,0 +1,27 @@
+% generated from results/dataflow_slice_summary.json paired_tests
+\begin{table}[t]
+\centering
+\caption{Exact two-sided McNemar tests on repeat-1 matched-batch predictions (definite correctness only; abstentions count as incorrect). A/B gives the number of cases correct only under A and only under B; p is the exact two-sided test; n is the discordant count. ``Variant'' scores the 66/36/18 variant set; ``location'' scores the 64/36/18 flagged-location set (D1 has two locations that each carry two vulnerable variants, so variant- and location-level discordances differ). These descriptive tests are conditioned on these small labs.}
+\label{tab:pairstats}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Tier} & \textbf{A vs.\ B} & \multicolumn{3}{c}{\textbf{Variant}} & \multicolumn{3}{c}{\textbf{Location}}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & \textbf{A/B} & \textbf{p} & \textbf{n} & \textbf{A/B} & \textbf{p} & \textbf{n}\\
+\midrule
+D1 & local guard vs.\ dataflow guard & 0/10 & 0.002 & 10 & 0/8 & 0.008 & 8\\
+D2 & local guard vs.\ dataflow guard & 1/3 & 0.625 & 4 & 1/3 & 0.625 & 4\\
+D4 & local guard vs.\ dataflow guard & 2/1 & 1.000 & 3 & 2/1 & 1.000 & 3\\
+D1 & whole file vs.\ dataflow guard & 1/1 & 1.000 & 2 & 1/1 & 1.000 & 2\\
+D2 & whole file vs.\ dataflow guard & 2/0 & 0.500 & 2 & 2/0 & 0.500 & 2\\
+D4 & whole file vs.\ dataflow guard & 1/11 & 0.006 & 12 & 1/11 & 0.006 & 12\\
+D4 & whole file+help vs.\ dataflow guard & 2/0 & 0.500 & 2 & 2/0 & 0.500 & 2\\
+D1 & local gen. vs.\ dataflow gen. & 2/3 & 1.000 & 5 & 2/3 & 1.000 & 5\\
+D2 & local gen. vs.\ dataflow gen. & 0/1 & 1.000 & 1 & 0/1 & 1.000 & 1\\
+D4 & local gen. vs.\ dataflow gen. & 0/0 & 1.000 & 0 & 0/0 & 1.000 & 0\\
+D4 & whole file+help vs.\ local guard & 1/0 & 1.000 & 1 & 1/0 & 1.000 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}

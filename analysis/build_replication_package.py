@@ -137,11 +137,12 @@ PACKAGE_README = """# SSReFuse replication package (anonymous)
 Artifact for the double-anonymous SecDev 2027 submission. The package contains
 the stored predictions, probe results, fresh-run summaries, cost tables and
 generators. `verify_offline.py` checks the package data and regenerates all
-ten data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
+twelve data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
 three-repeat 2x2 factorial, clean 2x2 factorial, coverage, cost, runtime
-divergence) byte-for-byte from saved
-CSV/JSON artifacts under `results/`, including the matched five-arm
-parser-backed dataflow-slice summary, and also checks the stored-prediction
+divergence, matched five-arm batch, and paired exact tests) byte-for-byte from
+saved CSV/JSON artifacts under `results/`, recomputes the matched dataflow
+summary metrics and API accounting from the per-location prediction and
+per-variant status rows, and also checks the stored-prediction
 E2/E4/D2 intermediate tables. Only the four definition/manual-review tables
 (taxonomy, corpus audit, attack-family legend, D3 case study) are static copies under
 `expected/tables/paper/`. The package build fails if any fresh table differs
@@ -159,8 +160,11 @@ described in `source/docker/`.
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
   D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, Qwen second-reasoning summaries,
   `factorial_summary.csv`, `clean_factorial_summary.csv`, `repeatability_flip_split.csv`, `d2_repeatability_summary.csv`,
-  `dataflow_slice_summary.json` (matched five-arm tree-sitter backward dataflow slice run on D1/D2/D4) and
-  `dataflow_slice_stats.csv` (slice-size audit over the 118 paired inventory locations),
+  `dataflow_slice_summary.json` (matched five-arm tree-sitter backward dataflow slice run on D1/D2/D4),
+  `dataflow_slice_predictions.csv` and `dataflow_slice_variant_status.csv`
+  (de-identified per-location verdicts and per-variant attributed statuses),
+  and `dataflow_slice_stats.csv` (slice-size and sink/source audit over the 118
+  paired inventory locations; 120 variants),
   `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
   follow-up), D2 identifier-anonymized whole-file result, and
   `d1_probe_result.json` / `d2_probe_result.json` / `d4_probe_result.json`
@@ -184,8 +188,9 @@ described in `source/docker/`.
 python analysis/verify_offline.py --root .
 ```
 
-`verify_offline.py` checks required files and counts, regenerates the stored
-E2/E4/D2 intermediate tables and summary figures plus all ten data-driven
+`verify_offline.py` checks required files and counts, recomputes the matched
+dataflow summary from per-location prediction/status rows, regenerates the stored
+E2/E4/D2 intermediate tables and summary figures plus all twelve data-driven
 fresh paper tables from saved CSV/JSON artifacts in a temporary directory,
 compares them byte-for-byte with `expected/tables/` and
 `expected/tables/paper/`, and scans for identity/path tokens. Do not run
@@ -308,10 +313,25 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
   without imports, and guard-aware with imported helper modules attached.
   Whole-file and guard-aware context pairs hold model, prompt schema and
   rounds fixed; only imported context differs. All 216 row evaluations
-  (4 arms x 18 variants x 3 repeats) are direct API calls with zero residual
-  errors. D4 exposes definite TN separately from abstention and reports
-  abstention-as-incorrect metrics (F1_ai, MCC_ai, BA/Spec_ai). D4 is reported
-  separately from D1 and D2.
+  (4 arms x 18 variants x 3 repeats) are direct API calls from 266 requests
+  with zero residual errors; 51 repeat-1 provider/model fields were backfilled
+  from the direct-API run logs. D4 exposes definite TN separately from
+  abstention and reports abstention-as-incorrect metrics (F1_ai, MCC_ai,
+  BA/Spec_ai). D4 is reported separately from D1 and D2.
+
+## Matched parser-backed dataflow slicing
+
+The matched fresh OpenRouter DeepSeek V4.1 Flash batch runs whole-file,
+local-window, and tree-sitter backward-dataflow arms over D1/D2/D4 with cache
+disabled, temperature 0, high effort and browser headers. D4 adds a matched
+whole-file+helpers arm and auto-sliced helper context. The slice audit covers
+118 paired flag locations (120 variants): sink included 118/118 and a
+request-source marker at all 112 input-bearing locations (six fixed-target safe
+controls have no input). Per-location predictions, per-variant attributed
+statuses, and the slice audit ship under results/; `verify_offline.py`
+recomputes the summary metrics and call/token/time accounting from them, then
+regenerates the matched-batch and paired-test tables. The slicer is a syntactic
+backward slice, not a full PDG; no external SSRF analyzer was run.
 
 ## D3 historical revision pairs (E3)
 
@@ -416,8 +436,9 @@ THREATS_DOC = """# Threats to validity
   dispatch boilerplate from D2 (5-token containment vs D2: 45.0% Python, 68.0%
   JavaScript, 47.4% PHP; helper modules: 27.7% / 13.8% / 11.7%); D4 LLM arms
   are three cache-disabled direct-API repeats per arm (four arms, 216 row
-  evaluations, zero residual errors), and all static baselines see all three
-  files per app. Bootstrap intervals at variant level treat variants as units; the
+  evaluations from 266 API calls, zero residual errors; 51 repeat-1
+  provider/model fields backfilled from run logs), and all static baselines see
+  all three files per app. Bootstrap intervals at variant level treat variants as units; the
   app-cluster bootstrap resamples only three D1 apps and is reported with that
   limitation. Repeated LLM runs add instability measurements, not new
   independent projects.
@@ -427,11 +448,17 @@ THREATS_DOC = """# Threats to validity
   reasoning-token accounting, and a thinking-enabled trial failed after ~300 s
   with malformed responses on 11/36 whole-file calls), plus a reasoning-enabled
   OpenRouter Qwen run with three repeats per arm on D2 and D4. D4 uses four direct-API
-  arms with three cache-disabled repeats per arm (216 evaluations, zero
-  residual errors) and static baselines over all three files; closed
+  arms with three cache-disabled repeats per arm (216 evaluation rows from 266
+  API calls, zero residual errors; 51 repeat-1 provider/model fields were
+  backfilled from the direct-API run logs) and static baselines over all three files; closed
   whole-file+helpers and guard-aware+helpers pairs isolate imported helper
-  visibility. Conclusions are not model-independent; no human adjudication was
-  run.
+  visibility. The matched parser-backed dataflow-slice batch is separate from the
+  direct-API repeats: it has one repeat per arm (plus any recorded repeats in
+  results/dataflow_slice_summary.json), uses OpenRouter DeepSeek V4.1 Flash,
+  and its running slices are single-app syntactic backward slices with no
+  points-to/alias, dynamic dispatch, or path-sensitive solver. No external
+  SSRF-specific analyzer (Artemis, SSRFuzz, SSRFSeek) was run. Conclusions are
+  not model-independent; no human adjudication was run.
 - **Temporal/static rules.** Semgrep versions and upstream rule commits are
   pinned; static-rule results are measurements of those configurations.
 - **Real-world tiers.** D3 has four historical CVE pairs, below the 10-20
@@ -588,6 +615,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "second_reasoning_d4_repeat_status.csv": HERE / "second_reasoning" / "d4_repeat_status.csv",
         "dataflow_slice_summary.json": HERE / "dataflow_slice" / "summary.json",
         "dataflow_slice_stats.csv": HERE / "dataflow_slice" / "slice_stats.csv",
+        "dataflow_slice_predictions.csv": HERE / "dataflow_slice" / "predictions.csv",
+        "dataflow_slice_variant_status.csv": HERE / "dataflow_slice" / "variant_status.csv",
         "e6_e7_report.md": HERE / "e6_e7_report.md",
     }.items():
         if src.exists():
@@ -634,7 +663,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
                  "factorial.tex", "factorial_clean.tex",
                  "coverage_common.tex", "cost_summary.tex",
                  "d3_case_study.tex", "runtime_divergence.tex", "corpus_audit.tex",
-                 "taxonomy.tex", "attack_families.tex", "d4_multifile.tex"):
+                 "taxonomy.tex", "attack_families.tex", "d4_multifile.tex",
+                 "matched_batch.tex", "paired_tests.tex"):
         src = REPO / "tables" / name
         if src.exists():
             _copy_file(src, paper_tables / name, sanitize=False)

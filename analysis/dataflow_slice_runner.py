@@ -63,6 +63,7 @@ META_JSON = OUT_DIR / "run_metadata.json"
 
 METHODS = (
     "whole_file_generic",
+    "whole_file_with_context",
     "local_slice_generic",
     "local_slice_guard",
     "dataflow_slice_generic",
@@ -273,6 +274,65 @@ def _helper_blocks(file: str, lang: str) -> list[tuple[str, str]]:
     return blocks
 
 
+def run_whole_with_context(row: dict, dataset: str, repeat: int,
+                           provider: str, model: str | None,
+                           temperature: float) -> dict:
+    started = time.time()
+    try:
+        client = _client("high", provider, model, temperature)
+        client.check_ready()
+        path = REPO / row["file"]
+        lines = wf._strip(path, path.read_text(encoding="utf-8"))
+        route_prompt = wf._prompt(row, lines)
+        blocks = _helper_blocks(row["file"], row["lang"])
+        related = [
+            "## Related code from the same revision",
+            "",
+            "The flagged route file imports these helper modules from the same",
+            "revision. Comments and docstrings have been removed; line numbers are",
+            "the real line numbers of each helper file.",
+            "",
+        ]
+        for label, text in blocks:
+            related += [f"### {label}", "", f"```{row['lang']}", text, "```", ""]
+        marker = "\n## Output\n"
+        if marker not in route_prompt:
+            raise ValueError("whole-file prompt is missing the Output section")
+        prompt = route_prompt.replace(marker, "\n" + "\n".join(related) + marker, 1)
+        completion = client.complete(prompt, system=wf.SYSTEM)
+        answer = wf._parse(completion.text)
+        return {
+            "dataset": dataset, "method": "whole_file_with_context",
+            "repeat": repeat, "target": row["variant"],
+            "file": row["file"], "line": row["line"],
+            "variant": row["variant"], "label": row["label"],
+            "lang": row["lang"], "app": row.get("app"),
+            "framework": row.get("framework"),
+            "provider": client.provider, "model_used": client.model,
+            "verdict": answer["verdict"],
+            "confidence": answer.get("confidence", 0.0),
+            "reasoning": answer.get("reasoning", ""),
+            "parse_error": answer.get("parse_error", ""),
+            "rounds": 1, "calls": client.calls,
+            "reasoning_tokens": client.reasoning_tokens,
+            "tokens_in": client.tokens_in, "tokens_out": client.tokens_out,
+            "seconds": round(time.time() - started, 3),
+            "cached": completion.cached, "prompt_chars": len(prompt),
+            "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "slice_lines": sum(len(text.splitlines()) for _label, text in blocks),
+            "context_files": [label.split(" ")[0] for label, _ in blocks],
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "dataset": dataset, "method": "whole_file_with_context",
+            "repeat": repeat, "target": row["variant"],
+            "file": row["file"], "line": row["line"],
+            "variant": row["variant"], "label": row["label"],
+            "lang": row["lang"], "error": f"{type(exc).__name__}: {exc}",
+            "seconds": round(time.time() - started, 3),
+        }
+
+
 def run_slice_generic(location: tuple[str, int], corpus: Corpus, dataset: str,
                       repeat: int, mode: str, provider: str,
                       model: str | None, temperature: float) -> dict:
@@ -423,6 +483,8 @@ def main() -> int:
         for row in whole_rows:
             if "whole_file_generic" in methods:
                 tasks.append(("whole", dataset, row))
+            if dataset == "d4" and "whole_file_with_context" in methods:
+                tasks.append(("whole_context", dataset, row))
         for loc in locations:
             if "local_slice_generic" in methods:
                 tasks.append(("local_generic", dataset, loc))
@@ -442,6 +504,9 @@ def main() -> int:
         if kind == "whole":
             target = payload["variant"]
             method = "whole_file_generic"
+        elif kind == "whole_context":
+            target = payload["variant"]
+            method = "whole_file_with_context"
         else:
             target = f"{payload[0]}:{payload[1]}"
             method = {
@@ -470,6 +535,10 @@ def main() -> int:
             if kind == "whole":
                 fut = pool.submit(run_whole, payload, dataset, args.repeat,
                                   args.provider, args.model, args.temperature)
+            elif kind == "whole_context":
+                fut = pool.submit(run_whole_with_context, payload, dataset,
+                                  args.repeat, args.provider, args.model,
+                                  args.temperature)
             elif kind in ("local_generic", "dataflow_generic"):
                 fut = pool.submit(run_slice_generic, payload, corpus, dataset,
                                   args.repeat, "local" if kind == "local_generic" else "dataflow",
@@ -484,7 +553,15 @@ def main() -> int:
             try:
                 rec = fut.result()
             except Exception as exc:  # noqa: BLE001
-                rec = {"dataset": dataset, "method": kind,
+                method_name = {
+                    "whole": "whole_file_generic",
+                    "whole_context": "whole_file_with_context",
+                    "local_generic": "local_slice_generic",
+                    "local_guard": "local_slice_guard",
+                    "dataflow_generic": "dataflow_slice_generic",
+                    "dataflow_guard": "dataflow_slice_guard",
+                }[kind]
+                rec = {"dataset": dataset, "method": method_name,
                        "repeat": args.repeat, "error": repr(exc)}
             with lock:
                 handle.write(json.dumps(rec) + "\n")

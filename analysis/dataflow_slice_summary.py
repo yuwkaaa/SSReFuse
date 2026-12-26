@@ -2,10 +2,11 @@
 """Summarise the real-dataflow-slice experiment.
 
 Reads ``analysis/dataflow_slice/raw.jsonl`` and reports, per benchmark tier
-(D1 66 paired variants, D2 36, D4 18), the usual definite/abstention views for
-each arm, plus repeat means when repeats 2-3 are present.  Also writes
-``slice_stats.csv`` comparing local-window and dataflow slice sizes over all
-120 paired inventory locations.
+(D1 66 paired variants at 64 locations, D2 36, D4 18), the usual
+definite/abstention views for each arm, plus repeat means when repeats 2-3 are
+present.  Also writes ``slice_stats.csv`` comparing local-window and dataflow
+slice sizes over all 118 paired inventory locations and per-location
+``predictions.csv``/``variant_status.csv`` rows for offline recomputation.
 """
 from __future__ import annotations
 
@@ -37,6 +38,7 @@ SLICE_STATS = OUT / "slice_stats.csv"
 
 METHOD_ORDER = [
     "whole_file_generic",
+    "whole_file_with_context",
     "local_slice_generic",
     "local_slice_guard",
     "dataflow_slice_generic",
@@ -44,6 +46,7 @@ METHOD_ORDER = [
 ]
 METHOD_LABEL = {
     "whole_file_generic": "whole file, generic",
+    "whole_file_with_context": "whole file + helpers, generic",
     "local_slice_generic": "local slice, generic",
     "local_slice_guard": "local slice, guard-aware",
     "dataflow_slice_generic": "dataflow slice, generic",
@@ -158,7 +161,7 @@ def _variant_verdicts(records, corpus, whole_rows):
     variants = {r["variant"] for r in whole_rows}
     out = {}
     for rec in records:
-        if rec.get("method") == "whole_file_generic":
+        if rec.get("method") in ("whole_file_generic", "whole_file_with_context"):
             targets = [rec["variant"]]
         else:
             owners = corpus.attribute_all(rec["file"], int(rec["line"]))
@@ -195,7 +198,7 @@ def _slice_stats(rows_by_dataset):
             if dataset == "d4":
                 context_lines = sum(
                     len(text.splitlines())
-                    for _label, text in runner._helper_blocks(file, "python"))
+                    for _label, text in runner._helper_blocks(file, "d4"))
             local.append(h.line_count())
             dfp.append(d.primary.line_count())
             dft.append(d.primary.line_count() + sum(c.slice.line_count()
@@ -217,6 +220,7 @@ def _slice_stats(rows_by_dataset):
                     c.slice.line_count() for c in d.contexts),
                 "context_files": ";".join(c.path.name for c in d.contexts),
                 "contexts": len(d.contexts),
+                "unresolved_call_sites": d.stats.get("unresolved_call_sites", 0),
                 "sink_included": int(sink_ok),
                 "source_marker": int(source_ok),
                 "notes": "|".join(d.notes)[:200],
@@ -234,12 +238,96 @@ def _sd(vals):
     return statistics.stdev(vals) if len(vals) > 1 else 0.0
 
 
+def _mcnemar_pair(variant_rows, dataset: str, method_a: str, method_b: str,
+                  repeat: int = 1):
+    a = {r["variant"]: r for r in variant_rows
+         if r["dataset"] == dataset and r["method"] == method_a
+         and int(r["repeat"]) == repeat}
+    b = {r["variant"]: r for r in variant_rows
+         if r["dataset"] == dataset and r["method"] == method_b
+         and int(r["repeat"]) == repeat}
+    common = sorted(set(a) & set(b))
+    a_only = sum(1 for v in common
+                 if a[v]["correct_definite"] and not b[v]["correct_definite"])
+    b_only = sum(1 for v in common
+                 if b[v]["correct_definite"] and not a[v]["correct_definite"])
+    both = sum(1 for v in common
+               if a[v]["correct_definite"] and b[v]["correct_definite"])
+    neither = len(common) - a_only - b_only - both
+    n = a_only + b_only
+    if n == 0:
+        p = 1.0
+    else:
+        tail = sum(math.comb(n, k) for k in range(0, min(a_only, b_only) + 1))
+        p = min(1.0, 2.0 * tail / (2 ** n))
+    return {
+        "a_only_correct": a_only, "b_only_correct": b_only,
+        "both_correct": both, "neither_correct": neither,
+        "discordant_n": n, "exact_mcnemar_two_sided_p": round(p, 6),
+    }
+
+
+def _mcnemar_location_pair(records, datasets, dataset: str, method_a: str,
+                           method_b: str, repeat: int = 1):
+    """Location-level exact McNemar (D1 has 64 locations for 66 variants).
+
+    Each location's attributed variant label is the label of the location's
+    first owner; the two duplicate locations on D1 carry two vulnerable
+    variants each, so correctness is identical for every owner.
+    """
+    corpus, whole_rows, locations, _ = datasets[dataset]
+    label_by_loc = {}
+    for file, line in locations:
+        owners = corpus.attribute_all(file, line)
+        row = next(r for r in whole_rows if r["variant"] == owners[0].id)
+        label_by_loc[(file, line)] = row["label"]
+
+    def verdicts(method):
+        by_loc = {}
+        for rec in records:
+            if rec["dataset"] != dataset or rec["method"] != method:
+                continue
+            if int(rec.get("repeat", 1)) != repeat:
+                continue
+            loc = (rec["file"], int(rec["line"]))
+            v = str(rec.get("verdict", ""))
+            if v not in ("vulnerable", "safe"):
+                v = "nondefinite"
+            by_loc.setdefault(loc, []).append(v)
+        out = {}
+        for loc, label in label_by_loc.items():
+            vs = by_loc.get(loc, [])
+            out[loc] = bool(vs) and all(v == label for v in vs)
+        return out
+
+    a = verdicts(method_a)
+    b = verdicts(method_b)
+    common = sorted(label_by_loc)
+    a_only = sum(1 for loc in common if a[loc] and not b[loc])
+    b_only = sum(1 for loc in common if b[loc] and not a[loc])
+    both = sum(1 for loc in common if a[loc] and b[loc])
+    neither = len(common) - a_only - b_only - both
+    n = a_only + b_only
+    if n == 0:
+        p = 1.0
+    else:
+        tail = sum(math.comb(n, k) for k in range(0, min(a_only, b_only) + 1))
+        p = min(1.0, 2.0 * tail / (2 ** n))
+    return {
+        "n_locations": len(common),
+        "a_only_correct": a_only, "b_only_correct": b_only,
+        "both_correct": both, "neither_correct": neither,
+        "discordant_n": n, "exact_mcnemar_two_sided_p": round(p, 6),
+    }
+
+
 def main() -> int:
     records, raw_count, errors = _load_records()
     datasets = {}
     for ds in ("d1", "d2", "d4"):
         datasets[ds] = runner._target_rows(ds)
     all_rows = []
+    variant_rows_out = []
     for ds in ("d1", "d2", "d4"):
         corpus, whole_rows, locations, _ = datasets[ds]
         # verify dataset rows are unique by variant
@@ -273,6 +361,15 @@ def main() -> int:
                                             "lang": row["lang"],
                                             "verdict": item["verdict"]})
                 sc = _score(scored_rows)
+                for sr in scored_rows:
+                    variant_rows_out.append({
+                        "dataset": ds, "method": m, "repeat": rep,
+                        "variant": sr["variant"], "label": sr["label"],
+                        "lang": sr["lang"], "verdict": sr["verdict"],
+                        "correct_definite": int(sr["verdict"] == sr["label"]),
+                        "predicted_positive": int(sr["verdict"] == "vulnerable"),
+                        "definite": int(sr["verdict"] in ("vulnerable", "safe")),
+                    })
                 cost_recs = [r for r in sub if not r.get("error")]
                 all_rows.append({
                     "dataset": ds, "method": m, "repeat": rep,
@@ -329,6 +426,35 @@ def main() -> int:
         w.writeheader()
         w.writerows(all_rows)
 
+    # De-identified per-location prediction rows and per-variant statuses for
+    # offline recomputation (no reasoning text or API credentials).
+    predictions_path = OUT / "predictions.csv"
+    pred_fields = [
+        "dataset", "method", "repeat", "target", "file", "line", "variant",
+        "label", "lang", "verdict", "confidence", "rounds", "calls",
+        "reasoning_tokens", "tokens_in", "tokens_out", "seconds", "cached",
+        "slice_lines", "slice_files", "parse_error",
+    ]
+    with predictions_path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=pred_fields, extrasaction="ignore")
+        w.writeheader()
+        for rec in sorted(records, key=lambda r: (
+                r.get("dataset", ""), r.get("method", ""),
+                int(r.get("repeat", 1)), r.get("target", ""))):
+            row = dict(rec)
+            if isinstance(row.get("slice_files"), list):
+                row["slice_files"] = ";".join(row["slice_files"])
+            if isinstance(row.get("parse_error"), str):
+                row["parse_error"] = row["parse_error"][:200]
+            w.writerow(row)
+    variant_status_path = OUT / "variant_status.csv"
+    vs_fields = ["dataset", "method", "repeat", "variant", "label", "lang",
+                 "verdict", "correct_definite", "predicted_positive", "definite"]
+    with variant_status_path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=vs_fields)
+        w.writeheader()
+        w.writerows(variant_rows_out)
+
     # Aggregate repeats per dataset/method.
     agg = {}
     for ds in ("d1", "d2", "d4"):
@@ -347,7 +473,8 @@ def main() -> int:
                                    "definite_tp", "definite_fp", "definite_fn",
                                    "definite_tn", "abstain_vuln",
                                    "abstain_safe", "calls", "reasoning_tokens",
-                                   "tokens_in", "tokens_out", "slice_lines")},
+                                   "tokens_in", "tokens_out", "seconds_sum",
+                                   "slice_lines")},
                 "sd": {k: round(_sd([r[k] for r in rows]), 4)
                        for k in ("f1", "f1_ai", "mcc", "coverage", "abstention_rate")},
                 "n_rows": len(rows),
@@ -370,6 +497,29 @@ def main() -> int:
                     _mean([r["dataflow_primary_lines"] for r in sr]) /
                     max(1e-9, _mean([r["local_slice_lines"] for r in sr])), 3),
             }
+    paired_tests = {}
+    for ds in ("d1", "d2", "d4"):
+        pairs = [
+            ("local_slice_guard", "dataflow_slice_guard"),
+            ("whole_file_generic", "dataflow_slice_guard"),
+            ("local_slice_generic", "dataflow_slice_generic"),
+            ("whole_file_generic", "dataflow_slice_generic"),
+            ("whole_file_generic", "local_slice_guard"),
+        ]
+        if ds == "d4":
+            pairs.append(("whole_file_with_context", "dataflow_slice_guard"))
+            pairs.append(("whole_file_with_context", "local_slice_guard"))
+        for a_method, b_method in pairs:
+            if not any(r["dataset"] == ds and r["method"] == a_method
+                       for r in variant_rows_out):
+                continue
+            key = f"{ds}|{a_method}_vs_{b_method}"
+            entry = _mcnemar_pair(
+                variant_rows_out, ds, a_method, b_method, repeat=1)
+            entry["location_level"] = _mcnemar_location_pair(
+                records, datasets, ds, a_method, b_method, repeat=1)
+            paired_tests[key] = entry
+
     meta_path = OUT / "run_metadata.json"
     run_meta = {}
     if meta_path.exists():
@@ -384,8 +534,10 @@ def main() -> int:
     summary = {
         "raw_rows": raw_count,
         "successful_records": len(records),
+        "total_calls": sum(int(r.get("calls") or 0) for r in records),
         "error_attempts": len(errors),
         "run_metadata": run_meta,
+        "paired_tests": paired_tests,
         "errors": [
             {"dataset": e.get("dataset"), "method": e.get("method"),
              "repeat": e.get("repeat"), "target": e.get("target"),
@@ -418,7 +570,7 @@ def main() -> int:
                      f"{v['dataflow_total_mean']} | {v['contexts_nonempty']} | "
                      f"{v['sink_included']}/{v['locations']} | "
                      f"{v['source_marker']}/{v['locations']} |")
-    lines += ["", "## Results by tier (one matched fresh repeat per arm)", ""]
+    lines += ["", "## Results by tier (matched fresh OpenRouter batch; mean over available repeats)", ""]
     for ds in ("d1", "d2", "d4"):
         lines += [f"### {ds.upper()}", "",
                   "| method | reps | TP/FP/FN/TN | F1 | F1_ai | MCC_ai | coverage | abstain | calls | tokens(in/out) |",
