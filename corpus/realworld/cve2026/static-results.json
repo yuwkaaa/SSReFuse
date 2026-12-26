@@ -250,5 +250,265 @@
     "sink_line": 0,
     "sink_hit": false,
     "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55096",
+    "version": "fast-mcp-telegram 0.30.0",
+    "lang": "python",
+    "config": "python-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py",
+      "fast-mcp-telegram-0.30.0/src/tools/messages/security.py"
+    ],
+    "sink_file": "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py",
+    "sink_line": 221,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55096",
+    "version": "fast-mcp-telegram 0.30.0",
+    "lang": "python",
+    "config": "python-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py",
+      "fast-mcp-telegram-0.30.0/src/tools/messages/security.py"
+    ],
+    "sink_file": "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py",
+    "sink_line": 221,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55096",
+    "version": "fast-mcp-telegram 0.30.1",
+    "lang": "python",
+    "config": "python-inventory.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py",
+      "fast-mcp-telegram-0.30.1/src/tools/messages/security.py"
+    ],
+    "sink_file": "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55096",
+    "version": "fast-mcp-telegram 0.30.1",
+    "lang": "python",
+    "config": "python-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py",
+      "fast-mcp-telegram-0.30.1/src/tools/messages/security.py"
+    ],
+    "sink_file": "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-117552",
+    "version": "typecho v1.3.0",
+    "lang": "php",
+    "config": "php-inventory.yaml",
+    "status": "ok",
+    "candidates": 1,
+    "files": [
+      "typecho-v1.3.0/var/IXR/Pingback.php",
+      "typecho-v1.3.0/var/Typecho/Http/Client.php",
+      "typecho-v1.3.0/var/Typecho/Common.php"
+    ],
+    "sink_file": "typecho-v1.3.0/var/IXR/Pingback.php",
+    "sink_line": 40,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-117552",
+    "version": "typecho v1.3.0",
+    "lang": "php",
+    "config": "php-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "typecho-v1.3.0/var/IXR/Pingback.php",
+      "typecho-v1.3.0/var/Typecho/Http/Client.php",
+      "typecho-v1.3.0/var/Typecho/Common.php"
+    ],
+    "sink_file": "typecho-v1.3.0/var/IXR/Pingback.php",
+    "sink_line": 40,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-117552",
+    "version": "typecho v1.3.1-rc",
+    "lang": "php",
+    "config": "php-inventory.yaml",
+    "status": "ok",
+    "candidates": 1,
+    "files": [
+      "typecho-v1.3.1-rc/var/IXR/Pingback.php",
+      "typecho-v1.3.1-rc/var/Typecho/Http/Client.php",
+      "typecho-v1.3.1-rc/var/Typecho/Common.php"
+    ],
+    "sink_file": "typecho-v1.3.1-rc/var/IXR/Pingback.php",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-117552",
+    "version": "typecho v1.3.1-rc",
+    "lang": "php",
+    "config": "php-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "typecho-v1.3.1-rc/var/IXR/Pingback.php",
+      "typecho-v1.3.1-rc/var/Typecho/Http/Client.php",
+      "typecho-v1.3.1-rc/var/Typecho/Common.php"
+    ],
+    "sink_file": "typecho-v1.3.1-rc/var/IXR/Pingback.php",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55232",
+    "version": "vvveb 1.0.8.5",
+    "lang": "php",
+    "config": "php-inventory.yaml",
+    "status": "ok",
+    "candidates": 15,
+    "files": [
+      "vvveb-1.0.8.5/admin/controller/editor/editor.php",
+      "vvveb-1.0.8.5/system/functions.php"
+    ],
+    "sink_file": "vvveb-1.0.8.5/admin/controller/editor/editor.php",
+    "sink_line": 66,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55232",
+    "version": "vvveb 1.0.8.5",
+    "lang": "php",
+    "config": "php-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "vvveb-1.0.8.5/admin/controller/editor/editor.php",
+      "vvveb-1.0.8.5/system/functions.php"
+    ],
+    "sink_file": "vvveb-1.0.8.5/admin/controller/editor/editor.php",
+    "sink_line": 66,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55232",
+    "version": "vvveb 1.0.8.6",
+    "lang": "php",
+    "config": "php-inventory.yaml",
+    "status": "ok",
+    "candidates": 15,
+    "files": [
+      "vvveb-1.0.8.6/admin/controller/editor/editor.php",
+      "vvveb-1.0.8.6/system/functions.php"
+    ],
+    "sink_file": "vvveb-1.0.8.6/admin/controller/editor/editor.php",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-55232",
+    "version": "vvveb 1.0.8.6",
+    "lang": "php",
+    "config": "php-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "vvveb-1.0.8.6/admin/controller/editor/editor.php",
+      "vvveb-1.0.8.6/system/functions.php"
+    ],
+    "sink_file": "vvveb-1.0.8.6/admin/controller/editor/editor.php",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-158899",
+    "version": "smallcode v1.0.2",
+    "lang": "javascript",
+    "config": "js-inventory.yaml",
+    "status": "ok",
+    "candidates": 2,
+    "files": [
+      "smallcode-v1.0.2/src/tools/builtin/web_browse.js",
+      "smallcode-v1.0.2/src/compiled/providers/ssrf_guard.js"
+    ],
+    "sink_file": "smallcode-v1.0.2/src/tools/builtin/web_browse.js",
+    "sink_line": 156,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-158899",
+    "version": "smallcode v1.0.2",
+    "lang": "javascript",
+    "config": "js-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "smallcode-v1.0.2/src/tools/builtin/web_browse.js",
+      "smallcode-v1.0.2/src/compiled/providers/ssrf_guard.js"
+    ],
+    "sink_file": "smallcode-v1.0.2/src/tools/builtin/web_browse.js",
+    "sink_line": 156,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-158899",
+    "version": "smallcode v1.1.0",
+    "lang": "javascript",
+    "config": "js-inventory.yaml",
+    "status": "ok",
+    "candidates": 2,
+    "files": [
+      "smallcode-v1.1.0/src/tools/builtin/web_browse.js",
+      "smallcode-v1.1.0/src/compiled/providers/ssrf_guard.js"
+    ],
+    "sink_file": "smallcode-v1.1.0/src/tools/builtin/web_browse.js",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
+  },
+  {
+    "cve": "CVE-2026-158899",
+    "version": "smallcode v1.1.0",
+    "lang": "javascript",
+    "config": "js-taint-nosan.yaml",
+    "status": "ok",
+    "candidates": 0,
+    "files": [
+      "smallcode-v1.1.0/src/tools/builtin/web_browse.js",
+      "smallcode-v1.1.0/src/compiled/providers/ssrf_guard.js"
+    ],
+    "sink_file": "smallcode-v1.1.0/src/tools/builtin/web_browse.js",
+    "sink_line": 0,
+    "sink_hit": false,
+    "sink_candidates": []
   }
 ]

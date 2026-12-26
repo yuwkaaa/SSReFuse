@@ -54,4 +54,33 @@ for ver in 15.5.15 15.5.16; do
   mv "$TMP/nx/package" "$DEST/next-${ver}"
 done
 
+# fast-mcp-telegram PyPI/GitHub tags 0.30.0 / 0.30.1.
+for ver in 0.30.0 0.30.1; do
+  fetch "https://github.com/leshchenko1979/fast-mcp-telegram/archive/refs/tags/${ver}.tar.gz" \
+    "$TMP/fast-mcp-telegram-${ver}.tar.gz"
+  extract_tar "$TMP/fast-mcp-telegram-${ver}.tar.gz" "$DEST/fast-mcp-telegram-${ver}" \
+    "fast-mcp-telegram-${ver}"
+done
+
+# Typecho tags v1.3.0 / v1.3.1-rc.
+for ver in v1.3.0 v1.3.1-rc; do
+  fetch "https://github.com/typecho/typecho/archive/refs/tags/${ver}.tar.gz" \
+    "$TMP/typecho-${ver}.tar.gz"
+  extract_tar "$TMP/typecho-${ver}.tar.gz" "$DEST/typecho-${ver}" "typecho-${ver}"
+done
+
+# Vvveb tags 1.0.8.5 / 1.0.8.6.
+for ver in 1.0.8.5 1.0.8.6; do
+  fetch "https://github.com/givanz/Vvveb/archive/refs/tags/${ver}.tar.gz" \
+    "$TMP/vvveb-${ver}.tar.gz"
+  extract_tar "$TMP/vvveb-${ver}.tar.gz" "$DEST/vvveb-${ver}" "vvveb-${ver}"
+done
+
+# smallcode tags v1.0.2 / v1.1.0.
+for ver in v1.0.2 v1.1.0; do
+  fetch "https://github.com/Doorman11991/smallcode/archive/refs/tags/${ver}.tar.gz" \
+    "$TMP/smallcode-${ver}.tar.gz"
+  extract_tar "$TMP/smallcode-${ver}.tar.gz" "$DEST/smallcode-${ver}" "smallcode-${ver}"
+done
+
 echo "fetched D3 sources into $DEST"

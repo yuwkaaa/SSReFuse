@@ -125,6 +125,104 @@ CASES = [
         0,
         ["js-inventory.yaml", "js-taint-nosan.yaml"],
     ),
+    (
+        "CVE-2026-55096",
+        "fast-mcp-telegram 0.30.0",
+        "python",
+        [
+            "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py",
+            "fast-mcp-telegram-0.30.0/src/tools/messages/security.py",
+        ],
+        "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py",
+        221,
+        ["python-inventory.yaml", "python-taint-nosan.yaml"],
+    ),
+    (
+        "CVE-2026-55096",
+        "fast-mcp-telegram 0.30.1",
+        "python",
+        [
+            "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py",
+            "fast-mcp-telegram-0.30.1/src/tools/messages/security.py",
+        ],
+        "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py",
+        0,
+        ["python-inventory.yaml", "python-taint-nosan.yaml"],
+    ),
+    (
+        "CVE-2026-117552",
+        "typecho v1.3.0",
+        "php",
+        [
+            "typecho-v1.3.0/var/IXR/Pingback.php",
+            "typecho-v1.3.0/var/Typecho/Http/Client.php",
+            "typecho-v1.3.0/var/Typecho/Common.php",
+        ],
+        "typecho-v1.3.0/var/IXR/Pingback.php",
+        40,
+        ["php-inventory.yaml", "php-taint-nosan.yaml"],
+    ),
+    (
+        "CVE-2026-117552",
+        "typecho v1.3.1-rc",
+        "php",
+        [
+            "typecho-v1.3.1-rc/var/IXR/Pingback.php",
+            "typecho-v1.3.1-rc/var/Typecho/Http/Client.php",
+            "typecho-v1.3.1-rc/var/Typecho/Common.php",
+        ],
+        "typecho-v1.3.1-rc/var/IXR/Pingback.php",
+        0,
+        ["php-inventory.yaml", "php-taint-nosan.yaml"],
+    ),
+    (
+        "CVE-2026-55232",
+        "vvveb 1.0.8.5",
+        "php",
+        [
+            "vvveb-1.0.8.5/admin/controller/editor/editor.php",
+            "vvveb-1.0.8.5/system/functions.php",
+        ],
+        "vvveb-1.0.8.5/admin/controller/editor/editor.php",
+        66,
+        ["php-inventory.yaml", "php-taint-nosan.yaml"],
+    ),
+    (
+        "CVE-2026-55232",
+        "vvveb 1.0.8.6",
+        "php",
+        [
+            "vvveb-1.0.8.6/admin/controller/editor/editor.php",
+            "vvveb-1.0.8.6/system/functions.php",
+        ],
+        "vvveb-1.0.8.6/admin/controller/editor/editor.php",
+        0,
+        ["php-inventory.yaml", "php-taint-nosan.yaml"],
+    ),
+    (
+        "CVE-2026-158899",
+        "smallcode v1.0.2",
+        "javascript",
+        [
+            "smallcode-v1.0.2/src/tools/builtin/web_browse.js",
+            "smallcode-v1.0.2/src/compiled/providers/ssrf_guard.js",
+        ],
+        "smallcode-v1.0.2/src/tools/builtin/web_browse.js",
+        156,
+        ["js-inventory.yaml", "js-taint-nosan.yaml"],
+    ),
+    (
+        "CVE-2026-158899",
+        "smallcode v1.1.0",
+        "javascript",
+        [
+            "smallcode-v1.1.0/src/tools/builtin/web_browse.js",
+            "smallcode-v1.1.0/src/compiled/providers/ssrf_guard.js",
+        ],
+        "smallcode-v1.1.0/src/tools/builtin/web_browse.js",
+        0,
+        ["js-inventory.yaml", "js-taint-nosan.yaml"],
+    ),
 ]
 
 
@@ -140,10 +238,10 @@ def main() -> int:
                 "missing": missing, "candidates": 0, "sink_hit": False,
             })
             continue
-        control = FIXTURES / (
-            "positive_control_python.py" if lang == "python"
-            else "positive_control_javascript.js"
-        )
+        control = FIXTURES / {
+            "python": "positive_control_python.py",
+            "php": "positive_control_php.php",
+        }.get(lang, "positive_control_javascript.js")
         for config in configs:
             run = run_semgrep(
                 config.replace(".yaml", ""), [RULES / config], targets,

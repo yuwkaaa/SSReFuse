@@ -59,3 +59,45 @@ rules:
     pattern-either:
       - pattern: new HttpProxy(...)
       - pattern: $PROXY.web(...)
+
+  - id: ssrefuse-realworld-python-client-get
+    languages: [python]
+    severity: INFO
+    message: >-
+      An HTTP client object performs a GET here. The client resolves the
+      destination itself, so string-only validation may not bind it.
+    metadata:
+      ssrefuse-detector: realworld-inventory
+      ssrefuse-lang: python
+    patterns:
+      - pattern: $CLIENT.get($URL, ...)
+      - metavariable-regex:
+          metavariable: $CLIENT
+          regex: (?i).*(_client|client)$
+      - focus-metavariable: $URL
+
+  - id: ssrefuse-realworld-php-client-send
+    languages: [php]
+    severity: INFO
+    message: >-
+      An IXR/XML-RPC client sends an outbound request here. The URL may be
+      request controlled; this recall inventory does not decide that.
+    metadata:
+      ssrefuse-detector: realworld-inventory
+      ssrefuse-lang: php
+    patterns:
+      - pattern: $CLIENT->send($URL, ...)
+      - focus-metavariable: $URL
+
+  - id: ssrefuse-realworld-php-geturl
+    languages: [php]
+    severity: INFO
+    message: >-
+      An application helper performs a server-side URL fetch here. The
+      destination may be request controlled.
+    metadata:
+      ssrefuse-detector: realworld-inventory
+      ssrefuse-lang: php
+    patterns:
+      - pattern: getUrl($URL, ...)
+      - focus-metavariable: $URL

@@ -39,11 +39,28 @@ CASES = [
      "next-15.5.15/dist/server/lib/router-utils/proxy-request.js", 26),
     ("CVE-2026-44578", "next.js 15.5.16",
      "next-15.5.16/dist/server/lib/router-utils/proxy-request.js", 26),
+    ("CVE-2026-55096", "fast-mcp-telegram 0.30.0",
+     "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py", 221),
+    ("CVE-2026-55096", "fast-mcp-telegram 0.30.1",
+     "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py", 221),
+    ("CVE-2026-117552", "typecho v1.3.0",
+     "typecho-v1.3.0/var/IXR/Pingback.php", 40),
+    ("CVE-2026-117552", "typecho v1.3.1-rc",
+     "typecho-v1.3.1-rc/var/IXR/Pingback.php", 42),
+    ("CVE-2026-55232", "vvveb 1.0.8.5",
+     "vvveb-1.0.8.5/admin/controller/editor/editor.php", 66),
+    ("CVE-2026-55232", "vvveb 1.0.8.6",
+     "vvveb-1.0.8.6/admin/controller/editor/editor.php", 66),
+    ("CVE-2026-158899", "smallcode v1.0.2",
+     "smallcode-v1.0.2/src/tools/builtin/web_browse.js", 156),
+    ("CVE-2026-158899", "smallcode v1.1.0",
+     "smallcode-v1.1.0/src/tools/builtin/web_browse.js", 170),
 ]
 
 
 def main() -> int:
-    controls = [FIXTURES / "realworld_control.py", FIXTURES / "realworld_control.ts"]
+    controls = [FIXTURES / "realworld_control.py", FIXTURES / "realworld_control.ts",
+                FIXTURES / "realworld_control.php"]
     rows = []
     for cve, version, file, sink_line in CASES:
         target = SRC / file
