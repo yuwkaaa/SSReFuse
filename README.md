@@ -413,10 +413,11 @@ The E3/E4/E5/E8 pass adds:
   modal status is 35/36 (kappa 0.939) and 29/36 (kappa 0.604). The endpoint
   exposes no reasoning-token field; a thinking-enabled trial failed on 11/36
   whole-file calls. A second reasoning-enabled Qwen run (`qwen/qwen4-35b-a3b`
-  via OpenRouter, effort high, cache disabled) on D2 and D4 confirms the D2
-  ordering (whole-file 1.000 vs guard-aware 0.909, zero safe FPs vs four
-  reasoning-off safe FPs) and the D4 helper pattern (0.353->1.000 whole-file;
-  0.400->0.957 guard-aware). See `analysis/e5_d2_cross_model/`,
+  via OpenRouter, effort high, cache disabled, three repeats per arm) on D2
+  and D4 confirms the D2 ordering (whole-file 1.000 vs guard-aware 0.956 +/- 0.040,
+  range 0.909-0.979, zero safe FPs vs four reasoning-off safe FPs) and the D4
+  helper pattern (route-only whole-file 0.545 +/- 0.218 -> +helpers 0.986 +/- 0.025;
+  guard-aware 0.552 +/- 0.137 -> +helpers 0.971 +/- 0.025). See `analysis/e5_d2_cross_model/`,
   `analysis/second_reasoning/`, and
   `tables/e5_cross_model.tex`; the old D1 24-case run remains in
   `analysis/e5_cross_model/` as historical.
@@ -425,27 +426,30 @@ The E3/E4/E5/E8 pass adds:
   `analysis/e6_e7_report.md`.
 - **E8 artifact:** `python analysis/build_replication_package.py` builds an
   anonymous replication package whose offline verifier checks package data,
-  regenerates all nine data-driven paper tables (E2, E3-D2, E4, E5, D4,
-  factorial, coverage, cost, runtime) from saved CSV/JSON artifacts and
+  regenerates all ten data-driven paper tables (E2, E3-D2, E4, E5, D4,
+  three-repeat and clean 2x2 factorial, coverage, cost, runtime) from saved CSV/JSON artifacts and
   compares them byte-for-byte with `expected/tables/paper/`; the build fails on
   any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
   are appendix tables). Clean-extraction and networkless Docker transcripts are
   `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and
   `2026-12-26-d4-e8-docker-verify.log` (tar sha256 recorded in
-  `docs/SECDEV-2027-COMPLIANCE.md`). The verifier regenerates all nine
+  `docs/SECDEV-2027-COMPLIANCE.md`). The verifier regenerates all ten
   data-driven paper tables from saved CSV/JSON artifacts and checks them
   byte-for-byte against `expected/tables/paper/`. Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
   (SecDev 2027 anonymous `acmart`, 14 pages total: content + Acknowledgment end
-  on p.10, references pp.10--11, appendix pp.12--14; 13 tables: 10 body tables
-  in first-mention order including D3, 3 appendix tables; 5 figures);
+  on p.10, references p.11, appendix pp.12--14; 14 tables: 10 body tables
+  in first-mention order including D3 Table 2 and clean 2x2 Table 4, 4 appendix
+  tables (taxonomy, corpus audit, attack-family legend, three-repeat 2x2); 5 figures);
   compliance map in `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in
   `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and
   thinking-off reruns plus a pragmatic 2x2 ablation with three repeats per cell
-  (`analysis/factorial/`), CodeQL 2.27.7 and Psalm 7.51.1 static baselines with
+  (`analysis/factorial/`), plus a clean same-day fixed-round 2x2 (one repeat
+  per cell, one LLM round in all cells; `analysis/clean_factorial/`), CodeQL
+  2.27.7 and Psalm 7.51.1 static baselines with
   positive controls plus a custom CodeQL Node-router source model
   (`analysis/static_baselines/`), coverage/common-definite analysis
   (`analysis/coverage/`), D2 identifier/route anonymized whole-file replicate,

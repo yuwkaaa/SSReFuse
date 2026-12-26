@@ -33,20 +33,16 @@
 
 \draw[harrow] (cand.south) -- node[right=2pt, lab] {covered} (judge.north);
 
-% Row 3: definite / abstain / prober_resolved (cascade)
+% Row 3: definite / abstain
 \node[box, fill=white, text width=28mm] (definite) at (17,11)
   {\textbf{definite}\\ \texttt{vulnerable} or \texttt{safe};\\ counted in selective};
 
-\node[box, fill=white, text width=28mm] (abstain) at (54,11)
+\node[box, fill=white, text width=31mm] (abstain) at (55,11)
   {\textbf{abstain}\\ \texttt{needs\_dynamic\_test};\\ not a negative fact};
-
-\node[box, fill=hlPeach!68, text width=36mm] (cascade) at (101,11)
-  {\textbf{\texttt{prober\_resolved}} (cascade)\\ judge abstains, prober settles;\\ excluded from selective row};
 
 % Orthogonal clean arrows from judge to Row 3 (no diagonal label overlap)
 \draw[harrow] (judge.west) -| node[pos=0.22, above=1.2pt, lab] {V / S} (definite.north);
 \draw[harrow] (judge.south) -- node[right=2pt, lab] {abstain} (abstain.north);
-\draw[harrow] (abstain.east) -- node[above=1.2pt, lab] {prober} (cascade.west);
 
 % Right panel: Three reported views (generous spacing, zero collisions)
 \node[box, fill=hlPink!48, text width=50mm, align=left] (views) at (154,48)
@@ -59,14 +55,11 @@
    answers only, with $N$ and coverage.};
 
 % Pencil callout placed cleanly below views box with no border collision
-\node[note, anchor=north west] (pnote) at (127.5,24)
-  {For the cascade, never score a\\
-   prober-settled cell against the\\
-   prober's own label.};
+\node[note, anchor=north west] (pnote) at (128,26)
+  {Prober labels are used for\\ evaluation only; they are\\ never a method step.};
 
 % Dashed routing to Three reported views (completely clear of all boxes)
 \draw[pencilarrow] (nocand.east) -- (126,59) -- (126,55) -- (views.west |- 0,55);
-\draw[pencilarrow] (cascade.east) -- (124,11) |- (views.west |- 0,38);
-\draw[pencilarrow] (definite.south) -- (17,2.2) -- (124,2.2) -- (124,11);
+\draw[pencilarrow] (abstain.east) -- (124,11) |- (views.west);
 \end{tikzpicture}
 \end{document}

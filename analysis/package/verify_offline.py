@@ -35,6 +35,7 @@ def main() -> int:
         "analysis/statistical_analysis.py", "analysis/generate_tables.py",
         "analysis/generate_fresh_tables.py", "analysis/generate_figures.py",
         "results/factorial_summary.csv", "results/factorial_costs.csv",
+        "results/clean_factorial_summary.csv",
         "results/d1_variant_status.csv", "results/d2_variant_status.csv",
         "results/d2_repeatability_summary.csv", "results/d2_repeatability_costs.csv",
         "results/d2_repeatability_flip_rates.csv",
@@ -47,6 +48,8 @@ def main() -> int:
         "results/second_reasoning_summary.json",
         "results/second_reasoning_d2_predictions.csv",
         "results/second_reasoning_d4_predictions.csv",
+        "results/second_reasoning_d2_repeat_status.csv",
+        "results/second_reasoning_d4_repeat_status.csv",
         "results/d2_whole_file_anonymized.json",
         "results/d1_probe_result.json", "results/d2_probe_result.json",
         "results/d4_probe_result.json", "results/d4_static_runs.json",
@@ -60,6 +63,7 @@ def main() -> int:
         "expected/tables/paper/e4_statistics.tex",
         "expected/tables/paper/e5_cross_model.tex",
         "expected/tables/paper/factorial.tex",
+        "expected/tables/paper/factorial_clean.tex",
         "expected/tables/paper/coverage_common.tex",
         "expected/tables/paper/cost_summary.tex",
         "expected/tables/paper/runtime_divergence.tex",
@@ -146,6 +150,7 @@ def main() -> int:
             "d2_metrics.csv", "d2_repeatability_summary.csv",
             "d2_repeatability_costs.csv", "d2_repeatability_flip_rates.csv",
             "factorial_summary.csv", "factorial_costs.csv",
+            "clean_factorial_summary.csv",
             "coverage_common_definite.csv", "static_baseline_summary.csv",
             "static_codeql_d1_predictions.csv",
             "static_codeql_d1_js_custom_predictions.csv",
@@ -194,6 +199,7 @@ def main() -> int:
         fresh_names = [
             "e2_metrics.tex", "e3_d2.tex", "e4_statistics.tex",
             "e5_cross_model.tex", "d4_multifile.tex", "factorial.tex",
+            "factorial_clean.tex",
             "coverage_common.tex", "cost_summary.tex", "runtime_divergence.tex",
         ]
         for name in fresh_names:

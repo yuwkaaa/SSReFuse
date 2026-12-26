@@ -141,8 +141,9 @@ PACKAGE_README = """# SSReFuse replication package (anonymous)
 Artifact for the double-anonymous SecDev 2027 submission. The package contains
 the stored predictions, probe results, fresh-run summaries, cost tables and
 generators. `verify_offline.py` checks the package data and regenerates all
-nine data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
-2x2 factorial, coverage, cost, runtime divergence) byte-for-byte from saved
+ten data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
+three-repeat 2x2 factorial, clean 2x2 factorial, coverage, cost, runtime
+divergence) byte-for-byte from saved
 CSV/JSON artifacts under `results/`, and also checks the stored-prediction
 E2/E4/D2 intermediate tables. Only the four definition/manual-review tables
 (taxonomy, corpus audit, attack-family legend, D3 case study) are static copies under
@@ -160,7 +161,7 @@ described in `source/docker/`.
   (`e5_d2_summary.json`, `e5_d2_agreement.json`, `e5_d2_summary.md`) plus the earlier
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
   D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, Qwen second-reasoning summaries,
-  `factorial_summary.csv` / `d2_repeatability_summary.csv`,
+  `factorial_summary.csv`, `clean_factorial_summary.csv`, `d2_repeatability_summary.csv`,
   `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
   follow-up), D2 identifier-anonymized whole-file result, and
   `d1_probe_result.json` / `d2_probe_result.json` / `d4_probe_result.json`
@@ -185,7 +186,7 @@ python analysis/verify_offline.py --root .
 ```
 
 `verify_offline.py` checks required files and counts, regenerates the stored
-E2/E4/D2 intermediate tables and summary figures plus all nine data-driven
+E2/E4/D2 intermediate tables and summary figures plus all ten data-driven
 fresh paper tables from saved CSV/JSON artifacts in a temporary directory,
 compares them byte-for-byte with `expected/tables/` and
 `expected/tables/paper/`, and scans for identity/path tokens. Do not run
@@ -333,11 +334,16 @@ estimate.
 ## E4 repeatability, factorial, and statistics
 
 - Second reasoning-enabled model check: `qwen/qwen4-35b-a3b` via OpenRouter,
-  effort high, cache disabled, one run per arm on D2 (both arms) and D4 (four
-  arms); all 144 rows completed (the initial 8192 max-token cap caused 8
-  reasoning-only failures, retried with max_tokens 32768). D2 whole-file F1
-  1.000 vs guard-aware 0.909; D4 whole-file 0.353->1.000 with helpers and
-  guard-aware 0.400->0.957.
+  effort high, cache disabled, three repeats per arm on D2 (both arms) and D4
+  (four arms); all 432 rows present (repeat 1 initial 8192 max-token cap caused
+  8 reasoning-only failures, retried with max_tokens 32768; repeats 2-3 appended
+  later). D2 whole-file mean F1 1.000 vs guard-aware 0.956 +/- 0.040; D4
+  route-only whole-file 0.545 +/- 0.218 -> +helpers 0.986 +/- 0.025 and
+  guard-aware 0.552 +/- 0.137 -> +helpers 0.971 +/- 0.025.
+- Clean same-day fixed-round 2x2 ablation on the same 66 paired D1 variants:
+  one cache-disabled repeat per cell, one LLM round in every cell, all four
+  cells run in a single invocation (`analysis/clean_factorial_runner.py`,
+  `clean_factorial_summary.csv`).
 - Two LLM methods (`whole_file_generic_high`, `guard_aware_high`) over the
   corrected 66-variant paired inventory set, three independent repeats on D1
   and three completed repeats on D2, temperature 0, high reasoning effort,
@@ -420,7 +426,8 @@ THREATS_DOC = """# Threats to validity
   (DeepSeek) at high reasoning effort; Qwen4-35B-A3B adds one clean cache-disabled
   full-D2 run per arm with reasoning disabled (the endpoint exposes no
   reasoning-token accounting, and a thinking-enabled trial failed after ~300 s
-  with malformed responses on 11/36 whole-file calls). D4 uses four direct-API
+  with malformed responses on 11/36 whole-file calls), plus a reasoning-enabled
+  OpenRouter Qwen run with three repeats per arm on D2 and D4. D4 uses four direct-API
   arms with three cache-disabled repeats per arm (216 evaluations, zero
   residual errors) and static baselines over all three files; closed
   whole-file+helpers and guard-aware+helpers pairs isolate imported helper
@@ -528,6 +535,7 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "d2_metrics.csv": HERE / "heldout" / "d2_metrics.csv",
         "d2_costs.csv": HERE / "heldout" / "d2_costs.csv",
         "factorial_summary.csv": HERE / "factorial" / "summary.csv",
+        "clean_factorial_summary.csv": HERE / "clean_factorial" / "summary.csv",
         "factorial_costs.csv": HERE / "factorial" / "costs.csv",
         "factorial_2x2.csv": HERE / "factorial" / "factorial_2x2.csv",
         "d1_variant_status.csv": HERE / "factorial" / "variant_status.csv",
@@ -576,6 +584,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "second_reasoning_summary.json": HERE / "second_reasoning" / "summary.json",
         "second_reasoning_d2_predictions.csv": HERE / "second_reasoning" / "d2_predictions.csv",
         "second_reasoning_d4_predictions.csv": HERE / "second_reasoning" / "d4_predictions.csv",
+        "second_reasoning_d2_repeat_status.csv": HERE / "second_reasoning" / "d2_repeat_status.csv",
+        "second_reasoning_d4_repeat_status.csv": HERE / "second_reasoning" / "d4_repeat_status.csv",
         "e6_e7_report.md": HERE / "e6_e7_report.md",
     }.items():
         if src.exists():
@@ -619,7 +629,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
     paper_tables = expected_tables / "paper"
     paper_tables.mkdir(parents=True, exist_ok=True)
     for name in ("e2_metrics.tex", "e3_d2.tex", "e4_statistics.tex", "e5_cross_model.tex",
-                 "factorial.tex", "coverage_common.tex", "cost_summary.tex",
+                 "factorial.tex", "factorial_clean.tex",
+                 "coverage_common.tex", "cost_summary.tex",
                  "d3_case_study.tex", "runtime_divergence.tex", "corpus_audit.tex",
                  "taxonomy.tex", "attack_families.tex", "d4_multifile.tex"):
         src = REPO / "tables" / name

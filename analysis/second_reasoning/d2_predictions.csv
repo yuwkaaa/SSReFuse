@@ -10,12 +10,12 @@ d2-js-008,vulnerable,javascript,vulnerable,needs_dynamic_test
 d2-js-009,safe,javascript,safe,safe
 d2-js-010,safe,javascript,safe,safe
 d2-js-011,safe,javascript,safe,safe
-d2-js-012,safe,javascript,safe,needs_dynamic_test
+d2-js-012,safe,javascript,safe,safe
 d2-php-001,vulnerable,php,vulnerable,vulnerable
 d2-php-002,vulnerable,php,vulnerable,vulnerable
 d2-php-003,vulnerable,php,vulnerable,vulnerable
 d2-php-004,vulnerable,php,vulnerable,vulnerable
-d2-php-005,vulnerable,php,vulnerable,needs_dynamic_test
+d2-php-005,vulnerable,php,vulnerable,vulnerable
 d2-php-006,vulnerable,php,vulnerable,vulnerable
 d2-php-007,vulnerable,php,vulnerable,vulnerable
 d2-php-008,vulnerable,php,vulnerable,vulnerable
@@ -27,7 +27,7 @@ d2-py-001,vulnerable,python,vulnerable,vulnerable
 d2-py-002,vulnerable,python,vulnerable,vulnerable
 d2-py-003,vulnerable,python,vulnerable,vulnerable
 d2-py-004,vulnerable,python,vulnerable,vulnerable
-d2-py-005,vulnerable,python,vulnerable,needs_dynamic_test
+d2-py-005,vulnerable,python,vulnerable,vulnerable
 d2-py-006,vulnerable,python,vulnerable,vulnerable
 d2-py-007,vulnerable,python,vulnerable,vulnerable
 d2-py-008,vulnerable,python,vulnerable,needs_dynamic_test

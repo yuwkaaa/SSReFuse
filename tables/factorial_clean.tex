@@ -1,0 +1,18 @@
+% generated from clean same-day fixed-round 2x2 summary
+\begin{table}[t]
+\centering
+\caption{Clean same-day, fixed-round 2$\times$2 ablation on the 66 paired D1 variants: one cache-disabled repeat per cell, one LLM round in every cell, identical model, prompts, and schema within each schema arm, run in a single invocation. F1 is end-to-end (abstention as no alert); MCC is abstention-as-incorrect; coverage and abstention are shares; reasoning tokens are the per-cell total. A single repeat cannot estimate run-to-run variance; the three-repeat mixed-batch table (Appendix) shows the same ordering.}
+\label{tab:factorial-clean}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Context} & \textbf{Schema} & \textbf{F1} & \textbf{MCC} & \textbf{Cov.} & \textbf{Abst.} & \textbf{Reason.}\\
+\midrule
+Whole file & Generic & 1.000 & 1.000 & 1.000 & 0.000 & 91.6k\\
+Whole file & Guard-aware & 0.991 & 0.952 & 0.985 & 0.015 & 228.1k\\
+Local slice & Generic & 0.981 & 0.909 & 0.970 & 0.030 & 160.7k\\
+Local slice & Guard-aware & 0.911 & 0.531 & 0.848 & 0.152 & 452.8k\\
+\bottomrule
+\end{tabular}
+\end{table}

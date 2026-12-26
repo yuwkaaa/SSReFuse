@@ -1,7 +1,7 @@
 % generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model
-\begin{table}[H]
+\begin{table}[t]
 \centering
-\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen D2 is one clean cache-disabled reasoning-disabled run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\ref{tab:e5}). DeepSeek D1, D2, and D4 show three completed repeats (D4 four arms); static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
+\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D2 two arms, D4 four arms). DeepSeek D1, D2, and D4 show three completed repeats (D4 four arms); static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
 \label{tab:cost}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -13,12 +13,18 @@ DeepSeek D1 (66) & Whole-file & 3 & 198 & 1,220,472 & 313,344 & 269,360 & 1,438.
 DeepSeek D1 (66) & Guard-aware & 3 & 217 & 638,410 & 1,506,495 & 1,383,203 & 6,751.0\\
 DeepSeek D2 (36) & Whole-file & 3 & 108 & 341,856 & 114,938 & 93,993 & 750.8\\
 DeepSeek D2 (36) & Guard-aware & 3 & 116 & 331,941 & 716,463 & 652,014 & 3,775.0\\
-Qwen D2 (36) & Whole-file & 1 & 36 & 142,391 & 7,591 & n/a & 3,058.1\\
-Qwen D2 (36) & Guard-aware & 1 & 38 & 117,638 & 22,465 & n/a & 4,072.3\\
+Qwen-off D2 (36) & Whole-file & 1 & 36 & 142,391 & 7,591 & n/a & 3,058.1\\
+Qwen-off D2 (36) & Guard-aware & 1 & 38 & 117,638 & 22,465 & n/a & 4,072.3\\
+Qwen-on D2 (36) & Whole-file & 3 & 108 & 427,728 & 208,950 & 171,731 & 970.5\\
+Qwen-on D2 (36) & Guard-aware & 3 & 115 & 357,669 & 864,965 & 770,341 & 4,339.9\\
 DeepSeek D4 (18) & Whole-file & 3 & 54 & 106,434 & 210,105 & 197,907 & 951.7\\
 DeepSeek D4 (18) & Whole-file+help & 3 & 54 & 144,054 & 88,341 & 76,732 & 426.1\\
 DeepSeek D4 (18) & Guard-aware & 3 & 100 & 287,412 & 378,385 & 322,603 & 1,563.9\\
 DeepSeek D4 (18) & Guard-aware+help & 3 & 58 & 205,451 & 405,260 & 370,160 & 1,631.9\\
+Qwen-on D4 (18) & Whole-file & 3 & 54 & 130,305 & 102,322 & 78,170 & 497.6\\
+Qwen-on D4 (18) & Whole-file+help & 3 & 54 & 175,694 & 91,510 & 70,269 & 439.1\\
+Qwen-on D4 (18) & Guard-aware & 3 & 104 & 324,264 & 495,125 & 416,450 & 2,646.1\\
+Qwen-on D4 (18) & Guard-aware+help & 3 & 55 & 216,318 & 490,886 & 446,294 & 2,531.2\\
 \bottomrule
 \end{tabular}
 \end{table}

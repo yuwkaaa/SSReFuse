@@ -154,7 +154,18 @@ or broader real multi-file tier; narrow claims where not run.
   Psalm; strengthened D3 docs sync, OOB-safe definition, same-run control
   wording, D4 provider metadata backfill and per-repeat status CSV, and
   package standalone-`UIT` scanner rule.
-- Final paper: 14 pages total, content + Acknowledgment end p.10, 13 tables,
-  5 figures, no overfull boxes. Package sha256
-  `0f1bbe73ccc3381133129deb85e437d0635a0e444e63ba70d49536ab72b81f6c`;
+- Added a clean same-day fixed-round 2x2 ablation (one repeat per cell, one
+  LLM round everywhere; `analysis/clean_factorial/`, 264 tasks): whole-file
+  generic 1.000, whole-file guard-aware 0.991, local-slice generic 0.981,
+  local-slice guard-aware 0.911; 0.061/0.080 guard-aware drop coincides with the
+  checklist on context-poor slices (0.019 context loss). This replaces Table 4
+  in the body; the old three-repeat mixed-batch table is Appendix Table 14.
+- Upgraded the second reasoning-enabled Qwen check to three cache-disabled
+  repeats per arm on D2/D4 (432 rows, zero residual missing rows): D2 whole-file
+  1.000 vs guard-aware 0.956 +/- 0.040; D4 route-only whole-file 0.545 +/- 0.218
+  -> +helpers 0.986 +/- 0.025; guard-aware 0.552 +/- 0.137 -> +helpers
+  0.971 +/- 0.025.
+- Final paper: 14 pages total, content + Acknowledgment end p.10, references
+  p.11, appendix pp.12-14, 14 tables, 5 figures, no overfull boxes. Package sha256
+  `12dbf4bb1e6c820b988b8d0821825e06e812725dee29b206f2cc2a7ecb421532`;
   clean-extraction and networkless Docker verification pass.

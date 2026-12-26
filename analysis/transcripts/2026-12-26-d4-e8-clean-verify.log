@@ -1,8 +1,8 @@
 ﻿=== SSReFuse E8 clean-extraction verification (2026-12-26 final) ===
-timestamp_utc=2026-12-26T10:18:22
-tar_sha256=0f1bbe73ccc3381133129deb85e437d0635a0e444e63ba70d49536ab72b81f6c
+timestamp_utc=2026-12-26T11:38:39
+tar_sha256=12dbf4bb1e6c820b988b8d0821825e06e812725dee29b206f2cc2a7ecb421532
 extract_dir=<temp>
-wrote <temp>\tmpza9i_7j2\results\offline_metrics\metrics.csv and <temp>\tmpza9i_7j2\expected\tables\e2_metrics.md
+wrote <temp>\results\offline_metrics\metrics.csv and <temp>\expected\tables\e2_metrics.md
 # E4 repeatability and statistical analysis
 
 - paired inventory variants: N=66
@@ -79,24 +79,25 @@ The app-cluster bootstrap resamples only the three applications in D1;
 it is reported for transparency and its interval should be read with that
 small number of clusters in mind. Repeated runs do not add independent
 applications.
-wrote <temp>\tmpza9i_7j2\expected\tables\e4_statistics.md
-tables regenerated under <temp>\tmpza9i_7j2\expected\tables
-fresh tables regenerated under <temp>\tmpza9i_7j2\expected\tables\fresh (9 files)
-figures written under <temp>\tmpza9i_7j2\expected\figures
+wrote <temp>\expected\tables\e4_statistics.md
+tables regenerated under <temp>\expected\tables
+fresh tables regenerated under <temp>\expected\tables\fresh (10 files)
+figures written under <temp>\expected\figures
 stored table match: expected/tables/e2_metrics.md sha256=1f6153aa50434eb7
 stored table match: expected/tables/e2_metrics.tex sha256=870dadb3c0b1a460
 stored table match: expected/tables/e4_statistics.md sha256=135ae13f9f7047a5
 stored table match: expected/tables/e4_statistics.tex sha256=682b25310ec9528b
 stored table match: expected/tables/e3_d2.tex sha256=4976b1b2c9540c65
-fresh table match: expected/tables/paper/e2_metrics.tex sha256=25d4a26deae553fc
-fresh table match: expected/tables/paper/e3_d2.tex sha256=08c02753b8cb53e5
-fresh table match: expected/tables/paper/e4_statistics.tex sha256=854024ee1e97c248
-fresh table match: expected/tables/paper/e5_cross_model.tex sha256=ea776481f41219d5
-fresh table match: expected/tables/paper/d4_multifile.tex sha256=4ebf1609fd8c7657
-fresh table match: expected/tables/paper/factorial.tex sha256=52d73448fcf8dc0e
-fresh table match: expected/tables/paper/coverage_common.tex sha256=e376b1dc7bc4dfa3
-fresh table match: expected/tables/paper/cost_summary.tex sha256=a9c7b43f91d39de0
-fresh table match: expected/tables/paper/runtime_divergence.tex sha256=cc2d929704eeeb2e
+fresh table match: expected/tables/paper/e2_metrics.tex sha256=e3d7d0d3d7047e5d
+fresh table match: expected/tables/paper/e3_d2.tex sha256=c1a0e2323ae99a05
+fresh table match: expected/tables/paper/e4_statistics.tex sha256=f33e697b4349d3a0
+fresh table match: expected/tables/paper/e5_cross_model.tex sha256=ae38601d0ece20f2
+fresh table match: expected/tables/paper/d4_multifile.tex sha256=7ffcd6261b5d9549
+fresh table match: expected/tables/paper/factorial.tex sha256=cc59eacb15f4187f
+fresh table match: expected/tables/paper/factorial_clean.tex sha256=364660aa2542039f
+fresh table match: expected/tables/paper/coverage_common.tex sha256=c463b0b7c876d742
+fresh table match: expected/tables/paper/cost_summary.tex sha256=a8228cc480dab839
+fresh table match: expected/tables/paper/runtime_divergence.tex sha256=5db949130daebee3
 figure match: expected/figures/f1_methods.svg sha256=808ccff3606562ad
 figure match: expected/figures/f1_repeatability.svg sha256=cc1e59dc32210a61
 OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables, anonymity scan

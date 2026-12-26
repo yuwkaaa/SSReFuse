@@ -2,8 +2,9 @@
 """Regenerate the paper's data-driven fresh tables from saved CSV/JSON artifacts.
 
 Outputs LaTeX files that must match `expected/tables/paper/*.tex` byte-for-byte.
-Only the three definition/manual-review tables (taxonomy, corpus audit, D3 case
-study) are static copies; every table built from measurements is regenerated
+Only the four definition/manual-review tables (taxonomy, corpus audit,
+attack-family legend, D3 case study) are static copies; every table built from
+measurements is regenerated
 here without running a model or a lab.
 """
 from __future__ import annotations
@@ -275,9 +276,9 @@ def _table_e2(root: Path) -> list[str]:
 
     lines = [
         "% generated from analysis factorials/status, static baselines, and repeatability statuses",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
-        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP); whole-file and guard-aware LLM rows are three-repeat means, while one-round and thinking-off rows are fresh single runs. Scoring conventions are defined in Section~4.3; the oracle-assisted cascade is excluded.}",
+        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP); whole-file and guard-aware LLM rows are three-repeat means, while one-round and thinking-off rows are fresh single runs. Scoring conventions are defined in Section~4.3.}",
         "\\label{tab:e2}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -320,9 +321,9 @@ def _table_e3(root: Path) -> list[str]:
 
     lines = [
         "% generated from analysis/heldout/d2_metrics, static baselines, and D2 repeat statuses",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
-        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two LLM rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \\texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\\ S=0.7) and is not a definite TN. Conventions as in Section~4.3; oracle-assisted cascade excluded.}",
+        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two LLM rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \\texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\\ S=0.7) and is not a definite TN. Conventions as in Section~4.3.}",
         "\\label{tab:e3d2}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -375,7 +376,7 @@ def _table_e4(root: Path) -> list[str]:
 
     lines = [
         "% generated from analysis/repeatability, repeatability_d2, and D4 summary",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
         "\\caption{Repeatability with cache disabled: D1 (66 paired variants) and D2 (36 cases) each have three repeats; D4 (18 variants) has three direct-API repeats per arm. SD is sample standard deviation; flip is the share of variants whose verdict changes across repeats; coverage and abstention are repeat means. F1 is end-to-end (abstention as no alert); per-repeat F1$_{ai}$ and definite-TN views are in the D4 report and package CSVs.}",
         "\\label{tab:e4}",
@@ -440,9 +441,9 @@ def _table_e5(root: Path) -> list[str]:
               "guard_aware_high": "LLM guard-aware"}
     lines = [
         "% generated from D2 repeatability, Qwen cross-model, and second reasoning model summaries",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
-        "\\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, one cache-disabled run per arm). P/R, status agreement, and three-class $\\kappa$ compare Qwen-off with DeepSeek modal status.}",
+        "\\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, three cache-disabled repeats per arm, mean F1 shown). P/R, status agreement, and three-class $\\kappa$ compare Qwen-off with DeepSeek modal status.}",
         "\\label{tab:e5}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -477,7 +478,7 @@ def _table_factorial(root: Path) -> list[str]:
     ]
     lines = [
         "% generated from variant statuses and factorial costs (three repeats per cell)",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
         "\\caption{Three-repeat means (cache disabled, temperature~0, high effort) on the 66 paired D1 variants. F1 is end-to-end abstention-as-negative mean$\\pm$SD; MCC is abstention-as-incorrect (safe abstentions count as FP); coverage and abstention are means; reasoning tokens are the per-repeat mean. Context and prompt schema are crossed, but cells mix 2026-12-17 (whole-file generic, slice guard-aware) and 2026-12-25 (whole-file guard-aware, slice generic) batches; interaction rounds and JSON schema still co-vary, and guard-aware call budgets differ (66 vs.\\ 72--73 calls/repeat), so the cells do not isolate slicing as a single cause.}",
         "\\label{tab:factorial}",
@@ -506,12 +507,46 @@ def _table_factorial(root: Path) -> list[str]:
     return lines
 
 
+def _table_factorial_clean(root: Path) -> list[str]:
+    rows = list(csv.DictReader(
+        (root / "results" / "clean_factorial_summary.csv").open(encoding="utf-8")))
+    by = {r["method"]: r for r in rows}
+    order = [
+        ("Whole file", "Generic", "clean_whole_generic"),
+        ("Whole file", "Guard-aware", "clean_whole_guard"),
+        ("Local slice", "Generic", "clean_slice_generic"),
+        ("Local slice", "Guard-aware", "clean_slice_guard"),
+    ]
+    lines = [
+        "% generated from clean same-day fixed-round 2x2 summary",
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\caption{Clean same-day, fixed-round 2$\\times$2 ablation on the 66 paired D1 variants: one cache-disabled repeat per cell, one LLM round in every cell, identical model, prompts, and schema within each schema arm, run in a single invocation. F1 is end-to-end (abstention as no alert); MCC is abstention-as-incorrect; coverage and abstention are shares; reasoning tokens are the per-cell total. A single repeat cannot estimate run-to-run variance; the three-repeat mixed-batch table (Appendix) shows the same ordering.}",
+        "\\label{tab:factorial-clean}",
+        "\\footnotesize",
+        "\\setlength{\\tabcolsep}{2.2pt}",
+        "\\begin{tabular}{@{}llrrrrr@{}}",
+        "\\toprule",
+        "\\textbf{Context} & \\textbf{Schema} & \\textbf{F1} & \\textbf{MCC} & \\textbf{Cov.} & \\textbf{Abst.} & \\textbf{Reason.}\\\\",
+        "\\midrule",
+    ]
+    for context, schema, method in order:
+        r = by[method]
+        lines.append(
+            f"{context} & {schema} & {float(r['f1']):.3f} & "
+            f"{float(r['mcc_ai']):.3f} & {float(r['coverage']):.3f} & "
+            f"{float(r['abstention_rate']):.3f} & "
+            f"{float(r['reasoning_tokens']) / 1000.0:.1f}k\\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    return lines
+
+
 def _table_coverage(root: Path) -> list[str]:
     rows = list(csv.DictReader(
         (root / "results" / "coverage_common_definite.csv").open(encoding="utf-8")))
     lines = [
         "% generated from analysis/coverage/common_definite.csv",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
         "\\caption{Coverage and common-definite comparison. Common definite are variants where both LLM arms returned a definite \\texttt{vulnerable}/\\texttt{safe} verdict; accuracy is computed on that shared subset. ``W/G only'' counts variants only whole-file (W) or only guard-aware (G) classified correctly. ``G abst.'' is $N - \\text{G def.}$, i.e.\\ variants where guard-aware returned an abstention or error.}",
         "\\label{tab:coverage}",
@@ -550,9 +585,9 @@ def _table_cost(root: Path) -> list[str]:
     qwen = json.loads((results / "e5_d2_summary.json").read_text(encoding="utf-8"))
     lines = [
         "% generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen D2 is one clean cache-disabled reasoning-disabled run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}). DeepSeek D1, D2, and D4 show three completed repeats (D4 four arms); static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
+        "\\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D2 two arms, D4 four arms). DeepSeek D1, D2, and D4 show three completed repeats (D4 four arms); static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
         "\\label{tab:cost}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{2.2pt}",
@@ -576,8 +611,15 @@ def _table_cost(root: Path) -> list[str]:
                           ("guard_aware_high", "Guard-aware")):
         q = qwen["methods"][method]
         lines.append(
-            f"Qwen D2 (36) & {label} & 1 & {q['calls']:,} & {q['tokens_in']:,} & "
+            f"Qwen-off D2 (36) & {label} & 1 & {q['calls']:,} & {q['tokens_in']:,} & "
             f"{q['tokens_out']:,} & n/a & {q['seconds_sum']:,.1f}\\\\")
+    second = json.loads((results / "second_reasoning_summary.json").read_text(encoding="utf-8"))
+    for method, label in (("whole_file_generic_high", "Whole-file"),
+                          ("guard_aware_high", "Guard-aware")):
+        q = second["d2"][method]["cost"]
+        lines.append(
+            f"Qwen-on D2 (36) & {label} & {second['repeats']} & {q['calls']:,} & {q['tokens_in']:,} & "
+            f"{q['tokens_out']:,} & {q['reasoning_tokens']:,} & {q['seconds_sum']:,.1f}\\\\")
     d4_summary = json.loads((results / "d4_summary.json").read_text(encoding="utf-8"))
     for method, label in (("whole_file_generic", "Whole-file"),
                           ("whole_file_with_context", "Whole-file+help"),
@@ -587,6 +629,14 @@ def _table_cost(root: Path) -> list[str]:
         lines.append(
             f"DeepSeek D4 (18) & {label} & 3 & {d['calls']:,} & {d['tokens_in']:,} & "
             f"{d['tokens_out']:,} & {d['reasoning_tokens']:,} & {d['seconds_sum']:,.1f}\\\\")
+    for method, label in (("whole_file_generic", "Whole-file"),
+                          ("whole_file_with_context", "Whole-file+help"),
+                          ("guard_no_context", "Guard-aware"),
+                          ("guard_with_context", "Guard-aware+help")):
+        q = second["d4"][method]["cost"]
+        lines.append(
+            f"Qwen-on D4 (18) & {label} & {second['repeats']} & {q['calls']:,} & {q['tokens_in']:,} & "
+            f"{q['tokens_out']:,} & {q['reasoning_tokens']:,} & {q['seconds_sum']:,.1f}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return lines
 
@@ -625,9 +675,9 @@ def _table_d4(root: Path) -> list[str]:
     ]
     lines = [
         "% D4 multi-file held-out tier (18 variants; three direct-API repeats per LLM arm; static baselines)",
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
-        "\\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps). Static tools receive all three files per app (N=6 for CodeQL Python/JS and Psalm subsets; N=18 otherwise); LLM arms are three direct-API repeats (216 evaluations, zero residual errors), averaged over repeats. Context pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Conventions as in Section~4.3.}",
+        "\\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps). Static tools receive all three files per app (N=6 for CodeQL Python/JS and Psalm subsets; N=18 otherwise); DeepSeek LLM arms are three direct-API repeats (216 evaluations, zero residual errors), averaged over repeats. Qwen-on rows are a second reasoning-enabled model (\\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high) with three cache-disabled repeats per arm (mean over repeats; 216 evaluations). Context pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Conventions as in Section~4.3.}",
         "\\label{tab:d4}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -639,6 +689,17 @@ def _table_d4(root: Path) -> list[str]:
     for key, label in labels:
         m = by_label[key]
         lines.append(_row_latex(label, m["n"], m))
+    second = json.loads((root / "results" / "second_reasoning_summary.json").read_text(encoding="utf-8"))
+    qwen_rows = [
+        ("whole_file_generic", "Qwen-on whole-file route"),
+        ("whole_file_with_context", "Qwen-on whole-file+help"),
+        ("guard_no_context", "Qwen-on guard-aware"),
+        ("guard_with_context", "Qwen-on guard-aware+help"),
+    ]
+    lines.append("\\midrule")
+    for method, label in qwen_rows:
+        m = second["d4"][method]["metrics"]
+        lines.append(_row_latex(label, int(round(m["n"])), m))
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return lines
 
@@ -660,7 +721,7 @@ def _table_runtime(root: Path) -> list[str]:
         return len(hits.get(variant, set()))
 
     lines = [
-        "\\begin{table}[H]",
+        "\\begin{table}[t]",
         "\\centering",
         "\\caption{Measured cross-runtime and sink divergences on D1 under identical guard logic (from the 7,806-row dynamic probe).}",
         "\\label{tab:runtime}",
@@ -697,6 +758,7 @@ def main() -> int:
         "e4_statistics.tex": _table_e4,
         "e5_cross_model.tex": _table_e5,
         "factorial.tex": _table_factorial,
+        "factorial_clean.tex": _table_factorial_clean,
         "coverage_common.tex": _table_coverage,
         "cost_summary.tex": _table_cost,
         "d4_multifile.tex": _table_d4,
