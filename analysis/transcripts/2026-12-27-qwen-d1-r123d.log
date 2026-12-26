@@ -1,0 +1,5 @@
+env: DEEPSEEK_API_KEY=set, OPENROUTER_API_KEY=kept, PROVIDER_API_KEY=set  [.env is mode 666, readable beyond its owner]
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+whole_rows=66 locations=66 tasks=396 done=395 pending=1
+[1/1] errors=0 elapsed=159.8
+wrote <REPO>\results\qwen_d1\raw.jsonl (1 records, errors=0)

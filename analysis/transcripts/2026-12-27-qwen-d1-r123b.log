@@ -1,0 +1,6 @@
+env: DEEPSEEK_API_KEY=set, OPENROUTER_API_KEY=kept, PROVIDER_API_KEY=set  [.env is mode 666, readable beyond its owner]
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+whole_rows=66 locations=66 tasks=396 done=36 pending=360
+[20/360] errors=0 elapsed=28.8
+[40/360] errors=0 elapsed=129.6
+[60/360] errors=0 elapsed=335.6

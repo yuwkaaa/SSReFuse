@@ -78,13 +78,16 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       both arms, one cache-disabled reasoning-disabled run per arm, 0/72
       residual errors; whole-file F1 0.979 vs guard-aware 0.902; agreement with
       DeepSeek 35/36 and 29/36)
-- [x] Second reasoning-enabled Qwen run on D2/D4 via OpenRouter (effort high,
-      cache disabled, three repeats per arm): D2 whole-file F1 1.000 vs
-      guard-aware 0.956 +/- 0.040 (range 0.909-0.979; ? vs DeepSeek modal 0.896; zero safe FPs vs four
-      reasoning-off safe FPs); D4 whole-file route-only 0.545 +/- 0.218 ->
+- [x] Second reasoning-enabled Qwen run on D1/D2/D4 via OpenRouter (effort
+      high, cache disabled, three repeats per arm): D1 whole-file F1 0.958 +/- 0.006
+      vs guard-aware 0.942 +/- 0.010 (F1_ai 0.921; coverage 0.884; 7 semantic +
+      1 parse flip; 396 rows); D2 whole-file F1 1.000 vs guard-aware 0.956 +/-
+      0.040 (range 0.909-0.979; ? vs DeepSeek modal 0.896; zero safe FPs vs
+      four reasoning-off safe FPs); D4 whole-file route-only 0.545 +/- 0.218 ->
       +helpers 0.986 +/- 0.025, guard-aware 0.552 +/- 0.137 -> +helpers
-      0.971 +/- 0.025; 432 rows complete with zero residual missing rows,
-      transcripts `2026-12-26-second-reasoning*.log`
+      0.971 +/- 0.025; 828 rows complete (D1 396 + D2/D4 432) with zero residual
+      missing rows, transcripts `2026-12-26-second-reasoning*.log` and
+      `2026-12-27-qwen-d1-*.log`
 - [x] Reviewer-8 paper fixes: Table 5 includes Qwen-on rows and semantic/parse
       flip split; Table 7 includes Qwen-on P/R, F1_ai, coverage, and ?; D3 Table 2
       marks Firecrawl L263 fallback and text separates stored cached judge from
@@ -94,29 +97,37 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] Reviewer-9 paper fixes: D3 4/4 fallback vs 3/4 fresh repeat disambiguated; Figure 1 no label-to-detector arrow; Section 4.2 vs Table 4 rounds wording; stored local-disk cache mechanism (29/66 hits) explained; 24-case ablation sample composition; E2-E5 codes replaced by Table numbers; D4 added to Intro/RQ4/Sec 4.3/Figure 4; timing labels; showstringspaces=false; Data availability states anonymized supplementary material
 - [x] R2 dataflow-slicing response: parser-backed tree-sitter backward slicer
       (`ssrefuse/dataflow_slicing.py`), dataflow mode in `LLMJudge`, matched
-      five-arm run plus D4 matched-helper arm over 118 paired locations/120
-      variants (D1/D2/D4; 728 evaluation rows from 752 API calls, zero residual
-      errors, cache disabled, browser headers, OpenRouter DeepSeek V4.1 Flash;
-      repeat 1 all arms plus repeat 2 dataflow+guard), slice audit (sink
+      batch (five arms + D4 whole-file+helpers) over 118 paired locations/120
+      variants (D1/D2/D4; 1,830 evaluation rows from 1,883 API calls, zero
+      residual errors, cache disabled, browser headers, OpenRouter DeepSeek
+      V4.1 Flash; three cache-disabled repeats per arm), slice audit (sink
       118/118; source marker 112/112 input-bearing; D1/D2/D4 slice lines
       14.0/12.6/17.8 vs 35.3/26.8/96.4), results (D1 dataflow+guard mean F1
-      0.986 vs local 0.893 and matched whole-file 0.982; D2 0.970 vs 0.936,
-      dataflow+generic 1.000; D4 dataflow+generic 1.000, dataflow+guard 0.958
-      vs local guard+full helpers 0.957 and matched whole-file+helpers 1.000),
-      paper Tables 3/8/10 rows plus appendix matched-batch/paired-test tables
-      15/16 and RQ2/RQ4/Discussion/Threats updates,
+      0.982, F1_ai 0.979 vs local guard 0.908 and matched whole-file 0.991,
+      modal exact McNemar p=0.008 vs local guard and p=0.5 vs whole-file; D2
+      dataflow+guard 0.973 vs local guard 0.921, dataflow+generic 0.965 and
+      whole-file 1.000; D4 dataflow+generic 1.000, dataflow+guard 0.972 vs
+      matched local guard+full helpers 0.927 and matched whole-file+helpers
+      1.000), paper Tables 3/8/10 rows plus appendix matched-batch/paired-test
+      tables 15/16 and RQ2/RQ4/Discussion/Threats updates,
       `docs/R2-DATAFLOW-SLICE-2026-12-26.md`
+- [x] Group B repeat update (2026-12-27): all matched-batch arms have three
+      cache-disabled repeats (1,830 rows/1,883 calls, zero residual errors);
+      paired tests use modal-variant across repeats plus repeat-1 locations;
+      Qwen-on D1 three-repeat check (396 rows) added to Tables 5/9; RQ2/RQ3/
+      RQ4/Discussion/Threats updated; multi-file and main text page limit kept
+      (content + Acknowledgment end p.10)
 - [x] E6 cost table/figure and `analysis/e6_e7_report.md` updated for models,
       D1/D2 repeats, and Qwen wall-clock ratio
 - [x] E7 leakage/robustness audit and report; comment-kept ablation repeated
       three times per arm on the same sample (mean F1 0.987 vs 0.948; 1 vs 4
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
-      anonymity scan; latest rebuild 2026-12-27 after the fixed-slicer repeat and matched-batch tables
-      and paper updates (tar sha256
-      `660c2a0724ac490c15c8ab8a2d482e8a6b730e0ad28352f3b9ce478553922e68`; fresh
+      anonymity scan; latest rebuild 2026-12-27 after three-repeat matched batch,
+      Qwen-on D1 check, and paper updates (tar sha256
+      `800000f89da4195b28314721c46769fb8e80df9228b07936042ce4929281ef5e`; fresh
       paper tables byte-verified; clean-extraction verification
-      `analysis/transcripts/2026-12-27-e8-clean-verify.log` passed;
+      `analysis/transcripts/2026-12-27-r3-clean-verify.log` passed;
       networkless Docker verification passed for the prior build (daemon
       unavailable at final rebuild; log
       `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`))

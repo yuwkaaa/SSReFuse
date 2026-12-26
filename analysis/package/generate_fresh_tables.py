@@ -412,7 +412,7 @@ def _table_e4(root: Path) -> list[str]:
         "% generated from analysis/repeatability, repeatability_d2, D4 summary, flip split, and Qwen repeats",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Repeatability with cache disabled: D1 (66 paired variants), D2 (36 cases), and D4 (18 variants) each have three repeats; Qwen-on rows are the second reasoning-enabled model with three cache-disabled repeats per arm. SD is sample standard deviation; Flip S/P separates semantic verdict changes from parse-induced changes (D1/D2/D4 DeepSeek from per-repeat records; Qwen-on from three-repeat raw records). Coverage and abstention are repeat means; F1 is end-to-end (abstention as no alert).}",
+        "\\caption{Repeatability with cache disabled: D1 (66 paired variants), D2 (36 cases), and D4 (18 variants) each have three repeats; Qwen-on rows are the second reasoning-enabled model with three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms). SD is sample standard deviation; Flip S/P separates semantic verdict changes from parse-induced changes (DeepSeek from per-repeat records; Qwen-on from three-repeat raw records). Coverage and abstention are repeat means; F1 is end-to-end (abstention as no alert).}",
         "\\label{tab:e4}",
         "\\scriptsize",
         "\\renewcommand{\\arraystretch}{0.88}",
@@ -456,6 +456,26 @@ def _table_e4(root: Path) -> list[str]:
         lines.append(
             f"D4 (18) & {label} & 3 & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
             f"{flip_pair('D4', method)} & {cov:.3f} / {abst:.3f}\\\\")
+    qwen_d1_path = results / "qwen_d1_summary.json"
+    if qwen_d1_path.is_file():
+        qd = json.loads(qwen_d1_path.read_text(encoding="utf-8"))
+        for method, label in (("guard_aware_high", "Qwen guard-aware"),
+                              ("whole_file_generic_high", "Qwen whole-file")):
+            data = qd.get("methods", {}).get(method)
+            if not data:
+                continue
+            f1s = [float(p["f1"]) for p in data["per_repeat"].values()]
+            mean = statistics.mean(f1s)
+            std = statistics.stdev(f1s) if len(f1s) > 1 else 0.0
+            rng = f"{min(f1s):.3f}--{max(f1s):.3f}"
+            cov = data["mean"]["coverage"]
+            abst = data["mean"]["abstention_rate"]
+            fl = data.get("flips", {})
+            flip = f"{fl.get('semantic_rate', 0.0):.3f} / {fl.get('parse_rate', 0.0):.3f}"
+            lines.append(
+                f"D1 (66) & {label} & {len(data['repeats'])} & "
+                f"{mean:.3f} $\\pm$ {std:.3f} & {rng} & {flip} & "
+                f"{cov:.3f} / {abst:.3f}\\\\")
     qwen_specs = [
         ("D2 (36)", "Qwen whole-file", "d2", "whole_file_generic_high", "qwen_whole_file_generic_high"),
         ("D2 (36)", "Qwen guard-aware", "d2", "guard_aware_high", "qwen_guard_aware_high"),
@@ -678,11 +698,44 @@ def _table_cost(root: Path) -> list[str]:
                 round(sum(float(r[seconds_key]) for r in rows), 1), len(rows))
 
     qwen = json.loads((results / "e5_d2_summary.json").read_text(encoding="utf-8"))
+    second = json.loads((results / "second_reasoning_summary.json").read_text(encoding="utf-8"))
+    d4_summary = json.loads((results / "d4_summary.json").read_text(encoding="utf-8"))
+    qwen_d1_path = results / "qwen_d1_summary.json"
+    qwen_d1 = json.loads(qwen_d1_path.read_text(encoding="utf-8")) if qwen_d1_path.is_file() else None
+    df_path = results / "dataflow_slice_summary.json"
+    df = json.loads(df_path.read_text(encoding="utf-8")) if df_path.is_file() else None
+    cost_caption_extra = ""
+    if df:
+        df_executed = int(df.get("raw_rows", 0))
+        df_table_rows = 0
+        for ds_key, n_key, methods_key in (
+                ("d1", 66, ("whole_file_generic", "local_slice_generic",
+                            "local_slice_guard", "dataflow_slice_generic",
+                            "dataflow_slice_guard")),
+                ("d2", 36, ("whole_file_generic", "local_slice_generic",
+                            "local_slice_guard", "dataflow_slice_generic",
+                            "dataflow_slice_guard")),
+                ("d4", 18, ("whole_file_generic", "whole_file_with_context",
+                            "local_slice_generic", "local_slice_guard",
+                            "dataflow_slice_generic", "dataflow_slice_guard"))):
+            for method_key in methods_key:
+                item = df.get("aggregate", {}).get(f"{ds_key}|{method_key}")
+                if item:
+                    df_table_rows += n_key * len(item.get("repeats", []))
+        df_dupes = df_table_rows - df_executed
+        cost_caption_extra = (
+            f" D1 slice arms run on 64 unique locations for 66 attributed variants, so "
+            f"{df_executed:,} executed rows equal the {df_table_rows:,} N$\\times$repeats "
+            f"total minus {df_dupes} duplicate-variant evaluations."
+        )
+    qwen_d1_note = ""
+    if qwen_d1 and "whole_file_generic_high" in qwen_d1.get("methods", {}):
+        qwen_d1_note = " Qwen-on D1 rows are the three-repeat D1 check."
     lines = [
         "% generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\\ref{tab:matched}) and show their repeat count in Rep.\\ column; D1 slice arms run on 64 unique locations for 66 attributed variants, so Table~15's 738 N$\\times$repeats count includes 10 duplicate-variant evaluations absent from the 728 executed rows (and from the raw call counts here). Static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
+        "\\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\\ref{tab:matched}) and show their repeat count in Rep.\\ column." + cost_caption_extra + qwen_d1_note + " Static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
         "\\label{tab:cost}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{2.2pt}",
@@ -708,14 +761,21 @@ def _table_cost(root: Path) -> list[str]:
         lines.append(
             f"Qwen-off D2 (36) & {label} & 1 & {q['calls']:,} & {q['tokens_in']:,} & "
             f"{q['tokens_out']:,} & n/a & {q['seconds_sum']:,.1f}\\\\")
-    second = json.loads((results / "second_reasoning_summary.json").read_text(encoding="utf-8"))
+    if qwen_d1 and "whole_file_generic_high" in qwen_d1.get("methods", {}):
+        for method, label in (("whole_file_generic_high", "Whole-file"),
+                              ("guard_aware_high", "Guard-aware")):
+            q = qwen_d1["methods"][method]
+            c = q["cost"]
+            lines.append(
+                f"Qwen-on D1 (66) & Qwen {label.lower()} & {len(q['repeats'])} & "
+                f"{c['calls']:,.0f} & {c['tokens_in']:,.0f} & {c['tokens_out']:,.0f} & "
+                f"{c['reasoning_tokens']:,.0f} & {c['seconds_sum']:,.1f}\\\\")
     for method, label in (("whole_file_generic_high", "Whole-file"),
                           ("guard_aware_high", "Guard-aware")):
         q = second["d2"][method]["cost"]
         lines.append(
             f"Qwen-on D2 (36) & {label} & {second['repeats']} & {q['calls']:,} & {q['tokens_in']:,} & "
             f"{q['tokens_out']:,} & {q['reasoning_tokens']:,} & {q['seconds_sum']:,.1f}\\\\")
-    d4_summary = json.loads((results / "d4_summary.json").read_text(encoding="utf-8"))
     for method, label in (("whole_file_generic", "Whole-file"),
                           ("whole_file_with_context", "Whole-file+help"),
                           ("guard_no_context", "Guard-aware"),
@@ -732,10 +792,7 @@ def _table_cost(root: Path) -> list[str]:
         lines.append(
             f"Qwen-on D4 (18) & {label} & {second['repeats']} & {q['calls']:,} & {q['tokens_in']:,} & "
             f"{q['tokens_out']:,} & {q['reasoning_tokens']:,} & {q['seconds_sum']:,.1f}\\\\")
-    # Matched fresh OpenRouter batch (separate from direct-API repeats above).
-    df_path = results / "dataflow_slice_summary.json"
-    if df_path.is_file():
-        df = json.loads(df_path.read_text(encoding="utf-8"))
+    if df:
         matched_rows = [
             ("d1", "whole_file_generic", "D1 (66)", "Whole-file"),
             ("d1", "local_slice_generic", "D1 (66)", "Local-window generic"),
@@ -844,6 +901,29 @@ def _table_d4(root: Path) -> list[str]:
 def _table_matched(root: Path) -> list[str]:
     data = json.loads((root / "results" / "dataflow_slice_summary.json").read_text(encoding="utf-8"))
     agg = data.get("aggregate", {})
+    rep_counts = sorted({len(v.get("repeats", [])) for v in agg.values() if v})
+    uniform_reps = rep_counts[0] if len(rep_counts) == 1 else None
+    executed_rows = int(data.get("raw_rows", 0))
+    table_rows = 0
+    for ds, n, methods in (
+            ("d1", 66, ("whole_file_generic", "local_slice_generic",
+                        "local_slice_guard", "dataflow_slice_generic",
+                        "dataflow_slice_guard")),
+            ("d2", 36, ("whole_file_generic", "local_slice_generic",
+                        "local_slice_guard", "dataflow_slice_generic",
+                        "dataflow_slice_guard")),
+            ("d4", 18, ("whole_file_generic", "whole_file_with_context",
+                        "local_slice_generic", "local_slice_guard",
+                        "dataflow_slice_generic", "dataflow_slice_guard"))):
+        for method in methods:
+            item = agg.get(f"{ds}|{method}")
+            if item:
+                table_rows += n * len(item.get("repeats", []))
+    duplicate_rows = table_rows - executed_rows
+    rep_text = (f"All rows average {uniform_reps} cache-disabled repeats per arm."
+                if uniform_reps and uniform_reps > 1 else
+                "Unmarked rows are single repeats; rows marked mean~$k$ average "
+                "$k$ cache-disabled repeats of that arm.")
     rows = []
     for label, ds, methods in (
             ("D1", "d1", ("whole_file_generic", "local_slice_generic",
@@ -883,14 +963,14 @@ def _table_matched(root: Path) -> list[str]:
                     "dataflow_slice_generic": "dataflow slice, generic (auto helpers)",
                     "dataflow_slice_guard": "dataflow slice, guard-aware (auto helpers)",
                 }[method]
-            if reps > 1:
+            if reps > 1 and uniform_reps is None:
                 name += f" (mean {reps})"
             rows.append(_row_latex(name, n_label, m))
     lines = [
         "% generated from results/dataflow_slice_summary.json",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). Unmarked rows are single repeats; rows marked mean~$k$ average $k$ cache-disabled repeats of that arm. On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so 728 executed rows equal the 738 N$\\times$repeats total minus five repeat-level slice passes $\\times$ 2 duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs (repeat 1) are in Table~\\ref{tab:pairstats}.}",
+        "\\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). " + rep_text + f" On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so {executed_rows:,} executed rows equal the {table_rows:,} N$\\times$repeats total minus {duplicate_rows} duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs are in Table~\\ref{{tab:pairstats}}.}}",
         "\\label{tab:matched}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -934,13 +1014,13 @@ def _table_pairstats(root: Path) -> list[str]:
         "% generated from results/dataflow_slice_summary.json paired_tests",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Exact two-sided McNemar tests on repeat-1 matched-batch predictions (definite correctness only; abstentions count as incorrect). A/B gives the number of cases correct only under A and only under B; p is the exact two-sided test; n is the discordant count. ``Variant'' scores the 66/36/18 variant set; ``location'' scores the 64/36/18 flagged-location set (D1 has two locations that each carry two vulnerable variants, so variant- and location-level discordances differ). D4 whole file is route-only; local-window rows attach full helpers; dataflow guard attaches auto-sliced helpers. These descriptive tests are conditioned on these small labs.}",
+        "\\caption{Exact two-sided McNemar tests on matched-batch predictions (definite correctness only; abstentions count as incorrect). A/B gives the number of cases correct only under A and only under B; p is the exact two-sided test; n is the discordant count. ``Modal variant'' uses the majority verdict across all repeats on the 66/36/18 variant set; ``repeat-1 location'' uses the 64/36/18 flagged-location set on repeat 1 (D1 has two locations that each carry two vulnerable variants, so variant- and location-level discordances differ). D4 whole file is route-only; local-window rows attach full helpers; dataflow guard attaches auto-sliced helpers. These descriptive tests are conditioned on these small labs.}",
         "\\label{tab:pairstats}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
         "\\begin{tabular}{@{}llrrrrrr@{}}",
         "\\toprule",
-        "\\textbf{Tier} & \\textbf{A vs.\\ B} & \\multicolumn{3}{c}{\\textbf{Variant}} & \\multicolumn{3}{c}{\\textbf{Location}}\\\\",
+        "\\textbf{Tier} & \\textbf{A vs.\\ B} & \\multicolumn{3}{c}{\\textbf{Modal variant}} & \\multicolumn{3}{c}{\\textbf{Repeat-1 location}}\\\\",
         "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}",
         " & & \\textbf{A/B} & \\textbf{p} & \\textbf{n} & \\textbf{A/B} & \\textbf{p} & \\textbf{n}\\\\",
         "\\midrule",
@@ -949,11 +1029,13 @@ def _table_pairstats(root: Path) -> list[str]:
         t = tests.get(f"{tier.lower()}|{a}_vs_{b}")
         if not t:
             continue
+        modal = t.get("modal", t)
         loc = t.get("location_level", {})
         lines.append(
             f"{tier} & {short[a]} vs.\\ {short[b]} & "
-            f"{t['a_only_correct']}/{t['b_only_correct']} & "
-            f"{t['exact_mcnemar_two_sided_p']:.3f} & {t['discordant_n']} & "
+            f"{modal.get('a_only_correct', 0)}/{modal.get('b_only_correct', 0)} & "
+            f"{modal.get('exact_mcnemar_two_sided_p', 1.0):.3f} & "
+            f"{modal.get('discordant_n', 0)} & "
             f"{loc.get('a_only_correct', 0)}/{loc.get('b_only_correct', 0)} & "
             f"{loc.get('exact_mcnemar_two_sided_p', 1.0):.3f} & "
             f"{loc.get('discordant_n', 0)}\\\\")

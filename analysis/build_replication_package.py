@@ -139,7 +139,7 @@ the stored predictions, probe results, fresh-run summaries, cost tables and
 generators. `verify_offline.py` checks the package data and regenerates all
 twelve data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
 three-repeat 2x2 factorial, clean 2x2 factorial, coverage, cost, runtime
-divergence, matched five-arm batch, and paired exact tests) byte-for-byte from
+divergence, matched batch, and paired exact tests) byte-for-byte from
 saved CSV/JSON artifacts under `results/`, recomputes the matched dataflow
 summary metrics and API accounting from the per-location prediction and
 per-variant status rows, and also checks the stored-prediction
@@ -164,7 +164,8 @@ described in `source/docker/`.
   `dataflow_slice_predictions.csv` and `dataflow_slice_variant_status.csv`
   (de-identified per-location verdicts and per-variant attributed statuses),
   and `dataflow_slice_stats.csv` (slice-size and sink/source audit over the 118
-  paired inventory locations; 120 variants),
+  paired inventory locations; 120 variants), `qwen_d1_summary.json` plus
+  per-location/prediction CSVs (Qwen-on D1 three-repeat cross-model check),
   `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
   follow-up), D2 identifier-anonymized whole-file result, and
   `d1_probe_result.json` / `d2_probe_result.json` / `d4_probe_result.json`
@@ -189,7 +190,8 @@ python analysis/verify_offline.py --root .
 ```
 
 `verify_offline.py` checks required files and counts, recomputes the matched
-dataflow summary from per-location prediction/status rows, regenerates the stored
+dataflow summary and the Qwen-on D1 summary from per-location prediction/status
+rows, regenerates the stored
 E2/E4/D2 intermediate tables and summary figures plus all twelve data-driven
 fresh paper tables from saved CSV/JSON artifacts in a temporary directory,
 compares them byte-for-byte with `expected/tables/` and
@@ -205,7 +207,10 @@ run per arm; 0/72 residual errors; a thinking-enabled trial failed after ~300 s
 with malformed responses on 11/36 whole-file calls) are in `results/e5_d2_summary.json` and
 `results/e5_d2_agreement.json`; D2 repeatability (three completed repeats; the
 earlier HTTP 402 attempt was rerun) is documented in
-`results/d2_repeatability_statistics.md`. The package is anonymous: no author
+`results/d2_repeatability_statistics.md`. Qwen-on D1 (three cache-disabled
+repeats per arm; 396 rows; whole-file F1 0.958 +/- 0.006 vs guard-aware
+0.942 +/- 0.010) is in `results/qwen_d1_summary.json` with per-location
+prediction and variant-status CSVs. The package is anonymous: no author
 fields, personal paths, Git metadata or commit hash are included; runner
 absolute paths in copied JSON results were normalized to repository-relative
 paths, and provider endpoint/key-env identifiers were redacted.
@@ -323,15 +328,20 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
 
 The matched fresh OpenRouter DeepSeek V4.1 Flash batch runs whole-file,
 local-window, and tree-sitter backward-dataflow arms over D1/D2/D4 with cache
-disabled, temperature 0, high effort and browser headers. D4 adds a matched
-whole-file+helpers arm and auto-sliced helper context. The slice audit covers
-118 paired flag locations (120 variants): sink included 118/118 and a
-request-source marker at all 112 input-bearing locations (six fixed-target safe
-controls have no input). Per-location predictions, per-variant attributed
-statuses, and the slice audit ship under results/; `verify_offline.py`
-recomputes the summary metrics and call/token/time accounting from them, then
-regenerates the matched-batch and paired-test tables. The slicer is a syntactic
-backward slice, not a full PDG; no external SSRF analyzer was run.
+disabled, temperature 0, high effort and browser headers, with three
+cache-disabled repeats per arm (1,830 evaluation rows from 1,883 API calls,
+zero residual errors; D1 slice arms run on 64 unique locations for 66
+attributed variants, so 1,830 executed rows equal the 1,854 N x repeats total
+minus 24 duplicate-variant evaluations). D4 adds a matched whole-file+helpers
+arm and auto-sliced helper context. The slice audit covers 118 paired flag
+locations (120 variants): sink included 118/118 and a request-source marker at
+all 112 input-bearing locations (six fixed-target safe controls have no input).
+Per-location predictions, per-variant attributed statuses, and the slice audit
+ship under results/; `verify_offline.py` recomputes the summary metrics and
+call/token/time accounting from them, then regenerates the matched-batch and
+paired-test tables. Paired exact tests use modal variant verdicts across
+repeats and repeat-1 locations. The slicer is a syntactic backward slice, not
+a full PDG; no external SSRF analyzer was run.
 
 ## D3 historical revision pairs (E3)
 
@@ -353,12 +363,15 @@ estimate.
 ## E4 repeatability, factorial, and statistics
 
 - Second reasoning-enabled model check: `qwen/qwen4-35b-a3b` via OpenRouter,
-  effort high, cache disabled, three repeats per arm on D2 (both arms) and D4
-  (four arms); all 432 rows present (repeat 1 initial 8192 max-token cap caused
-  8 reasoning-only failures, retried with max_tokens 32768; repeats 2-3 appended
-  later). D2 whole-file mean F1 1.000 vs guard-aware 0.956 +/- 0.040; D4
-  route-only whole-file 0.545 +/- 0.218 -> +helpers 0.986 +/- 0.025 and
-  guard-aware 0.552 +/- 0.137 -> +helpers 0.971 +/- 0.025.
+  effort high, cache disabled, three repeats per arm on D1 (both arms), D2
+  (both arms), and D4 (four arms); all 828 rows present (D1 396 + D2/D4 432;
+  repeat 1 initial 8192 max-token cap caused 8 reasoning-only failures on
+  D2/D4, retried with max_tokens 32768; repeats 2-3 appended later). D1
+  whole-file mean F1 0.958 +/- 0.006 vs guard-aware 0.942 +/- 0.010 (F1_ai
+  0.921; coverage 0.884; 7 semantic + 1 parse flip); D2 whole-file mean F1
+  1.000 vs guard-aware 0.956 +/- 0.040; D4 route-only whole-file 0.545 +/-
+  0.218 -> +helpers 0.986 +/- 0.025 and guard-aware 0.552 +/- 0.137 ->
+  +helpers 0.971 +/- 0.025.
 - Clean same-day fixed-round 2x2 ablation on the same 66 paired D1 variants:
   one cache-disabled repeat per cell, one LLM round in every cell, all four
   cells run in a single invocation (`analysis/clean_factorial_runner.py`,
@@ -447,15 +460,17 @@ THREATS_DOC = """# Threats to validity
   full-D2 run per arm with reasoning disabled (the endpoint exposes no
   reasoning-token accounting, and a thinking-enabled trial failed after ~300 s
   with malformed responses on 11/36 whole-file calls), plus a reasoning-enabled
-  OpenRouter Qwen run with three repeats per arm on D2 and D4. D4 uses four direct-API
+  OpenRouter Qwen run with three repeats per arm on D1 (both arms), D2 (both arms),
+  and D4 (four arms); 828 rows total. D4 uses four direct-API
   arms with three cache-disabled repeats per arm (216 evaluation rows from 266
   API calls, zero residual errors; 51 repeat-1 provider/model fields were
   backfilled from the direct-API run logs) and static baselines over all three files; closed
   whole-file+helpers and guard-aware+helpers pairs isolate imported helper
   visibility. The matched parser-backed dataflow-slice batch is separate from the
-  direct-API repeats: it has one repeat per arm (plus any recorded repeats in
-  results/dataflow_slice_summary.json), uses OpenRouter DeepSeek V4.1 Flash,
-  and its running slices are single-app syntactic backward slices with no
+  direct-API repeats: it has three cache-disabled repeats per arm (1,830
+  evaluation rows from 1,883 API calls, zero residual errors), uses OpenRouter
+  DeepSeek V4.1 Flash, and its running slices are single-app syntactic
+  backward slices with no
   points-to/alias, dynamic dispatch, or path-sensitive solver. No external
   SSRF-specific analyzer (Artemis, SSRFuzz, SSRFSeek) was run. Conclusions are
   not model-independent; no human adjudication was run.
@@ -617,6 +632,9 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "dataflow_slice_stats.csv": HERE / "dataflow_slice" / "slice_stats.csv",
         "dataflow_slice_predictions.csv": HERE / "dataflow_slice" / "predictions.csv",
         "dataflow_slice_variant_status.csv": HERE / "dataflow_slice" / "variant_status.csv",
+        "qwen_d1_summary.json": HERE / "qwen_d1" / "summary.json",
+        "qwen_d1_predictions.csv": HERE / "qwen_d1" / "d1_predictions.csv",
+        "qwen_d1_variant_status.csv": HERE / "qwen_d1" / "d1_variant_status.csv",
         "e6_e7_report.md": HERE / "e6_e7_report.md",
     }.items():
         if src.exists():

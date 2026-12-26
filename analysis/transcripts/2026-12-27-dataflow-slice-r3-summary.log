@@ -1,0 +1,18 @@
+wrote <REPO>\analysis\dataflow_slice\summary.json, <REPO>\analysis\dataflow_slice\summary.csv, <REPO>\analysis\dataflow_slice\report.md, <REPO>\analysis\dataflow_slice\slice_stats.csv
+successful records 1830 errors 0
+d1 whole_file_generic       reps=3 TP/FP/FN/TN=54.0/1.0/0.0/11.0 F1=0.991 F1ai=0.991 cov=1.000
+d1 local_slice_generic      reps=3 TP/FP/FN/TN=52.3/1.3/1.7/10.7 F1=0.972 F1ai=0.972 cov=1.000
+d1 local_slice_guard        reps=3 TP/FP/FN/TN=46.0/1.3/0.3/9.7 F1=0.908 F1ai=0.899 cov=0.869
+d1 dataflow_slice_generic   reps=3 TP/FP/FN/TN=50.7/1.0/3.3/11.0 F1=0.959 F1ai=0.959 cov=1.000
+d1 dataflow_slice_guard     reps=3 TP/FP/FN/TN=53.7/1.7/0.0/10.0 F1=0.982 F1ai=0.979 cov=0.990
+d2 whole_file_generic       reps=3 TP/FP/FN/TN=24.0/0.0/0.0/12.0 F1=1.000 F1ai=1.000 cov=1.000
+d2 local_slice_generic      reps=3 TP/FP/FN/TN=23.7/0.3/0.3/11.7 F1=0.986 F1ai=0.986 cov=1.000
+d2 local_slice_guard        reps=3 TP/FP/FN/TN=21.3/1.0/0.7/10.7 F1=0.921 F1ai=0.914 cov=0.935
+d2 dataflow_slice_generic   reps=3 TP/FP/FN/TN=23.0/0.7/1.0/11.3 F1=0.965 F1ai=0.965 cov=1.000
+d2 dataflow_slice_guard     reps=3 TP/FP/FN/TN=24.0/1.3/0.0/10.3 F1=0.973 F1ai=0.967 cov=0.991
+d4 whole_file_generic       reps=3 TP/FP/FN/TN=6.7/3.0/0.0/0.7 F1=0.611 F1ai=0.551 cov=0.574
+d4 whole_file_with_context  reps=3 TP/FP/FN/TN=12.0/0.0/0.0/6.0 F1=1.000 F1ai=1.000 cov=1.000
+d4 local_slice_generic      reps=3 TP/FP/FN/TN=12.0/0.3/0.0/5.7 F1=0.987 F1ai=0.987 cov=1.000
+d4 local_slice_guard        reps=3 TP/FP/FN/TN=10.7/0.3/0.0/5.7 F1=0.927 F1ai=0.927 cov=0.926
+d4 dataflow_slice_generic   reps=3 TP/FP/FN/TN=12.0/0.0/0.0/5.7 F1=1.000 F1ai=0.987 cov=0.982
+d4 dataflow_slice_guard     reps=3 TP/FP/FN/TN=11.7/0.3/0.0/5.7 F1=0.972 F1ai=0.972 cov=0.982

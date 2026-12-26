@@ -50,6 +50,9 @@ def main() -> int:
         "results/dataflow_slice_stats.csv",
         "results/dataflow_slice_predictions.csv",
         "results/dataflow_slice_variant_status.csv",
+        "results/qwen_d1_summary.json",
+        "results/qwen_d1_predictions.csv",
+        "results/qwen_d1_variant_status.csv",
         "results/second_reasoning_summary.json",
         "results/second_reasoning_d2_predictions.csv",
         "results/second_reasoning_d4_predictions.csv",
@@ -186,7 +189,7 @@ def main() -> int:
                         f"dataflow variant_status {ds}|{method}|r{rep} has "
                         f"{len(rows)} rows, expected {expected_n.get(ds)}")
                     continue
-                dtp = dfp = dfn = dtn = abv = abs_ = 0
+                dtp = dfp = dfn = dtn = abv = abs_ = other_v = other_s = 0
                 for row in rows:
                     status = row["verdict"]
                     label = row["label"]
@@ -200,16 +203,22 @@ def main() -> int:
                             dfn += 1
                         else:
                             dtn += 1
+                    elif status == "needs_dynamic_test":
+                        if label == "vulnerable":
+                            abv += 1
+                        else:
+                            abs_ += 1
                     elif label == "vulnerable":
-                        abv += 1
+                        other_v += 1
                     else:
-                        abs_ += 1
+                        other_s += 1
                 n = len(rows)
-                tp, fp, fn, tn = dtp, dfp, dfn + abv, dtn + abs_
+                nondef_v, nondef_s = abv + other_v, abs_ + other_s
+                tp, fp, fn, tn = dtp, dfp, dfn + nondef_v, dtn + nondef_s
                 p = tp / (tp + fp) if tp + fp else 0.0
                 r = tp / (tp + fn) if tp + fn else 0.0
                 f1 = 2 * p * r / (p + r) if p + r else 0.0
-                ai_fp, ai_fn = dfp + abs_, dfn + abv
+                ai_fp, ai_fn = dfp + nondef_s, dfn + nondef_v
                 pa = dtp / (dtp + ai_fp) if dtp + ai_fp else 0.0
                 ra = dtp / (dtp + ai_fn) if dtp + ai_fn else 0.0
                 f1ai = 2 * pa * ra / (pa + ra) if pa + ra else 0.0
@@ -288,6 +297,77 @@ def main() -> int:
                             f"slice_stats {ds} {field}={got} != summary {ss.get(field)}")
             print(f"dataflow recompute: {len(df_pred)} prediction rows, "
                   f"{len(df_vs)} variant-status rows, {len(df_stats)} slice-audit rows")
+        # Qwen-on D1 three-repeat check: recompute macro metrics and costs from
+        # the shipped per-variant status and prediction rows.
+        try:
+            qd_summary = json.loads(
+                (root / "results" / "qwen_d1_summary.json").read_text(encoding="utf-8"))
+            qd_status = list(csv.DictReader(
+                (root / "results" / "qwen_d1_variant_status.csv").open(encoding="utf-8")))
+            qd_pred = list(csv.DictReader(
+                (root / "results" / "qwen_d1_predictions.csv").open(encoding="utf-8")))
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            failures.append(f"cannot read Qwen D1 artifacts: {exc}")
+        else:
+            if len(qd_status) != 2 * 3 * 66:
+                failures.append(
+                    f"qwen_d1_variant_status.csv has {len(qd_status)} rows, expected 396")
+            if len(qd_pred) != 2 * 3 * 66:
+                failures.append(
+                    f"qwen_d1_predictions.csv has {len(qd_pred)} rows, expected 396")
+            q_by = {}
+            for row in qd_status:
+                key = (row["method"], int(row["repeat"]))
+                q_by.setdefault(key, []).append(row)
+            for method, data in qd_summary.get("methods", {}).items():
+                reps = [int(r) for r in data.get("repeats", [])]
+                f1s, f1ais = [], []
+                for rep in reps:
+                    rows = q_by.get((method, rep), [])
+                    if len(rows) != 66:
+                        failures.append(
+                            f"qwen_d1 status {method}|r{rep} has {len(rows)} rows, expected 66")
+                        continue
+                    dtp = dfp = dfn = dtn = abv = abs_ = 0
+                    for row in rows:
+                        st, lab = row["status"], row["label"]
+                        if st == "vulnerable":
+                            if lab == "vulnerable":
+                                dtp += 1
+                            else:
+                                dfp += 1
+                        elif st == "safe":
+                            if lab == "vulnerable":
+                                dfn += 1
+                            else:
+                                dtn += 1
+                        elif lab == "vulnerable":
+                            abv += 1
+                        else:
+                            abs_ += 1
+                    tp, fp, fn = dtp, dfp, dfn + abv
+                    p = tp / (tp + fp) if tp + fp else 0.0
+                    r = tp / (tp + fn) if tp + fn else 0.0
+                    f1s.append(2 * p * r / (p + r) if p + r else 0.0)
+                    ai_fp, ai_fn = dfp + abs_, dfn + abv
+                    pa = dtp / (dtp + ai_fp) if dtp + ai_fp else 0.0
+                    ra = dtp / (dtp + ai_fn) if dtp + ai_fn else 0.0
+                    f1ais.append(2 * pa * ra / (pa + ra) if pa + ra else 0.0)
+                if f1s and abs(float(data["mean"]["f1"]) - sum(f1s) / len(f1s)) > 1.5e-3:
+                    failures.append(f"qwen_d1 summary {method} F1 disagrees with status rows")
+                if f1ais and abs(float(data["mean"]["f1_ai"]) - sum(f1ais) / len(f1ais)) > 1.5e-3:
+                    failures.append(f"qwen_d1 summary {method} F1_ai disagrees with status rows")
+                pred_rows = [r for r in qd_pred if r["method"] == method]
+                cost = data.get("cost", {})
+                for field, col in (("calls", "calls"), ("tokens_in", "tokens_in"),
+                                   ("tokens_out", "tokens_out"),
+                                   ("reasoning_tokens", "reasoning_tokens")):
+                    total = sum(float(r.get(col) or 0) for r in pred_rows)
+                    if abs(float(cost.get(field, 0)) - total) > 1.5:
+                        failures.append(
+                            f"qwen_d1 summary {method} cost {field} disagrees with predictions")
+            print(f"qwen-on D1 recompute: {len(qd_pred)} prediction rows, "
+                  f"{len(qd_status)} variant-status rows")
 
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:
@@ -313,6 +393,9 @@ def main() -> int:
             "dataflow_slice_summary.json", "dataflow_slice_stats.csv",
             "dataflow_slice_predictions.csv",
             "dataflow_slice_variant_status.csv",
+            "qwen_d1_summary.json",
+            "qwen_d1_predictions.csv",
+            "qwen_d1_variant_status.csv",
             "second_reasoning_summary.json",
             "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
         ]

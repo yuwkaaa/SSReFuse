@@ -1,0 +1,7 @@
+env: DEEPSEEK_API_KEY=set, OPENROUTER_API_KEY=kept, PROVIDER_API_KEY=set  [.env is mode 666, readable beyond its owner]
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+provider/model: openrouter deepseek/deepseek-v4.1-flash-1214 repeat 2 workers 16 methods ['whole_file_generic', 'whole_file_with_context', 'local_slice_generic', 'local_slice_guard', 'dataflow_slice_generic', 'dataflow_slice_guard']
+d1: whole_rows=66 locations=64
+d2: whole_rows=36 locations=36
+d4: whole_rows=18 locations=18
+tasks=610 done=607 pending=3

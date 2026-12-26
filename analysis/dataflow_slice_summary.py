@@ -267,6 +267,47 @@ def _mcnemar_pair(variant_rows, dataset: str, method_a: str, method_b: str,
     }
 
 
+def _mcnemar_modal_pair(variant_rows, dataset: str, method_a: str,
+                        method_b: str):
+    """Exact McNemar on the modal verdict across all repeats per variant."""
+    def modal_correct(method):
+        grouped = defaultdict(list)
+        labels = {}
+        for r in variant_rows:
+            if r["dataset"] != dataset or r["method"] != method:
+                continue
+            grouped[r["variant"]].append(r["verdict"])
+            labels[r["variant"]] = r["label"]
+        out = {}
+        for vid, verdicts in grouped.items():
+            counts = Counter(verdicts)
+            top = counts.most_common()
+            if len(top) == 1 or top[0][1] > top[1][1]:
+                verdict = top[0][0]
+            else:
+                verdict = "needs_dynamic_test"
+            out[vid] = (verdict == labels[vid]) and verdict in ("vulnerable", "safe")
+        return out
+    a = modal_correct(method_a)
+    b = modal_correct(method_b)
+    common = sorted(set(a) & set(b))
+    a_only = sum(1 for v in common if a[v] and not b[v])
+    b_only = sum(1 for v in common if b[v] and not a[v])
+    both = sum(1 for v in common if a[v] and b[v])
+    neither = len(common) - a_only - b_only - both
+    n = a_only + b_only
+    if n == 0:
+        p = 1.0
+    else:
+        tail = sum(math.comb(n, k) for k in range(0, min(a_only, b_only) + 1))
+        p = min(1.0, 2.0 * tail / (2 ** n))
+    return {
+        "a_only_correct": a_only, "b_only_correct": b_only,
+        "both_correct": both, "neither_correct": neither,
+        "discordant_n": n, "exact_mcnemar_two_sided_p": round(p, 6),
+    }
+
+
 def _mcnemar_location_pair(records, datasets, dataset: str, method_a: str,
                            method_b: str, repeat: int = 1):
     """Location-level exact McNemar (D1 has 64 locations for 66 variants).
@@ -518,6 +559,8 @@ def main() -> int:
                 variant_rows_out, ds, a_method, b_method, repeat=1)
             entry["location_level"] = _mcnemar_location_pair(
                 records, datasets, ds, a_method, b_method, repeat=1)
+            entry["modal"] = _mcnemar_modal_pair(
+                variant_rows_out, ds, a_method, b_method)
             paired_tests[key] = entry
 
     meta_path = OUT / "run_metadata.json"

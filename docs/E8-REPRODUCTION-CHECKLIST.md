@@ -21,7 +21,8 @@ no network and no API key are required.
      `e4_statistics.md`, `e4_statistics.tex`, `e3_d2.tex`;
    - `dataflow recompute:` line reporting per-location prediction,
      variant-status, and slice-audit rows recomputed against
-     `dataflow_slice_summary.json`;
+     `dataflow_slice_summary.json`; and a `qwen-on D1 recompute:` line for the
+     396-row Qwen-on D1 summary;
    - `fresh table match` for `expected/tables/paper/e2_metrics.tex`,
      `e3_d2.tex`, `e4_statistics.tex`, `e5_cross_model.tex`, `d4_multifile.tex`,
      `factorial.tex`, `factorial_clean.tex`, `coverage_common.tex`,
@@ -52,18 +53,25 @@ no network and no API key are required.
      helpers 0.957; `d4_summary.json` successful rows 216 = 4 arms x 18 x 3,
      residual errors empty).
    - matched dataflow batch in `results/dataflow_slice_summary.json` and
-     `results/dataflow_slice_{predictions,variant_status,stats}.csv`: 728
-     evaluation rows from 752 API calls (repeat 1 all arms; repeat 2
-     dataflow+guard), 118 slice-audit locations (sink 118/118), D1/D2/D4
-     dataflow+guard mean F1 0.986/0.970/0.958; `verify_offline.py` recomputes
-     these aggregates from the per-location rows.
+     `results/dataflow_slice_{predictions,variant_status,stats}.csv`: 1,830
+     evaluation rows from 1,883 API calls (three cache-disabled repeats per
+     arm; zero residual errors), 118 slice-audit locations (sink 118/118),
+     D1/D2/D4 dataflow+guard mean F1 0.982/0.973/0.972; modal-variant paired
+     tests D1 local guard vs dataflow guard 0/8 p=0.008 and whole-file vs
+     dataflow guard 2/0 p=0.5; `verify_offline.py` recomputes these aggregates
+     from per-location rows.
+   - Qwen-on D1 three-repeat check in `results/qwen_d1_summary.json` and
+     `results/qwen_d1_{predictions,variant_status}.csv`: 396 evaluation rows,
+     zero errors; whole-file mean F1 0.958 +/- 0.006 vs guard-aware 0.942 +/-
+     0.010 (F1_ai 0.921; coverage 0.884; 7 semantic + 1 parse flip);
+     `verify_offline.py` recomputes F1/F1_ai and cost fields from the per-location
+     rows.
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
-Author-side status: the package was rebuilt on 2026-12-27 after the
-fixed-slicer repeat, matched-batch/paired-test tables, and review fixes (tar
-sha256 `660c2a0724ac490c15c8ab8a2d482e8a6b730e0ad28352f3b9ce478553922e68`) and passed clean-extraction offline verification
-(`analysis/transcripts/2026-12-27-e8-clean-verify.log`). Networkless Docker
+Author-side status: the package was rebuilt on 2026-12-27 after three-repeat
+matched batch, Qwen-on D1 check, and paper updates (tar sha256 `800000f89da4195b28314721c46769fb8e80df9228b07936042ce4929281ef5e`) and passed clean-extraction offline verification
+(`analysis/transcripts/2026-12-27-r3-clean-verify.log`). Networkless Docker
 verification passed for a prior build (`12dbf4bb...`); the Docker daemon was
 unavailable at this rebuild (prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent

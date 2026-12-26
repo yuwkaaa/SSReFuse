@@ -413,37 +413,48 @@ The E3/E4/E5/E8 pass adds:
   modal status is 35/36 (kappa 0.939) and 29/36 (kappa 0.604). The endpoint
   exposes no reasoning-token field; a thinking-enabled trial failed on 11/36
   whole-file calls. A second reasoning-enabled Qwen run (`qwen/qwen4-35b-a3b`
-  via OpenRouter, effort high, cache disabled, three repeats per arm) on D2
-  and D4 confirms the D2 ordering (whole-file 1.000 vs guard-aware 0.956 +/- 0.040,
-  range 0.909-0.979, zero safe FPs vs four reasoning-off safe FPs) and the D4
+  via OpenRouter, effort high, cache disabled, three repeats per arm) on D1,
+  D2, and D4 confirms the ordering: D1 whole-file 0.958 +/- 0.006 vs
+  guard-aware 0.942 +/- 0.010 (F1_ai 0.921; coverage 0.884; 396 rows; 7
+  semantic + 1 parse flip), D2 whole-file 1.000 vs guard-aware 0.956 +/- 0.040
+  (range 0.909-0.979, zero safe FPs vs four reasoning-off safe FPs), and the D4
   helper pattern (route-only whole-file 0.545 +/- 0.218 -> +helpers 0.986 +/- 0.025;
-  guard-aware 0.552 +/- 0.137 -> +helpers 0.971 +/- 0.025). See `analysis/e5_d2_cross_model/`,
-  `analysis/second_reasoning/`, and
-  `tables/e5_cross_model.tex`; the old D1 24-case run remains in
-  `analysis/e5_cross_model/` as historical.
+  guard-aware 0.552 +/- 0.137 -> +helpers 0.971 +/- 0.025). See
+  `analysis/qwen_d1/`, `analysis/e5_d2_cross_model/`,
+  `analysis/second_reasoning/`, and `tables/e5_cross_model.tex`; the old D1
+  24-case run remains in `analysis/e5_cross_model/` as historical.
+- **R2 matched dataflow slicing (2026-12-27):** fresh OpenRouter DeepSeek V4.1
+  Flash matched batch, three cache-disabled repeats per arm, 1,830 evaluation
+  rows from 1,883 API calls (zero residual errors): D1 dataflow+guard mean F1
+  0.982 (F1_ai 0.979) vs local guard 0.908 and matched whole-file 0.991 (modal
+  exact McNemar p=0.008 vs local guard; p=0.5 vs whole-file); D2 dataflow+guard
+  0.973 vs local guard 0.921; D4 dataflow+generic 1.000, dataflow+guard 0.972
+  vs matched local guard+full helpers 0.927 and matched whole-file+helpers
+  1.000. See `analysis/dataflow_slice/` and
+  `docs/R2-DATAFLOW-SLICE-2026-12-26.md`.
 - **E6/E7:** measured cost table and figure in `analysis/costs.csv`,
   `figures/fig3_cost_effectiveness.pdf`; leakage/robustness summary in
   `analysis/e6_e7_report.md`.
 - **E8 artifact:** `python analysis/build_replication_package.py` builds an
   anonymous replication package whose offline verifier checks package data,
-  regenerates all ten data-driven paper tables (E2, E3-D2, E4, E5, D4,
-  three-repeat and clean 2x2 factorial, coverage, cost, runtime) from saved CSV/JSON artifacts and
+  regenerates all twelve data-driven paper tables (E2, E3-D2, E4, E5, D4,
+  three-repeat and clean 2x2 factorial, coverage, cost, runtime divergence,
+  matched batch, paired exact tests) from saved CSV/JSON artifacts and
   compares them byte-for-byte with `expected/tables/paper/`; the build fails on
   any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
-  are appendix tables). Clean-extraction and networkless Docker transcripts are
-  `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and
-  `2026-12-26-d4-e8-docker-verify.log` (tar sha256 recorded in
-  `docs/SECDEV-2027-COMPLIANCE.md`). The verifier regenerates all ten
-  data-driven paper tables from saved CSV/JSON artifacts and checks them
-  byte-for-byte against `expected/tables/paper/`. Paper figures and booktabs
+  are appendix tables). Clean-extraction transcript is
+  `analysis/transcripts/2026-12-27-r3-clean-verify.log`; the latest package sha256 is recorded in
+  `docs/SECDEV-2027-COMPLIANCE.md`; networkless Docker verification passed for
+  a prior build (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (SecDev 2027 anonymous `acmart`, 14 pages total: content + Acknowledgment end
-  on p.10, references p.11, appendix pp.12--14; 14 tables: 10 body tables
-  in first-mention order including D3 Table 2 and clean 2x2 Table 4, 4 appendix
-  tables (taxonomy, corpus audit, attack-family legend, three-repeat 2x2); 5 figures);
-  compliance map in `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in
+  (SecDev 2027 anonymous `acmart`, 16 pages total: content + Acknowledgment end
+  on p.10, references p.11, appendix pp.12--16; 16 tables: 8 body tables in
+  first-mention order plus 8 appendix tables (cost 9, D4 10, taxonomy 11,
+  corpus audit 12, attack-family legend 13, three-repeat 2x2 14, matched batch
+  15, paired exact tests 16); 5 figures); compliance map in
+  `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in
   `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and
   thinking-off reruns plus a pragmatic 2x2 ablation with three repeats per cell
