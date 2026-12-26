@@ -62,7 +62,7 @@ no network and no API key are required.
 
 Author-side status: the package was rebuilt on 2026-12-27 after the
 fixed-slicer repeat, matched-batch/paired-test tables, and review fixes (tar
-sha256 `acbd58d9eee582c6758ac74cce3f426e5560cf2e15f1048185120acc260d1791`) and passed clean-extraction offline verification
+sha256 `660c2a0724ac490c15c8ab8a2d482e8a6b730e0ad28352f3b9ce478553922e68`) and passed clean-extraction offline verification
 (`analysis/transcripts/2026-12-27-e8-clean-verify.log`). Networkless Docker
 verification passed for a prior build (`12dbf4bb...`); the Docker daemon was
 unavailable at this rebuild (prior log

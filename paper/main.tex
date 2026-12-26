@@ -47,39 +47,28 @@
 \begin{document}
 
 \begin{abstract}
-Server-side request forgery (SSRF) detection is often scored as if finding an
-outbound sink were sufficient. In practice the deciding question is whether URL
-validation constrains the value that reaches the socket across redirects,
-second DNS resolution, alternative spellings, and parser/client differences. We
-present \textsc{SSReFuse}, an execution-validated SSRF benchmark and measurement
-protocol for static and LLM-assisted detection across Python, Node.js, and PHP.
-The three runnable labs are small and synthetic: D1 (72 variants, 54
-vulnerable/18 safe), frozen D2 (36 cases over three new applications), and
-multi-file D4 (18 variants over three three-file apps); an exploratory D3 adds
-four CVE-2026 revision pairs, where base static tiers find 0/4 vulnerable
-revisions while post-hoc fallback generators recover 4/4 vulnerable targets
-(extension 7 exact + 1 adjacent sink row). Labels are confirmed in a
-hermetic dynamic testbed with zero mismatches. We add attribution, comment
-stripping, coverage-aware scoring, and cache-disabled repeats; most D1/D2
-whole-file verdict flips are JSON parse errors, not semantic instability.
-Static baselines reach D1 paired F1 0.619 (Semgrep), 0.850 (CodeQL Python),
-0.923 (Psalm PHP), and 0.000/0.933 for CodeQL JavaScript stock/custom models on
-our lab's non-framework router (covered subsets N=25/25/16). Whole-file prompting attains mean F1 0.994 (D1)
-and 0.993 (D2) versus 0.914 and 0.941 for a local-window guard-aware heuristic
-with module-level ask-back. In one matched fresh batch (728 evaluation rows
-from 752 API calls; repeat 1 for all arms plus a second dataflow+guard repeat),
-a parser-backed backward dataflow slice raises D1 guard-aware F1 to 0.986
-(range 0.982--0.991; F1$_{ai}$ 0.982) versus 0.893, tying matched whole-file
-(0.982); dataflow+generic reaches 1.000 on D2/D4, while dataflow+guard averages
-0.970/0.958 on D2/D4 (D4 local guard+helpers 0.957, matched whole-file+helpers
-1.000), at 14/13/18 slice lines versus 675/278/96 whole-file/helper lines. In a
-clean same-day 2$\times$2, 0.061 of the 0.080 guard-aware drop coincides with
-the checklist on context-poor slices (0.019); D4 helpers raise whole-file F1
-from 0.611 to 1.000 and guard-aware from 0.525 to 0.957, while Qwen-on repeats
-reproduce the ordering (1.000 vs.\ 0.956; D4 0.545$\rightarrow$0.986 and
-0.552$\rightarrow$0.971). All results are descriptive of these small labs; an
-anonymous package with an offline verifier regenerates every data-driven
-table.
+Server-side request forgery (SSRF) detection depends on whether validation
+constrains the value reaching the socket across redirects, second DNS
+resolution, and spellings. We present \textsc{SSReFuse}, an execution-validated
+SSRF benchmark and measurement protocol for static and LLM-assisted detection
+across Python, Node.js, and PHP. D1 has 72 variants
+(54 vulnerable/18 safe), frozen D2 36 cases, multi-file D4 18 variants over
+three three-file apps, and exploratory D3 four CVE-2026 pairs. Labels are execution-confirmed with zero mismatches. We add
+attribution, comment stripping, coverage-aware scoring, cache-disabled repeats,
+and parser-backed slicing. Static baselines reach D1 paired F1 0.619 (Semgrep),
+0.850 (CodeQL Python), and 0.923 (Psalm PHP; subsets N=25/25/16); whole-file
+prompting attains mean F1 0.994 (D1) and 0.993 (D2) versus 0.914 and 0.941 for a
+local-window guard-aware heuristic. In one matched batch (728 evaluation rows/
+752 API calls; all arms one repeat, dataflow+guard two), a tree-sitter backward
+slice raises D1 guard-aware F1 to 0.986 (F1$_{ai}$ 0.982; whole-file 0.982),
+reaches 1.000 with the generic schema on D2/D4, and averages 0.970/0.958
+guard-aware on D2/D4 (D4 local helper-guard 0.957, whole-file+helpers 1.000),
+at 14/13/18 slice lines vs.\ 675/278/96 whole-file/helper lines. In a
+clean 2$\times$2, the 0.080 guard-aware drop is 0.019 context loss plus 0.061
+interaction excess (checklist cost 0.070 local vs.\ 0.009 whole); D4 helpers
+raise F1 from 0.611/0.525 to 1.000/0.957; Qwen-on repeats preserve the
+ordering. Results are descriptive; an anonymous offline-verified package
+regenerates all data-driven tables.
 \end{abstract}
 
 \begin{CCSXML}
@@ -324,8 +313,8 @@ behavioral divergences measured directly on the running labs
   \texttt{B19}, net 13), and PHP \texttt{parse\_url()} (\texttt{php-004}: 13)
   leave them raw.
 \item \textbf{IP predicates and ports (\texttt{G8}, \texttt{G17}).} PHP
-  \texttt{filter\_var} treats CGNAT and metadata addresses as public, so
-  \texttt{php-012} still falls to \texttt{B16} despite
+  \texttt{filter\_var} treats RFC~6598 CGNAT addresses (and 100.100.100.200)
+  as public, so \texttt{php-012} still falls to \texttt{B16} despite
   \texttt{CURLOPT\_RESOLVE}; \texttt{php-014} blocks every family with explicit
   CIDRs. Port-80/443 allowlists leave the same four families
   (\texttt{B13}, \texttt{B15}, \texttt{B16}, \texttt{B25}) in Python and Node.
@@ -575,7 +564,8 @@ are reported separately from mean F1 across repeats.
 \section{Results}\label{sec:results}
 
 Appendix~\ref{app:supp} contains supplementary taxonomy and corpus-audit
-tables and three figures (mechanism oracle, decision diagram, and cost plot).
+tables (Tables~\ref{tab:taxonomy} and \ref{tab:audit}) and three figures
+(mechanism oracle, decision diagram, and cost plot).
 
 \subsection{RQ1: Candidate Generation Limits Real-World Coverage}
 
@@ -654,9 +644,10 @@ invocation; Table~\ref{tab:factorial-clean}) gives whole-file generic F1~1.000
 (MCC$_{ai}$ 1.000; 91.6k reasoning tokens), whole-file guard-aware 0.991
 (MCC$_{ai}$ 0.952; 228.1k; one abstention), local-slice generic 0.981
 (MCC$_{ai}$ 0.909; 160.7k), and local-slice guard-aware 0.911 (MCC$_{ai}$
-0.531; 452.8k; one FP, 10 abstentions, coverage 0.848). Of the 0.080
-guard-aware drop, only 0.019 appears under the generic schema; 0.061 (76\%)
-coincides with the checklist on context-poor slices (abstention
+0.531; 452.8k; one FP, 10 abstentions, coverage 0.848). The 0.080 guard-aware drop from whole file to local slice therefore
+contains 0.019 context loss under the generic schema and a 0.061 (76\%)
+interaction excess: adding the checklist on local slices itself costs 0.070
+(0.981$\rightarrow$0.911) versus 0.009 on whole files (abstention
 0.030$\rightarrow$0.152; 2.8$\times$ reasoning tokens). The mixed-batch
 all-three-repeat table (Table~\ref{tab:factorial} in Appendix~\ref{app:supp})
 gives the same ordering (0.994/0.994/0.974/0.914) but mixes batches and
@@ -685,7 +676,10 @@ dataflow+guard averages 0.970 (definite 24/1.5/0/10 plus 0.5 safe abstentions;
 F1$_{ai}$ 0.960) versus local guard 0.936 ($p=0.625$). On D4, auto-sliced
 helpers give dataflow+generic 1.000 and dataflow+guard 0.958 (range
 0.917--1.000) versus local guard+helpers 0.957 and matched whole-file+helpers
-1.000.
+1.000. Dataflow+guard's extra safe-control FPs (D1 \texttt{php-008}/\texttt{php-014}/
+\texttt{py-014}; D2 \texttt{d2-php-011}/\texttt{d2-py-012}) are not truncated
+slices; guards remain, but the checklist over-flags rebinding/hostname-allowlist
+risk (generic slices: 1/0 FPs, three D1 misses).
 
 \subsection{RQ3: Repeatability, Error Analysis, and Cross-Model Check}\label{sec:stability}
 
@@ -816,13 +810,14 @@ lookups; reduced local rebinding proof). Labels are tiered: mcp-atlassian and
 SAP-vulnerable have reduced dynamic proofs; Firecrawl/Next.js and SAP-fixed
 rely on code review. Oracle checks confirm Juice Shop and 4/4 WAF outcomes.
 
-\textbf{Why the whole-file baseline loses on D3.} Real revisions split
-pre-flight checks from connection-time resolution: on Firecrawl 2.11.585 the
-baseline credited three validators and called the vulnerable revision safe
-(0.62/0.85), missing that the local proxy re-resolves the hostname without
-pinning (2.11.586 adds \texttt{pinnedLookup}); on mcp-atlassian 0.17.0 it
-accepted \texttt{validate\_url\_for\_ssrf} on the header and cleared the
-revision (0.72/0.82), while the fresh judge abstained on both sides---whole-file
+\textbf{Whole-file overconfidence vs.\ judge abstention on D3.} Real
+revisions split pre-flight checks from connection-time resolution: on Firecrawl
+2.11.585 the baseline credited three validators and called the vulnerable
+revision safe (confidence 0.62/0.85, uncalibrated scores), missing that the
+local proxy re-resolves the hostname without pinning (2.11.586 adds
+\texttt{pinnedLookup}); on mcp-atlassian 0.17.0 it accepted
+\texttt{validate\_url\_for\_ssrf} on the header and cleared the revision
+(0.72/0.82), while the fresh judge abstained on both sides---whole-file
 overconfidence plus judge instability.
 
 \textbf{Measured cost.} Table~\ref{tab:cost} and Figure~\ref{fig:cost}
@@ -833,9 +828,10 @@ and 4.7$\times$/5.0$\times$ more time (6,751/3,775\,s) than whole-file
 (269k/94k tokens; 1,439/751\,s); on D4 route-only whole-file used 951.7\,s and
 +helpers 426.1\,s versus guard-aware 1,563.9\,s and +helpers 1,631.9\,s. In the
 matched batch, per-repeat D1/D2 dataflow+guard used 180k/674k and 99k/287k
-tokens (vs.\ local guard 204k/515k and 111k/295k); D4 dataflow+generic used
-12.5k/17.9k vs.\ 52.4k/141.9k for guard, so smaller slices did not reduce
-guard reasoning cost. Static
+input/output tokens (639k/267k reasoning) vs.\ local guard 204k/515k and
+111k/295k (477k/275k reasoning); D4 dataflow+generic used 12.5k/17.9k input/
+output (15.5k reasoning) vs.\ 52.4k/141.9k (132.2k reasoning) for guard, so
+smaller slices did not reduce guard reasoning cost. Static
 Semgrep scans took 7.0--7.4\,s (D1) and 4.6--5.6\,s (D2), D2 probe 66.9\,s, D4
 custom scans 3.75--4.44\,s, and upstream D4 Semgrep 141.5\,s (9 local YAMLs;
 warm WSL reruns 167--185\,s; environments differ). CodeQL query evaluation took
@@ -862,19 +858,18 @@ also falls from the stored mixed-cache 0.952 to 0.914.
 store writers, shared helpers, and constants that local windows omit;
 guard-aware abstention is 13.1\% on D1 and 9.3\% on D2 with 5--7$\times$ more
 reasoning tokens. The clean same-day fixed-round 2$\times$2
-(Table~\ref{tab:factorial-clean}) shows the same interaction: of the 0.080
-guard-aware drop from whole file to local slice, only 0.019 appears under the
-generic schema, while 0.061 (76\%) coincides with adding the checklist to
-context-poor windows (abstention 0.030$\rightarrow$0.152; 2.8$\times$ reasoning
-tokens); whole-file + guard-aware pays 2.5$\times$ tokens for no F1 gain and
+(Table~\ref{tab:factorial-clean}) shows the same interaction: the 0.080
+guard-aware drop from whole file to local slice decomposes into 0.019 context
+loss under the generic schema and a 0.061 (76\%) interaction excess (adding
+the checklist on local slices costs 0.070 vs.\ 0.009 on whole files;
+abstention 0.030$\rightarrow$0.152; 2.8$\times$ reasoning tokens); whole-file + guard-aware pays 2.5$\times$ tokens for no F1 gain and
 lower MCC$_{ai}$ (0.952 vs.\ 1.000). Parser-backed slicing narrows that
 context gap without whole files: guard-aware F1 rises from 0.893 to 0.986 on
 D1 (F1$_{ai}$ 0.982) with slices 2.5$\times$ and 2.1$\times$ smaller than local
 windows (14.0/12.6 vs.\ 35.3/26.8 lines), matching matched whole-file on D1
-(0.982) while whole-file remains higher on D2 (1.000). On D2/D4 the
-generic-schema dataflow slice reaches 1.000 at 12.6/17.8 lines; guard-aware
-dataflow averages 0.970/0.958 there, so slicing helps guard-aware accuracy
-clearly only on D1 in this batch.
+(0.982) while whole-file remains higher on D2 (1.000). On D2/D4 generic-schema slicing reaches 1.000; guard-aware averages
+0.970/0.958, so slicing clearly helps guard-aware accuracy only on D1 in this
+batch.
 
 D4 shows the cross-file boundary and stability cost: route-only whole-file
 averages F1~0.611 (12/18 flips) while attaching helpers raises it to 1.000
@@ -926,8 +921,9 @@ cache-disabled repeat (Tables~\ref{tab:e2}, \ref{tab:e3d2}, \ref{tab:d4}, and
 \ref{tab:matched} average two repeats; exact paired tests use repeat~1). The
 mixed-batch 2$\times$2 is descriptive. All arms share one JSON extractor with
 missing-brace repair attempts (2 D1 repeatability rows, 1 D2 repeatability row,
-3 D4 rows, 3 clean-2$\times$2 rows plus 1 unparsable; raw outputs and
-\texttt{parse\_error} fields remain in the package). The renamed D2 replicate
+3 D4 rows, 3 clean-2$\times$2 rows plus 1 unparsable; raw model response text
+is excluded, while per-row verdict and \texttt{parse\_error} fields remain in
+the package). The renamed D2 replicate
 scores 24/0/0/12.
 
 \textbf{Construct validity.} Probing confirms reachability without post-SSRF
@@ -952,9 +948,8 @@ dataflow-slice arm uses tree-sitter parsers and a syntactic backward slice with
 dominating guards and static-import helper slices (including state
 writers/callers); it has no points-to/alias, dynamic-dispatch, or
 path-sensitive solver and is not a full PDG. D4 helper slices use static import
-discovery (17.8 vs.\ 96.4 lines), and apps have only three files (helper
-prompts average 2.7k input tokens/call); repositories with dozens of modules
-and retrieval remain untested. CodeQL's stock JS query loses taint in our
+discovery (17.8 vs.\ 96.4 lines); repositories with dozens of modules and
+retrieval remain untested. CodeQL's stock JS query loses taint in our
 custom router (not Express/Fastify), while a custom source model recovers
 0.889 on the six-case subset. D3 is exploratory (four pairs, no PHP; whole-file
 matches 2/4 tiered labels; fallback generators scored at target sinks), not a
@@ -981,22 +976,22 @@ catalog, a prober, and multi-view scoring. Labels reproduce with zero
 mismatches; D3 base tiers find 0/4 vulnerable revisions while fallbacks recover
 4/4. Within these labs whole-file prompting beat guard-aware (D1 0.994 vs.\
 0.914; D2 0.993 vs.\ 0.941) with fewer reasoning tokens; Qwen repeats the
-ordering; in the clean 2$\times$2, 0.061 of the 0.080 drop coincides with
-adding the checklist to context-poor slices (0.019); D4 helpers raise
-whole-file F1 from 0.611 to 1.000 and guard-aware from 0.525 to 0.957.
+order; in the clean 2$\times$2, the 0.080 guard-aware drop is 0.019 context
+loss under the generic schema plus 0.061 interaction excess (checklist cost
+0.070 on local slices vs.\ 0.009 on whole files); D4 helpers raise whole-file
+F1 from 0.611 to 1.000 and guard-aware from 0.525 to 0.957.
 Parser-backed backward slicing (matched batch; two repeats for guard) raises
 D1 guard-aware F1 from 0.893 to 0.986 (F1$_{ai}$ 0.982; matched whole-file
 0.982), reaches 1.000 generically on D2/D4, and averages 0.970/0.958
 guard-aware (D4 whole-file+helpers 1.000).
-\textbf{Data availability.} The anonymous package (MIT, supplemental material)
-includes an offline verifier regenerating all data-driven tables.
+\textbf{Data availability.} The anonymous MIT-licensed package includes an
+offline verifier regenerating all data-driven tables.
 
 \section*{Acknowledgment}
 OpenCode/DeepSeek V4.1 Flash and Antigravity drafted and edited prose in the
 Abstract, Introduction, Related Work, Study Design, Results, Discussion,
-Threats to Validity, and Conclusion, and assisted with code and artifact
-documentation; the authors verified all measurements, checked all claims
-against the artifacts, and take responsibility for the content.
+Threats, and Conclusion, and assisted with code and documentation; the authors
+verified all measurements and take responsibility for the content.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}

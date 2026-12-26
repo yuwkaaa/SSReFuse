@@ -122,6 +122,16 @@ p=0.500.
   matched whole-file+helpers (1.000). Compressed context interacts with the
   guard-aware checklist; slicing is not a universal gain.
 
+
+## Error analysis note (2026-12-27)
+
+Dataflow+guard's extra safe-control FPs (D1 `php-008` in repeat 1,
+`php-014`/`py-014` in repeat 2; D2 `d2-php-011`/`d2-py-012`) are not
+truncated-guard slices: the checked slices retain host/port allowlists,
+explicit CIDR loops, or resolve-and-pin lines. These are checklist overcaution
+on rebinding/hostname-allowlist risk; generic slices avoid this overcaution
+(1/0 FPs) but miss three D1 vulnerabilities.
+
 ## Remaining limits
 
 - The slicer is a syntactic backward slice with statement-level def-use,

@@ -1,7 +1,7 @@
 % generated from results/dataflow_slice_summary.json
 \begin{table}[t]
 \centering
-\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). Unmarked rows are single repeats; rows marked mean~$k$ average $k$ cache-disabled repeats of that arm. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs (repeat 1) are in Table~\ref{tab:pairstats}.}
+\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). Unmarked rows are single repeats; rows marked mean~$k$ average $k$ cache-disabled repeats of that arm. On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so 728 executed rows equal the 738 N$\times$repeats total minus five repeat-level slice passes $\times$ 2 duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs (repeat 1) are in Table~\ref{tab:pairstats}.}
 \label{tab:matched}
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
@@ -24,12 +24,12 @@ dataflow slice, generic & 36 & 24/0/0/12 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1
 dataflow slice, guard-aware (mean 2) & 36 & 24/1.5/0/10 & 0/0.5 & 0.970 & 0.960 & 0.877 & 0.917/0.833\\
 \midrule
 \multicolumn{8}{@{}l}{\emph{D4}}\\
-whole file, generic & 18 & 5/3/0/1 & 7/2 & 0.500 & 0.455 & -0.395 & 0.292/0.167\\
-whole file + helpers, generic & 18 & 12/0/0/6 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1.000\\
-local-window slice, generic & 18 & 12/0/0/6 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1.000\\
-local-window slice, guard-aware & 18 & 11/0/0/6 & 1/0 & 0.957 & 0.957 & 0.886 & 0.958/1.000\\
-dataflow slice, generic & 18 & 12/0/0/6 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1.000\\
-dataflow slice, guard-aware (mean 2) & 18 & 11.5/0.5/0/5.5 & 0.5/0 & 0.958 & 0.958 & 0.875 & 0.938/0.917\\
+whole file, generic (route-only) & 18 & 5/3/0/1 & 7/2 & 0.500 & 0.455 & -0.395 & 0.292/0.167\\
+whole file + helpers, generic (full helpers) & 18 & 12/0/0/6 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1.000\\
+local-window slice, generic (+ full helpers) & 18 & 12/0/0/6 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1.000\\
+local-window slice, guard-aware (+ full helpers) & 18 & 11/0/0/6 & 1/0 & 0.957 & 0.957 & 0.886 & 0.958/1.000\\
+dataflow slice, generic (auto helpers) & 18 & 12/0/0/6 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1.000\\
+dataflow slice, guard-aware (auto helpers) (mean 2) & 18 & 11.5/0.5/0/5.5 & 0.5/0 & 0.958 & 0.958 & 0.875 & 0.938/0.917\\
 \bottomrule
 \end{tabular}
 \end{table}

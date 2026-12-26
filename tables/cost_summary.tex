@@ -1,7 +1,7 @@
 % generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model
 \begin{table}[t]
 \centering
-\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\ref{tab:matched}) and show their repeat count in Rep.\ column. Static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
+\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\ref{tab:matched}) and show their repeat count in Rep.\ column; D1 slice arms run on 64 unique locations for 66 attributed variants, so Table~15's 738 N$\times$repeats count includes 10 duplicate-variant evaluations absent from the 728 executed rows (and from the raw call counts here). Static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
 \label{tab:cost}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -25,11 +25,20 @@ Qwen-on D4 (18) & Whole-file & 3 & 54 & 130,305 & 102,322 & 78,170 & 497.6\\
 Qwen-on D4 (18) & Whole-file+help & 3 & 54 & 175,694 & 91,510 & 70,269 & 439.1\\
 Qwen-on D4 (18) & Guard-aware & 3 & 104 & 324,264 & 495,125 & 416,450 & 2,646.1\\
 Qwen-on D4 (18) & Guard-aware+help & 3 & 55 & 216,318 & 490,886 & 446,294 & 2,531.2\\
+OpenRouter D1 (66) & Whole-file (m) & 1 & 66 & 406,131 & 118,619 & 106,874 & 710.5\\
+OpenRouter D1 (66) & Local-window generic (m) & 1 & 64 & 48,896 & 257,329 & 247,456 & 1,479.4\\
+OpenRouter D1 (66) & Local-window guard (m) & 1 & 70 & 203,598 & 514,946 & 477,111 & 2,861.7\\
 OpenRouter D1 (66) & Dataflow+generic (m) & 1 & 64 & 34,974 & 118,987 & 109,728 & 1,196.6\\
 OpenRouter D1 (66) & Dataflow+guard (m) & 2 & 135 & 360,354 & 1,348,998 & 1,277,836 & 7,649.4\\
+OpenRouter D2 (36) & Whole-file (m) & 1 & 36 & 113,228 & 345,021 & 340,742 & 1,050.1\\
+OpenRouter D2 (36) & Local-window generic (m) & 1 & 36 & 24,513 & 64,104 & 58,447 & 921.9\\
+OpenRouter D2 (36) & Local-window guard (m) & 1 & 39 & 110,802 & 294,683 & 275,486 & 2,410.9\\
 OpenRouter D2 (36) & Dataflow+generic (m) & 1 & 36 & 18,085 & 73,656 & 67,809 & 344.3\\
 OpenRouter D2 (36) & Dataflow+guard (m) & 2 & 76 & 198,983 & 574,635 & 534,106 & 2,791.0\\
+OpenRouter D4 (18) & Whole-file route (m) & 1 & 18 & 35,163 & 54,336 & 51,278 & 679.6\\
 OpenRouter D4 (18) & Whole-file+help (m) & 1 & 18 & 47,767 & 24,063 & 21,269 & 133.1\\
+OpenRouter D4 (18) & Local-window generic+help (m) & 1 & 18 & 23,986 & 28,591 & 25,850 & 132.0\\
+OpenRouter D4 (18) & Local-window guard+help (m) & 1 & 21 & 74,411 & 150,731 & 139,139 & 1,922.6\\
 OpenRouter D4 (18) & Dataflow+generic (m) & 1 & 18 & 12,511 & 17,876 & 15,473 & 817.7\\
 OpenRouter D4 (18) & Dataflow+guard (m) & 2 & 37 & 104,785 & 283,742 & 264,370 & 1,146.1\\
 \bottomrule

@@ -682,7 +682,7 @@ def _table_cost(root: Path) -> list[str]:
         "% generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\\ref{tab:matched}) and show their repeat count in Rep.\\ column. Static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
+        "\\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\\ref{tab:matched}) and show their repeat count in Rep.\\ column; D1 slice arms run on 64 unique locations for 66 attributed variants, so Table~15's 738 N$\\times$repeats count includes 10 duplicate-variant evaluations absent from the 728 executed rows (and from the raw call counts here). Static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
         "\\label{tab:cost}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{2.2pt}",
@@ -737,11 +737,20 @@ def _table_cost(root: Path) -> list[str]:
     if df_path.is_file():
         df = json.loads(df_path.read_text(encoding="utf-8"))
         matched_rows = [
+            ("d1", "whole_file_generic", "D1 (66)", "Whole-file"),
+            ("d1", "local_slice_generic", "D1 (66)", "Local-window generic"),
+            ("d1", "local_slice_guard", "D1 (66)", "Local-window guard"),
             ("d1", "dataflow_slice_generic", "D1 (66)", "Dataflow+generic"),
             ("d1", "dataflow_slice_guard", "D1 (66)", "Dataflow+guard"),
+            ("d2", "whole_file_generic", "D2 (36)", "Whole-file"),
+            ("d2", "local_slice_generic", "D2 (36)", "Local-window generic"),
+            ("d2", "local_slice_guard", "D2 (36)", "Local-window guard"),
             ("d2", "dataflow_slice_generic", "D2 (36)", "Dataflow+generic"),
             ("d2", "dataflow_slice_guard", "D2 (36)", "Dataflow+guard"),
+            ("d4", "whole_file_generic", "D4 (18)", "Whole-file route"),
             ("d4", "whole_file_with_context", "D4 (18)", "Whole-file+help"),
+            ("d4", "local_slice_generic", "D4 (18)", "Local-window generic+help"),
+            ("d4", "local_slice_guard", "D4 (18)", "Local-window guard+help"),
             ("d4", "dataflow_slice_generic", "D4 (18)", "Dataflow+generic"),
             ("d4", "dataflow_slice_guard", "D4 (18)", "Dataflow+guard"),
         ]
@@ -865,6 +874,15 @@ def _table_matched(root: Path) -> list[str]:
                 "dataflow_slice_generic": "dataflow slice, generic",
                 "dataflow_slice_guard": "dataflow slice, guard-aware",
             }[method]
+            if label == "D4":
+                name = {
+                    "whole_file_generic": "whole file, generic (route-only)",
+                    "whole_file_with_context": "whole file + helpers, generic (full helpers)",
+                    "local_slice_generic": "local-window slice, generic (+ full helpers)",
+                    "local_slice_guard": "local-window slice, guard-aware (+ full helpers)",
+                    "dataflow_slice_generic": "dataflow slice, generic (auto helpers)",
+                    "dataflow_slice_guard": "dataflow slice, guard-aware (auto helpers)",
+                }[method]
             if reps > 1:
                 name += f" (mean {reps})"
             rows.append(_row_latex(name, n_label, m))
@@ -872,7 +890,7 @@ def _table_matched(root: Path) -> list[str]:
         "% generated from results/dataflow_slice_summary.json",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). Unmarked rows are single repeats; rows marked mean~$k$ average $k$ cache-disabled repeats of that arm. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs (repeat 1) are in Table~\\ref{tab:pairstats}.}",
+        "\\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). Unmarked rows are single repeats; rows marked mean~$k$ average $k$ cache-disabled repeats of that arm. On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so 728 executed rows equal the 738 N$\\times$repeats total minus five repeat-level slice passes $\\times$ 2 duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs (repeat 1) are in Table~\\ref{tab:pairstats}.}",
         "\\label{tab:matched}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -916,7 +934,7 @@ def _table_pairstats(root: Path) -> list[str]:
         "% generated from results/dataflow_slice_summary.json paired_tests",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Exact two-sided McNemar tests on repeat-1 matched-batch predictions (definite correctness only; abstentions count as incorrect). A/B gives the number of cases correct only under A and only under B; p is the exact two-sided test; n is the discordant count. ``Variant'' scores the 66/36/18 variant set; ``location'' scores the 64/36/18 flagged-location set (D1 has two locations that each carry two vulnerable variants, so variant- and location-level discordances differ). These descriptive tests are conditioned on these small labs.}",
+        "\\caption{Exact two-sided McNemar tests on repeat-1 matched-batch predictions (definite correctness only; abstentions count as incorrect). A/B gives the number of cases correct only under A and only under B; p is the exact two-sided test; n is the discordant count. ``Variant'' scores the 66/36/18 variant set; ``location'' scores the 64/36/18 flagged-location set (D1 has two locations that each carry two vulnerable variants, so variant- and location-level discordances differ). D4 whole file is route-only; local-window rows attach full helpers; dataflow guard attaches auto-sliced helpers. These descriptive tests are conditioned on these small labs.}",
         "\\label{tab:pairstats}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
