@@ -41,16 +41,18 @@ no network and no API key are required.
      `results/coverage_common_definite.csv` (D1 common-definite accuracy
      0.982–1.000; D2 1.000).
    - D4 multi-file tier in `results/d4_metrics.csv` / `d4_predictions.csv`
-     (18 variants: 12 vulnerable / 6 safe; route-only whole-file F1 0.696,
-     whole-file + imported helpers 1.000, guard-aware no-import F1 0.588,
-     guard-aware with imported helpers F1 0.957; `d4_summary.json` successful
-     rows 72, residual errors empty).
+     (18 variants: 12 vulnerable / 6 safe; 12 rows: 8 static baselines +
+     4 LLM arm means; route-only whole-file mean F1 0.611 with 12/18 flips and
+     F1_ai 0.580, whole-file + imported helpers 1.000, guard-aware no-import
+     0.525 with F1_ai 0.385 and definite TN 0, guard-aware with imported
+     helpers 0.957; `d4_summary.json` successful rows 216 = 4 arms x 18 x 3,
+     residual errors empty).
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-26 after the D4
 four-arm update and fresh-table verifier extension (tar sha256
-`ba91f4299a083a802e07b9c30766d6ea10f59e8bd34ff17d7787b9dfcdc0f44f`) and passed
+`040300f6918ca30618f5750b3f46f72d5ee7aa102b0f8c8f653d9f26ac3f58b1`) and passed
 clean-extraction offline verification
 (`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`) and clean
 networkless Docker-container verification

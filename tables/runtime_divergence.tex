@@ -10,7 +10,7 @@
 \midrule
 \texttt{G2} / \texttt{G13} & \texttt{js-008} & Node \texttt{new URL()} + \texttt{fetch} canonicalizes numeric/encoded IPs; blocks \texttt{B03}--\texttt{B05}, \texttt{B19}; \texttt{B02}/\texttt{B06}/\texttt{B13}/\texttt{B14} remain & 10\\
 \texttt{G2} / \texttt{G13} & \texttt{js-007} & Node \texttt{url.parse()} + \texttt{fetch} leaves authority raw; adds \texttt{B03}--\texttt{B05}, \texttt{B19}, \texttt{B27}, \texttt{B28} & 16\\
-\texttt{G2} & \texttt{py-007}/\texttt{017} & Python \texttt{requests} vs.\ \texttt{httpx}: \texttt{httpx} normalizes UTS-46 dots; \texttt{B27} hits loopback via \texttt{httpx} & 14/13\\
+\texttt{G2} & \texttt{py-007}/\texttt{017} & Python \texttt{requests} vs.\ \texttt{httpx}: \texttt{httpx} adds \texttt{B27} (UTS-46 dots) but drops \texttt{B13} and \texttt{B19}, net 13 vs.\ 14 & 14/13\\
 \texttt{G2} & \texttt{php-004} & PHP \texttt{parse\_url()} + \texttt{file\_get\_contents}: raw authority, falls to \texttt{B03}--\texttt{B05} unlike Node \texttt{new URL()} & 13\\
 \texttt{G8} & \texttt{php-012}/\texttt{014} & PHP \texttt{filter\_var} allows RFC~6598 CGNAT; \texttt{php-012} falls to \texttt{B16}, \texttt{php-014} explicit CIDRs block all & 1/0\\
 \texttt{G17}+\texttt{G9} & \texttt{py-024}/\texttt{js-024} & Port allowlist (80, 443): same 4 survivors in both: \texttt{B13}, \texttt{B15}, \texttt{B16}, \texttt{B25} & 4/4\\

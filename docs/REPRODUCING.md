@@ -97,24 +97,39 @@ python corpus/heldout/run_d4.py validate
 ./docker/run.sh python corpus/heldout/run_d4.py static
 ```
 
+Static baselines over all three files per app (CodeQL 2.27.7 Python/JS with
+custom-router source model, Psalm 7.51.1 PHP taint, pinned upstream
+semgrep/semgrep-rules, plus the custom inventory/taint rules):
+
+```sh
+# CodeQL databases and analyses (paths as recorded in the static transcript)
+# Psalm and upstream Semgrep (WSL scripts used for the saved artifacts)
+wsl.exe -d kali-linux -u root -- bash analysis/static_tools/psalm_d4_wsl.sh
+wsl.exe -d kali-linux -u root -- bash analysis/static_tools/semgrep_d4_wsl.sh
+python analysis/heldout/score_d4_static.py
+```
+
 The four LLM arms (route-only whole-file, whole-file plus imported helper
 modules, guard-aware without imports, guard-aware with imported helper modules
 attached) run on the host with browser headers and a cache-disabled client:
 
 ```sh
 UA_PY_PATH=/path/to/ua.py python analysis/d4_multifile_runner.py \
-  --repeats 1 --workers 3
+  --repeats 1,2,3 --workers 3
 python analysis/d4_multifile_runner.py --summarize-only
+python analysis/d4_report.py
 ```
 
-All 72 row evaluations (4 arms x 18 variants) are direct DeepSeek API calls
-with cache disabled, temperature 0 and high reasoning effort; the three initial
-HTTP 402 guard-with-context rows and the 18 whole-file+helpers rows were run
-directly after balance restoration (`--only whole_file_with_context,guard_with_context`),
-and residual errors are zero. The raw runner file is resumable and ignored by
-git. Results are under `results/heldout/d4/`; committed summaries are
-`analysis/d4_multifile/summary.json`, `analysis/heldout/d4_report.md`,
-`analysis/heldout/d4_{metrics,predictions}.csv`, and
+All 216 row evaluations (4 arms x 18 variants x 3 repeats) are direct DeepSeek
+API calls with cache disabled, temperature 0 and high reasoning effort; zero
+residual errors. Repeat 1 ran first; repeats 2-3 were resumed after the balance
+was restored (both direct, no OpenCode rows). The raw runner file is resumable
+and ignored by git. Results are under `results/heldout/d4/`; committed
+summaries are `analysis/d4_multifile/summary.json`,
+`analysis/heldout/d4_report.md`, `analysis/heldout/d4_metrics.csv` (12 rows:
+8 static baselines + 4 LLM arm means), `analysis/heldout/d4_predictions.csv`,
+`analysis/heldout/d4_repeatability.csv`,
+`analysis/heldout/d4_static_metrics.json`, and
 `analysis/heldout/d4_overlap.json`; transcripts are under
 `analysis/transcripts/2026-12-26-d4-*.log`.
 

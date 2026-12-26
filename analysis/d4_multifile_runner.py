@@ -334,8 +334,29 @@ def _mcc(tp: int, fp: int, fn: int, tn: int) -> float:
     return (tp * tn - fp * fn) / denom
 
 
+def _prf_ai(tp: int, fp: int, fn: int, tn: int) -> dict:
+    p = tp / (tp + fp) if tp + fp else 0.0
+    r = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * p * r / (p + r) if p + r else 0.0
+    spec = tn / (tn + fp) if tn + fp else 0.0
+    ba = (r + spec) / 2
+    return {
+        "precision_ai": round(p, 4), "recall_ai": round(r, 4),
+        "f1_ai": round(f1, 4), "mcc_ai": round(_mcc(tp, fp, fn, tn), 4),
+        "balanced_accuracy_ai": round(ba, 4),
+        "specificity_ai": round(spec, 4),
+    }
+
+
 def score_rows(rows: list[dict]) -> dict:
-    tp = fp = fn = tn = abst = parse_err = 0
+    # End-to-end convention: abstention/parse error counts as no alert
+    # (vulnerable row -> FN, safe row -> TN).  Definite counts and the
+    # abstention-as-incorrect view are kept separately so an abstention on a
+    # safe control is never reported as a definite true negative.
+    d_tp = d_fp = d_fn = d_tn = 0
+    abstain_vuln = abstain_safe = 0
+    other_vuln = other_safe = 0
+    parse_err = 0
     per_lang = defaultdict(Counter)
     verdicts = {}
     for row in rows:
@@ -347,61 +368,55 @@ def score_rows(rows: list[dict]) -> dict:
         c[f"n={label}"] += 1
         if verdict == "vulnerable":
             if label == "vulnerable":
-                tp += 1; c["tp"] += 1
+                d_tp += 1; c["tp"] += 1
             else:
-                fp += 1; c["fp"] += 1
+                d_fp += 1; c["fp"] += 1
         elif verdict == "safe":
             if label == "vulnerable":
-                fn += 1; c["fn"] += 1
+                d_fn += 1; c["fn"] += 1
             else:
-                tn += 1; c["tn"] += 1
+                d_tn += 1; c["tn"] += 1
         elif verdict == "needs_dynamic_test":
-            abst += 1
             if label == "vulnerable":
-                fn += 1; c["abstain_vuln"] += 1
+                abstain_vuln += 1; c["abstain_vuln"] += 1
             else:
-                tn += 1; c["abstain_safe"] += 1
+                abstain_safe += 1; c["abstain_safe"] += 1
         else:
             parse_err += 1
             if label == "vulnerable":
-                fn += 1; c["other_vuln"] += 1
+                other_vuln += 1; c["other_vuln"] += 1
             else:
-                tn += 1; c["other_safe"] += 1
+                other_safe += 1; c["other_safe"] += 1
+    abstain = abstain_vuln + abstain_safe
+    nondef_vuln = abstain_vuln + other_vuln
+    nondef_safe = abstain_safe + other_safe
+    # Abstention-as-negative (end-to-end) counts.
+    tp, fp = d_tp, d_fp
+    fn, tn = d_fn + nondef_vuln, d_tn + nondef_safe
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * p * r / (p + r) if p + r else 0.0
     n = len(rows)
-    definite_tp = tp
-    definite_fp = fp
-    definite_fn = fn
-    definite_tn = tn
     # Selective definite: abstentions and parse errors are excluded from the
     # denominator; recompute on definite rows only.
-    d_tp = d_fp = d_fn = d_tn = 0
-    for row in rows:
-        v = row.get("verdict", "")
-        if v not in ("vulnerable", "safe"):
-            continue
-        if row["label"] == "vulnerable":
-            if v == "vulnerable":
-                d_tp += 1
-            else:
-                d_fn += 1
-        else:
-            if v == "vulnerable":
-                d_fp += 1
-            else:
-                d_tn += 1
     dp = d_tp / (d_tp + d_fp) if d_tp + d_fp else 0.0
     dr = d_tp / (d_tp + d_fn) if d_tp + d_fn else 0.0
     df1 = 2 * dp * dr / (dp + dr) if dp + dr else 0.0
+    # Abstention-as-incorrect: vulnerable non-definite -> FN, safe
+    # non-definite -> FP; only a definite safe verdict is a TN.
+    ai = _prf_ai(d_tp, d_fp + nondef_safe, d_fn + nondef_vuln, d_tn)
     return {
         "n": n, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
-        "abstain": abst, "parse_error": parse_err,
+        "definite_tp": d_tp, "definite_fp": d_fp,
+        "definite_fn": d_fn, "definite_tn": d_tn,
+        "abstain": abstain, "abstain_vuln": abstain_vuln,
+        "abstain_safe": abstain_safe, "parse_error": parse_err,
+        "other_vuln": other_vuln, "other_safe": other_safe,
         "precision": round(p, 4), "recall": round(r, 4), "f1": round(f1, 4),
         "mcc": round(_mcc(tp, fp, fn, tn), 4),
-        "coverage": round(1 - abst / n, 4) if n else 0.0,
-        "abstention_rate": round(abst / n, 4) if n else 0.0,
+        **ai,
+        "coverage": round(1 - (abstain + parse_err) / n, 4) if n else 0.0,
+        "abstention_rate": round(abstain / n, 4) if n else 0.0,
         "selective_definite": {
             "n": d_tp + d_fp + d_fn + d_tn,
             "tp": d_tp, "fp": d_fp, "fn": d_fn, "tn": d_tn,
@@ -467,11 +482,52 @@ def summarize() -> dict:
         complete = [rep for rep in repeats if "tp" in by_rep.get(str(rep), {})]
         headline = (by_rep[str(complete[0])] if complete
                     else {"missing": sorted(expected_variants)})
+        mean_fields = (
+            "tp", "fp", "fn", "tn", "definite_tp", "definite_fp",
+            "definite_fn", "definite_tn", "abstain", "abstain_vuln",
+            "abstain_safe", "precision", "recall", "f1", "precision_ai",
+            "recall_ai", "f1_ai", "mcc", "mcc_ai", "balanced_accuracy_ai",
+            "specificity_ai", "coverage", "abstention_rate")
+        mean = {}
+        if complete:
+            for field in mean_fields:
+                vals = [by_rep[str(rep)][field] for rep in complete
+                        if field in by_rep[str(rep)]]
+                if vals:
+                    mean[field] = round(sum(vals) / len(vals), 4)
+            mean["n"] = by_rep[str(complete[0])].get("n")
+            mean["repeats"] = len(complete)
+        # Verdict/status flip counts across complete repeats.
+        flips = {}
+        if len(complete) > 1:
+            status_by_variant: dict[str, list[str]] = defaultdict(list)
+            for rep in complete:
+                for row in rows:
+                    if int(row.get("repeat", 1)) != rep:
+                        continue
+                    v = row.get("verdict", "")
+                    status = v if v in ("vulnerable", "safe") else "abstain"
+                    status_by_variant[row["variant"]].append(status)
+            changed = [vid for vid, sts in status_by_variant.items()
+                       if len(set(sts)) > 1]
+            pos_changed = [vid for vid, sts in status_by_variant.items()
+                           if ("vulnerable" in sts and
+                               any(st != "vulnerable" for st in sts))]
+            flips = {
+                "variants": len(status_by_variant),
+                "verdict_flips": len(changed),
+                "verdict_flip_rate": round(
+                    len(changed) / len(status_by_variant), 4)
+                if status_by_variant else 0.0,
+                "positive_flips": len(pos_changed),
+            }
         out["methods"][method] = {
             "repeats": repeats,
             "headline_repeat": complete[0] if complete else repeats[0],
             "headline": headline,
             "mean_f1": round(sum(rep_f1s) / len(rep_f1s), 4) if rep_f1s else None,
+            "mean": mean,
+            "flips": flips,
             "all_repeats": by_rep,
             "calls": sum(int(r.get("calls") or 0) for r in rows),
             "tokens_in": sum(int(r.get("tokens_in") or 0) for r in rows),
@@ -517,8 +573,22 @@ def summarize() -> dict:
                 f"FN={h['fn']} TN={h['tn']} abstain={h['abstain']} "
                 f"parse_error={h['parse_error']}",
                 f"- P={h['precision']} R={h['recall']} F1={h['f1']} MCC={h['mcc']} "
-                f"coverage={h['coverage']} abstention={h['abstention_rate']}",
+                f"F1_ai={h.get('f1_ai')} coverage={h['coverage']} "
+                f"abstention={h['abstention_rate']}",
                 f"- selective definite: {h['selective_definite']}",
+            ]
+            if data.get("mean"):
+                m = data["mean"]
+                lines.append(
+                    f"- mean over {m.get('repeats', len(data['repeats']))} repeats: "
+                    f"definite TP/FP/FN/TN={m.get('definite_tp')}/{m.get('definite_fp')}/"
+                    f"{m.get('definite_fn')}/{m.get('definite_tn')} "
+                    f"abstain V/S={m.get('abstain_vuln')}/{m.get('abstain_safe')} "
+                    f"F1={m.get('f1')} F1_ai={m.get('f1_ai')} "
+                    f"MCC_ai={m.get('mcc_ai')} coverage={m.get('coverage')}")
+            if data.get("flips"):
+                lines.append(f"- flips: {data['flips']}")
+            lines += [
                 f"- calls={data['calls']} tokens_in={data['tokens_in']} "
                 f"tokens_out={data['tokens_out']} reasoning_tokens={data['reasoning_tokens']} "
                 f"seconds_sum={data['seconds_sum']}",

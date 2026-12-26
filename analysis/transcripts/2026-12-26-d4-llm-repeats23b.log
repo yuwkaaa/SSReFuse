@@ -1,0 +1,106 @@
+=== SSReFuse D4 multi-file LLM arms ===
+timestamp_utc=2026-12-26T01:39:33Z
+commit=245cb3b2fc3e2ae5089bbe301ec2dc04938ac27d
+command=python analysis/d4_multifile_runner.py --provider deepseek --model deepseek-flash --workers 3 --repeats 2,3
+env: API keys loaded (names redacted)
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+rows=18 tasks=144 done=83 pending=61
+[1/61] whole_file_generic r3 d4-py-001 -> needs_dynamic_test sec=7.516 elapsed=7.5
+[2/61] whole_file_generic r3 d4-py-002 -> needs_dynamic_test sec=17.266 elapsed=17.3
+[3/61] whole_file_generic r3 d4-py-004 -> vulnerable sec=2.12 elapsed=19.4
+[4/61] whole_file_generic r3 d4-py-005 -> vulnerable sec=15.457 elapsed=34.8
+[5/61] whole_file_generic r3 d4-php-006 -> needs_dynamic_test sec=39.464 elapsed=39.5
+[6/61] whole_file_with_context r3 d4-js-001 -> vulnerable sec=1.582 elapsed=41.0
+[7/61] whole_file_with_context r3 d4-js-002 -> vulnerable sec=3.772 elapsed=44.8
+[8/61] whole_file_with_context r3 d4-js-003 -> vulnerable sec=2.437 elapsed=47.3
+[9/61] whole_file_generic r3 d4-py-003 -> needs_dynamic_test sec=39.943 elapsed=47.5
+[10/61] whole_file_with_context r3 d4-js-004 -> vulnerable sec=2.607 elapsed=49.9
+[11/61] whole_file_with_context r3 d4-js-005 -> safe sec=5.671 elapsed=53.1
+[12/61] whole_file_with_context r3 d4-php-001 -> vulnerable sec=2.183 elapsed=55.3
+[13/61] whole_file_with_context r3 d4-js-006 -> safe sec=7.022 elapsed=56.9
+[14/61] whole_file_with_context r3 d4-php-002 -> vulnerable sec=2.186 elapsed=57.5
+[15/61] whole_file_with_context r3 d4-php-003 -> vulnerable sec=3.329 elapsed=60.2
+[16/61] whole_file_with_context r3 d4-php-004 -> vulnerable sec=3.267 elapsed=60.8
+[17/61] whole_file_with_context r3 d4-php-006 -> safe sec=5.579 elapsed=66.4
+[18/61] whole_file_generic r3 d4-py-006 -> needs_dynamic_test sec=31.705 elapsed=66.6
+[19/61] whole_file_with_context r3 d4-py-001 -> vulnerable sec=1.664 elapsed=68.0
+[20/61] whole_file_with_context r3 d4-py-002 -> vulnerable sec=2.742 elapsed=69.3
+[21/61] whole_file_with_context r3 d4-py-003 -> vulnerable sec=2.674 elapsed=70.7
+[22/61] whole_file_with_context r3 d4-py-004 -> vulnerable sec=1.43 elapsed=70.7
+[23/61] whole_file_with_context r3 d4-py-006 -> safe sec=3.617 elapsed=74.3
+[24/61] whole_file_with_context r3 d4-php-005 -> safe sec=24.969 elapsed=85.2
+[25/61] guard_no_context r3 corpus/heldout/d4/node_router/server.js:57 -> needs_dynamic_test sec=13.95 elapsed=88.3
+[26/61] guard_no_context r3 corpus/heldout/d4/node_router/server.js:77 -> needs_dynamic_test sec=28.559 elapsed=116.9
+[27/61] guard_no_context r3 corpus/heldout/d4/node_router/server.js:67 -> needs_dynamic_test sec=31.732 elapsed=116.9
+[28/61] whole_file_with_context r3 d4-py-005 -> safe sec=54.875 elapsed=125.6
+[29/61] guard_no_context r3 corpus/heldout/d4/node_router/server.js:92 -> vulnerable sec=10.721 elapsed=127.6
+[30/61] guard_no_context r3 corpus/heldout/d4/php_dispatcher/index.php:48 -> needs_dynamic_test sec=12.993 elapsed=140.6
+[31/61] guard_no_context r3 corpus/heldout/d4/node_router/server.js:102 -> needs_dynamic_test sec=44.424 elapsed=161.3
+[32/61] guard_no_context r3 corpus/heldout/d4/php_dispatcher/index.php:66 -> vulnerable sec=27.095 elapsed=167.7
+[33/61] guard_no_context r3 corpus/heldout/d4/node_router/server.js:114 -> needs_dynamic_test sec=46.251 elapsed=171.8
+[34/61] guard_no_context r3 corpus/heldout/d4/php_dispatcher/index.php:125 -> needs_dynamic_test sec=12.638 elapsed=184.5
+[35/61] guard_no_context r3 corpus/heldout/d4/php_dispatcher/index.php:84 -> vulnerable sec=23.595 elapsed=184.9
+[36/61] guard_no_context r3 corpus/heldout/d4/py_worker/app.py:36 -> needs_dynamic_test sec=12.904 elapsed=197.8
+[37/61] guard_no_context r3 corpus/heldout/d4/php_dispatcher/index.php:108 -> needs_dynamic_test sec=46.459 elapsed=214.1
+[38/61] guard_no_context r3 corpus/heldout/d4/php_dispatcher/index.php:143 -> needs_dynamic_test sec=30.89 elapsed=215.4
+[39/61] guard_no_context r3 corpus/heldout/d4/py_worker/app.py:48 -> needs_dynamic_test sec=20.938 elapsed=218.8
+[40/61] guard_no_context r3 corpus/heldout/d4/py_worker/app.py:78 -> vulnerable sec=8.867 elapsed=224.2
+[41/61] guard_no_context r3 corpus/heldout/d4/py_worker/app.py:60 -> vulnerable sec=10.603 elapsed=224.7
+[42/61] guard_with_context r3 corpus/heldout/d4/node_router/server.js:57 -> vulnerable sec=8.895 elapsed=233.6
+[43/61] guard_no_context r3 corpus/heldout/d4/py_worker/app.py:89 -> needs_dynamic_test sec=27.791 elapsed=246.6
+[44/61] guard_with_context r3 corpus/heldout/d4/node_router/server.js:77 -> vulnerable sec=44.956 elapsed=291.5
+[45/61] guard_no_context r3 corpus/heldout/d4/py_worker/app.py:101 -> needs_dynamic_test sec=68.067 elapsed=292.3
+[46/61] guard_with_context r3 corpus/heldout/d4/node_router/server.js:67 -> vulnerable sec=63.689 elapsed=297.3
+[47/61] guard_with_context r3 corpus/heldout/d4/node_router/server.js:114 -> safe sec=12.744 elapsed=310.1
+[48/61] guard_with_context r3 corpus/heldout/d4/node_router/server.js:102 -> safe sec=17.931 elapsed=310.2
+[49/61] guard_with_context r3 corpus/heldout/d4/php_dispatcher/index.php:48 -> vulnerable sec=14.67 elapsed=324.7
+[50/61] guard_with_context r3 corpus/heldout/d4/php_dispatcher/index.php:66 -> vulnerable sec=16.934 elapsed=327.2
+[51/61] guard_with_context r3 corpus/heldout/d4/php_dispatcher/index.php:108 -> vulnerable sec=8.82 elapsed=336.0
+[52/61] guard_with_context r3 corpus/heldout/d4/php_dispatcher/index.php:84 -> vulnerable sec=11.396 elapsed=336.1
+[53/61] guard_with_context r3 corpus/heldout/d4/php_dispatcher/index.php:143 -> safe sec=13.792 elapsed=349.9
+[54/61] guard_with_context r3 corpus/heldout/d4/py_worker/app.py:36 -> vulnerable sec=10.018 elapsed=359.9
+[55/61] guard_with_context r3 corpus/heldout/d4/php_dispatcher/index.php:125 -> safe sec=24.383 elapsed=360.4
+[56/61] guard_with_context r3 corpus/heldout/d4/py_worker/app.py:60 -> vulnerable sec=12.647 elapsed=373.0
+[57/61] guard_with_context r3 corpus/heldout/d4/py_worker/app.py:48 -> vulnerable sec=21.072 elapsed=381.0
+[58/61] guard_with_context r3 corpus/heldout/d4/py_worker/app.py:89 -> safe sec=28.682 elapsed=409.7
+[59/61] guard_with_context r3 corpus/heldout/d4/py_worker/app.py:78 -> vulnerable sec=41.862 elapsed=414.9
+[60/61] guard_with_context r3 corpus/heldout/d4/py_worker/app.py:101 -> safe sec=10.411 elapsed=420.1
+[61/61] guard_with_context r3 corpus/heldout/d4/node_router/server.js:92 -> needs_dynamic_test sec=152.233 elapsed=443.8
+done=61 errors=0 elapsed=443.8
+{
+  "whole_file_generic": {
+    "f1": 0.6957,
+    "tp": 8,
+    "fp": 3,
+    "fn": 4,
+    "tn": 3,
+    "abstain": 2
+  },
+  "whole_file_with_context": {
+    "f1": 1.0,
+    "tp": 12,
+    "fp": 0,
+    "fn": 0,
+    "tn": 6,
+    "abstain": 0
+  },
+  "guard_no_context": {
+    "f1": 0.5882,
+    "tp": 5,
+    "fp": 0,
+    "fn": 7,
+    "tn": 6,
+    "abstain": 13
+  },
+  "guard_with_context": {
+    "f1": 0.9565,
+    "tp": 11,
+    "fp": 0,
+    "fn": 1,
+    "tn": 6,
+    "abstain": 1
+  }
+}
+error_attempts: 0 residual_errors: 0 wrote <repo>\analysis\d4_multifile\summary.json
+
+=== end ===

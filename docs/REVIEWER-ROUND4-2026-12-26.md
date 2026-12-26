@@ -161,3 +161,31 @@ Current baseline for comparison (before tomorrow's changes):
   CSV/JSON artifacts; package build fails on drift. Final package sha256
   `ba91f4299a083a802e07b9c30766d6ea10f59e8bd34ff17d7787b9dfcdc0f44f`;
   clean-extraction and networkless Docker verification both pass.
+
+## Status after 2026-12-26 reviewer-follow-up 2
+
+- Ran static baselines on D4 with all three files visible per app: pinned
+  upstream semgrep/semgrep-rules (F1 0.133), CodeQL 2.27.7 Python (0.667),
+  CodeQL JS out-of-box (0.000), CodeQL JS custom-router source model (0.889),
+  Psalm 7.51.1 PHP (0.667), plus custom inventory (0.800) and taint (0.714).
+- Ran D4 repeats 2-3 for all four LLM arms (144 more direct-API calls):
+  216 successful rows, zero residual errors. Three-repeat means:
+  route-only whole-file F1 0.611 (12/18 flips, F1_ai 0.580); whole-file +
+  helpers 1.000 (0 flips); guard-aware no imports 0.525 (F1_ai 0.385,
+  abstains on all 6 safe controls, definite TN 0); guard-aware + helpers
+  0.957 (coverage 0.944, 0 flips).
+- Tables 2/3/8 now show definite TN separately from Abst. V/S and add F1_ai;
+  D4 Table 9 adds MCC/BA/Spec and all SAST rows; Table 10 adds D4 costs;
+  Tables 3 and 8 show three-repeat means; Table 4 uses abstention-as-incorrect
+  MCC.
+- Paper layout: D3 table moved into body as Table 2; practitioner guidance
+  expanded with HTTPS/SNI/IPv6 pinning and CI/CD staging; Figure 1 updated for
+  D4; appendix figures carry Appendix A references; Table 1 py-007/017 row
+  explains the net 13 vs 14; 2x2/single-reasoning-model limitations made
+  explicit in Threats and compliance. Paper now 14 pages total: content +
+  Acknowledgment end p.10, references pp.10-11, appendix pp.12-14; 12 tables
+  (10 body + 2 appendix), 5 figures; no overfull boxes.
+- Replication package rebuilt after verifier extension (fresh-table
+  regeneration + row counts): tar sha256
+  `040300f6918ca30618f5750b3f46f72d5ee7aa102b0f8c8f653d9f26ac3f58b1`;
+  clean-extraction and networkless Docker verification passed.

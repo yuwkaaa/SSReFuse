@@ -1,10 +1,10 @@
 % generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model
 \begin{table}[H]
 \centering
-\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen D2 is one clean cache-disabled reasoning-disabled run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~5.4). DeepSeek D2 shows three completed repeats; static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
+\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen D2 is one clean cache-disabled reasoning-disabled run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~5.4). DeepSeek D1, D2, and D4 show three completed repeats (D4 four arms); static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
 \label{tab:cost}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 \textbf{Model / data} & \textbf{Method} & \textbf{Rep.} & \textbf{Calls} & \textbf{Input} & \textbf{Output} & \textbf{Reasoning} & \textbf{Time (s)}\\
@@ -15,6 +15,10 @@ DeepSeek D2 (36) & Whole-file & 3 & 108 & 341,856 & 114,938 & 93,993 & 750.8\\
 DeepSeek D2 (36) & Guard-aware & 3 & 116 & 331,941 & 716,463 & 652,014 & 3,775.0\\
 Qwen D2 (36) & Whole-file & 1 & 36 & 142,391 & 7,591 & n/a & 3,058.1\\
 Qwen D2 (36) & Guard-aware & 1 & 38 & 117,638 & 22,465 & n/a & 4,072.3\\
+DeepSeek D4 (18) & Whole-file & 3 & 54 & 106,434 & 210,105 & 197,907 & 951.7\\
+DeepSeek D4 (18) & Whole-file+help & 3 & 54 & 144,054 & 88,341 & 76,732 & 426.1\\
+DeepSeek D4 (18) & Guard-aware & 3 & 100 & 287,412 & 378,385 & 322,603 & 1,563.9\\
+DeepSeek D4 (18) & Guard-aware+help & 3 & 58 & 205,451 & 405,260 & 370,160 & 1,631.9\\
 \bottomrule
 \end{tabular}
 \end{table}

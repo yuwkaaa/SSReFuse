@@ -1,0 +1,13 @@
+variant,label,lang,codeql_positive,codeql_lines
+d4-js-001,vulnerable,javascript,false,
+d4-js-002,vulnerable,javascript,false,
+d4-js-003,vulnerable,javascript,false,
+d4-js-004,vulnerable,javascript,false,
+d4-js-005,safe,javascript,false,
+d4-js-006,safe,javascript,false,
+d4-py-001,vulnerable,python,true,36
+d4-py-002,vulnerable,python,true,48
+d4-py-003,vulnerable,python,true,60
+d4-py-004,vulnerable,python,false,
+d4-py-005,safe,python,true,89
+d4-py-006,safe,python,true,101

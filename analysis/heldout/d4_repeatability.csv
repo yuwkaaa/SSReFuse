@@ -1,0 +1,13 @@
+method,repeat,n,tp,fp,fn,tn,definite_tp,definite_fp,definite_fn,definite_tn,abstain_vuln,abstain_safe,precision,recall,f1,f1_ai,mcc_ai,balanced_accuracy_ai,specificity_ai,coverage,abstention_rate
+Whole-file generic LLM (route file only),1,18,8,3,4,3,8,3,2,3,2,0,0.7273,0.6667,0.6957,0.6957,0.1612,0.5833,0.5,0.8889,0.1111
+Whole-file generic LLM (route file only),2,18,7,3,5,3,7,3,0,2,5,1,0.7,0.5833,0.6364,0.6087,-0.0806,0.4583,0.3333,0.6667,0.3333
+Whole-file generic LLM (route file only),3,18,5,3,7,3,5,3,1,0,6,3,0.625,0.4167,0.5,0.4348,-0.5641,0.2083,0.0,0.5,0.5
+Whole-file generic LLM (+ imported helpers),1,18,12,0,0,6,12,0,0,6,0,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+Whole-file generic LLM (+ imported helpers),2,18,12,0,0,6,12,0,0,6,0,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+Whole-file generic LLM (+ imported helpers),3,18,12,0,0,6,12,0,0,6,0,0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0
+LLM guard-aware (no imports),1,18,5,0,7,6,5,0,0,0,7,6,1.0,0.4167,0.5882,0.4348,-0.5641,0.2083,0.0,0.2778,0.7222
+LLM guard-aware (no imports),2,18,3,0,9,6,3,0,0,0,9,6,1.0,0.25,0.4,0.2857,-0.7071,0.125,0.0,0.1667,0.8333
+LLM guard-aware (no imports),3,18,5,0,7,6,5,0,0,0,7,6,1.0,0.4167,0.5882,0.4348,-0.5641,0.2083,0.0,0.2778,0.7222
+LLM guard-aware (+ imported helpers),1,18,11,0,1,6,11,0,0,6,1,0,1.0,0.9167,0.9565,0.9565,0.8864,0.9583,1.0,0.9444,0.0556
+LLM guard-aware (+ imported helpers),2,18,11,0,1,6,11,0,0,6,1,0,1.0,0.9167,0.9565,0.9565,0.8864,0.9583,1.0,0.9444,0.0556
+LLM guard-aware (+ imported helpers),3,18,11,0,1,6,11,0,0,6,1,0,1.0,0.9167,0.9565,0.9565,0.8864,0.9583,1.0,0.9444,0.0556

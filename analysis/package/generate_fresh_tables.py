@@ -40,6 +40,154 @@ def _counts_metrics(tp: int, fp: int, fn: int, tn: int) -> dict:
             "ba": ba, "specificity": spec, "abstention_rate": 0.0}
 
 
+def _with_definite(m: dict) -> dict:
+    """Add definite-count and abstention-view fields to a deterministic row."""
+    out = dict(m)
+    out.update({
+        "definite_tp": m["tp"], "definite_fp": m["fp"],
+        "definite_fn": m["fn"], "definite_tn": m["tn"],
+        "abstain_vuln": 0, "abstain_safe": 0,
+        "precision_ai": m.get("precision"),
+        "recall_ai": m.get("recall"),
+        "f1_ai": m.get("f1"),
+        "mcc_ai": m.get("mcc"),
+        "balanced_accuracy_ai": m.get("balanced_accuracy", m.get("ba")),
+        "specificity_ai": m.get("specificity"),
+        "coverage": 1.0, "abstention_rate": 0.0,
+    })
+    return out
+
+
+def _status_metrics(status_rows: list[tuple[str, str]]) -> dict:
+    """Compute metrics from (label, status) rows.
+
+    status is one of vulnerable/safe/abstain/parse_error.  `TP/FP/FN/TN`
+    use end-to-end abstention-as-negative; definite counts exclude every
+    non-definite verdict; `*_ai` metrics count every abstention as an error
+    (vulnerable as FN, safe as FP).
+    """
+    dtp = dfp = dfn = dtn = abv = abs_ = 0
+    for label, status in status_rows:
+        if status == "vulnerable":
+            if label == "vulnerable":
+                dtp += 1
+            else:
+                dfp += 1
+        elif status == "safe":
+            if label == "vulnerable":
+                dfn += 1
+            else:
+                dtn += 1
+        else:
+            if label == "vulnerable":
+                abv += 1
+            else:
+                abs_ += 1
+    n = len(status_rows)
+
+    def prf(tp, fp, fn):
+        p = tp / (tp + fp) if tp + fp else None
+        r = tp / (tp + fn) if tp + fn else 0.0
+        f1 = 2 * p * r / (p + r) if (p is not None and p + r) else 0.0
+        return p, r, f1
+
+    tp, fp, fn, tn = dtp, dfp, dfn + abv, dtn + abs_
+    p, r, f1 = prf(tp, fp, fn)
+    ai_tp, ai_fp, ai_fn, ai_tn = dtp, dfp + abs_, dfn + abv, dtn
+    pa, ra, fa = prf(ai_tp, ai_fp, ai_fn)
+    spec_a = ai_tn / (ai_tn + ai_fp) if ai_tn + ai_fp else 0.0
+    return {
+        "n": n, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "definite_tp": dtp, "definite_fp": dfp,
+        "definite_fn": dfn, "definite_tn": dtn,
+        "abstain_vuln": abv, "abstain_safe": abs_,
+        "precision": p, "recall": r, "f1": f1,
+        "precision_ai": pa, "recall_ai": ra, "f1_ai": fa,
+        "mcc_ai": _mcc(ai_tp, ai_fp, ai_fn, ai_tn),
+        "balanced_accuracy_ai": (ra + spec_a) / 2,
+        "specificity_ai": spec_a,
+        "coverage": (n - abv - abs_) / n if n else 0.0,
+        "abstention_rate": (abv + abs_) / n if n else 0.0,
+    }
+
+
+_MEAN_FIELDS = (
+    "tp", "fp", "fn", "tn", "definite_tp", "definite_fp", "definite_fn",
+    "definite_tn", "abstain_vuln", "abstain_safe", "precision", "recall",
+    "f1", "precision_ai", "recall_ai", "f1_ai", "mcc_ai",
+    "balanced_accuracy_ai", "specificity_ai", "coverage", "abstention_rate",
+)
+
+
+def _mean_metrics(items: list[dict]) -> dict:
+    out = {"n": items[0]["n"], "repeats": len(items)}
+    for field in _MEAN_FIELDS:
+        vals = [m[field] for m in items if m.get(field) is not None]
+        out[field] = sum(vals) / len(vals) if vals else None
+    return out
+
+
+def _norm_status(value: str) -> str:
+    value = (value or "").strip()
+    return value if value in ("vulnerable", "safe") else "abstain"
+
+
+def _load_status_file(path: Path) -> dict[tuple[str, int], list[tuple[str, str]]]:
+    grouped: dict[tuple[str, int], list[tuple[str, str]]] = {}
+    for row in csv.DictReader(path.open(encoding="utf-8")):
+        key = (row["method"], int(row["repeat"]))
+        grouped.setdefault(key, []).append(
+            (row["label"], _norm_status(row["status"])))
+    return grouped
+
+
+def _fmt_count(value) -> str:
+    if value is None:
+        return "n/a"
+    value = float(value)
+    if abs(value - round(value)) < 1e-6:
+        return str(int(round(value)))
+    return f"{value:.1f}"
+
+
+def _engine_metrics(row: dict) -> dict:
+    def num(key):
+        value = row.get(key)
+        return None if value in ("", None, "n/a") else float(value)
+    m = {
+        "n": int(row.get("n", row.get("subset_n", 0))),
+        "tp": int(row["tp"]), "fp": int(row["fp"]),
+        "fn": int(row["fn"]), "tn": int(row["tn"]),
+        "precision": num("precision"), "recall": float(row.get("recall", 0.0)),
+        "f1": float(row.get("f1", 0.0)),
+        "mcc": float(row.get("mcc", 0.0)),
+        "balanced_accuracy": num("balanced_accuracy") if num("balanced_accuracy") is not None else num("ba"),
+        "specificity": num("specificity"),
+    }
+    if m["balanced_accuracy"] is None:
+        m["balanced_accuracy"] = 0.0
+    if m["specificity"] is None:
+        m["specificity"] = 0.0
+    return _with_definite(m)
+
+
+def _row_latex(label: str, n, m: dict) -> str:
+    counts = "/".join(_fmt_count(m[k]) for k in
+                      ("definite_tp", "definite_fp", "definite_fn", "definite_tn"))
+    abst = f"{_fmt_count(m['abstain_vuln'])}/{_fmt_count(m['abstain_safe'])}"
+    ba = _f3(m.get("balanced_accuracy_ai"))
+    spec = _f3(m.get("specificity_ai"))
+    return (f"{label} & {n} & {counts} & {abst} & "
+            f"{_f3(m.get('f1'))} & {_f3(m.get('f1_ai'))} & "
+            f"{_f3(m.get('mcc_ai'))} & {ba}/{spec}\\\\")
+
+def _mcc(tp: int, fp: int, fn: int, tn: int) -> float:
+    denom = math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+    if denom == 0:
+        return 0.0
+    return (tp * tn - fp * fn) / denom
+
+
 def _write(path: Path, lines: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -81,57 +229,74 @@ def _compact_row(label: str, row: dict, n=None) -> str:
             f"{ba}/{_f3(row['specificity'])} & {_f3(_abstention(row))}\\\\")
 
 
+_HEADER_9 = (
+    "\\textbf{Method} & \\textbf{N} & \\textbf{TP/FP/FN/TN$_d$} & "
+    "\\textbf{Abst. V/S} & \\textbf{F1} & "
+    "\\textbf{F1$_{ai}$} & \\textbf{MCC$_{ai}$} & "
+    "\\textbf{BA/Spec.$_{ai}$}\\\\")
+
+
+def _static_d1(root: Path, dataset: str, tool: str, subset: str) -> dict:
+    rows = list(csv.DictReader(
+        (root / "results" / "static_baseline_summary.csv").open(encoding="utf-8")))
+    row = next(r for r in rows
+               if r["tool"] == tool and r["dataset"] == dataset
+               and r["subset"] == subset)
+    return _engine_metrics(row)
+
+
 def _table_e2(root: Path) -> list[str]:
     results = root / "results"
     data = root / "data"
     paired = _paired_ids(data)
     off = list(csv.DictReader((results / "offline_metrics" / "metrics.csv").open(encoding="utf-8")))
     static = {r["method_label"]: r for r in off if r["view"] == "paired_inventory_66"}
-    rep = {(r["method"], int(r["repeat"])): r for r in
-           csv.DictReader((results / "repeatability_summary.csv").open(encoding="utf-8"))}
-    fac = {(r["method"], int(r["repeat"])): r for r in
-           csv.DictReader((results / "factorial_summary.csv").open(encoding="utf-8"))}
+    d1_status = _load_status_file(results / "d1_variant_status.csv")
 
-    codeql_py = _score_binary_csv(
+    def mean_method(method: str) -> dict:
+        reps = sorted(rep for (m, rep) in d1_status if m == method)
+        return _mean_metrics([_status_metrics(d1_status[(method, rep)])
+                              for rep in reps])
+
+    def single(method: str, rep: int = 1) -> dict:
+        return _status_metrics(d1_status[(method, rep)])
+
+    codeql_py = _with_definite(_score_binary_csv(
         results / "static_codeql_d1_predictions.csv", "codeql_positive", paired,
-        lang="python")
-    codeql_js = _score_binary_csv(
+        lang="python"))
+    codeql_js = _with_definite(_score_binary_csv(
         results / "static_codeql_d1_predictions.csv", "codeql_positive", paired,
-        lang="javascript")
-    codeql_custom = _score_binary_csv(
+        lang="javascript"))
+    codeql_custom = _with_definite(_score_binary_csv(
         results / "static_codeql_d1_js_custom_predictions.csv", "custom_positive", paired,
-        lang="javascript")
-    psalm = _score_binary_csv(
-        results / "static_psalm_d1_php_predictions.csv", "psalm_positive", paired)
+        lang="javascript"))
+    psalm = _with_definite(_score_binary_csv(
+        results / "static_psalm_d1_php_predictions.csv", "psalm_positive", paired))
 
     lines = [
-        "% generated from analysis/factorial, analysis/static_baselines, and E2 predictions",
+        "% generated from analysis factorials/status, static baselines, and repeatability statuses",
         "\\begin{table}[H]",
         "\\centering",
-        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). LLM rows use fresh cache-disabled single runs (repeat 1 where repeated; multi-repeat means/SD in Table~\\ref{tab:e4}); \\emph{one-round} and \\emph{thinking off} are fresh reruns. CodeQL and Psalm cover language subsets (N shown; CodeQL has no PHP, Psalm PHP only); counts are TP/FP/FN/TN; BA/Spec.\\ is balanced accuracy/specificity. The oracle-assisted cascade is excluded because it resolves abstentions with the ground-truth prober.}",
+        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP); whole-file and guard-aware LLM rows are three-repeat means, while one-round and thinking-off rows are fresh single runs. Scoring conventions are defined in Section~4.3; the oracle-assisted cascade is excluded.}",
         "\\label{tab:e2}",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{1.2pt}",
-        "\\begin{tabular}{@{}lrrrrrrrr@{}}",
+        "\\setlength{\\tabcolsep}{1.0pt}",
+        "\\begin{tabular}{@{}lrrrrrrr@{}}",
         "\\toprule",
-        "\\textbf{Method} & \\textbf{N} & \\textbf{TP/FP/FN/TN} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{MCC} & \\textbf{BA/Spec.} & \\textbf{Abst.}\\\\",
+        _HEADER_9,
         "\\midrule",
-        _compact_row("Always-positive", static["Always-positive"], 66),
-        _compact_row("Semgrep upstream", static["Semgrep upstream"], 66),
-        _compact_row("Custom static inventory", static["Custom static inventory"], 66),
-        _compact_row("Custom taint analysis", static["Custom taint analysis"], 66),
-        _compact_row("CodeQL (Python)", codeql_py),
-        _compact_row("CodeQL (JS, out-of-box)", codeql_js),
-        _compact_row("CodeQL (JS, custom model)", codeql_custom),
-        _compact_row("Psalm 7.51.1 (PHP)", psalm),
-        _compact_row("Whole-file generic (fresh r1)",
-                     rep[("whole_file_generic_high", 1)], 66),
-        _compact_row("LLM one-round (fresh)",
-                     fac[("one_round_guard_high", 1)], 66),
-        _compact_row("LLM guard-aware (fresh r1)",
-                     rep[("guard_aware_high", 1)], 66),
-        _compact_row("LLM guard-aware (thinking off)",
-                     fac[("guard_aware_off", 1)], 66),
+        _row_latex("Always-pos.", 66, _engine_metrics(static["Always-positive"])),
+        _row_latex("Semgrep upstream", 66, _engine_metrics(static["Semgrep upstream"])),
+        _row_latex("Custom inventory", 66, _engine_metrics(static["Custom static inventory"])),
+        _row_latex("Custom taint", 66, _engine_metrics(static["Custom taint analysis"])),
+        _row_latex("CodeQL (Py)", codeql_py["n"], codeql_py),
+        _row_latex("CodeQL (JS box)", codeql_js["n"], codeql_js),
+        _row_latex("CodeQL (JS custom)", codeql_custom["n"], codeql_custom),
+        _row_latex("Psalm (PHP)", psalm["n"], psalm),
+        _row_latex("Whole-file (mean 3)", 66, mean_method("whole_file_generic_high")),
+        _row_latex("One-round (fresh)", 66, single("one_round_guard_high")),
+        _row_latex("Guard-aware (mean 3)", 66, mean_method("guard_aware_high")),
+        _row_latex("Guard-aware (think off)", 66, single("guard_aware_off")),
         "\\bottomrule",
         "\\end{tabular}",
         "\\end{table}",
@@ -143,46 +308,42 @@ def _table_e3(root: Path) -> list[str]:
     results = root / "results"
     d2 = list(csv.DictReader((results / "d2_metrics.csv").open(encoding="utf-8")))
     by_method = {r["method"]: r for r in d2 if r["view"] == "end_to_end_36"}
-    static_rows = list(csv.DictReader(
-        (results / "static_baseline_summary.csv").open(encoding="utf-8")))
+    d2_status = _load_status_file(results / "d2_variant_status.csv")
+
+    def mean_method(method: str) -> dict:
+        reps = sorted(rep for (m, rep) in d2_status if m == method)
+        return _mean_metrics([_status_metrics(d2_status[(method, rep)])
+                              for rep in reps])
 
     def static_row(tool: str, subset: str) -> dict:
-        row = next(r for r in static_rows
-                   if r["tool"] == tool and r["dataset"] == "D2" and r["subset"] == subset)
-        metrics = _counts_metrics(int(row["tp"]), int(row["fp"]),
-                                  int(row["fn"]), int(row["tn"]))
-        if row["precision"] == "":
-            metrics["precision"] = None
-        return metrics
+        return _static_d1(root, "D2", tool, subset)
 
     lines = [
-        "% generated from analysis/heldout/d2_metrics, analysis/static_baselines",
+        "% generated from analysis/heldout/d2_metrics, static baselines, and D2 repeat statuses",
         "\\begin{table}[H]",
         "\\centering",
-        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled). End-to-end and paired inventory views coincide. LLM rows show repeat 1 of three completed repeats (means/SDs and flip rates in Table~\\ref{tab:e4}). CodeQL and Psalm are deterministic on their covered subsets (N shown); counts are TP/FP/FN/TN; BA/Spec.\\ is balanced accuracy/specificity. Abstention counts as no alert; one safe route \\texttt{d2-py-012} is a TN for guard-aware. Oracle-assisted cascade excluded.}",
+        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two LLM rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The one safe guard-aware abstention (\\texttt{d2-py-012}) is not a definite TN. Conventions as in Section~4.3; oracle-assisted cascade excluded.}",
         "\\label{tab:e3d2}",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{1.2pt}",
-        "\\begin{tabular}{@{}lrrrrrrrr@{}}",
+        "\\setlength{\\tabcolsep}{1.0pt}",
+        "\\begin{tabular}{@{}lrrrrrrr@{}}",
         "\\toprule",
-        "\\textbf{Method} & \\textbf{N} & \\textbf{TP/FP/FN/TN} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{MCC} & \\textbf{BA/Spec.} & \\textbf{Abst.}\\\\",
+        _HEADER_9,
         "\\midrule",
-        _compact_row("Always-positive", by_method["always_positive"], 36),
-        _compact_row("Semgrep upstream", by_method["semgrep_upstream"], 36),
-        _compact_row("Custom static inventory", by_method["custom_inventory"], 36),
-        _compact_row("Custom taint analysis", by_method["custom_taint"], 36),
-        _compact_row("CodeQL (Python)",
-                     static_row("CodeQL 2.27.7 (CWE-918)", "python")),
-        _compact_row("CodeQL (JS, out-of-box)",
-                     static_row("CodeQL 2.27.7 (CWE-918)", "javascript")),
-        _compact_row("CodeQL (JS, custom model)",
-                     static_row("CodeQL 2.27.7 + custom source model", "javascript")),
-        _compact_row("Psalm 7.51.1 (PHP)",
-                     static_row("Psalm 7.51.1 (taint)", "php")),
-        _compact_row("Whole-file generic (fresh r1)",
-                     by_method["llm_whole_file_generic_high"], 36),
-        _compact_row("LLM guard-aware (fresh r1)",
-                     by_method["llm_guard_aware_high"], 36),
+        _row_latex("Always-pos.", 36, _engine_metrics(by_method["always_positive"])),
+        _row_latex("Semgrep upstream", 36, _engine_metrics(by_method["semgrep_upstream"])),
+        _row_latex("Custom inventory", 36, _engine_metrics(by_method["custom_inventory"])),
+        _row_latex("Custom taint", 36, _engine_metrics(by_method["custom_taint"])),
+        _row_latex("CodeQL (Py)", 12,
+                   static_row("CodeQL 2.27.7 (CWE-918)", "python")),
+        _row_latex("CodeQL (JS box)", 12,
+                   static_row("CodeQL 2.27.7 (CWE-918)", "javascript")),
+        _row_latex("CodeQL (JS custom)", 12,
+                   static_row("CodeQL 2.27.7 + custom source model", "javascript")),
+        _row_latex("Psalm (PHP)", 12,
+                   static_row("Psalm 7.51.1 (taint)", "php")),
+        _row_latex("Whole-file (mean 3)", 36, mean_method("whole_file_generic_high")),
+        _row_latex("Guard-aware (mean 3)", 36, mean_method("guard_aware_high")),
         "\\bottomrule",
         "\\end{tabular}",
         "\\end{table}",
@@ -213,13 +374,13 @@ def _table_e4(root: Path) -> list[str]:
         return _num(row.get("verdict_flip_rate", row.get("verdict_rate")))
 
     lines = [
-        "% generated from analysis/repeatability and analysis/repeatability_d2",
+        "% generated from analysis/repeatability, repeatability_d2, and D4 summary",
         "\\begin{table}[H]",
         "\\centering",
-        "\\caption{Repeatability with cache disabled: D1 and D2 each have three repeats (D1 over 66 paired variants; D2 over 36 cases; D2 repeat 1 is the earlier held-out run, repeats 2--3 fresh runs). SD is sample standard deviation; flip is the share of variants whose verdict changes across repeats; coverage and abstention are repeat means.}",
+        "\\caption{Repeatability with cache disabled: D1 (66 paired variants) and D2 (36 cases) each have three repeats; D4 (18 variants) has three direct-API repeats per arm. SD is sample standard deviation; flip is the share of variants whose verdict changes across repeats; coverage and abstention are repeat means. F1 is end-to-end (abstention as no alert); per-repeat F1$_{ai}$ and definite-TN views are in the D4 report and package CSVs.}",
         "\\label{tab:e4}",
         "\\footnotesize",
-        "\\setlength{\\tabcolsep}{2.4pt}",
+        "\\setlength{\\tabcolsep}{2.0pt}",
         "\\begin{tabular}{@{}llrrrrr@{}}",
         "\\toprule",
         "\\textbf{Dataset} & \\textbf{Method} & \\textbf{Rep.} & \\textbf{F1 mean} & \\textbf{Range} & \\textbf{Flip} & \\textbf{Cov./Abst.}\\\\",
@@ -246,6 +407,25 @@ def _table_e4(root: Path) -> list[str]:
         lines.append(
             f"{dataset} & {label} & {reps} & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
             f"{flip_val} & {cov:.3f} / {abst:.3f}\\\\")
+    d4_summary = json.loads((results / "d4_summary.json").read_text(encoding="utf-8"))
+    d4_specs = [
+        ("Whole-file", "whole_file_generic"),
+        ("Whole-file+help", "whole_file_with_context"),
+        ("Guard-aware", "guard_no_context"),
+        ("Guard-aware+help", "guard_with_context"),
+    ]
+    for label, method in d4_specs:
+        data = d4_summary["methods"][method]
+        vals = [float(data["all_repeats"][rep]["f1"]) for rep in ("1", "2", "3")]
+        mean = statistics.mean(vals)
+        std = statistics.stdev(vals)
+        rng = f"{min(vals):.3f}--{max(vals):.3f}"
+        flip_rate = data["flips"]["verdict_flip_rate"]
+        cov = data["mean"]["coverage"]
+        abst = data["mean"]["abstention_rate"]
+        lines.append(
+            f"D4 (18) & {label} & 3 & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
+            f"{flip_rate:.3f} & {cov:.3f} / {abst:.3f}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return lines
 
@@ -285,8 +465,8 @@ def _table_e5(root: Path) -> list[str]:
 
 def _table_factorial(root: Path) -> list[str]:
     results = root / "results"
-    summary = list(csv.DictReader((results / "factorial_summary.csv").open(encoding="utf-8")))
     costs = list(csv.DictReader((results / "factorial_costs.csv").open(encoding="utf-8")))
+    status = _load_status_file(results / "d1_variant_status.csv")
     rows = [
         ("Whole file", "Generic", "whole_file_generic_high"),
         ("Whole file", "Guard-aware", "whole_file_guard_high"),
@@ -294,10 +474,10 @@ def _table_factorial(root: Path) -> list[str]:
         ("Local slice", "Guard-aware", "guard_aware_high"),
     ]
     lines = [
-        "% generated from analysis/factorial/summary.csv and costs.csv (three repeats per cell)",
+        "% generated from variant statuses and factorial costs (three repeats per cell)",
         "\\begin{table}[H]",
         "\\centering",
-        "\\caption{Three-repeat means (cache disabled, temperature~0, high effort) on the 66 paired D1 variants. F1 is mean$\\pm$SD; MCC, coverage, and abstention are means; reasoning tokens are the per-repeat mean. Context and prompt schema are crossed, but cells mix 2026-12-17 (whole-file generic, slice guard-aware) and 2026-12-25 (whole-file guard-aware, slice generic) batches; interaction rounds and JSON schema still co-vary, and guard-aware call budgets differ (66 vs.\\ 72--73 calls/repeat), so the cells do not isolate slicing as a single cause.}",
+        "\\caption{Three-repeat means (cache disabled, temperature~0, high effort) on the 66 paired D1 variants. F1 is end-to-end abstention-as-negative mean$\\pm$SD; MCC is abstention-as-incorrect (safe abstentions count as FP); coverage and abstention are means; reasoning tokens are the per-repeat mean. Context and prompt schema are crossed, but cells mix 2026-12-17 (whole-file generic, slice guard-aware) and 2026-12-25 (whole-file guard-aware, slice generic) batches; interaction rounds and JSON schema still co-vary, and guard-aware call budgets differ (66 vs.\\ 72--73 calls/repeat), so the cells do not isolate slicing as a single cause.}",
         "\\label{tab:factorial}",
         "\\footnotesize",
         "\\setlength{\\tabcolsep}{2.2pt}",
@@ -307,13 +487,14 @@ def _table_factorial(root: Path) -> list[str]:
         "\\midrule",
     ]
     for context, schema, method in rows:
-        selected = [r for r in summary if r["method"] == method]
-        f1s = [float(r["f1"]) for r in selected]
+        reps = sorted(rep for (m, rep) in status if m == method)
+        items = [_status_metrics(status[(method, rep)]) for rep in reps]
+        f1s = [m["f1"] for m in items]
         mean = statistics.mean(f1s)
         std = statistics.stdev(f1s)
-        mcc = statistics.mean(float(r["mcc"]) for r in selected)
-        cov = statistics.mean(float(r["coverage"]) for r in selected)
-        abst = statistics.mean(float(r["abstention"]) for r in selected)
+        mcc = statistics.mean(m["mcc_ai"] for m in items)
+        cov = statistics.mean(m["coverage"] for m in items)
+        abst = statistics.mean(m["abstention_rate"] for m in items)
         tok_rows = [r for r in costs if r["method"] == method]
         tok = statistics.mean(int(r["reasoning_tokens"]) for r in tok_rows) / 1000.0
         lines.append(
@@ -369,10 +550,10 @@ def _table_cost(root: Path) -> list[str]:
         "% generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model",
         "\\begin{table}[H]",
         "\\centering",
-        "\\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen D2 is one clean cache-disabled reasoning-disabled run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~5.4). DeepSeek D2 shows three completed repeats; static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
+        "\\caption{Measured accounting by model and dataset (cache disabled). Task seconds is cumulative worker/sequential time, not wall-clock time. Qwen D2 is one clean cache-disabled reasoning-disabled run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~5.4). DeepSeek D1, D2, and D4 show three completed repeats (D4 four arms); static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
         "\\label{tab:cost}",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\setlength{\\tabcolsep}{2.2pt}",
         "\\begin{tabular}{@{}llrrrrrr@{}}",
         "\\toprule",
         "\\textbf{Model / data} & \\textbf{Method} & \\textbf{Rep.} & \\textbf{Calls} & \\textbf{Input} & \\textbf{Output} & \\textbf{Reasoning} & \\textbf{Time (s)}\\\\",
@@ -395,42 +576,67 @@ def _table_cost(root: Path) -> list[str]:
         lines.append(
             f"Qwen D2 (36) & {label} & 1 & {q['calls']:,} & {q['tokens_in']:,} & "
             f"{q['tokens_out']:,} & n/a & {q['seconds_sum']:,.1f}\\\\")
+    d4_summary = json.loads((results / "d4_summary.json").read_text(encoding="utf-8"))
+    for method, label in (("whole_file_generic", "Whole-file"),
+                          ("whole_file_with_context", "Whole-file+help"),
+                          ("guard_no_context", "Guard-aware"),
+                          ("guard_with_context", "Guard-aware+help")):
+        d = d4_summary["methods"][method]
+        lines.append(
+            f"DeepSeek D4 (18) & {label} & 3 & {d['calls']:,} & {d['tokens_in']:,} & "
+            f"{d['tokens_out']:,} & {d['reasoning_tokens']:,} & {d['seconds_sum']:,.1f}\\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return lines
+
+
+def _d4_row(raw: dict) -> dict:
+    keys = ("tp", "fp", "fn", "tn", "definite_tp", "definite_fp",
+            "definite_fn", "definite_tn", "abstain_vuln", "abstain_safe",
+            "precision", "recall", "f1", "precision_ai", "recall_ai",
+            "f1_ai", "mcc_ai", "balanced_accuracy_ai", "specificity_ai",
+            "coverage", "abstention_rate")
+    out = {}
+    for key in keys:
+        value = raw.get(key, "")
+        out[key] = None if value in ("", "n/a", None) else float(value)
+    out["n"] = int(raw["n"])
+    return out
 
 
 def _table_d4(root: Path) -> list[str]:
     rows = list(csv.DictReader(
         (root / "results" / "d4_metrics.csv").open(encoding="utf-8")))
-    by_label = {r["method"]: r for r in rows}
+    by_label = {r["method"]: _d4_row(r) for r in rows}
     labels = [
-        ("Always-positive", "Always-positive"),
-        ("Custom static inventory", "Custom static inventory"),
-        ("Custom taint analysis", "Custom taint analysis"),
-        ("Whole-file generic LLM (route file only)", "Whole-file generic (route file only)"),
-        ("Whole-file generic LLM (+ imported helpers)", "Whole-file generic (+ helpers)"),
-        ("LLM guard-aware (no imports)", "Guard-aware, no imports"),
-        ("LLM guard-aware (+ imported helpers)", "Guard-aware + imported helpers"),
+        ("Always-positive", "Always-pos."),
+        ("Semgrep upstream", "Semgrep upstream"),
+        ("Custom static inventory", "Custom inventory"),
+        ("Custom taint analysis", "Custom taint"),
+        ("CodeQL (Python)", "CodeQL (Py)"),
+        ("CodeQL (JS, out-of-box)", "CodeQL (JS box)"),
+        ("CodeQL (JS, custom model)", "CodeQL (JS custom)"),
+        ("Psalm 7.51.1 (PHP)", "Psalm (PHP)"),
+        ("Whole-file generic LLM (route file only)", "Whole-file route-only"),
+        ("Whole-file generic LLM (+ imported helpers)", "Whole-file + helpers"),
+        ("LLM guard-aware (no imports)", "Guard-aware no imports"),
+        ("LLM guard-aware (+ imported helpers)", "Guard-aware + helpers"),
     ]
     lines = [
-        "% D4 multi-file held-out tier (18 variants; 2026-12-26 clean direct-API run)",
+        "% D4 multi-file held-out tier (18 variants; three direct-API repeats per LLM arm; static baselines)",
         "\\begin{table}[H]",
         "\\centering",
-        "\\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps; one cache-disabled direct-API run per LLM arm). Route files contain neutral helper calls and sinks; guards and storage live in imported sibling modules. Whole-file pairs and guard-aware pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Abst.\\ counts abstentions and parse errors; end-to-end scoring treats abstention as no alert.}",
+        "\\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps). Static tools receive all three files per app (N=6 for CodeQL Python/JS and Psalm subsets; N=18 otherwise); LLM arms are three direct-API repeats (216 evaluations, zero residual errors), averaged over repeats. Context pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Conventions as in Section~4.3.}",
         "\\label{tab:d4}",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{2.7pt}",
-        "\\begin{tabular}{@{}lrrrrrrrrr@{}}",
+        "\\setlength{\\tabcolsep}{1.0pt}",
+        "\\begin{tabular}{@{}lrrrrrrr@{}}",
         "\\toprule",
-        "\\textbf{Method} & \\textbf{N} & \\textbf{TP} & \\textbf{FP} & \\textbf{FN} & \\textbf{TN} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{Abst.}\\\\",
+        _HEADER_9,
         "\\midrule",
     ]
     for key, label in labels:
-        r = by_label[key]
-        lines.append(
-            f"{label} & {r['n']} & {r['tp']} & {r['fp']} & {r['fn']} & {r['tn']} & "
-            f"{float(r['precision']):.3f} & {float(r['recall']):.3f} & "
-            f"{float(r['f1']):.3f} & {float(r['abstention_rate']):.3f}\\\\")
+        m = by_label[key]
+        lines.append(_row_latex(label, m["n"], m))
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     return lines
 
@@ -464,7 +670,7 @@ def _table_runtime(root: Path) -> list[str]:
         "\\midrule",
         f"\\texttt{{G2}} / \\texttt{{G13}} & \\texttt{{js-008}} & Node \\texttt{{new URL()}} + \\texttt{{fetch}} canonicalizes numeric/encoded IPs; blocks \\texttt{{B03}}--\\texttt{{B05}}, \\texttt{{B19}}; \\texttt{{B02}}/\\texttt{{B06}}/\\texttt{{B13}}/\\texttt{{B14}} remain & {n('js-008')}\\\\",
         f"\\texttt{{G2}} / \\texttt{{G13}} & \\texttt{{js-007}} & Node \\texttt{{url.parse()}} + \\texttt{{fetch}} leaves authority raw; adds \\texttt{{B03}}--\\texttt{{B05}}, \\texttt{{B19}}, \\texttt{{B27}}, \\texttt{{B28}} & {n('js-007')}\\\\",
-        f"\\texttt{{G2}} & \\texttt{{py-007}}/\\texttt{{017}} & Python \\texttt{{requests}} vs.\\ \\texttt{{httpx}}: \\texttt{{httpx}} normalizes UTS-46 dots; \\texttt{{B27}} hits loopback via \\texttt{{httpx}} & {n('py-007')}/{n('py-017')}\\\\",
+        f"\\texttt{{G2}} & \\texttt{{py-007}}/\\texttt{{017}} & Python \\texttt{{requests}} vs.\\ \\texttt{{httpx}}: \\texttt{{httpx}} adds \\texttt{{B27}} (UTS-46 dots) but drops \\texttt{{B13}} and \\texttt{{B19}}, net 13 vs.\\ 14 & {n('py-007')}/{n('py-017')}\\\\",
         f"\\texttt{{G2}} & \\texttt{{php-004}} & PHP \\texttt{{parse\\_url()}} + \\texttt{{file\\_get\\_contents}}: raw authority, falls to \\texttt{{B03}}--\\texttt{{B05}} unlike Node \\texttt{{new URL()}} & {n('php-004')}\\\\",
         f"\\texttt{{G8}} & \\texttt{{php-012}}/\\texttt{{014}} & PHP \\texttt{{filter\\_var}} allows RFC~6598 CGNAT; \\texttt{{php-012}} falls to \\texttt{{B16}}, \\texttt{{php-014}} explicit CIDRs block all & {n('php-012')}/{n('php-014')}\\\\",
         f"\\texttt{{G17}}+\\texttt{{G9}} & \\texttt{{py-024}}/\\texttt{{js-024}} & Port allowlist (80, 443): same 4 survivors in both: \\texttt{{B13}}, \\texttt{{B15}}, \\texttt{{B16}}, \\texttt{{B25}} & {n('py-024')}/{n('js-024')}\\\\",
