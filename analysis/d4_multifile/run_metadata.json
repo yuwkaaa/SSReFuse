@@ -12,7 +12,11 @@
     "guard_no_context",
     "guard_with_context"
   ],
-  "repeats": [1, 2, 3],
+  "repeats": [
+    1,
+    2,
+    3
+  ],
   "variant_count": 18,
   "successful_rows": 216,
   "residual_errors": 0,
@@ -38,5 +42,6 @@
     "psalm": "7.51.1@79679b225750c38143608851553b83814227a74c taint analysis over index.php, url_policy.php, job_store.php",
     "custom_static": "inventory and taint-nosan rules from results/heldout/d4/static-runs.json"
   },
-  "run_note": "All 216 row evaluations (4 arms x 18 variants x 3 repeats) are direct DeepSeek API calls with cache disabled, temperature 0 and high reasoning effort; residual errors zero. Repeat 1 ran 2026-12-26 direct; repeats 2-3 resumed after the balance was restored and all 144 calls completed (logs 2026-12-26-d4-llm-repeats23.log and 2026-12-26-d4-llm-repeats23b.log). The initial mixed-transport attempt is archived only in ignored results/heldout/d4/llm-raw-2026-12-25-mixed.jsonl; the canonical raw file has only direct-API rows."
+  "run_note": "All 216 row evaluations (4 arms x 18 variants x 3 repeats) are direct DeepSeek API calls with cache disabled, temperature 0 and high reasoning effort; residual errors zero. Repeat 1 ran 2026-12-26 direct; repeats 2-3 resumed after the balance was restored and all 144 calls completed (logs 2026-12-26-d4-llm-repeats23.log and 2026-12-26-d4-llm-repeats23b.log). The initial mixed-transport attempt is archived only in ignored results/heldout/d4/llm-raw-2026-12-25-mixed.jsonl; the canonical raw file has only direct-API rows.",
+  "provider_metadata_note": "51 repeat-1 rows (whole_file_generic, guard_no_context, 15 guard_with_context) lacked provider/model fields in the raw JSONL; fields were backfilled as deepseek/deepseek-flash from the direct-API repeat-1 run logs (2026-12-26-d4-llm.log and followup). All 216 canonical rows are direct DeepSeek API calls."
 }

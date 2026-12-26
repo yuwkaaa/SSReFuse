@@ -216,6 +216,30 @@ def main() -> int:
         w.writeheader()
         w.writerows(pred_rows)
 
+    # Per-repeat status rows for all 4 x 18 x 3 evaluations (ignores error rows).
+    repeat_rows = []
+    for rec in raw:
+        if rec.get("error"):
+            continue
+        method = rec.get("method")
+        if method not in dict(LLM_ROWS):
+            continue
+        variant = rec.get("variant")
+        status = rec.get("verdict", "")
+        status = status if status in ("vulnerable", "safe") else "needs_dynamic_test"
+        repeat_rows.append({
+            "method": method, "repeat": int(rec.get("repeat", 1)),
+            "variant": variant, "label": rec.get("label"),
+            "status": status,
+        })
+    repeat_rows.sort(key=lambda r: (r["method"], r["repeat"], r["variant"]))
+    if len(repeat_rows) != 216:
+        raise SystemExit(f"expected 216 per-repeat status rows, got {len(repeat_rows)}")
+    with (OUT_DIR / "d4_repeat_status.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["method", "repeat", "variant", "label", "status"])
+        w.writeheader()
+        w.writerows(repeat_rows)
+
     # Report.
     lines = [
         "# D4 multi-file held-out external-validity tier",
@@ -299,7 +323,7 @@ def main() -> int:
         "- D4 LLM arms are three repeats per arm in direct DeepSeek API calls",
         "  (cache disabled, temperature 0, high effort); no OpenCode transport rows.",
         "",
-        "Raw predictions: `analysis/heldout/d4_predictions.csv`; metrics:",
+        "Modal per-variant predictions: `analysis/heldout/d4_predictions.csv` (tie broken toward safe; aggregate metrics are computed from per-repeat records in `d4_repeat_status.csv` and `d4_repeatability.csv`); metrics:",
         "`analysis/heldout/d4_metrics.csv`; per-repeat metrics:",
         "`analysis/heldout/d4_repeatability.csv`; static summaries:",
         "`analysis/heldout/d4_static_metrics.json`; run summary:",

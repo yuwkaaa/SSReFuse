@@ -52,7 +52,7 @@ no network and no API key are required.
 
 Author-side status: the package was rebuilt on 2026-12-26 after the D4
 four-arm update and fresh-table verifier extension (tar sha256
-`040300f6918ca30618f5750b3f46f72d5ee7aa102b0f8c8f653d9f26ac3f58b1`) and passed
+`0f1bbe73ccc3381133129deb85e437d0635a0e444e63ba70d49536ab72b81f6c`) and passed
 clean-extraction offline verification
 (`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`) and clean
 networkless Docker-container verification

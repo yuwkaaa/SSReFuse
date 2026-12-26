@@ -21,11 +21,10 @@ on both revisions); no number was retyped from memory.
 
 ## Observed result
 
-- Vulnerable revisions flagged `vulnerable`: **4/4**.
-- Fixed revisions flagged `safe`: **3/4**; the non-safe fixed revision is
+- Stored run: vulnerable revisions flagged `vulnerable`: **4/4**; fixed
+  revisions flagged `safe`: **3/4** (the non-safe fixed revision is
   mcp-atlassian 0.17.0, where the judge keeps DNS rebinding open and the local
-  rebinding proof confirms the second resolution.
-- Discrimination (vulnerable->vulnerable and fixed->safe): **3/4**.
+  rebinding proof confirms the second resolution); discrimination **3/4**.
 - The four pairs cover two language ecosystems (Python and JavaScript/Node)
   and four different guard shapes.
 
@@ -37,8 +36,9 @@ resolved context (`analysis/d3_patch_diff_fresh.py`, transcript
 `results/patch-diff-fresh.json`) discriminated **3/4** pairs: SAP, Firecrawl,
 and Next.js were vulnerable/safe; both mcp-atlassian sides returned
 `needs_dynamic_test`. This shows run-to-run sensitivity on the exploratory
-tier; the paper table reports the stored run and notes this repeat in a
-footnote.
+tier; the paper table and main text report this cache-disabled fresh repeat
+(3/4 vulnerable revisions, 3/4 fixed sides safe, 3/4 pairs discriminated) and
+note the stored run (4/4 vulnerable, 3/4 fixed safe) in the table footnote.
 
 ## Why there are only four pairs
 

@@ -1,10 +1,10 @@
 % generated from analysis/heldout/d2_metrics, static baselines, and D2 repeat statuses
 \begin{table}[H]
 \centering
-\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two LLM rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The one safe guard-aware abstention (\texttt{d2-py-012}) is not a definite TN. Conventions as in Section~4.3; oracle-assisted cascade excluded.}
+\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two LLM rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\ S=0.7) and is not a definite TN. Conventions as in Section~4.3; oracle-assisted cascade excluded.}
 \label{tab:e3d2}
 \scriptsize
-\setlength{\tabcolsep}{1.0pt}
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
 \textbf{Method} & \textbf{N} & \textbf{TP/FP/FN/TN$_d$} & \textbf{Abst. V/S} & \textbf{F1} & \textbf{F1$_{ai}$} & \textbf{MCC$_{ai}$} & \textbf{BA/Spec.$_{ai}$}\\

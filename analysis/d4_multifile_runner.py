@@ -535,12 +535,15 @@ def summarize() -> dict:
             "reasoning_tokens": sum(int(r.get("reasoning_tokens") or 0) for r in rows),
             "seconds_sum": round(sum(float(r.get("seconds") or 0) for r in rows), 1),
             "providers_used": dict(sorted(Counter(
-                f"{r.get('provider', 'deepseek')}/{r.get('model_used', 'deepseek-flash')}"
+                f"{r.get('provider') or 'unknown'}/{r.get('model_used') or 'unknown'}"
                 for r in rows).items())),
+            "missing_provider_rows": sum(
+                1 for r in rows if not r.get("provider")),
             "usage_unreported_rows": sum(
                 1 for r in rows if r.get("provider") == "opencode"),
             "direct_api_rows": sum(
-                1 for r in rows if r.get("provider", "deepseek") != "opencode"),
+                1 for r in rows if r.get("provider") in
+                ("deepseek", "openrouter", "openai-compatible")),
             "context_files": sorted({f for r in rows for f in r.get("context_files", [])}),
         }
     residual = {}
