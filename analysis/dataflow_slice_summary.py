@@ -77,16 +77,11 @@ def _score(rows: list[dict]) -> dict:
                 d_fn += 1
             else:
                 d_tn += 1
-        elif v == "needs_dynamic_test":
+        else:
             if label == "vulnerable":
                 abstain_v += 1
             else:
                 abstain_s += 1
-        else:
-            if label == "vulnerable":
-                other_v += 1
-            else:
-                other_s += 1
     nondef_v = abstain_v + other_v
     nondef_s = abstain_s + other_s
     tp, fp = d_tp, d_fp

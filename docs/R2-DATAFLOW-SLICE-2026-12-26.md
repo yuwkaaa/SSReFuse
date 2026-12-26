@@ -110,7 +110,9 @@ request-source marker. D4 uses auto-discovered helper slices (18/18 locations;
 
 Per-repeat dataflow+guard F1: D1 0.991/0.982/0.972; D2 0.960/0.980/0.980; D4
 0.917/1.000/1.000. D4 dataflow+generic F1_ai is 0.987 because repeat 2 has one
-safe parse error (`d4-py-005`); its end-to-end F1 is 1.000 in all repeats.
+safe parse error (`d4-py-005`); it is counted as a non-definite verdict in
+Abst. V/S (0/0.3) and in F1_ai, while its end-to-end F1 is 1.000 in all
+repeats.
 
 Exact two-sided McNemar (definite correctness; abstentions incorrect; modal
 variant / repeat-1 location): D1 local guard vs dataflow guard 0/8 correct-only,

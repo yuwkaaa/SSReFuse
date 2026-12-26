@@ -3,7 +3,8 @@
 
 Reads only committed run summaries:
   analysis/heldout/d2_metrics.csv
-  analysis/heldout/d2_costs.csv
+  analysis/repeatability_d2/summary.csv
+  analysis/costs.csv
 Writes:
   figures/data/d2_f1.csv
   figures/data/d2_tokens.csv
@@ -51,12 +52,21 @@ def main() -> int:
             writer.writerow({"i": i, "short": SHORT[method],
                              "f1": f"{float(rows[method]['f1']):.3f}"})
     # Per-repeat reasoning-token means (D2: three completed repeats; D1: three).
-    token_rows = [
-        ("D2 whole-file", round(93993 / 3 / 1000, 1)),
-        ("D2 guard-aware", round(652014 / 3 / 1000, 1)),
-        ("D1 whole-file", round(269360 / 3 / 1000, 1)),
-        ("D1 guard-aware", round(1383203 / 3 / 1000, 1)),
-    ]
+    costs = list(csv.DictReader(
+        (REPO / "analysis" / "costs.csv").open(encoding="utf-8")))
+    cost_by = {
+        (r["dataset"], r["method"]): float(r["reasoning_tokens"])
+        for r in costs
+        if r["experiment"] == "E4" and r.get("reasoning_tokens")
+    }
+    token_rows = []
+    for dataset, method, label in (
+        ("D2", "whole_file_generic_high", "D2 whole-file"),
+        ("D2", "guard_aware_high", "D2 guard-aware"),
+        ("D1", "whole_file_generic_high", "D1 whole-file"),
+        ("D1", "guard_aware_high", "D1 guard-aware"),
+    ):
+        token_rows.append((label, round(cost_by[(dataset, method)] / 3 / 1000, 1)))
     with (OUT / "d2_tokens.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=["i", "short", "tokens_k"])
         writer.writeheader()

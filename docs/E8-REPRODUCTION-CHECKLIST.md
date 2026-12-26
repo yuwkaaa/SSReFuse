@@ -56,7 +56,7 @@ no network and no API key are required.
      `results/dataflow_slice_{predictions,variant_status,stats}.csv`: 1,830
      evaluation rows from 1,883 API calls (three cache-disabled repeats per
      arm; zero residual errors), 118 slice-audit locations (sink 118/118),
-     D1/D2/D4 dataflow+guard mean F1 0.982/0.973/0.972; modal-variant paired
+     D1/D2/D4 dataflow+guard mean F1 0.982/0.973/0.972; D4 dataflow+generic shows Abst. V/S 0/0.3 for the safe parse error; modal-variant paired
      tests D1 local guard vs dataflow guard 0/8 p=0.008 and whole-file vs
      dataflow guard 2/0 p=0.5; `verify_offline.py` recomputes these aggregates
      from per-location rows.
@@ -70,8 +70,8 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-27 after three-repeat
-matched batch, Qwen-on D1 check, and paper updates (tar sha256 `800000f89da4195b28314721c46769fb8e80df9228b07936042ce4929281ef5e`) and passed clean-extraction offline verification
-(`analysis/transcripts/2026-12-27-r3-clean-verify.log`). Networkless Docker
+matched batch, Qwen-on D1 check, and paper updates (tar sha256 `3b2457c7845dc44e710b6c907cd9d997973bbb77ab384665e3a9437f83249bd6`) and passed clean-extraction offline verification
+(`analysis/transcripts/2026-12-27-r11-clean-verify.log`). Networkless Docker
 verification passed for a prior build (`12dbf4bb...`); the Docker daemon was
 unavailable at this rebuild (prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent

@@ -297,7 +297,7 @@ def _table_e2(root: Path) -> list[str]:
         "% generated from analysis factorials/status, static baselines, and repeatability statuses",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP). Whole-file and guard-aware LLM rows are three-repeat means (mean of per-repeat metrics; counts are per-repeat means) from direct-API runs, while one-round and thinking-off rows are fresh single runs. Dataflow rows (label gives repeats) are from the separate matched fresh OpenRouter DeepSeek V4.1 Flash batch (Table~\\ref{tab:matched}) and are not merged with direct-API rows. Count columns are definite TP$_d$/FP$_d$/FN$_d$/TN$_d$; F1 counts abstention as no alert; F1$_{ai}$, MCC$_{ai}$, BA$_{ai}$, and Spec.$_{ai}$ count every abstention as an error. Scoring conventions are defined in Section~4.3.}",
+        "\\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). Static baselines are deterministic on covered subsets (N shown: CodeQL 25 Python / 25 JavaScript, Psalm 16 PHP). Whole-file and guard-aware LLM rows are three-repeat means (mean of per-repeat metrics; counts are per-repeat means) from direct-API runs, while one-round and thinking-off rows are fresh single runs. Rows marked (m) are from the separate matched fresh OpenRouter DeepSeek V4.1 Flash batch (Table~\\ref{tab:matched}), not merged with direct-API rows. Count columns are definite TP$_d$/FP$_d$/FN$_d$/TN$_d$; F1 counts abstention as no alert; F1$_{ai}$, MCC$_{ai}$, BA$_{ai}$, and Spec.$_{ai}$ count every abstention as an error. Scoring conventions are defined in Section~4.3.}",
         "\\label{tab:e2}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -322,7 +322,8 @@ def _table_e2(root: Path) -> list[str]:
     item = _dataflow_row(root, "d1", "dataflow_slice_guard")
     if item:
         m, reps = item
-        lines.append(_row_latex(_dataflow_label("Dataflow + guard", reps), 66, m))
+        lines.append("\\midrule")
+        lines.append(_row_latex(f"Dataflow + guard (m, mean {len(reps)})", 66, m))
     lines += [
         "\\bottomrule",
         "\\end{tabular}}",
@@ -349,7 +350,7 @@ def _table_e3(root: Path) -> list[str]:
         "% generated from analysis/heldout/d2_metrics, static baselines, and D2 repeat statuses",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two direct-API LLM rows (mean of per-repeat metrics; counts are per-repeat means); dataflow rows (label gives repeats) come from the separate matched fresh OpenRouter DeepSeek V4.1 Flash batch (Table~\\ref{tab:matched}) and are not merged with direct-API rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \\texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\\ S=0.7) and is not a definite TN. Count columns are definite counts; conventions as in Section~4.3.}",
+        "\\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled), with three-repeat means for the two direct-API LLM rows (mean of per-repeat metrics; counts are per-repeat means); rows marked (m) come from the separate matched fresh OpenRouter DeepSeek V4.1 Flash batch (Table~\\ref{tab:matched}), not merged with direct-API rows. End-to-end and paired inventory views coincide; CodeQL and Psalm cover subsets (N shown). The safe guard-aware abstention on \\texttt{d2-py-012} occurs in repeats~1--2 (mean Abst.\\ S=0.7) and is not a definite TN. Count columns are definite counts; conventions as in Section~4.3.}",
         "\\label{tab:e3d2}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",
@@ -376,7 +377,8 @@ def _table_e3(root: Path) -> list[str]:
     item = _dataflow_row(root, "d2", "dataflow_slice_guard")
     if item:
         m, reps = item
-        lines.append(_row_latex(_dataflow_label("Dataflow + guard", reps), 36, m))
+        lines.append("\\midrule")
+        lines.append(_row_latex(f"Dataflow + guard (m, mean {len(reps)})", 36, m))
     lines += [
         "\\bottomrule",
         "\\end{tabular}}",

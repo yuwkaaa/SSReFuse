@@ -444,7 +444,7 @@ The E3/E4/E5/E8 pass adds:
   any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
   are appendix tables). Clean-extraction transcript is
-  `analysis/transcripts/2026-12-27-r3-clean-verify.log`; the latest package sha256 is recorded in
+  `analysis/transcripts/2026-12-27-r11-clean-verify.log`; the latest package sha256 is recorded in
   `docs/SECDEV-2027-COMPLIANCE.md`; networkless Docker verification passed for
   a prior build (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.

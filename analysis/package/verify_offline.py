@@ -189,7 +189,7 @@ def main() -> int:
                         f"dataflow variant_status {ds}|{method}|r{rep} has "
                         f"{len(rows)} rows, expected {expected_n.get(ds)}")
                     continue
-                dtp = dfp = dfn = dtn = abv = abs_ = other_v = other_s = 0
+                dtp = dfp = dfn = dtn = abv = abs_ = 0
                 for row in rows:
                     status = row["verdict"]
                     label = row["label"]
@@ -203,22 +203,16 @@ def main() -> int:
                             dfn += 1
                         else:
                             dtn += 1
-                    elif status == "needs_dynamic_test":
-                        if label == "vulnerable":
-                            abv += 1
-                        else:
-                            abs_ += 1
                     elif label == "vulnerable":
-                        other_v += 1
+                        abv += 1
                     else:
-                        other_s += 1
+                        abs_ += 1
                 n = len(rows)
-                nondef_v, nondef_s = abv + other_v, abs_ + other_s
-                tp, fp, fn, tn = dtp, dfp, dfn + nondef_v, dtn + nondef_s
+                tp, fp, fn, tn = dtp, dfp, dfn + abv, dtn + abs_
                 p = tp / (tp + fp) if tp + fp else 0.0
                 r = tp / (tp + fn) if tp + fn else 0.0
                 f1 = 2 * p * r / (p + r) if p + r else 0.0
-                ai_fp, ai_fn = dfp + nondef_s, dfn + nondef_v
+                ai_fp, ai_fn = dfp + abs_, dfn + abv
                 pa = dtp / (dtp + ai_fp) if dtp + ai_fp else 0.0
                 ra = dtp / (dtp + ai_fn) if dtp + ai_fn else 0.0
                 f1ai = 2 * pa * ra / (pa + ra) if pa + ra else 0.0

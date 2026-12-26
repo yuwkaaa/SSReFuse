@@ -125,12 +125,13 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-27 after three-repeat matched batch,
       Qwen-on D1 check, and paper updates (tar sha256
-      `800000f89da4195b28314721c46769fb8e80df9228b07936042ce4929281ef5e`; fresh
+      `3b2457c7845dc44e710b6c907cd9d997973bbb77ab384665e3a9437f83249bd6`; fresh
       paper tables byte-verified; clean-extraction verification
-      `analysis/transcripts/2026-12-27-r3-clean-verify.log` passed;
+      `analysis/transcripts/2026-12-27-r11-clean-verify.log` passed;
       networkless Docker verification passed for the prior build (daemon
       unavailable at final rebuild; log
       `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`))
+- [x] Round-11 reviewer fixes (2026-12-27): abstract removes orphan 675/278/96 and 14/13/18; D4 dataflow+generic Abst. V/S 0/0.3 (parse error accounted); Sec 5 roadmap lists Tables 9-16 and Figures 3-5; OpenRouter/direct token gap explained and Tables 3/8 matched rows marked (m) with rule; Sec 5.1 names both base static tiers; Table 2 strict target-line judge 2/4 (3/4* fallback); raw-response withholding reason and AI-role Acknowledgment clarified; dataflow error modes paragraph added; `figures/build_fig3_data.py` reads `analysis/costs.csv`; package rebuilt/verified
 - [ ] E8 independent human clean-room reproduction (another person, separate
       machine/container; record discrepancies and fixes)
 - [ ] Final author-side checks before HotCRP submission: strip any remaining

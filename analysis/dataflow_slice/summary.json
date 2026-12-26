@@ -1046,13 +1046,13 @@
         "balanced_accuracy": 1.0,
         "balanced_accuracy_ai": 0.9722,
         "coverage": 0.9815,
-        "abstention_rate": 0.0,
+        "abstention_rate": 0.0185,
         "definite_tp": 12.0,
         "definite_fp": 0.0,
         "definite_fn": 0.0,
         "definite_tn": 5.6667,
         "abstain_vuln": 0.0,
-        "abstain_safe": 0.0,
+        "abstain_safe": 0.3333,
         "calls": 18.0,
         "reasoning_tokens": 13670.3333,
         "tokens_in": 12562.6667,
@@ -1065,7 +1065,7 @@
         "f1_ai": 0.0231,
         "mcc": 0.0,
         "coverage": 0.0321,
-        "abstention_rate": 0.0
+        "abstention_rate": 0.0321
       },
       "n_rows": 3
     },
