@@ -40,6 +40,34 @@ tier; the paper table and main text report this cache-disabled fresh repeat
 (3/4 vulnerable revisions, 3/4 fixed sides safe, 3/4 pairs discriminated) and
 note the stored run (4/4 vulnerable, 3/4 fixed safe) in the table footnote.
 
+## Whole-file baseline error analysis
+
+The whole-file generic baseline (`corpus/realworld/cve2026/whole-file-results.json`,
+comments stripped, with and without related context) matched both tier labels
+on 2/4 pairs (SAP and Next.js). It called 3/4 vulnerable revisions vulnerable
+and 4/4 fixed sides safe; the two pair-level misses are cross-step flows:
+
+- **Firecrawl 2.11.585 (vulnerable called safe, confidence 0.62 file-only /
+  0.85 with context).** The baseline saw `page.goto(url)` behind
+  `assertSafeTargetUrl`, a context route re-check, and a local proxy re-check,
+  and credited all three. It missed that the proxy re-resolves the hostname at
+  connect time without pinning, so the pre-flight DNS answer can differ from
+  the connection answer (the same G7/second-resolution condition as `py-013`).
+  The patch-differential judge at the same sink flagged this second resolution
+  and the fixed 2.11.586 revision adds `pinnedLookup` / `ssrfPrepareRequest`.
+- **mcp-atlassian 0.17.0 (fixed side called safe, confidence 0.72 / 0.82).**
+  The baseline accepted `validate_url_for_ssrf` on the stored header and
+  explicitly called DNS rebinding "not evidenced in this file". The
+  patch-differential judge that read the validator together with the fetch saw
+  that `_check_dns_resolution` resolves once for validation and the later fetch
+  resolves again, kept the fixed side vulnerable, and a local rebinding proof
+  confirmed it.
+
+Both misses are the same failure mode: a single-file view can see every guard
+and still miss that the validated value and the connected value differ at the
+socket boundary. This is why whole-file saturation on D1/D2/D4 is reported as a
+small-module result, not evidence that one file is sufficient for real code.
+
 ## Why there are only four pairs
 
 The repository has seven CVE targets in total. Two more are unusable as

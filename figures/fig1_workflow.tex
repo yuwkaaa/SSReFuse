@@ -23,7 +23,7 @@
    D1: 72 lab variants (54V/18S),\\
    3 apps; D2: 36 frozen cases\\
    (24V/12S), 3 new apps; D4: 18\\
-   multi-file cases (12V/6S); D3: 4 CVE pairs};
+   \mbox{3-file} cases (12V/6S); D3: 4 CVE pairs};
 
 \node[box, fill=hlMint!65, text width=37mm] (probe) at (67.5,47)
   {\textbf{Hermetic prober}\\
@@ -41,9 +41,9 @@
 \node[box, fill=hlPeach!68, text width=38mm] (methods) at (159,47)
   {\textbf{Detectors on same set}\\
    upstream Semgrep, custom\\
-   inventory \& taint; whole-file\\
-   LLM, guard-aware LLM;\\
-   cascade (judge + prober)};
+   inventory \& taint; CodeQL,\\
+   Psalm subsets; whole-file\\
+   LLM \& guard-aware LLM};
 
 % Main forward arrows
 \draw[harrow] (bench.east) -- (probe.west);
@@ -60,16 +60,15 @@
 
 \node[box, fill=hlPink!48, text width=37mm] (e3) at (67.5,17.5)
   {\textbf{Held-out \& CVE checks}\\
-   D2 36 frozen cases; D4 18 multi-file\\
+   D2 36 frozen cases; D4 18 \mbox{3-file}\\
    variants; D3 4 CVE revision pairs;\\
    Juice Shop \& WAF oracle checks separate};
 
 \node[box, fill=hlPink!48, text width=37mm] (e45) at (113,17.5)
   {\textbf{Repeatability \& models}\\
-   3 cache-off repeats (66 cases),\\
-   exact McNemar, bootstrap CI,\\
-   flip rates; full-D2 Qwen4-35B check\\
-   (36 cases, both arms)};
+   3 cache-off repeats D1/D2/D4;\\
+   exact tests, flips; Qwen4-35B off\\
+   (full D2), on (D2/D4) single pass};
 
 \node[box, fill=hlPink!48, text width=38mm] (e68) at (159,17.5)
   {\textbf{Cost, leakage \& artifact}\\

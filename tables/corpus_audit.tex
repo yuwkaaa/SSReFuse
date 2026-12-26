@@ -1,4 +1,4 @@
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \caption{D1 corpus characteristics and integrity audit. The distinct structural count discounts the five scaffolding near-duplicate pairs; the 72 variants occupy 67 distinct (guard, flow, sink, label) tuples, with the five near-duplicate pairs sharing a tuple.}
 \label{tab:audit}
@@ -10,7 +10,7 @@
 \midrule
 Variants & 72 (54 vulnerable, 18 safe) \\
 Languages & Python 28, JavaScript 28, PHP 16 \\
-Guards & 17 taxonomy codes (16 checks + \texttt{G0} none); 48 concrete, 18 \texttt{G0}, 6 untagged \\
+Guards & 17 taxonomy codes: 13 validation, 3 placement/flow (\texttt{G12/G14/G19}), \texttt{G0} none; 48 concrete, 18 \texttt{G0}, 6 untagged \\
 Flow shapes & direct 52, stored 8, assembled 5, interprocedural 4, container 3 \\
 Distinct guard/flow/label/payload templates & 27 (paired 66); D2 12 templates $\times$ 3 languages \\
 Attack families / values & 34 / 137 (+ 1 OOB instrument, 1 benign control) \\

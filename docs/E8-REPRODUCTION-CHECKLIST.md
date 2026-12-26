@@ -21,8 +21,9 @@ no network and no API key are required.
      `e4_statistics.md`, `e4_statistics.tex`, `e3_d2.tex`;
    - `fresh table match` for `expected/tables/paper/e2_metrics.tex`,
      `e3_d2.tex`, `e4_statistics.tex`, `e5_cross_model.tex`, `d4_multifile.tex`,
-     `factorial.tex`, `coverage_common.tex`, `cost_summary.tex`,
-     `runtime_divergence.tex` (all nine regenerated from saved CSV/JSON);
+     `factorial.tex`, `factorial_clean.tex`, `coverage_common.tex`,
+     `cost_summary.tex`, `runtime_divergence.tex` (all ten regenerated from
+     saved CSV/JSON);
    - `figure match` for `f1_methods.svg`, `f1_repeatability.svg`;
    - `OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables,
      anonymity scan`.
@@ -52,7 +53,7 @@ no network and no API key are required.
 
 Author-side status: the package was rebuilt on 2026-12-26 after the D4
 four-arm update and fresh-table verifier extension (tar sha256
-`0f1bbe73ccc3381133129deb85e437d0635a0e444e63ba70d49536ab72b81f6c`) and passed
+`12dbf4bb1e6c820b988b8d0821825e06e812725dee29b206f2cc2a7ecb421532`) and passed
 clean-extraction offline verification
 (`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`) and clean
 networkless Docker-container verification

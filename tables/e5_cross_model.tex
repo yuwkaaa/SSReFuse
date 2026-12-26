@@ -1,7 +1,7 @@
 % generated from D2 repeatability, Qwen cross-model, and second reasoning model summaries
-\begin{table}[H]
+\begin{table}[t]
 \centering
-\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, one cache-disabled run per arm). P/R, status agreement, and three-class $\kappa$ compare Qwen-off with DeepSeek modal status.}
+\caption{RQ3: cross-model check on the full frozen D2 benchmark (36 cases). DeepSeek F1 is the three-repeat mean; Qwen-off is one clean cache-disabled run per arm with reasoning disabled (no reasoning field returned); Qwen-on is a second reasoning-enabled model (\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high, three cache-disabled repeats per arm, mean F1 shown). P/R, status agreement, and three-class $\kappa$ compare Qwen-off with DeepSeek modal status.}
 \label{tab:e5}
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
@@ -10,7 +10,7 @@
 \textbf{Method} & \textbf{DeepSeek F1} & \textbf{Qwen off} & \textbf{Qwen on} & \textbf{Qwen off P/R} & \textbf{Agree / $\kappa$}\\
 \midrule
 Whole-file generic LLM & 0.993 & 0.979 & 1.000 & 1.000/0.958 & 35/36; 0.939 \\
-LLM guard-aware & 0.941 & 0.902 & 0.909 & 0.852/0.958 & 29/36; 0.604 \\
+LLM guard-aware & 0.941 & 0.902 & 0.956 & 0.852/0.958 & 29/36; 0.604 \\
 \bottomrule
 \end{tabular}
 \end{table}

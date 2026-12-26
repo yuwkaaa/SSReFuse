@@ -6,11 +6,11 @@
 \usepackage{newpxtext,newpxmath}
 \usepackage{handdrawn}
 \begin{document}%
-\def\FigureWidthMM{181}\def\FigureHeightMM{72}%
+\def\FigureWidthMM{181}\def\FigureHeightMM{80}%
 \begin{tikzpicture}[x=1mm,y=1mm, font=\scriptsize,
   box/.style={sketch, fill=white, inner sep=2.2pt, align=left},
   cbox/.style={sketch, fill=white, inner sep=2.2pt, align=center},
-  leaf/.style={sketch, inner sep=2.2pt, align=left, text width=34.5mm},
+  leaf/.style={sketch, inner sep=2.0pt, align=left, text width=34.5mm},
   lab/.style={font=\scriptsize, inner sep=1pt},
   note/.style={font=\handfont\scriptsize, text=pencil, align=left, inner sep=1pt}]
 \sketchseed{41}
@@ -18,31 +18,31 @@
 \path[use as bounding box] (0,0) rectangle (\FigureWidthMM,\FigureHeightMM);
 
 % Panel labels & vertical divider
-\node[font=\scriptsize\bfseries, anchor=north west] at (0.5,71) {(a)};
-\node[font=\scriptsize\bfseries, anchor=north west] at (86.5,71) {(b)};
-\draw[pencil!45, line width=0.45pt, wobble] (84.5,2) -- (84.5,69.5);
+\node[font=\scriptsize\bfseries, anchor=north west] at (0.5,79) {(a)};
+\node[font=\scriptsize\bfseries, anchor=north west] at (86.5,79) {(b)};
+\draw[pencil!45, line width=0.45pt, wobble] (84.5,2) -- (84.5,77.5);
 
 % =========================================================================
 % PANEL (a): Resolve-then-fetch (py-013) vs Resolve-and-pin (py-014)
 % =========================================================================
-\node[note, anchor=north west] at (1.5,66)
+\node[note, anchor=north west] at (1.5,74)
   {Static rules see the same guard shape;\\
    the bug lives in which value reaches the socket.};
 
-\node[cbox, fill=hlPeach!72, text width=20.5mm] (req) at (12,35)
+\node[cbox, fill=hlPeach!72, text width=20.5mm] (req) at (12,40)
   {\textbf{Attacker URL}\\ \texttt{rebind.ssrefuse}\\ \texttt{.test/admin}};
 
-\node[cbox, fill=hlSky!58, text width=22mm] (guard) at (38.5,35)
+\node[cbox, fill=hlSky!58, text width=22mm] (guard) at (38.5,40)
   {\textbf{Same guard}\\ \texttt{gethostbyname}\\ $\to$\,\texttt{192.88.99.10}\\ \texttt{is\_global: True}};
 
 \draw[harrow] (req.east) -- (guard.west);
 
 % Top path: py-013 (vulnerable)
-\node[box, fill=hlPink!58, text width=25.5mm] (p13) at (69.5,51)
+\node[box, fill=hlPink!58, text width=25.5mm] (p13) at (69.5,55)
   {\textbf{\texttt{py-013}} (\texttt{G7})\\ \texttt{requests.get(url)}\\ 2nd DNS $\to$ \texttt{127.0.0.1}\\ \textbf{canary read} (\texttt{X})};
 
 % Bottom path: py-014 (safe)
-\node[box, fill=hlMint!68, text width=25.5mm] (p14) at (69.5,19)
+\node[box, fill=hlMint!68, text width=25.5mm] (p14) at (69.5,25)
   {\textbf{\texttt{py-014}} (\texttt{G8})\\ fetch pinned IP\\ \texttt{Host:} header only\\ \textbf{safe control}};
 
 \draw[harrow] (guard.north) |- node[pos=0.72, above=1.2pt, lab] {fetch by name} (p13.west);
@@ -51,53 +51,63 @@
 % Dashed alignment & bottom pencil note
 \draw[pencil, line width=0.45pt, dash pattern=on 2pt off 1.5pt, wobble]
   (p13.south) -- (p14.north);
-\node[note, anchor=south west] at (1.5,1.8)
+\node[note, anchor=south west] at (1.5,2.2)
   {DNS TTL=0 alternates public / loopback locally.};
 
 % =========================================================================
 % PANEL (b): Execution-oracle verdict tree (7,806 D1 probe rows)
+% Leaves = 3,469 + 862 + 1,934 + 63 + 950 + 39 + 60 = 7,377 executed rows;
+% 429 not_applicable skipped rows are shown separately below the tree.
 % =========================================================================
-\node[cbox, fill=hlSky!58, text width=15.5mm] (root) at (94.5,38)
+\node[cbox, fill=hlSky!58, text width=15.5mm] (root) at (94.5,42)
   {\textbf{D1 probe}\\ 7,806 rows};
 
-\node[cbox, fill=hlSky!45, text width=15mm] (qapp) at (116,52)
+\node[cbox, fill=hlSky!45, text width=15mm] (qapp) at (116,64.5)
   {app\\ blocked?};
 
-\node[cbox, fill=hlSky!45, text width=15mm] (qint) at (116,25)
+\node[cbox, fill=hlSky!45, text width=15mm] (qint) at (116,28)
   {internal\\ contact?};
 
-% Right column: exact count leaves (sum = 3469+862+1934+63+950+429+39+60 = 7806)
-\node[leaf, fill=black!10] (lblock) at (161.5,63)
+% Right column: exact count leaves (all 7,377 executed rows)
+\node[leaf, fill=black!10] (lblock) at (161.5,75)
   {\textbf{blocked}\hfill 3,469\\ app rejected input};
 
-\node[leaf, fill=hlPeach!70] (lsink) at (161.5,50.5)
+\node[leaf, fill=hlPeach!70] (lsink) at (161.5,64.5)
   {\textbf{sink\_error}\hfill 862\\ client threw (not ``safe'')};
 
-\node[leaf, fill=hlPink!62] (lreach) at (161.5,38)
+\node[leaf, fill=hlPink!62] (lreach) at (161.5,53)
   {\textbf{reached\_internal}\hfill 1,934\\ bypass confirmed (\texttt{X})};
 
-\node[leaf, fill=hlYellow!62] (lnotd) at (161.5,25.5)
+\node[leaf, fill=hlYellow!62] (lnotd) at (161.5,42.5)
   {\textbf{not\_disclosed}\hfill 63\\ service withheld secret (\texttt{!})};
 
-\node[leaf, fill=hlMint!65] (lnone) at (161.5,13)
+\node[leaf, fill=hlMint!65] (lnone) at (161.5,32)
   {\textbf{no\_internal\_contact}\hfill 950\\ sent, missed internal (\texttt{.})};
+
+\node[leaf, fill=hlYellow!45] (loob) at (161.5,21.5)
+  {\textbf{oob\_confirmed}\hfill 39\\ external canary hit};
+
+\node[leaf, fill=hlMint!45] (lbenign) at (161.5,11)
+  {\textbf{benign\_allowed}\hfill 60\\ benign control reached};
 
 % Tree arrows with clean spacing and zero label overlap
 \draw[harrow] (root.north) |- node[pos=0.73, above=1.2pt, lab] {applicable} (qapp.west);
 \draw[harrow] (qapp.north) |- node[pos=0.72, above=1.2pt, lab] {yes} (lblock.west);
-\draw[harrow] (qapp.east) -- (129,52) |- node[pos=0.76, above=1.2pt, lab] {client err} (lsink.west);
+\draw[harrow] (qapp.east) -- node[above=1.0pt, lab] {client err} (lsink.west);
 \draw[harrow] (qapp.south) -- node[right=1.5pt, lab] {sent} (qint.north);
 
-\draw[harrow] (qint.east) -- (129,25) |- node[pos=0.75, above=1.2pt, lab] {canary} (lreach.west);
-\draw[harrow] (qint.east) -- (129,25) |- node[pos=0.75, below=1.2pt, lab] {403 / hdr} (lnotd.west);
-\draw[harrow] (qint.south) |- node[pos=0.74, below=1.2pt, lab] {none} (lnone.west);
+% qint to the five sent-outcome leaves (shared trunk at x = 129)
+\draw[harrow] (qint.east) -- (129,28);
+\draw[harrow] (129,28) -- (129,53) -- node[above=1.0pt, lab] {canary} (lreach.west);
+\draw[harrow] (129,28) -- (129,42.5) -- node[above=1.0pt, lab] {403 / hdr} (lnotd.west);
+\draw[harrow] (129,28) -- (129,32) -- node[above=1.0pt, lab] {none} (lnone.west);
+\draw[harrow] (129,28) -- (129,21.5) -- node[above=1.0pt, lab] {oob} (loob.west);
+\draw[harrow] (129,28) -- (129,11) -- node[above=1.0pt, lab] {benign} (lbenign.west);
 
-% Dashed notes: skipped rows separate from executed instrument rows
-\node[note, anchor=south west] at (86.5,5.6)
-  {skipped before execution: \texttt{not\_applicable} 429};
-\node[note, anchor=south west] at (86.5,2.0)
-  {executed applicable instruments: \texttt{benign} 60, \texttt{oob} 39};
+% Skipped rows are outside the leaves and shown separately
+\node[note, anchor=south west] at (86.5,3.0)
+  {skipped before execution: \texttt{not\_applicable} 429 (leaf sum = 7,377 executed)};
 \draw[pencil, line width=0.45pt, dash pattern=on 2pt off 1.5pt, wobble]
-  (root.south) -- (94.5,6.8);
+  (root.south) -- (94.5,6.2);
 \end{tikzpicture}
 \end{document}

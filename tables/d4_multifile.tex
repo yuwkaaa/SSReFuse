@@ -1,7 +1,7 @@
 % D4 multi-file held-out tier (18 variants; three direct-API repeats per LLM arm; static baselines)
-\begin{table}[H]
+\begin{table}[t]
 \centering
-\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps). Static tools receive all three files per app (N=6 for CodeQL Python/JS and Psalm subsets; N=18 otherwise); LLM arms are three direct-API repeats (216 evaluations, zero residual errors), averaged over repeats. Context pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Conventions as in Section~4.3.}
+\caption{External-validity multi-file tier D4 (18 variants: 12 vulnerable, 6 safe; three three-file apps). Static tools receive all three files per app (N=6 for CodeQL Python/JS and Psalm subsets; N=18 otherwise); DeepSeek LLM arms are three direct-API repeats (216 evaluations, zero residual errors), averaged over repeats. Qwen-on rows are a second reasoning-enabled model (\texttt{qwen/qwen4-35b-a3b} via OpenRouter, effort high) with three cache-disabled repeats per arm (mean over repeats; 216 evaluations). Context pairs hold model, prompt schema, and rounds fixed; only imported helper attachment differs. Conventions as in Section~4.3.}
 \label{tab:d4}
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
@@ -21,6 +21,11 @@ Whole-file route-only & 18 & 6.7/3/1/1.7 & 4.3/1.3 & 0.611 & 0.580 & -0.161 & 0.
 Whole-file + helpers & 18 & 12/0/0/6 & 0/0 & 1.000 & 1.000 & 1.000 & 1.000/1.000\\
 Guard-aware no imports & 18 & 4.3/0/0/0 & 7.7/6 & 0.525 & 0.385 & -0.612 & 0.180/0.000\\
 Guard-aware + helpers & 18 & 11/0/0/6 & 1/0 & 0.957 & 0.957 & 0.886 & 0.958/1.000\\
+\midrule
+Qwen-on whole-file route & 18 & 5.7/2.3/0/2.3 & 6.3/1.3 & 0.545 & 0.510 & -0.133 & 0.431/0.389\\
+Qwen-on whole-file+help & 18 & 11.7/0/0.3/6 & 0/0 & 0.986 & 0.986 & 0.962 & 0.986/1.000\\
+Qwen-on guard-aware & 18 & 4.7/0/0/0.7 & 7.3/5.3 & 0.552 & 0.421 & -0.481 & 0.250/0.111\\
+Qwen-on guard-aware+help & 18 & 11.3/0/0/6 & 0.7/0 & 0.971 & 0.971 & 0.924 & 0.972/1.000\\
 \bottomrule
 \end{tabular}
 \end{table}

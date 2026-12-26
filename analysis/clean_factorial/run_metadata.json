@@ -1,0 +1,28 @@
+{
+  "methods": [
+    "clean_whole_generic",
+    "clean_whole_guard",
+    "clean_slice_generic",
+    "clean_slice_guard"
+  ],
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "effort": "high",
+  "temperature": 0.0,
+  "cache_enabled": false,
+  "comments_stripped": true,
+  "repeat": 1,
+  "rounds": {
+    "clean_whole_generic": 1,
+    "clean_whole_guard": 1,
+    "clean_slice_generic": 1,
+    "clean_slice_guard": 1
+  },
+  "same_day_single_config": true,
+  "whole_file_rows": 66,
+  "candidate_locations": 66,
+  "tasks": 264,
+  "successful_rows": 264,
+  "errors": 0,
+  "resume_note": "First invocation completed 59 tasks before a host-command interruption; resumed the same day on the same provider/model/config and completed the remaining 205 tasks (724.1 s in the resumed invocation). All 264 tasks completed with zero errors."
+}
