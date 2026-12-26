@@ -32,10 +32,15 @@ def main() -> int:
         "results/repeatability.csv", "results/costs.csv",
         "results/exclusions.csv", "analysis/compute_metrics.py",
         "analysis/statistical_analysis.py", "analysis/generate_tables.py",
-        "analysis/generate_figures.py",
-        "results/factorial_summary.csv", "results/d2_repeatability_summary.csv",
+        "analysis/generate_fresh_tables.py", "analysis/generate_figures.py",
+        "results/factorial_summary.csv", "results/factorial_costs.csv",
+        "results/d2_repeatability_summary.csv", "results/d2_repeatability_costs.csv",
+        "results/d2_repeatability_flip_rates.csv",
         "results/coverage_common_definite.csv",
         "results/static_baseline_summary.csv",
+        "results/static_codeql_d1_predictions.csv",
+        "results/static_codeql_d1_js_custom_predictions.csv",
+        "results/static_psalm_d1_php_predictions.csv",
         "results/e5_d2_summary.json", "results/e5_d2_agreement.json",
         "results/d2_whole_file_anonymized.json",
         "results/d1_probe_result.json", "results/d2_probe_result.json",
@@ -46,6 +51,11 @@ def main() -> int:
         "expected/tables/paper/e2_metrics.tex", "expected/tables/paper/e3_d2.tex",
         "expected/tables/paper/d4_multifile.tex",
         "expected/tables/paper/e4_statistics.tex",
+        "expected/tables/paper/e5_cross_model.tex",
+        "expected/tables/paper/factorial.tex",
+        "expected/tables/paper/coverage_common.tex",
+        "expected/tables/paper/cost_summary.tex",
+        "expected/tables/paper/runtime_divergence.tex",
         "documentation/experimental_protocol.md",
         "documentation/labeling_guidelines.md",
         "documentation/threats_to_validity.md",
@@ -104,10 +114,12 @@ def main() -> int:
         d4_safe = sum(1 for row in d4_pred if row.get("label") == "safe")
         if (d4_vuln, d4_safe) != (12, 6):
             failures.append(f"D4 label counts {d4_vuln}/{d4_safe}, expected 12/6")
-        if len(d4_metrics) != 6:
-            failures.append(f"d4_metrics.csv has {len(d4_metrics)} rows, expected 6")
+        if len(d4_metrics) != 7:
+            failures.append(f"d4_metrics.csv has {len(d4_metrics)} rows, expected 7")
         if d4_summary.get("residual_errors"):
             failures.append(f"D4 residual errors: {d4_summary['residual_errors']}")
+        if d4_summary.get("successful_rows") != 72:
+            failures.append(f"D4 successful rows {d4_summary.get('successful_rows')}, expected 72")
 
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:
@@ -117,17 +129,39 @@ def main() -> int:
         (troot / "analysis").mkdir(parents=True)
         for name in ("cases.csv", "partitions.csv"):
             shutil.copy2(root / "data" / name, troot / "data" / name)
-        (troot / "results" / "predictions.csv").write_bytes(
-            (root / "results" / "predictions.csv").read_bytes())
-        (troot / "results" / "repeatability.csv").write_bytes(
-            (root / "results" / "repeatability.csv").read_bytes())
-        (troot / "results" / "d2_metrics.csv").write_bytes(
-            (root / "results" / "d2_metrics.csv").read_bytes())
+        copied_results = [
+            "predictions.csv", "repeatability.csv", "repeatability_summary.csv",
+            "repeatability_costs.csv", "flip_rates.csv",
+            "d2_metrics.csv", "d2_repeatability_summary.csv",
+            "d2_repeatability_costs.csv", "d2_repeatability_flip_rates.csv",
+            "factorial_summary.csv", "factorial_costs.csv",
+            "coverage_common_definite.csv", "static_baseline_summary.csv",
+            "static_codeql_d1_predictions.csv",
+            "static_codeql_d1_js_custom_predictions.csv",
+            "static_psalm_d1_php_predictions.csv",
+            "e5_d2_summary.json", "e5_d2_agreement.json",
+            "d1_probe_result.json", "d4_metrics.csv",
+        ]
+        for name in copied_results:
+            src = root / "results" / name
+            if src.exists():
+                shutil.copy2(src, troot / "results" / name)
+            else:
+                failures.append(f"missing result needed for fresh table generation: {name}")
         for name in ("compute_metrics.py", "statistical_analysis.py",
-                     "generate_tables.py", "generate_figures.py"):
+                     "generate_tables.py", "generate_fresh_tables.py",
+                     "generate_figures.py"):
             shutil.copy2(root / "analysis" / name, troot / "analysis" / name)
+        if failures:
+            for item in failures:
+                print("FAIL:", item)
+            return 1
         subprocess.run([
             sys.executable, str(troot / "analysis" / "generate_tables.py"),
+            "--root", str(troot),
+        ], check=True)
+        subprocess.run([
+            sys.executable, str(troot / "analysis" / "generate_fresh_tables.py"),
             "--root", str(troot),
         ], check=True)
         subprocess.run([
@@ -140,9 +174,25 @@ def main() -> int:
             got_path = troot / "expected" / "tables" / name
             want_path = root / "expected" / "tables" / name
             if not want_path.exists() or got_path.read_bytes() != want_path.read_bytes():
-                failures.append(f"offline regeneration differs from expected/tables/{name}")
+                failures.append(f"stored offline regeneration differs from expected/tables/{name}")
             else:
-                print(f"table match: expected/tables/{name} sha256={_sha(got_path)[:16]}")
+                print(f"stored table match: expected/tables/{name} sha256={_sha(got_path)[:16]}")
+        # Fresh paper tables: regenerate every data-driven table from the saved
+        # CSV/JSON artifacts and compare byte-for-byte with expected/tables/paper.
+        fresh_names = [
+            "e2_metrics.tex", "e3_d2.tex", "e4_statistics.tex",
+            "e5_cross_model.tex", "d4_multifile.tex", "factorial.tex",
+            "coverage_common.tex", "cost_summary.tex", "runtime_divergence.tex",
+        ]
+        for name in fresh_names:
+            got_path = troot / "expected" / "tables" / "fresh" / name
+            want_path = root / "expected" / "tables" / "paper" / name
+            if not want_path.exists() or not got_path.exists() or (
+                    got_path.read_bytes() != want_path.read_bytes()):
+                failures.append(f"fresh regeneration differs from expected/tables/paper/{name}")
+            else:
+                print(f"fresh table match: expected/tables/paper/{name} "
+                      f"sha256={_sha(got_path)[:16]}")
         for fig in sorted((troot / "expected" / "figures").glob("*.svg")):
             want_path = root / "expected" / "figures" / fig.name
             if not want_path.exists() or fig.read_bytes() != want_path.read_bytes():

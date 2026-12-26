@@ -1,7 +1,8 @@
 method,n,tp,fp,fn,tn,precision,recall,f1,mcc,coverage,abstention_rate
-Always-positive,18,12,6,0,0,0.667,1.0,0.8,0.0,0.0,0.0
-Custom static inventory,18,12,6,0,0,0.667,1.0,0.8,0.0,0.0,0.0
-Custom taint analysis,18,10,6,2,0,0.625,0.833,0.714,-0.25,0.0,0.0
-Whole-file generic LLM,18,8,3,4,3,0.7273,0.6667,0.6957,0.1612,0.8889,0.1111
+Always-positive,18,12,6,0,0,0.667,1.0,0.8,0.0,1.0,0.0
+Custom static inventory,18,12,6,0,0,0.667,1.0,0.8,0.0,1.0,0.0
+Custom taint analysis,18,10,6,2,0,0.625,0.833,0.714,-0.25,1.0,0.0
+Whole-file generic LLM (route file only),18,8,3,4,3,0.7273,0.6667,0.6957,0.1612,0.8889,0.1111
+Whole-file generic LLM (+ imported helpers),18,12,0,0,6,1.0,1.0,1.0,1.0,1.0,0.0
 LLM guard-aware (no imports),18,5,0,7,6,1.0,0.4167,0.5882,0.4385,0.2778,0.7222
-LLM guard-aware (imported helpers),18,11,0,1,6,1.0,0.9167,0.9565,0.8864,0.9444,0.0556
+LLM guard-aware (+ imported helpers),18,11,0,1,6,1.0,0.9167,0.9565,0.8864,0.9444,0.0556

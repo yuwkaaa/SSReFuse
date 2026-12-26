@@ -387,12 +387,13 @@ The E3/E4/E5/E8 pass adds:
   `analysis/heldout/` and `analysis/repeatability_d2/`.
 - **D4 multi-file held-out (2026-12-26):** 18 new variants (12 vulnerable / 6
   safe) over three three-file apps with imported policy/job-store helpers and
-  neutral names; zero label mismatches against the dynamic prober. Whole-file
-  generic on the route file scores F1 0.696, guard-aware without imports
-  0.588 (72.2% abstention), and guard-aware with imported helpers 0.957
-  (coverage 0.944); 3 with-context rows used OpenCode transport after direct
-  HTTP 402 (residual errors zero). See `analysis/heldout/d4_report.md`,
-  `analysis/d4_multifile/summary.json`, and `analysis/heldout/d4_overlap.json`.
+  neutral names; zero label mismatches against the dynamic prober. Four direct
+  cache-disabled LLM arms: route-only whole-file F1 0.696; whole-file plus
+  imported helpers 1.000; guard-aware without imports 0.588 (72.2% abstention);
+  guard-aware plus imported helpers 0.957 (coverage 0.944). All 72 row
+  evaluations are direct DeepSeek API calls with zero residual errors. See
+  `analysis/heldout/d4_report.md`, `analysis/d4_multifile/summary.json`, and
+  `analysis/heldout/d4_overlap.json`.
 - **E4 repeatability:** three cache-disabled repeats of whole-file and
   guard-aware LLM methods on the 66 paired variants. Mean F1 is 0.994 ± 0.005
   for whole-file and 0.914 ± 0.005 for guard-aware; verdict flips are 3/66 vs
@@ -414,17 +415,21 @@ The E3/E4/E5/E8 pass adds:
   `figures/fig3_cost_effectiveness.pdf`; leakage/robustness summary in
   `analysis/e6_e7_report.md`.
 - **E8 artifact:** `python analysis/build_replication_package.py` builds an
-  anonymous replication package whose offline verifier checks package data and
-  regenerates stored E2/E4/D2 source tables/figures; paper fresh-run tables are
-  static copies under `expected/tables/paper/`. Clean-extraction and
-  networkless Docker transcripts are
+  anonymous replication package whose offline verifier checks package data,
+  regenerates all nine data-driven paper tables (E2, E3-D2, E4, E5, D4,
+  factorial, coverage, cost, runtime) from saved CSV/JSON artifacts and
+  compares them byte-for-byte with `expected/tables/paper/`; the build fails on
+  any drift. Only taxonomy, corpus-audit, and D3 case-study tables are static
+  copies. Clean-extraction and networkless Docker transcripts are
   `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and
   `2026-12-26-d4-e8-docker-verify.log` (tar sha256 recorded in
-  `docs/SECDEV-2027-COMPLIANCE.md`). Paper figures and booktabs tables in the
-  muted reference style are under `figures/` and `tables/`.
+  `docs/SECDEV-2027-COMPLIANCE.md`). The verifier regenerates all nine
+  data-driven paper tables from saved CSV/JSON artifacts and checks them
+  byte-for-byte against `expected/tables/paper/`. Paper figures and booktabs
+  tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (SecDev 2027 anonymous `acmart`, 15 pages total: 10 pages content +
-  Acknowledgment, references pp.10--11, appendix pp.12--15; 12 tables,
+  (SecDev 2027 anonymous `acmart`, 13 pages total: 10 pages content +
+  Acknowledgment, references pp.10--11, appendix pp.11--13; 12 tables,
   5 figures); compliance map in `docs/SECDEV-2027-COMPLIANCE.md`,
   submission checklist in `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and

@@ -13,8 +13,8 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - Format: ACM two-column proceedings, `acmart` `sigconf,review`, 10 pages
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
-- Compiled draft: 15 pages total — content and Acknowledgment end on p.10,
-  references continue to p.11, appendix pp.12–15; 12 tables, 5 figures
+- Compiled draft: 13 pages total - content and Acknowledgment end on p.10,
+  references on p.10, appendix pp.11-13; 12 tables, 5 figures (nine core tables in body in first-mention order)
 - AI-use disclosure in Acknowledgment names tools, sections, and instruction
   summary (update if further AI writing assistance is used)
 - Artifact: anonymous replication package encouraged (with light-weight
@@ -24,14 +24,16 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (15 pages total: content and Acknowledgment end on p.10, references run
-      from p.10 to p.11, appendix pp.12–15; SecDev template
-      `sigconf,review,anonymous` for double-blind)
+      (13 pages total: content and Acknowledgment end on p.10, references on
+      p.10, appendix pp.11-13; core tables 1-9 in body, appendix tables 10-12;
+      Figure 5 cited; SecDev template `sigconf,review,anonymous` for double-blind)
 - [x] E1/E2 corrected tables and views in `analysis/`
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
 - [x] E3 D4 multi-file external-validity tier (18 variants, three three-file
-      apps; 0 label mismatches; whole-file F1 0.696, guard-aware no-import
-      0.588, guard-aware with imported helpers 0.957) in `corpus/heldout/d4/`,
+      apps; 0 label mismatches; four cache-disabled direct-API arms:
+      route-only whole-file F1 0.696, whole-file + imported helpers
+      1.000, guard-aware no imports 0.588, guard-aware + imported helpers
+      0.957; all 72 rows direct API) in `corpus/heldout/d4/`,
       `analysis/d4_multifile/`, `analysis/heldout/d4_report.md`
 - [x] E3 D3 four historical CVE pairs documented as exploratory case study
       (unified revision denominators; below 10--20 target; whole-file generic
@@ -64,10 +66,9 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       three times per arm on the same sample (mean F1 0.987 vs 0.948; 1 vs 4
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
-      anonymity scan; latest rebuild 2026-12-26
-      (`analysis/transcripts/2026-12-26-e8-package-rebuild.log`, tar sha256
-      `f713e529c967ebcc5ac54858bee835768f93f51526998e3b053c4f92f0a2a5c7`;
-      clean-extraction verification
+      anonymity scan; latest rebuild 2026-12-26 (tar sha256
+      `ba91f4299a083a802e07b9c30766d6ea10f59e8bd34ff17d7787b9dfcdc0f44f`;
+      fresh paper tables byte-verified; clean-extraction verification
       `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and clean
       networkless Docker-container verification
       `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log` passed)

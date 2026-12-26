@@ -1,26 +1,26 @@
 % generated from analysis/factorial, analysis/static_baselines, and E2 predictions
-\begin{table*}[t]
+\begin{table}[H]
 \centering
-\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). LLM rows use fresh cache-disabled single runs (repeat 1 where repeated; multi-repeat means/SD in Table~\ref{tab:e4}); \emph{one-round} and \emph{thinking off} are fresh reruns. CodeQL and Psalm are deterministic runs on their covered language subsets (shown as N; CodeQL has no PHP support; Psalm targets PHP only). Abst.\ is the abstention rate. The oracle-assisted cascade is excluded because it resolves abstentions with the ground-truth prober; its implementation and results are retained in the replication package.}
+\caption{RQ2: baseline comparison on the 66-variant paired D1 inventory set (54 vulnerable, 12 safe). LLM rows use fresh cache-disabled single runs (repeat 1 where repeated; multi-repeat means/SD in Table~\ref{tab:e4}); \emph{one-round} and \emph{thinking off} are fresh reruns. CodeQL and Psalm cover language subsets (N shown; CodeQL has no PHP, Psalm PHP only); counts are TP/FP/FN/TN; BA/Spec.\ is balanced accuracy/specificity. The oracle-assisted cascade is excluded because it resolves abstentions with the ground-truth prober.}
 \label{tab:e2}
-\footnotesize
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
-\textbf{Method} & \textbf{N} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{MCC} & \textbf{BA} & \textbf{Spec.} & \textbf{Abst.}\\
+\textbf{Method} & \textbf{N} & \textbf{TP/FP/FN/TN} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{MCC} & \textbf{BA/Spec.} & \textbf{Abst.}\\
 \midrule
-Always-positive & 66 & 54 & 12 & 0 & 0 & 0.818 & 1.000 & 0.900 & 0.000 & 0.500 & 0.000 & 0.000\\
-Semgrep upstream & 66 & 26 & 4 & 28 & 8 & 0.867 & 0.481 & 0.619 & 0.115 & 0.574 & 0.667 & 0.000\\
-Custom static inventory & 66 & 54 & 12 & 0 & 0 & 0.818 & 1.000 & 0.900 & 0.000 & 0.500 & 0.000 & 0.000\\
-Custom taint analysis & 66 & 47 & 9 & 7 & 3 & 0.839 & 0.870 & 0.855 & 0.129 & 0.560 & 0.250 & 0.000\\
-CodeQL (Python) & 25 & 17 & 2 & 4 & 2 & 0.895 & 0.810 & 0.850 & 0.266 & 0.655 & 0.500 & 0.000\\
-CodeQL (JS, out-of-box) & 25 & 0 & 0 & 21 & 4 & n/a & 0.000 & 0.000 & 0.000 & 0.500 & 1.000 & 0.000\\
-CodeQL (JS, custom source model) & 25 & 21 & 3 & 0 & 1 & 0.875 & 1.000 & 0.933 & 0.468 & 0.625 & 0.250 & 0.000\\
-Psalm 7.51.1 (PHP) & 16 & 12 & 2 & 0 & 2 & 0.857 & 1.000 & 0.923 & 0.655 & 0.750 & 0.500 & 0.000\\
-Whole-file generic LLM (fresh r1) & 66 & 54 & 1 & 0 & 11 & 0.982 & 1.000 & 0.991 & 0.949 & 0.958 & 0.917 & 0.000\\
-LLM one-round (fresh) & 66 & 46 & 0 & 8 & 12 & 1.000 & 0.852 & 0.920 & 0.715 & 0.926 & 1.000 & 0.152\\
-LLM guard-aware (fresh r1) & 66 & 46 & 1 & 8 & 11 & 0.979 & 0.852 & 0.911 & 0.655 & 0.884 & 0.917 & 0.121\\
-LLM guard-aware, thinking off (fresh) & 66 & 50 & 6 & 4 & 6 & 0.893 & 0.926 & 0.909 & 0.458 & 0.713 & 0.500 & 0.061\\
+Always-positive & 66 & 54/12/0/0 & 0.818 & 1.000 & 0.900 & 0.000 & 0.500/0.000 & 0.000\\
+Semgrep upstream & 66 & 26/4/28/8 & 0.867 & 0.481 & 0.619 & 0.115 & 0.574/0.667 & 0.000\\
+Custom static inventory & 66 & 54/12/0/0 & 0.818 & 1.000 & 0.900 & 0.000 & 0.500/0.000 & 0.000\\
+Custom taint analysis & 66 & 47/9/7/3 & 0.839 & 0.870 & 0.855 & 0.129 & 0.560/0.250 & 0.000\\
+CodeQL (Python) & 25 & 17/2/4/2 & 0.895 & 0.810 & 0.850 & 0.266 & 0.655/0.500 & 0.000\\
+CodeQL (JS, out-of-box) & 25 & 0/0/21/4 & n/a & 0.000 & 0.000 & 0.000 & 0.500/1.000 & 0.000\\
+CodeQL (JS, custom model) & 25 & 21/3/0/1 & 0.875 & 1.000 & 0.933 & 0.468 & 0.625/0.250 & 0.000\\
+Psalm 7.51.1 (PHP) & 16 & 12/2/0/2 & 0.857 & 1.000 & 0.923 & 0.655 & 0.750/0.500 & 0.000\\
+Whole-file generic (fresh r1) & 66 & 54/1/0/11 & 0.982 & 1.000 & 0.991 & 0.949 & 0.958/0.917 & 0.000\\
+LLM one-round (fresh) & 66 & 46/0/8/12 & 1.000 & 0.852 & 0.920 & 0.715 & 0.926/1.000 & 0.152\\
+LLM guard-aware (fresh r1) & 66 & 46/1/8/11 & 0.979 & 0.852 & 0.911 & 0.655 & 0.884/0.917 & 0.121\\
+LLM guard-aware (thinking off) & 66 & 50/6/4/6 & 0.893 & 0.926 & 0.909 & 0.458 & 0.713/0.500 & 0.061\\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
