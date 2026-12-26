@@ -1,24 +1,24 @@
 % generated from analysis/heldout/d2_metrics, analysis/static_baselines
-\begin{table*}[t]
+\begin{table}[H]
 \centering
-\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled). End-to-end and paired inventory views coincide. LLM rows show repeat 1 of three completed repeats (means/SDs and flip rates in Table~\ref{tab:e4}). CodeQL and Psalm are deterministic on their covered subsets (N shown). The oracle-assisted cascade is excluded from this independent comparison. Under end-to-end scoring, abstention counts as no alert; one safe route \texttt{d2-py-012} is a TN for guard-aware.}
+\caption{RQ4: frozen held-out D2 benchmark (36 cases: 24 vulnerable, 12 safe; three new applications, cache disabled). End-to-end and paired inventory views coincide. LLM rows show repeat 1 of three completed repeats (means/SDs and flip rates in Table~\ref{tab:e4}). CodeQL and Psalm are deterministic on their covered subsets (N shown); counts are TP/FP/FN/TN; BA/Spec.\ is balanced accuracy/specificity. Abstention counts as no alert; one safe route \texttt{d2-py-012} is a TN for guard-aware. Oracle-assisted cascade excluded.}
 \label{tab:e3d2}
-\footnotesize
-\setlength{\tabcolsep}{3.8pt}
-\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
-\textbf{Method} & \textbf{N} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{TN} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{MCC} & \textbf{BA} & \textbf{Spec.} & \textbf{Abst.}\\
+\textbf{Method} & \textbf{N} & \textbf{TP/FP/FN/TN} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{MCC} & \textbf{BA/Spec.} & \textbf{Abst.}\\
 \midrule
-Always-positive & 36 & 24 & 12 & 0 & 0 & 0.667 & 1.000 & 0.800 & 0.000 & 0.500 & 0.000 & 0.000\\
-Semgrep upstream & 36 & 12 & 5 & 12 & 7 & 0.706 & 0.500 & 0.585 & 0.079 & 0.542 & 0.583 & 0.000\\
-Custom static inventory & 36 & 24 & 12 & 0 & 0 & 0.667 & 1.000 & 0.800 & 0.000 & 0.500 & 0.000 & 0.000\\
-Custom taint analysis & 36 & 21 & 9 & 3 & 3 & 0.700 & 0.875 & 0.778 & 0.158 & 0.562 & 0.250 & 0.000\\
-CodeQL (Python) & 12 & 7 & 3 & 1 & 1 & 0.700 & 0.875 & 0.778 & 0.158 & 0.562 & 0.250 & 0.000\\
-CodeQL (JS, out-of-box) & 12 & 0 & 0 & 8 & 4 & n/a & 0.000 & 0.000 & 0.000 & 0.500 & 1.000 & 0.000\\
-CodeQL (JS, custom source model) & 12 & 8 & 3 & 0 & 1 & 0.727 & 1.000 & 0.842 & 0.426 & 0.625 & 0.250 & 0.000\\
-Psalm 7.51.1 (PHP) & 12 & 7 & 3 & 1 & 1 & 0.700 & 0.875 & 0.778 & 0.158 & 0.562 & 0.250 & 0.000\\
-Whole-file generic LLM (fresh r1) & 36 & 24 & 0 & 0 & 12 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 0.000\\
-LLM guard-aware (fresh r1) & 36 & 21 & 0 & 3 & 12 & 1.000 & 0.875 & 0.933 & 0.837 & 0.938 & 1.000 & 0.111\\
+Always-positive & 36 & 24/12/0/0 & 0.667 & 1.000 & 0.800 & 0.000 & 0.500/0.000 & 0.000\\
+Semgrep upstream & 36 & 12/5/12/7 & 0.706 & 0.500 & 0.585 & 0.079 & 0.542/0.583 & 0.000\\
+Custom static inventory & 36 & 24/12/0/0 & 0.667 & 1.000 & 0.800 & 0.000 & 0.500/0.000 & 0.000\\
+Custom taint analysis & 36 & 21/9/3/3 & 0.700 & 0.875 & 0.778 & 0.158 & 0.562/0.250 & 0.000\\
+CodeQL (Python) & 12 & 7/3/1/1 & 0.700 & 0.875 & 0.778 & 0.158 & 0.562/0.250 & 0.000\\
+CodeQL (JS, out-of-box) & 12 & 0/0/8/4 & n/a & 0.000 & 0.000 & 0.000 & 0.500/1.000 & 0.000\\
+CodeQL (JS, custom model) & 12 & 8/3/0/1 & 0.727 & 1.000 & 0.842 & 0.426 & 0.625/0.250 & 0.000\\
+Psalm 7.51.1 (PHP) & 12 & 7/3/1/1 & 0.700 & 0.875 & 0.778 & 0.158 & 0.562/0.250 & 0.000\\
+Whole-file generic (fresh r1) & 36 & 24/0/0/12 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000/1.000 & 0.000\\
+LLM guard-aware (fresh r1) & 36 & 21/0/3/12 & 1.000 & 0.875 & 0.933 & 0.837 & 0.938/1.000 & 0.111\\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}

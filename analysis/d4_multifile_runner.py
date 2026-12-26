@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """D4 multi-file held-out LLM experiment (cache-disabled).
 
-Three arms over the 18 D4 variants:
-  whole_file_generic   route file only, full route file, generic SSRF prompt
-  guard_no_context     local-window guard-aware judge, no helper modules
-  guard_with_context   same judge, imported sibling helper modules attached
+Four arms over the 18 D4 variants:
+  whole_file_generic     route file only, full route file, generic SSRF prompt
+  whole_file_with_context  same generic whole-file prompt plus imported helpers
+  guard_no_context       local-window guard-aware judge, no helper modules
+  guard_with_context     same judge, imported sibling helper modules attached
 
-The whole-file prompt is identical to the D2 baseline. The two guard-aware
-arms use the same model, prompt schema, rounds and settings; only the attached
-imported helper-module context differs, so the pair isolates cross-file context.
+The whole-file generic prompt is identical to the D2 baseline. The two
+guard-aware arms use the same model, prompt schema, rounds and settings; only
+the attached imported helper-module context differs, so the pair isolates
+cross-file context.  whole_file_with_context adds the same helper modules to
+the whole-file generic prompt, giving a context-controlled comparison for the
+whole-file arm as well.
 """
 from __future__ import annotations
 
@@ -52,7 +56,8 @@ SUMMARY_JSON = OUT_DIR / "summary.json"
 SUMMARY_MD = OUT_DIR / "summary.md"
 META_JSON = OUT_DIR / "run_metadata.json"
 
-METHODS = ("whole_file_generic", "guard_no_context", "guard_with_context")
+METHODS = ("whole_file_generic", "whole_file_with_context",
+           "guard_no_context", "guard_with_context")
 _HEADERS: dict = {}
 
 
@@ -186,6 +191,79 @@ def run_whole(row: dict, repeat: int, provider: str, model: str | None,
     except Exception as exc:  # noqa: BLE001
         return {
             "method": "whole_file_generic", "repeat": repeat,
+            "target": row["variant"], "variant": row["variant"], **row,
+            "provider": provider, "model_used": model or "provider-default",
+            "error": f"{type(exc).__name__}: {exc}",
+            "seconds": round(time.time() - started, 3),
+        }
+
+
+def _render_whole_context(app_file: str, lang: str) -> list[tuple[str, str]]:
+    blocks: list[tuple[str, str]] = []
+    fence = "javascript" if lang.startswith(("js", "javascript", "node")) else lang
+    for item in helper_context(app_file):
+        path = REPO / item["path"]
+        lines = wf_strip(path, path.read_text(encoding="utf-8"))
+        numbered = "\n".join(
+            ("*" if False else " ") + f"{number:5d}  {line}"
+            for number, line in enumerate(lines, 1))
+        blocks.append((item["label"], numbered))
+    return blocks
+
+
+def _whole_context_prompt(row: dict, route_prompt: str,
+                          blocks: list[tuple[str, str]]) -> str:
+    fence = "javascript" if row["lang"].startswith(("js", "javascript", "node")) else row["lang"]
+    related = [
+        "## Related code from the same revision",
+        "",
+        "The flagged route file imports these helper modules from the same",
+        "revision. Comments and docstrings have been removed; line numbers are",
+        "the real line numbers of each helper file.",
+        "",
+    ]
+    for label, text in blocks:
+        related += [f"### {label}", "", f"```{fence}", text, "```", ""]
+    marker = "\n## Output\n"
+    if marker not in route_prompt:
+        raise ValueError("whole-file prompt is missing the Output section")
+    return route_prompt.replace(marker, "\n" + "\n".join(related) + marker, 1)
+
+
+def run_whole_with_context(row: dict, repeat: int, provider: str,
+                           model: str | None, temperature: float) -> dict:
+    started = time.time()
+    try:
+        client = _client(provider, model, temperature)
+        client.check_ready()
+        path = REPO / row["file"]
+        lines = wf_strip(path, path.read_text(encoding="utf-8"))
+        blocks = _render_whole_context(row["file"], row["lang"])
+        prompt = _whole_context_prompt(row, wf_prompt(row, lines), blocks)
+        completion = client.complete(prompt, system=WF_SYSTEM)
+        answer = wf_parse(completion.text)
+        return {
+            "method": "whole_file_with_context", "repeat": repeat,
+            "target": row["variant"], "variant": row["variant"],
+            **row,
+            "provider": client.provider, "model_used": client.model,
+            "verdict": answer["verdict"],
+            "confidence": answer.get("confidence", 0.0),
+            "reasoning": answer.get("reasoning", ""),
+            "parse_error": answer.get("parse_error", ""),
+            "calls": client.calls,
+            "reasoning_tokens": client.reasoning_tokens,
+            "tokens_in": client.tokens_in, "tokens_out": client.tokens_out,
+            "seconds": round(time.time() - started, 3),
+            "cached": completion.cached,
+            "prompt_chars": len(prompt),
+            "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "context_files": [item["path"] for item in helper_context(row["file"])],
+            "context_labels": [label for label, _ in blocks],
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "method": "whole_file_with_context", "repeat": repeat,
             "target": row["variant"], "variant": row["variant"], **row,
             "provider": provider, "model_used": model or "provider-default",
             "error": f"{type(exc).__name__}: {exc}",
@@ -445,8 +523,7 @@ def summarize() -> dict:
                 f"tokens_out={data['tokens_out']} reasoning_tokens={data['reasoning_tokens']} "
                 f"seconds_sum={data['seconds_sum']}",
                 f"- providers: {data.get('providers_used', {})} "
-                f"(usage-unreported rows: {data.get('usage_unreported_rows', 0)}; "
-                f"token totals cover direct rows only)",
+                f"(usage-unreported rows: {data.get('usage_unreported_rows', 0)})",
                 f"- context files: {data['context_files']}",
                 "",
             ]
@@ -515,7 +592,8 @@ def main() -> int:
     for repeat in repeats:
         for method in methods:
             for row in rows:
-                target = (row["variant"] if method == "whole_file_generic"
+                target = (row["variant"] if method in
+                          ("whole_file_generic", "whole_file_with_context")
                           else f"{row['file']}:{row['line']}")
                 tasks.append((method, repeat, target, row))
     done = set()
@@ -565,6 +643,9 @@ def main() -> int:
             if method == "whole_file_generic":
                 fut = pool.submit(run_whole, row, repeat, args.provider,
                                   args.model, args.temperature)
+            elif method == "whole_file_with_context":
+                fut = pool.submit(run_whole_with_context, row, repeat,
+                                  args.provider, args.model, args.temperature)
             else:
                 fut = pool.submit(run_guard, row, repeat,
                                   method == "guard_with_context",

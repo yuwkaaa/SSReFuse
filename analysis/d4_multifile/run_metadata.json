@@ -1,18 +1,21 @@
 {
   "tier": "D4 multi-file external-validity held-out",
-  "provider": "deepseek direct API (51 rows) plus OpenCode subscription transport for 3 guard_with_context rows",
-  "model": "deepseek-flash (direct); opencode-go/deepseek-v4.1-flash (3 rows via OpenCode)",
+  "provider": "deepseek direct API",
+  "model": "deepseek-flash",
   "temperature": 0.0,
   "reasoning_effort": "high",
   "cache_enabled": false,
   "comments_stripped": true,
   "methods": [
     "whole_file_generic",
+    "whole_file_with_context",
     "guard_no_context",
     "guard_with_context"
   ],
   "repeats": [1],
   "variant_count": 18,
+  "successful_rows": 72,
+  "residual_errors": 0,
   "labels": {
     "vulnerable": 12,
     "safe": 6
@@ -28,6 +31,6 @@
     "Upgrade-Insecure-Requests",
     "User-Agent"
   ],
-  "context_policy": "guard_with_context attaches every sibling module imported by the route file as a full comment-stripped context block; helper names and route names are neutral.",
-  "provider_note": "Direct API returned HTTP 402 (insufficient balance) on the final three guard_with_context rows; those rows were completed through the local OpenCode server with opencode-go/deepseek-v4.1-flash (same model family). Those three rows lack temperature control and token accounting; the 15 direct-API guard_with_context rows alone give TP=10, FP=0, FN=1, TN=4, F1=0.952. Residual errors: zero. Full error attempts and raw outputs are in ignored results/heldout/d4/llm-raw.jsonl; summary.json is the tracked aggregate."
+  "context_policy": "whole_file_with_context appends every sibling helper module imported by the route file to the whole-file generic prompt; guard_with_context attaches the same helper modules to the local-window guard-aware judge. Helper names and route names are neutral; comments and docstrings are stripped.",
+  "run_note": "All 72 row evaluations (4 arms x 18 variants) are direct DeepSeek API calls with cache disabled, temperature 0 and high reasoning effort. The three guard_with_context rows that initially failed over direct API with HTTP 402 were rerun directly after balance was restored and the OpenCode rows were removed from the canonical raw file; the earlier mixed run is archived only in ignored results/heldout/d4/llm-raw-2026-12-25-mixed.jsonl."
 }

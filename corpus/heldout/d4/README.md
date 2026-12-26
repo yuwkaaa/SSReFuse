@@ -71,10 +71,11 @@ and D2 result trees are untouched. The LLM arms are in
 `analysis/d4_multifile/summary.md` and `docs/REPRODUCING.md`.
 
 The D4 LLM run is one clean cache-disabled pass per arm at temperature 0 with
-comments stripped. `guard_no_context` and `guard_with_context` use the same
-model, prompt schema and rounds; only the attached imported helper modules
-differ. The whole-file generic arm receives the route file only and is the
-standard un-orchestrated baseline. Three of the 18 `guard_with_context` rows
-were completed through the local OpenCode subscription transport with the same
-model family after the direct API returned HTTP 402; every other LLM row was a
-direct-model call and residual errors are zero.
+comments stripped. Four arms are evaluated: `whole_file_generic` receives the
+route file only; `whole_file_with_context` receives the same whole-file generic
+prompt plus imported helper modules; `guard_no_context` is the local-window
+guard-aware judge without helper modules; `guard_with_context` attaches the
+same imported helper modules as `whole_file_with_context` to the guard-aware
+judge. All 72 row evaluations (4 arms x 18 variants) are direct DeepSeek API
+calls with cache disabled, temperature 0 and high reasoning effort; residual
+errors are zero.

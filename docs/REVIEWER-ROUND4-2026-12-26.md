@@ -143,3 +143,21 @@ Current baseline for comparison (before tomorrow's changes):
 - Package sha256 `f713e529c967ebcc5ac54858bee835768f93f51526998e3b053c4f92f0a2a5c7`.
 - D4: whole-file 0.696, guard-aware no imports 0.588, guard-aware + imported
   helpers 0.957 (15 direct + 3 OpenCode rows); labels 18/18 zero mismatches.
+
+## Status after 2026-12-26 follow-up execution
+
+- Completed the 21-call D4 follow-up: added whole-file + imported helpers
+  (F1 1.000, 18 calls) and reran the three former OpenCode rows directly
+  (all 72 evaluations now direct DeepSeek API, cache disabled, temperature 0,
+  high effort, zero residual errors).
+- Paper now 13 pages total: content + Acknowledgment end p.10, references p.10,
+  appendix pp.11-13; nine core tables in body in first-mention order
+  (runtime 1, E2 2, repeatability 3, factorial 4, coverage 5, cross-model 6,
+  D2 7, D4 8, cost 9), appendix tables 10-12; Figure 5 cited; grammar,
+  static-time, not_applicable, CodeQL abstract parenthetical, D3 total row, and
+  2x2 interaction analysis fixed.
+- Offline verifier now regenerates all nine data-driven paper tables
+  (E2/E3-D2/E4/E5/D4/factorial/coverage/cost/runtime) byte-for-byte from saved
+  CSV/JSON artifacts; package build fails on drift. Final package sha256
+  `ba91f4299a083a802e07b9c30766d6ea10f59e8bd34ff17d7787b9dfcdc0f44f`;
+  clean-extraction and networkless Docker verification both pass.

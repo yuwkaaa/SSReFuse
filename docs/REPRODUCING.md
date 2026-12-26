@@ -97,9 +97,9 @@ python corpus/heldout/run_d4.py validate
 ./docker/run.sh python corpus/heldout/run_d4.py static
 ```
 
-The LLM arms (route-only whole-file, guard-aware without imports, guard-aware
-with imported helper modules attached) run on the host with browser headers and
-a cache-disabled client:
+The four LLM arms (route-only whole-file, whole-file plus imported helper
+modules, guard-aware without imports, guard-aware with imported helper modules
+attached) run on the host with browser headers and a cache-disabled client:
 
 ```sh
 UA_PY_PATH=/path/to/ua.py python analysis/d4_multifile_runner.py \
@@ -107,10 +107,12 @@ UA_PY_PATH=/path/to/ua.py python analysis/d4_multifile_runner.py \
 python analysis/d4_multifile_runner.py --summarize-only
 ```
 
-The guard-with-context arm had 15 direct DeepSeek rows and 3 rows completed via
-`--provider opencode --model opencode-go/deepseek-v4.1-flash` after the direct
-API returned HTTP 402; the raw runner file is resumable and ignored by git.
-Results are under `results/heldout/d4/`; committed summaries are
+All 72 row evaluations (4 arms x 18 variants) are direct DeepSeek API calls
+with cache disabled, temperature 0 and high reasoning effort; the three initial
+HTTP 402 guard-with-context rows and the 18 whole-file+helpers rows were run
+directly after balance restoration (`--only whole_file_with_context,guard_with_context`),
+and residual errors are zero. The raw runner file is resumable and ignored by
+git. Results are under `results/heldout/d4/`; committed summaries are
 `analysis/d4_multifile/summary.json`, `analysis/heldout/d4_report.md`,
 `analysis/heldout/d4_{metrics,predictions}.csv`, and
 `analysis/heldout/d4_overlap.json`; transcripts are under

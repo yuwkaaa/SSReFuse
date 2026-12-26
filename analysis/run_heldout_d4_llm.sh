@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 : "${UA_PY_PATH:?set UA_PY_PATH to a browser-headers ua.py}"
 LOG_DIR="analysis/transcripts"
 mkdir -p "$LOG_DIR"
-LOG="$LOG_DIR/2026-12-26-d4-llm.log"
+LOG="$LOG_DIR/${LOG_NAME:-2026-12-26-d4-llm.log}"
 
 {
   echo "=== SSReFuse D4 multi-file LLM arms ==="

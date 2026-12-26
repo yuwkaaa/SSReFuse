@@ -1,58 +1,8 @@
 {
-  "raw_rows": 61,
-  "successful_rows": 54,
-  "error_attempts": 7,
-  "errors": [
-    {
-      "method": "guard_with_context",
-      "repeat": 1,
-      "variant": "d4-py-004",
-      "target": "corpus/heldout/d4/py_worker/app.py:78",
-      "error_tag": "direct API HTTP 402: insufficient balance"
-    },
-    {
-      "method": "guard_with_context",
-      "repeat": 1,
-      "variant": "d4-py-005",
-      "target": "corpus/heldout/d4/py_worker/app.py:89",
-      "error_tag": "direct API HTTP 402: insufficient balance"
-    },
-    {
-      "method": "guard_with_context",
-      "repeat": 1,
-      "variant": "d4-py-006",
-      "target": "corpus/heldout/d4/py_worker/app.py:101",
-      "error_tag": "direct API HTTP 402: insufficient balance"
-    },
-    {
-      "method": "guard_with_context",
-      "repeat": 1,
-      "variant": "d4-py-004",
-      "target": "corpus/heldout/d4/py_worker/app.py:78",
-      "error_tag": "OpenCode server discovery failed (CLI not on PATH)"
-    },
-    {
-      "method": "guard_with_context",
-      "repeat": 1,
-      "variant": "d4-py-005",
-      "target": "corpus/heldout/d4/py_worker/app.py:89",
-      "error_tag": "OpenCode server discovery failed (CLI not on PATH)"
-    },
-    {
-      "method": "guard_with_context",
-      "repeat": 1,
-      "variant": "d4-py-006",
-      "target": "corpus/heldout/d4/py_worker/app.py:101",
-      "error_tag": "OpenCode server discovery failed (CLI not on PATH)"
-    },
-    {
-      "method": "guard_with_context",
-      "repeat": 1,
-      "variant": "d4-py-004",
-      "target": "corpus/heldout/d4/py_worker/app.py:78",
-      "error_tag": "OpenCode initial model resolution 404"
-    }
-  ],
+  "raw_rows": 72,
+  "successful_rows": 72,
+  "error_attempts": 0,
+  "errors": [],
   "methods": {
     "whole_file_generic": {
       "repeats": [
@@ -215,6 +165,163 @@
       "usage_unreported_rows": 0,
       "direct_api_rows": 18,
       "context_files": []
+    },
+    "whole_file_with_context": {
+      "repeats": [
+        1
+      ],
+      "headline_repeat": 1,
+      "headline": {
+        "n": 18,
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "abstain": 0,
+        "parse_error": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "mcc": 1.0,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "selective_definite": {
+          "n": 18,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "verdicts": {
+          "d4-js-001": "vulnerable",
+          "d4-js-002": "vulnerable",
+          "d4-js-004": "vulnerable",
+          "d4-js-003": "vulnerable",
+          "d4-js-005": "safe",
+          "d4-js-006": "safe",
+          "d4-php-001": "vulnerable",
+          "d4-php-002": "vulnerable",
+          "d4-php-004": "vulnerable",
+          "d4-php-003": "vulnerable",
+          "d4-py-001": "vulnerable",
+          "d4-py-002": "vulnerable",
+          "d4-php-005": "safe",
+          "d4-py-003": "vulnerable",
+          "d4-py-004": "vulnerable",
+          "d4-py-006": "safe",
+          "d4-php-006": "safe",
+          "d4-py-005": "safe"
+        },
+        "per_lang": {
+          "javascript": {
+            "n=vulnerable": 4,
+            "tp": 4,
+            "n=safe": 2,
+            "tn": 2
+          },
+          "php": {
+            "n=vulnerable": 4,
+            "tp": 4,
+            "n=safe": 2,
+            "tn": 2
+          },
+          "python": {
+            "n=vulnerable": 4,
+            "tp": 4,
+            "n=safe": 2,
+            "tn": 2
+          }
+        }
+      },
+      "mean_f1": 1.0,
+      "all_repeats": {
+        "1": {
+          "n": 18,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "abstain": 0,
+          "parse_error": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mcc": 1.0,
+          "coverage": 1.0,
+          "abstention_rate": 0.0,
+          "selective_definite": {
+            "n": 18,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "tn": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "verdicts": {
+            "d4-js-001": "vulnerable",
+            "d4-js-002": "vulnerable",
+            "d4-js-004": "vulnerable",
+            "d4-js-003": "vulnerable",
+            "d4-js-005": "safe",
+            "d4-js-006": "safe",
+            "d4-php-001": "vulnerable",
+            "d4-php-002": "vulnerable",
+            "d4-php-004": "vulnerable",
+            "d4-php-003": "vulnerable",
+            "d4-py-001": "vulnerable",
+            "d4-py-002": "vulnerable",
+            "d4-php-005": "safe",
+            "d4-py-003": "vulnerable",
+            "d4-py-004": "vulnerable",
+            "d4-py-006": "safe",
+            "d4-php-006": "safe",
+            "d4-py-005": "safe"
+          },
+          "per_lang": {
+            "javascript": {
+              "n=vulnerable": 4,
+              "tp": 4,
+              "n=safe": 2,
+              "tn": 2
+            },
+            "php": {
+              "n=vulnerable": 4,
+              "tp": 4,
+              "n=safe": 2,
+              "tn": 2
+            },
+            "python": {
+              "n=vulnerable": 4,
+              "tp": 4,
+              "n=safe": 2,
+              "tn": 2
+            }
+          }
+        }
+      },
+      "calls": 18,
+      "tokens_in": 48018,
+      "tokens_out": 32865,
+      "reasoning_tokens": 29290,
+      "seconds_sum": 166.1,
+      "providers_used": {
+        "deepseek/deepseek-flash": 18
+      },
+      "usage_unreported_rows": 0,
+      "direct_api_rows": 18,
+      "context_files": [
+        "corpus/heldout/d4/node_router/job_store.js",
+        "corpus/heldout/d4/node_router/url_policy.js",
+        "corpus/heldout/d4/php_dispatcher/job_store.php",
+        "corpus/heldout/d4/php_dispatcher/url_policy.php",
+        "corpus/heldout/d4/py_worker/job_store.py",
+        "corpus/heldout/d4/py_worker/url_policy.py"
+      ]
     },
     "guard_no_context": {
       "repeats": [
@@ -512,17 +619,16 @@
           }
         }
       },
-      "calls": 19,
-      "tokens_in": 57408,
-      "tokens_out": 90955,
-      "reasoning_tokens": 81140,
-      "seconds_sum": 535.2,
+      "calls": 20,
+      "tokens_in": 70737,
+      "tokens_out": 136618,
+      "reasoning_tokens": 124320,
+      "seconds_sum": 544.9,
       "providers_used": {
-        "deepseek/deepseek-flash": 15,
-        "opencode/opencode-go/deepseek-v4.1-flash": 3
+        "deepseek/deepseek-flash": 18
       },
-      "usage_unreported_rows": 3,
-      "direct_api_rows": 15,
+      "usage_unreported_rows": 0,
+      "direct_api_rows": 18,
       "context_files": [
         "corpus/heldout/d4/node_router/job_store.js",
         "corpus/heldout/d4/node_router/url_policy.js",

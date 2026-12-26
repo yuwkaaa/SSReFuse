@@ -12,13 +12,17 @@ no network and no API key are required.
    python analysis/verify_offline.py --root .
    ```
 
-   Do not run `generate_tables.py --root .` or `generate_figures.py --root .`
-   before verifying; they overwrite the reference files under `expected/` and
-   make the comparison circular.
+   Do not run `generate_tables.py --root .`, `generate_fresh_tables.py --root .`
+   or `generate_figures.py --root .` before verifying; they overwrite reference
+   files under `expected/` and make the comparison circular.
 
 3. Confirm the checker prints:
-   - `table match` for `e2_metrics.md`, `e2_metrics.tex`,
+   - `stored table match` for `e2_metrics.md`, `e2_metrics.tex`,
      `e4_statistics.md`, `e4_statistics.tex`, `e3_d2.tex`;
+   - `fresh table match` for `expected/tables/paper/e2_metrics.tex`,
+     `e3_d2.tex`, `e4_statistics.tex`, `e5_cross_model.tex`, `d4_multifile.tex`,
+     `factorial.tex`, `coverage_common.tex`, `cost_summary.tex`,
+     `runtime_divergence.tex` (all nine regenerated from saved CSV/JSON);
    - `figure match` for `f1_methods.svg`, `f1_repeatability.svg`;
    - `OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables,
      anonymity scan`.
@@ -37,15 +41,16 @@ no network and no API key are required.
      `results/coverage_common_definite.csv` (D1 common-definite accuracy
      0.982–1.000; D2 1.000).
    - D4 multi-file tier in `results/d4_metrics.csv` / `d4_predictions.csv`
-     (18 variants: 12 vulnerable / 6 safe; whole-file generic F1 0.696,
-     guard-aware no-import F1 0.588, guard-aware with imported helpers F1
-     0.957; `d4_summary.json` residual errors empty).
+     (18 variants: 12 vulnerable / 6 safe; route-only whole-file F1 0.696,
+     whole-file + imported helpers 1.000, guard-aware no-import F1 0.588,
+     guard-aware with imported helpers F1 0.957; `d4_summary.json` successful
+     rows 72, residual errors empty).
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
-Author-side status: the package was rebuilt on 2026-12-26 after adding the D4
-multi-file artifacts (tar sha256
-`f713e529c967ebcc5ac54858bee835768f93f51526998e3b053c4f92f0a2a5c7`) and passed
+Author-side status: the package was rebuilt on 2026-12-26 after the D4
+four-arm update and fresh-table verifier extension (tar sha256
+`ba91f4299a083a802e07b9c30766d6ea10f59e8bd34ff17d7787b9dfcdc0f44f`) and passed
 clean-extraction offline verification
 (`analysis/transcripts/2026-12-26-d4-e8-clean-verify.log`) and clean
 networkless Docker-container verification

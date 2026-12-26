@@ -1,0 +1,66 @@
+=== SSReFuse D4 multi-file LLM arms ===
+timestamp_utc=2026-12-26T00:39:04Z
+commit=c1cba09ab6d3c13c0ff385ace047b07d63a9a6f2
+command=python analysis/d4_multifile_runner.py --only whole_file_with_context,guard_with_context --provider deepseek --model deepseek-flash --workers 3 --repeats 1
+env: API keys loaded (names redacted)
+browser headers: Accept, Accept-Encoding, Accept-Language, Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site, Sec-Fetch-User, Upgrade-Insecure-Requests, User-Agent
+rows=18 tasks=36 done=15 pending=21
+[1/21] whole_file_with_context r1 d4-js-001 -> vulnerable sec=2.42 elapsed=2.4
+[2/21] whole_file_with_context r1 d4-js-002 -> vulnerable sec=2.929 elapsed=2.9
+[3/21] whole_file_with_context r1 d4-js-004 -> vulnerable sec=2.531 elapsed=5.0
+[4/21] whole_file_with_context r1 d4-js-003 -> vulnerable sec=10.607 elapsed=10.6
+[5/21] whole_file_with_context r1 d4-js-005 -> safe sec=8.016 elapsed=11.0
+[6/21] whole_file_with_context r1 d4-js-006 -> safe sec=7.484 elapsed=12.5
+[7/21] whole_file_with_context r1 d4-php-001 -> vulnerable sec=1.996 elapsed=12.6
+[8/21] whole_file_with_context r1 d4-php-002 -> vulnerable sec=2.628 elapsed=13.6
+[9/21] whole_file_with_context r1 d4-php-004 -> vulnerable sec=2.459 elapsed=15.1
+[10/21] whole_file_with_context r1 d4-php-003 -> vulnerable sec=3.022 elapsed=15.5
+[11/21] whole_file_with_context r1 d4-py-001 -> vulnerable sec=1.294 elapsed=16.8
+[12/21] whole_file_with_context r1 d4-py-002 -> vulnerable sec=4.311 elapsed=21.1
+[13/21] whole_file_with_context r1 d4-php-005 -> safe sec=10.681 elapsed=24.3
+[14/21] whole_file_with_context r1 d4-py-003 -> vulnerable sec=3.317 elapsed=24.4
+[15/21] whole_file_with_context r1 d4-py-004 -> vulnerable sec=2.781 elapsed=27.0
+[16/21] whole_file_with_context r1 d4-py-006 -> safe sec=8.46 elapsed=35.5
+[17/21] whole_file_with_context r1 d4-php-006 -> safe sec=26.05 elapsed=41.1
+[18/21] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:89 -> safe sec=20.877 elapsed=62.0
+[19/21] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:101 -> safe sec=10.158 elapsed=72.2
+[20/21] whole_file_with_context r1 d4-py-005 -> safe sec=65.153 elapsed=89.6
+[21/21] guard_with_context r1 corpus/heldout/d4/py_worker/app.py:78 -> vulnerable sec=163.929 elapsed=199.4
+done=21 errors=0 elapsed=199.4
+{
+  "whole_file_generic": {
+    "f1": 0.6957,
+    "tp": 8,
+    "fp": 3,
+    "fn": 4,
+    "tn": 3,
+    "abstain": 2
+  },
+  "whole_file_with_context": {
+    "f1": 1.0,
+    "tp": 12,
+    "fp": 0,
+    "fn": 0,
+    "tn": 6,
+    "abstain": 0
+  },
+  "guard_no_context": {
+    "f1": 0.5882,
+    "tp": 5,
+    "fp": 0,
+    "fn": 7,
+    "tn": 6,
+    "abstain": 13
+  },
+  "guard_with_context": {
+    "f1": 0.9565,
+    "tp": 11,
+    "fp": 0,
+    "fn": 1,
+    "tn": 6,
+    "abstain": 1
+  }
+}
+error_attempts: 0 residual_errors: 0 wrote <repo>\analysis\d4_multifile\summary.json
+
+=== end ===
