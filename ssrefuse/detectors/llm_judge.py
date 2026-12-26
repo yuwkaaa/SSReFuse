@@ -56,6 +56,8 @@ class Judgement:
     reasoning_chars: int = 0
     json_mode_refused: bool = False
     parse_error: str = ""
+    slice_mode: str = "heuristic"
+    slice_files: list[str] = field(default_factory=list)
     raw: str = ""
 
     def as_dict(self) -> dict:
@@ -96,11 +98,14 @@ def _extract_json(text: str) -> tuple[dict, str]:
 
 class LLMJudge:
     def __init__(self, client: LLMClient, max_rounds: int = 2, slice_depth: int = 2,
-                 strip_comments: bool = True):
+                 strip_comments: bool = True, slice_mode: str = "heuristic"):
+        if slice_mode not in ("heuristic", "dataflow"):
+            raise ValueError(f"unknown slice_mode {slice_mode!r}")
         self.client = client
         self.max_rounds = max_rounds
         self.slice_depth = slice_depth
         self.strip_comments = strip_comments
+        self.slice_mode = slice_mode
 
     def judge_location(self, file: str, line: int, detector: str,
                        hint: dict | None = None,
@@ -118,7 +123,8 @@ class LLMJudge:
         judgement = Judgement(file=file, line=line, detector=detector,
                               provider=self.client.provider, model=self.client.model,
                               is_mock=self.client.is_mock,
-                              reasoning_effort=self.client.reasoning_effort)
+                              reasoning_effort=self.client.reasoning_effort,
+                              slice_mode=self.slice_mode)
         extra_functions: list[str] = []
         extra_values: list[str] = []
         previous: dict | None = None
@@ -167,22 +173,42 @@ class LLMJudge:
             context_lines += context_slice.line_count()
 
         for round_number in range(1, self.max_rounds + 1):
-            code_slice = slice_source(
-                REPO_ROOT / file if not str(file).startswith("/") else file,
-                line, depth=self.slice_depth, strip=self.strip_comments,
-                include_functions=extra_functions, include_values=extra_values)
-            hint["unresolved_calls"] = code_slice.unresolved_calls
-            hint["slice_notes"] = code_slice.notes
+            round_context_blocks = context_blocks
+            round_context_lines = context_lines
+            if self.slice_mode == "dataflow":
+                from ssrefuse.dataflow_slicing import slice_dataflow
+                source_path = REPO_ROOT / file if not str(file).startswith("/") else Path(file)
+                df = slice_dataflow(
+                    source_path, line, strip=self.strip_comments,
+                    include_functions=extra_functions,
+                    include_values=extra_values)
+                code_slice = df.primary
+                round_context_blocks = [
+                    (ctx.label, ctx.slice.render()) for ctx in df.contexts]
+                round_context_lines = sum(
+                    ctx.slice.line_count() for ctx in df.contexts)
+                judgement.slice_files = [ctx.path.name for ctx in df.contexts]
+                hint["unresolved_calls"] = df.unresolved_calls
+                hint["slice_notes"] = list(df.notes) + list(code_slice.notes)
+            else:
+                code_slice = slice_source(
+                    REPO_ROOT / file if not str(file).startswith("/") else file,
+                    line, depth=self.slice_depth, strip=self.strip_comments,
+                    include_functions=extra_functions, include_values=extra_values)
+                round_context_blocks = context_blocks
+                round_context_lines = context_lines
+                hint["unresolved_calls"] = code_slice.unresolved_calls
+                hint["slice_notes"] = code_slice.notes
             hint["detector"] = detector
             prompt = build_prompt(code_slice.render(), hint, round_number, previous,
-                                  context=context_blocks)
+                                  context=round_context_blocks)
             judgement.lang = str(hint.get("lang", ""))
 
             completion = self.client.complete(prompt, system=SYSTEM)
             answer, parse_note = _extract_json(completion.text)
 
             judgement.rounds = round_number
-            judgement.slice_lines = code_slice.line_count() + context_lines
+            judgement.slice_lines = code_slice.line_count() + round_context_lines
             judgement.raw = completion.text
             judgement.cached = completion.cached
             judgement.reasoning_effort = self.client.reasoning_effort

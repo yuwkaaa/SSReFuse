@@ -1,0 +1,78 @@
+{
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "effort": "high",
+  "temperature": 0.0,
+  "cache_enabled": false,
+  "comments_stripped": true,
+  "slice_mode": "tree-sitter backward dataflow slice",
+  "repeats": [
+    1
+  ],
+  "datasets": {
+    "d1": {
+      "whole_rows": 66,
+      "locations": 64
+    },
+    "d2": {
+      "whole_rows": 36,
+      "locations": 36
+    },
+    "d4": {
+      "whole_rows": 18,
+      "locations": 18
+    }
+  },
+  "methods": [
+    "whole_file_generic",
+    "local_slice_generic",
+    "local_slice_guard",
+    "dataflow_slice_generic",
+    "dataflow_slice_guard"
+  ],
+  "tasks_total": 592,
+  "tasks_this_invocation": 440,
+  "successful_this_invocation": 440,
+  "errors_this_invocation": 0,
+  "elapsed_s": 2148.7,
+  "invocations": [
+    {
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "effort": "high",
+      "temperature": 0.0,
+      "cache_enabled": false,
+      "comments_stripped": true,
+      "slice_mode": "tree-sitter backward dataflow slice",
+      "repeats": [
+        1
+      ],
+      "datasets": {
+        "d1": {
+          "whole_rows": 66,
+          "locations": 64
+        },
+        "d2": {
+          "whole_rows": 36,
+          "locations": 36
+        },
+        "d4": {
+          "whole_rows": 18,
+          "locations": 18
+        }
+      },
+      "methods": [
+        "whole_file_generic",
+        "local_slice_generic",
+        "local_slice_guard",
+        "dataflow_slice_generic",
+        "dataflow_slice_guard"
+      ],
+      "tasks_total": 592,
+      "tasks_this_invocation": 440,
+      "successful_this_invocation": 440,
+      "errors_this_invocation": 0,
+      "elapsed_s": 2148.7
+    }
+  ]
+}

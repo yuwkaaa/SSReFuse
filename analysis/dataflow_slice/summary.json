@@ -1,0 +1,633 @@
+{
+  "raw_rows": 592,
+  "successful_records": 592,
+  "error_attempts": 0,
+  "run_metadata": {
+    "provider": "openrouter",
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "effort": "high",
+    "temperature": 0.0,
+    "cache_enabled": false,
+    "comments_stripped": true,
+    "repeats": [
+      1
+    ],
+    "invocations": 1
+  },
+  "errors": [],
+  "methods": [
+    "whole_file_generic",
+    "local_slice_generic",
+    "local_slice_guard",
+    "dataflow_slice_generic",
+    "dataflow_slice_guard"
+  ],
+  "aggregate": {
+    "d1|whole_file_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9818,
+        "f1_ai": 0.9818,
+        "mcc": 0.8964,
+        "mcc_ai": 0.8964,
+        "precision": 0.9643,
+        "recall": 1.0,
+        "specificity": 0.8333,
+        "specificity_ai": 0.8333,
+        "balanced_accuracy": 0.9167,
+        "balanced_accuracy_ai": 0.9167,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 54.0,
+        "definite_fp": 2.0,
+        "definite_fn": 0.0,
+        "definite_tn": 10.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 66.0,
+        "reasoning_tokens": 106874.0,
+        "tokens_in": 406131.0,
+        "tokens_out": 118619.0,
+        "slice_lines": 0.0
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d1|local_slice_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9533,
+        "f1_ai": 0.9533,
+        "mcc": 0.7543,
+        "mcc_ai": 0.7543,
+        "precision": 0.9623,
+        "recall": 0.9444,
+        "specificity": 0.8333,
+        "specificity_ai": 0.8333,
+        "balanced_accuracy": 0.8889,
+        "balanced_accuracy_ai": 0.8889,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 51.0,
+        "definite_fp": 2.0,
+        "definite_fn": 3.0,
+        "definite_tn": 10.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 64.0,
+        "reasoning_tokens": 247456.0,
+        "tokens_in": 48896.0,
+        "tokens_out": 257329.0,
+        "slice_lines": 35.3
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d1|local_slice_guard": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.8932,
+        "f1_ai": 0.8846,
+        "mcc": 0.5308,
+        "mcc_ai": 0.4667,
+        "precision": 0.9388,
+        "recall": 0.8519,
+        "specificity": 0.75,
+        "specificity_ai": 0.6667,
+        "balanced_accuracy": 0.8009,
+        "balanced_accuracy_ai": 0.7593,
+        "coverage": 0.8636,
+        "abstention_rate": 0.1364,
+        "definite_tp": 46.0,
+        "definite_fp": 3.0,
+        "definite_fn": 0.0,
+        "definite_tn": 8.0,
+        "abstain_vuln": 8.0,
+        "abstain_safe": 1.0,
+        "calls": 70.0,
+        "reasoning_tokens": 477111.0,
+        "tokens_in": 203598.0,
+        "tokens_out": 514946.0,
+        "slice_lines": 35.4
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d1|dataflow_slice_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.972,
+        "f1_ai": 0.972,
+        "mcc": 0.8531,
+        "mcc_ai": 0.8531,
+        "precision": 0.9811,
+        "recall": 0.963,
+        "specificity": 0.9167,
+        "specificity_ai": 0.9167,
+        "balanced_accuracy": 0.9398,
+        "balanced_accuracy_ai": 0.9398,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 52.0,
+        "definite_fp": 1.0,
+        "definite_fn": 2.0,
+        "definite_tn": 11.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 64.0,
+        "reasoning_tokens": 229280.0,
+        "tokens_in": 35103.0,
+        "tokens_out": 238788.0,
+        "slice_lines": 14.1
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d1|dataflow_slice_guard": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9725,
+        "f1_ai": 0.9725,
+        "mcc": 0.8433,
+        "mcc_ai": 0.8433,
+        "precision": 0.9636,
+        "recall": 0.9815,
+        "specificity": 0.8333,
+        "specificity_ai": 0.8333,
+        "balanced_accuracy": 0.9074,
+        "balanced_accuracy_ai": 0.9074,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 53.0,
+        "definite_fp": 2.0,
+        "definite_fn": 1.0,
+        "definite_tn": 10.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 67.0,
+        "reasoning_tokens": 504915.0,
+        "tokens_in": 177837.0,
+        "tokens_out": 540470.0,
+        "slice_lines": 14.2
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d2|whole_file_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 1.0,
+        "f1_ai": 1.0,
+        "mcc": 1.0,
+        "mcc_ai": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "specificity": 1.0,
+        "specificity_ai": 1.0,
+        "balanced_accuracy": 1.0,
+        "balanced_accuracy_ai": 1.0,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 24.0,
+        "definite_fp": 0.0,
+        "definite_fn": 0.0,
+        "definite_tn": 12.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 36.0,
+        "reasoning_tokens": 340742.0,
+        "tokens_in": 113228.0,
+        "tokens_out": 345021.0,
+        "slice_lines": 0.0
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d2|local_slice_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9796,
+        "f1_ai": 0.9796,
+        "mcc": 0.9381,
+        "mcc_ai": 0.9381,
+        "precision": 0.96,
+        "recall": 1.0,
+        "specificity": 0.9167,
+        "specificity_ai": 0.9167,
+        "balanced_accuracy": 0.9583,
+        "balanced_accuracy_ai": 0.9583,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 24.0,
+        "definite_fp": 1.0,
+        "definite_fn": 0.0,
+        "definite_tn": 11.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 36.0,
+        "reasoning_tokens": 58447.0,
+        "tokens_in": 24513.0,
+        "tokens_out": 64104.0,
+        "slice_lines": 26.8
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d2|local_slice_guard": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9362,
+        "f1_ai": 0.9167,
+        "mcc": 0.8179,
+        "mcc_ai": 0.75,
+        "precision": 0.9565,
+        "recall": 0.9167,
+        "specificity": 0.9167,
+        "specificity_ai": 0.8333,
+        "balanced_accuracy": 0.9167,
+        "balanced_accuracy_ai": 0.875,
+        "coverage": 0.9167,
+        "abstention_rate": 0.0833,
+        "definite_tp": 22.0,
+        "definite_fp": 1.0,
+        "definite_fn": 0.0,
+        "definite_tn": 10.0,
+        "abstain_vuln": 2.0,
+        "abstain_safe": 1.0,
+        "calls": 39.0,
+        "reasoning_tokens": 275486.0,
+        "tokens_in": 110802.0,
+        "tokens_out": 294683.0,
+        "slice_lines": 26.9
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d2|dataflow_slice_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9167,
+        "f1_ai": 0.9167,
+        "mcc": 0.75,
+        "mcc_ai": 0.75,
+        "precision": 0.9167,
+        "recall": 0.9167,
+        "specificity": 0.8333,
+        "specificity_ai": 0.8333,
+        "balanced_accuracy": 0.875,
+        "balanced_accuracy_ai": 0.875,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 22.0,
+        "definite_fp": 2.0,
+        "definite_fn": 2.0,
+        "definite_tn": 10.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 36.0,
+        "reasoning_tokens": 50026.0,
+        "tokens_in": 18212.0,
+        "tokens_out": 54851.0,
+        "slice_lines": 12.8
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d2|dataflow_slice_guard": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9796,
+        "f1_ai": 0.96,
+        "mcc": 0.9381,
+        "mcc_ai": 0.8771,
+        "precision": 0.96,
+        "recall": 1.0,
+        "specificity": 0.9167,
+        "specificity_ai": 0.8333,
+        "balanced_accuracy": 0.9583,
+        "balanced_accuracy_ai": 0.9167,
+        "coverage": 0.9722,
+        "abstention_rate": 0.0278,
+        "definite_tp": 24.0,
+        "definite_fp": 1.0,
+        "definite_fn": 0.0,
+        "definite_tn": 10.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 1.0,
+        "calls": 38.0,
+        "reasoning_tokens": 252429.0,
+        "tokens_in": 99365.0,
+        "tokens_out": 272184.0,
+        "slice_lines": 13.0
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d4|whole_file_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.5,
+        "f1_ai": 0.4545,
+        "mcc": -0.0791,
+        "mcc_ai": -0.3953,
+        "precision": 0.625,
+        "recall": 0.4167,
+        "specificity": 0.5,
+        "specificity_ai": 0.1667,
+        "balanced_accuracy": 0.4583,
+        "balanced_accuracy_ai": 0.2917,
+        "coverage": 0.5,
+        "abstention_rate": 0.5,
+        "definite_tp": 5.0,
+        "definite_fp": 3.0,
+        "definite_fn": 0.0,
+        "definite_tn": 1.0,
+        "abstain_vuln": 7.0,
+        "abstain_safe": 2.0,
+        "calls": 18.0,
+        "reasoning_tokens": 51278.0,
+        "tokens_in": 35163.0,
+        "tokens_out": 54336.0,
+        "slice_lines": 0.0
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d4|local_slice_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 1.0,
+        "f1_ai": 1.0,
+        "mcc": 1.0,
+        "mcc_ai": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "specificity": 1.0,
+        "specificity_ai": 1.0,
+        "balanced_accuracy": 1.0,
+        "balanced_accuracy_ai": 1.0,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 12.0,
+        "definite_fp": 0.0,
+        "definite_fn": 0.0,
+        "definite_tn": 6.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 18.0,
+        "reasoning_tokens": 25850.0,
+        "tokens_in": 23986.0,
+        "tokens_out": 28591.0,
+        "slice_lines": 96.4
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d4|local_slice_guard": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 0.9565,
+        "f1_ai": 0.9565,
+        "mcc": 0.8864,
+        "mcc_ai": 0.8864,
+        "precision": 1.0,
+        "recall": 0.9167,
+        "specificity": 1.0,
+        "specificity_ai": 1.0,
+        "balanced_accuracy": 0.9583,
+        "balanced_accuracy_ai": 0.9583,
+        "coverage": 0.9444,
+        "abstention_rate": 0.0556,
+        "definite_tp": 11.0,
+        "definite_fp": 0.0,
+        "definite_fn": 0.0,
+        "definite_tn": 6.0,
+        "abstain_vuln": 1.0,
+        "abstain_safe": 0.0,
+        "calls": 21.0,
+        "reasoning_tokens": 139139.0,
+        "tokens_in": 74411.0,
+        "tokens_out": 150731.0,
+        "slice_lines": 96.4
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d4|dataflow_slice_generic": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 1.0,
+        "f1_ai": 1.0,
+        "mcc": 1.0,
+        "mcc_ai": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "specificity": 1.0,
+        "specificity_ai": 1.0,
+        "balanced_accuracy": 1.0,
+        "balanced_accuracy_ai": 1.0,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "definite_tp": 12.0,
+        "definite_fp": 0.0,
+        "definite_fn": 0.0,
+        "definite_tn": 6.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 0.0,
+        "calls": 18.0,
+        "reasoning_tokens": 19786.0,
+        "tokens_in": 12580.0,
+        "tokens_out": 22642.0,
+        "slice_lines": 17.8
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    },
+    "d4|dataflow_slice_guard": {
+      "repeats": [
+        1
+      ],
+      "mean": {
+        "f1": 1.0,
+        "f1_ai": 0.96,
+        "mcc": 1.0,
+        "mcc_ai": 0.8771,
+        "precision": 1.0,
+        "recall": 1.0,
+        "specificity": 1.0,
+        "specificity_ai": 0.8333,
+        "balanced_accuracy": 1.0,
+        "balanced_accuracy_ai": 0.9167,
+        "coverage": 0.9444,
+        "abstention_rate": 0.0556,
+        "definite_tp": 12.0,
+        "definite_fp": 0.0,
+        "definite_fn": 0.0,
+        "definite_tn": 5.0,
+        "abstain_vuln": 0.0,
+        "abstain_safe": 1.0,
+        "calls": 20.0,
+        "reasoning_tokens": 129685.0,
+        "tokens_in": 56468.0,
+        "tokens_out": 141383.0,
+        "slice_lines": 17.8
+      },
+      "sd": {
+        "f1": 0.0,
+        "f1_ai": 0.0,
+        "mcc": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 0.0
+      },
+      "n_rows": 1
+    }
+  },
+  "slice_stats": {
+    "d1": {
+      "locations": 64,
+      "local_lines_mean": 35.3,
+      "local_total_mean": 35.3,
+      "dataflow_primary_mean": 14.1,
+      "dataflow_total_mean": 14.1,
+      "contexts_nonempty": 0,
+      "sink_included": 64,
+      "source_marker": 61,
+      "ratio_primary_local": 0.399
+    },
+    "d2": {
+      "locations": 36,
+      "local_lines_mean": 26.8,
+      "local_total_mean": 26.8,
+      "dataflow_primary_mean": 12.8,
+      "dataflow_total_mean": 12.8,
+      "contexts_nonempty": 0,
+      "sink_included": 36,
+      "source_marker": 33,
+      "ratio_primary_local": 0.478
+    },
+    "d4": {
+      "locations": 18,
+      "local_lines_mean": 27.4,
+      "local_total_mean": 96.4,
+      "dataflow_primary_mean": 11.2,
+      "dataflow_total_mean": 17.8,
+      "contexts_nonempty": 18,
+      "sink_included": 18,
+      "source_marker": 18,
+      "ratio_primary_local": 0.408
+    }
+  },
+  "residual_missing": {}
+}

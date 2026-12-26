@@ -45,6 +45,7 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
 | `analysis/repeatability_d2/` | D2 three completed cache-disabled repeats summary/flip/McNemar/costs |
 | `analysis/coverage/` | coverage, abstention, and common-definite analysis for D1/D2 |
 | `analysis/static_baselines/` | CodeQL 2.27.7 (Python/JS) and Psalm 7.51.1 (PHP) predictions, raw output, controls, and summary |
+| `analysis/dataflow_slice/` | Parser-backed backward dataflow slicing evaluation (tree-sitter Python/JS/PHP; `ssrefuse/dataflow_slicing.py`, `analysis/dataflow_slice_runner.py`, `analysis/dataflow_slice_summary.py`): matched five-arm run on 120 paired inventory locations (D1/D2/D4), slice-size audit, summary CSV/JSON/report |
 | `analysis/transcripts/` | saved run transcripts |
 
 ## E3 / E4 / E8
@@ -62,6 +63,12 @@ saves its stdout in `analysis/transcripts/2026-12-17-e1-e2.log`.
   (`analysis/e5_cross_model.py`, `analysis/e5_compare.py`) and its outputs are
   historical.
 - E6/E7 reporting: `analysis/costs.csv`, `analysis/e6_e7_report.md`.
+- Dataflow-slicing baseline/arm: `ssrefuse/dataflow_slicing.py` (tree-sitter
+  backward slice with dominating early-exit guards and static-import helper
+  expansion), `analysis/dataflow_slice_runner.py` and
+  `analysis/dataflow_slice_summary.py`; outputs under
+  `analysis/dataflow_slice/` (raw excluded from the package). Its unit fixtures
+  are `tests/test_dataflow_slicing.py`.
 - E8 offline check and anonymous package builder:
   `analysis/offline_metrics.py`, `analysis/package/` and
   `analysis/build_replication_package.py`. `analysis/offline_metrics.py`
