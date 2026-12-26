@@ -1,7 +1,7 @@
-% generated from analysis/factorial/summary.csv and costs.csv (three repeats per cell)
+% generated from variant statuses and factorial costs (three repeats per cell)
 \begin{table}[H]
 \centering
-\caption{Three-repeat means (cache disabled, temperature~0, high effort) on the 66 paired D1 variants. F1 is mean$\pm$SD; MCC, coverage, and abstention are means; reasoning tokens are the per-repeat mean. Context and prompt schema are crossed, but cells mix 2026-12-17 (whole-file generic, slice guard-aware) and 2026-12-25 (whole-file guard-aware, slice generic) batches; interaction rounds and JSON schema still co-vary, and guard-aware call budgets differ (66 vs.\ 72--73 calls/repeat), so the cells do not isolate slicing as a single cause.}
+\caption{Three-repeat means (cache disabled, temperature~0, high effort) on the 66 paired D1 variants. F1 is end-to-end abstention-as-negative mean$\pm$SD; MCC is abstention-as-incorrect (safe abstentions count as FP); coverage and abstention are means; reasoning tokens are the per-repeat mean. Context and prompt schema are crossed, but cells mix 2026-12-17 (whole-file generic, slice guard-aware) and 2026-12-25 (whole-file guard-aware, slice generic) batches; interaction rounds and JSON schema still co-vary, and guard-aware call budgets differ (66 vs.\ 72--73 calls/repeat), so the cells do not isolate slicing as a single cause.}
 \label{tab:factorial}
 \footnotesize
 \setlength{\tabcolsep}{2.2pt}
@@ -9,10 +9,10 @@
 \toprule
 \textbf{Context} & \textbf{Schema} & \textbf{F1} & \textbf{MCC} & \textbf{Cov.} & \textbf{Abst.} & \textbf{Reason.}\\
 \midrule
-Whole file & Generic & 0.994$\pm$0.005 & 0.967 & 0.990 & 0.010 & 89.8k\\
-Whole file & Guard-aware & 0.994$\pm$0.011 & 0.970 & 0.980 & 0.020 & 222.9k\\
+Whole file & Generic & 0.994$\pm$0.005 & 0.949 & 0.990 & 0.010 & 89.8k\\
+Whole file & Guard-aware & 0.994$\pm$0.011 & 0.934 & 0.980 & 0.020 & 222.9k\\
 Local slice & Generic & 0.974$\pm$0.024 & 0.884 & 0.970 & 0.030 & 150.8k\\
-Local slice & Guard-aware & 0.914$\pm$0.005 & 0.675 & 0.869 & 0.131 & 461.1k\\
+Local slice & Guard-aware & 0.914$\pm$0.005 & 0.634 & 0.869 & 0.131 & 461.1k\\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -66,16 +66,25 @@ python analysis/d4_multifile_runner.py --dry-context
 ```
 
 `run_d4.py` writes probe and static outputs under `results/heldout/d4/` so D1
-and D2 result trees are untouched. The LLM arms are in
+and D2 result trees are untouched. Static baselines also include pinned
+upstream semgrep/semgrep-rules over all three files per app, CodeQL 2.27.7
+(Python, JavaScript out-of-box and custom-router source model) and Psalm
+7.51.1 taint over `index.php` plus both helper modules; see
+`analysis/static_tools/{semgrep_d4_wsl.sh,psalm_d4_wsl.sh}`,
+`analysis/heldout/score_d4_static.py`, and
+`analysis/transcripts/2026-12-26-d4-static-baselines.log`. The LLM arms are in
 `analysis/d4_multifile_runner.py`; results and scripts are described in
-`analysis/d4_multifile/summary.md` and `docs/REPRODUCING.md`.
+`analysis/d4_multifile/summary.md`, `analysis/heldout/d4_report.md`, and
+`docs/REPRODUCING.md`.
 
-The D4 LLM run is one clean cache-disabled pass per arm at temperature 0 with
-comments stripped. Four arms are evaluated: `whole_file_generic` receives the
-route file only; `whole_file_with_context` receives the same whole-file generic
-prompt plus imported helper modules; `guard_no_context` is the local-window
-guard-aware judge without helper modules; `guard_with_context` attaches the
-same imported helper modules as `whole_file_with_context` to the guard-aware
-judge. All 72 row evaluations (4 arms x 18 variants) are direct DeepSeek API
-calls with cache disabled, temperature 0 and high reasoning effort; residual
-errors are zero.
+The D4 LLM run is three clean cache-disabled repeats per arm at temperature 0
+with comments stripped. Four arms are evaluated: `whole_file_generic` receives
+the route file only; `whole_file_with_context` receives the same whole-file
+generic prompt plus imported helper modules; `guard_no_context` is the
+local-window guard-aware judge without helper modules; `guard_with_context`
+attaches the same imported helper modules as `whole_file_with_context` to the
+guard-aware judge. All 216 row evaluations (4 arms x 18 variants x 3 repeats)
+are direct DeepSeek API calls with cache disabled, temperature 0 and high
+reasoning effort; residual errors are zero. Committed metrics include
+three-repeat means, definite TN separated from abstention, and
+abstention-as-incorrect views (`F1_ai`, `MCC_ai`, `BA/Spec_ai`).

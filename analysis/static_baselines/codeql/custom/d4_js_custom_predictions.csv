@@ -1,0 +1,7 @@
+variant,label,lang,custom_positive,custom_lines
+d4-js-001,vulnerable,javascript,true,57
+d4-js-002,vulnerable,javascript,true,67
+d4-js-003,vulnerable,javascript,true,77
+d4-js-004,vulnerable,javascript,true,92
+d4-js-005,safe,javascript,true,102
+d4-js-006,safe,javascript,false,

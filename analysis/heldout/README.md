@@ -24,10 +24,13 @@ Outputs committed here:
 | `d2_costs.csv` | costs from the saved run artifacts |
 | `d2_report.md` | generated E3 D2 report and tables |
 | `d3_report.md` | historical pair tier with per-label confidence |
-| `d4_predictions.csv` | variant x method verdicts and labels for 18 D4 cases |
-| `d4_metrics.csv` | P/R/F1/MCC/coverage/abstention for D4 static and LLM arms |
-| `d4_report.md` | D4 multi-file report and provider/limit notes |
+| `d4_predictions.csv` | modal verdict across three repeats x 4 LLM arms for 18 D4 cases |
+| `d4_metrics.csv` | 12 rows (8 static baselines + 4 LLM arm means): definite counts, abstention split, F1/F1_ai/MCC_ai/BA/Spec_ai |
+| `d4_repeatability.csv` | per-repeat D4 LLM metrics (4 arms x 3 repeats) |
+| `d4_static_metrics.json` | CodeQL/Python+JS, Psalm, upstream Semgrep, inventory/taint summary |
+| `d4_report.md` | D4 multi-file report, three-repeat means, static rows, costs, repeatability |
 | `d4_overlap.json` | D4-to-D1/D2 5-token shingle containment |
+| `d2_variant_status.csv` | per-repeat D2 statuses for LLM arms (used by table generator) |
 
 Transcripts of the runs are under `analysis/transcripts/`. The D2 benchmark
 itself was frozen (SHA-256 in `corpus/heldout/d2/MANIFEST.sha256`) and its

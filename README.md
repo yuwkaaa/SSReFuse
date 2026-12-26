@@ -387,13 +387,17 @@ The E3/E4/E5/E8 pass adds:
   `analysis/heldout/` and `analysis/repeatability_d2/`.
 - **D4 multi-file held-out (2026-12-26):** 18 new variants (12 vulnerable / 6
   safe) over three three-file apps with imported policy/job-store helpers and
-  neutral names; zero label mismatches against the dynamic prober. Four direct
-  cache-disabled LLM arms: route-only whole-file F1 0.696; whole-file plus
-  imported helpers 1.000; guard-aware without imports 0.588 (72.2% abstention);
-  guard-aware plus imported helpers 0.957 (coverage 0.944). All 72 row
-  evaluations are direct DeepSeek API calls with zero residual errors. See
-  `analysis/heldout/d4_report.md`, `analysis/d4_multifile/summary.json`, and
-  `analysis/heldout/d4_overlap.json`.
+  neutral names; zero label mismatches against the dynamic prober. Static
+  baselines over all three files per app: upstream Semgrep F1 0.133, custom
+  inventory 0.800, custom taint 0.714, CodeQL Python/JS out-of-box 0.667/0.000
+  (N=6), CodeQL JS custom-router model 0.889, Psalm PHP 0.667. Four direct
+  cache-disabled LLM arms, three repeats each: route-only whole-file mean F1
+  0.611 (12/18 verdict flips; F1_ai 0.580); whole-file plus imported helpers
+  1.000 (0 flips); guard-aware without imports 0.525 (F1_ai 0.385, abstaining
+  on all 6 safe controls, definite TN 0); guard-aware plus helpers 0.957
+  (coverage 0.944, 0 flips). All 216 row evaluations are direct DeepSeek API
+  calls with zero residual errors. See `analysis/heldout/d4_report.md`,
+  `analysis/d4_multifile/summary.json`, and `analysis/heldout/d4_overlap.json`.
 - **E4 repeatability:** three cache-disabled repeats of whole-file and
   guard-aware LLM methods on the 66 paired variants. Mean F1 is 0.994 ± 0.005
   for whole-file and 0.914 ± 0.005 for guard-aware; verdict flips are 3/66 vs
@@ -420,7 +424,7 @@ The E3/E4/E5/E8 pass adds:
   factorial, coverage, cost, runtime) from saved CSV/JSON artifacts and
   compares them byte-for-byte with `expected/tables/paper/`; the build fails on
   any drift. Only taxonomy, corpus-audit, and D3 case-study tables are static
-  copies. Clean-extraction and networkless Docker transcripts are
+  copies (D3 is in the body; taxonomy/audit are appendix tables). Clean-extraction and networkless Docker transcripts are
   `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and
   `2026-12-26-d4-e8-docker-verify.log` (tar sha256 recorded in
   `docs/SECDEV-2027-COMPLIANCE.md`). The verifier regenerates all nine
@@ -428,10 +432,11 @@ The E3/E4/E5/E8 pass adds:
   byte-for-byte against `expected/tables/paper/`. Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (SecDev 2027 anonymous `acmart`, 13 pages total: 10 pages content +
-  Acknowledgment, references pp.10--11, appendix pp.11--13; 12 tables,
-  5 figures); compliance map in `docs/SECDEV-2027-COMPLIANCE.md`,
-  submission checklist in `docs/SUBMISSION-CHECKLIST.md`.
+  (SecDev 2027 anonymous `acmart`, 14 pages total: content + Acknowledgment end
+  on p.10, references pp.10--11, appendix pp.12--14; 12 tables: 10 body tables
+  in first-mention order including D3, 2 appendix tables; 5 figures);
+  compliance map in `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in
+  `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and
   thinking-off reruns plus a pragmatic 2x2 ablation with three repeats per cell
   (`analysis/factorial/`), CodeQL 2.27.7 and Psalm 7.51.1 static baselines with

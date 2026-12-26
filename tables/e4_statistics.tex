@@ -1,10 +1,10 @@
-% generated from analysis/repeatability and analysis/repeatability_d2
+% generated from analysis/repeatability, repeatability_d2, and D4 summary
 \begin{table}[H]
 \centering
-\caption{Repeatability with cache disabled: D1 and D2 each have three repeats (D1 over 66 paired variants; D2 over 36 cases; D2 repeat 1 is the earlier held-out run, repeats 2--3 fresh runs). SD is sample standard deviation; flip is the share of variants whose verdict changes across repeats; coverage and abstention are repeat means.}
+\caption{Repeatability with cache disabled: D1 (66 paired variants) and D2 (36 cases) each have three repeats; D4 (18 variants) has three direct-API repeats per arm. SD is sample standard deviation; flip is the share of variants whose verdict changes across repeats; coverage and abstention are repeat means. F1 is end-to-end (abstention as no alert); per-repeat F1$_{ai}$ and definite-TN views are in the D4 report and package CSVs.}
 \label{tab:e4}
 \footnotesize
-\setlength{\tabcolsep}{2.4pt}
+\setlength{\tabcolsep}{2.0pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
 \textbf{Dataset} & \textbf{Method} & \textbf{Rep.} & \textbf{F1 mean} & \textbf{Range} & \textbf{Flip} & \textbf{Cov./Abst.}\\
@@ -13,6 +13,10 @@ D1 (66) & Guard-aware & 3 & 0.914 $\pm$ 0.005 & 0.911--0.920 & 0.061 & 0.869 / 0
 D1 (66) & Whole-file & 3 & 0.994 $\pm$ 0.005 & 0.991--1.000 & 0.045 & 0.990 / 0.010\\
 D2 (36) & Guard-aware & 3 & 0.941 $\pm$ 0.013 & 0.933--0.957 & 0.056 & 0.907 / 0.093\\
 D2 (36) & Whole-file & 3 & 0.993 $\pm$ 0.012 & 0.979--1.000 & 0.028 & 0.991 / 0.009\\
+D4 (18) & Whole-file & 3 & 0.611 $\pm$ 0.100 & 0.500--0.696 & 0.667 & 0.685 / 0.315\\
+D4 (18) & Whole-file+help & 3 & 1.000 $\pm$ 0.000 & 1.000--1.000 & 0.000 & 1.000 / 0.000\\
+D4 (18) & Guard-aware & 3 & 0.525 $\pm$ 0.109 & 0.400--0.588 & 0.222 & 0.241 / 0.759\\
+D4 (18) & Guard-aware+help & 3 & 0.957 $\pm$ 0.000 & 0.957--0.957 & 0.000 & 0.944 / 0.056\\
 \bottomrule
 \end{tabular}
 \end{table}

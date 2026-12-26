@@ -13,8 +13,8 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - Format: ACM two-column proceedings, `acmart` `sigconf,review`, 10 pages
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
-- Compiled draft: 13 pages total - content and Acknowledgment end on p.10,
-  references on p.10, appendix pp.11-13; 12 tables, 5 figures (nine core tables in body in first-mention order)
+- Compiled draft: 14 pages total - content and Acknowledgment end on p.10,
+  references pp.10-11, appendix pp.12-14; 12 tables, 5 figures (ten body tables in first-mention order, including D3 as Table 2)
 - AI-use disclosure in Acknowledgment names tools, sections, and instruction
   summary (update if further AI writing assistance is used)
 - Artifact: anonymous replication package encouraged (with light-weight
@@ -24,22 +24,28 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (13 pages total: content and Acknowledgment end on p.10, references on
-      p.10, appendix pp.11-13; core tables 1-9 in body, appendix tables 10-12;
-      Figure 5 cited; SecDev template `sigconf,review,anonymous` for double-blind)
+      (14 pages total: content and Acknowledgment end on p.10, references
+      pp.10-11, appendix pp.12-14; body tables 1-10 in first-mention order
+      including D3 Table 2, appendix tables 11-12; Figure 5 cited; appendix
+      figures marked Appendix A; SecDev template `sigconf,review,anonymous`)
 - [x] E1/E2 corrected tables and views in `analysis/`
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
 - [x] E3 D4 multi-file external-validity tier (18 variants, three three-file
-      apps; 0 label mismatches; four cache-disabled direct-API arms:
-      route-only whole-file F1 0.696, whole-file + imported helpers
-      1.000, guard-aware no imports 0.588, guard-aware + imported helpers
-      0.957; all 72 rows direct API) in `corpus/heldout/d4/`,
-      `analysis/d4_multifile/`, `analysis/heldout/d4_report.md`
+      apps; 0 label mismatches; static baselines over all three files per app:
+      Semgrep 0.133, inventory 0.800, taint 0.714, CodeQL Python 0.667, JS
+      out-of-box 0.000, JS custom model 0.889, Psalm PHP 0.667; four
+      cache-disabled direct-API arms over three repeats: route-only whole-file
+      mean F1 0.611 with 12/18 flips, whole-file + helpers 1.000, guard-aware no
+      imports 0.525 (F1_ai 0.385, definite TN 0), guard-aware + helpers 0.957;
+      216 rows direct API) in `corpus/heldout/d4/`, `analysis/d4_multifile/`,
+      `analysis/heldout/d4_report.md`
 - [x] E3 D3 four historical CVE pairs documented as exploratory case study
       (unified revision denominators; below 10--20 target; whole-file generic
       baseline matches both tiered labels on 2/4 pairs)
-- [x] E4 three cache-disabled D1 repeats, exact McNemar on modal predictions,
-      bootstrap CIs, flip rates, abstention sensitivity in `analysis/repeatability/`
+- [x] E4 three cache-disabled repeats on D1/D2/D4, exact McNemar on modal
+      predictions, bootstrap CIs, flip rates, abstention sensitivity in
+      `analysis/repeatability/`, `analysis/repeatability_d2/`, and D4 summary;
+      tables separate definite TN from abstention and report F1_ai/MCC_ai/BA_ai
 - [x] D2 repeatability: three cache-disabled repeats completed in
       `analysis/repeatability_d2/` after the provider balance was restored
       (repeat 3 transcript `analysis/transcripts/2026-12-25-d2-repeat3.log`;
@@ -48,10 +54,10 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       whole-file guard-aware runs in `analysis/factorial/`; all four 2x2 cells
       have three repeats (means: whole-file generic 0.994, whole-file
       guard-aware 0.994, slice generic 0.974, slice guard-aware 0.914)
-- [x] CodeQL 2.27.7 (Python/JS CWE-918) and Psalm 7.51.1 (PHP taint) baselines
-      in `analysis/static_baselines/` with positive controls; custom CodeQL
-      Node-router source model gives JS recall 1.000 (D1 JS F1 0.933, D2 JS
-      F1 0.842) with guard-unaware FPs
+- [x] CodeQL 2.27.7 (Python/JS CWE-918), Psalm 7.51.1 (PHP taint), and pinned
+      upstream Semgrep baselines in `analysis/static_baselines/` with positive
+      controls; custom CodeQL Node-router source model gives JS recall 1.000
+      (D1 JS F1 0.933, D2 JS F1 0.842, D4 JS 0.889) with guard-unaware FPs
 - [x] D2 identifier/route anonymized whole-file replicate: 24/0/0/12 (F1
       1.000), identical to original, parameter placeholders and line numbers
       preserved (`analysis/transcripts/2026-12-25-d2-anonymized.log`)
@@ -67,7 +73,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-26 (tar sha256
-      `ba91f4299a083a802e07b9c30766d6ea10f59e8bd34ff17d7787b9dfcdc0f44f`;
+      `040300f6918ca30618f5750b3f46f72d5ee7aa102b0f8c8f653d9f26ac3f58b1`;
       fresh paper tables byte-verified; clean-extraction verification
       `analysis/transcripts/2026-12-26-d4-e8-clean-verify.log` and clean
       networkless Docker-container verification

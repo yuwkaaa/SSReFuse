@@ -159,7 +159,7 @@ described in `source/docker/`.
   `repeatability.csv` (E4), `costs.csv` (measured costs), E5 full-D2 Qwen summaries
   (`e5_d2_summary.json`, `e5_d2_agreement.json`, `e5_d2_summary.md`) plus the earlier
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
-  D4 multi-file external-validity summary/report/metrics/predictions,
+  D4 multi-file external-validity summary/report/metrics/predictions/repeatability/static baselines,
   `factorial_summary.csv` / `d2_repeatability_summary.csv`,
   `coverage_common_definite.csv`, `static_baseline_summary.csv` (2026-12-25
   follow-up), D2 identifier-anonymized whole-file result, and
@@ -299,13 +299,19 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
 - Six guard templates (M0-M5) mirror passthrough, denylist, prefix, stored-flow,
   exact-allowlist, and path-only behaviour; labels were dynamic-prober confirmed
   with zero mismatches.
-- Static inventory/taint and four cache-disabled direct-API LLM arms are
-  reported: route-only whole-file generic, whole-file generic plus imported
-  helpers, guard-aware without imports, and guard-aware with imported helper
-  modules attached. Whole-file and guard-aware context pairs hold model,
-  prompt schema and rounds fixed; only imported context differs. All 72 row
-  evaluations (4 arms x 18 variants) are direct API calls with zero residual
-  errors. D4 is reported separately from D1 and D2.
+- Static baselines receive all three files per app: pinned upstream
+  semgrep/semgrep-rules SSRF rules, custom inventory/taint, CodeQL 2.27.7
+  (Python, JavaScript out-of-box, JavaScript custom-router source model) and
+  Psalm 7.51.1 (PHP taint over index.php + helpers).
+- Four cache-disabled direct-API LLM arms, three repeats each: route-only
+  whole-file generic, whole-file generic plus imported helpers, guard-aware
+  without imports, and guard-aware with imported helper modules attached.
+  Whole-file and guard-aware context pairs hold model, prompt schema and
+  rounds fixed; only imported context differs. All 216 row evaluations
+  (4 arms x 18 variants x 3 repeats) are direct API calls with zero residual
+  errors. D4 exposes definite TN separately from abstention and reports
+  abstention-as-incorrect metrics (F1_ai, MCC_ai, BA/Spec_ai). D4 is reported
+  separately from D1 and D2.
 
 ## D3 historical revision pairs (E3)
 
@@ -396,8 +402,9 @@ THREATS_DOC = """# Threats to validity
   independence. D4 helper modules are new while route files reuse generic
   dispatch boilerplate from D2 (5-token containment vs D2: 45.0% Python, 68.0%
   JavaScript, 47.4% PHP; helper modules: 27.7% / 13.8% / 11.7%); D4 LLM arms
-  are one cache-disabled direct-API run per arm (four arms, 72 evaluations,
-  zero residual errors). Bootstrap intervals at variant level treat variants as units; the
+  are three cache-disabled direct-API repeats per arm (four arms, 216 row
+  evaluations, zero residual errors), and all static baselines see all three
+  files per app. Bootstrap intervals at variant level treat variants as units; the
   app-cluster bootstrap resamples only three D1 apps and is reported with that
   limitation. Repeated LLM runs add instability measurements, not new
   independent projects.
@@ -406,7 +413,8 @@ THREATS_DOC = """# Threats to validity
   full-D2 run per arm with reasoning disabled (the endpoint exposes no
   reasoning-token accounting, and a thinking-enabled trial failed after ~300 s
   with malformed responses on 11/36 whole-file calls). D4 uses four direct-API
-  arms with one cache-disabled run per arm and zero residual errors; closed
+  arms with three cache-disabled repeats per arm (216 evaluations, zero
+  residual errors) and static baselines over all three files; closed
   whole-file+helpers and guard-aware+helpers pairs isolate imported helper
   visibility. Conclusions are not model-independent; no human adjudication was
   run.
@@ -514,6 +522,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "factorial_summary.csv": HERE / "factorial" / "summary.csv",
         "factorial_costs.csv": HERE / "factorial" / "costs.csv",
         "factorial_2x2.csv": HERE / "factorial" / "factorial_2x2.csv",
+        "d1_variant_status.csv": HERE / "factorial" / "variant_status.csv",
+        "d2_variant_status.csv": HERE / "heldout" / "d2_variant_status.csv",
         "d2_repeatability_summary.csv": HERE / "repeatability_d2" / "summary.csv",
         "d2_repeatability_costs.csv": HERE / "repeatability_d2" / "costs.csv",
         "d2_repeatability_flip_rates.csv": HERE / "repeatability_d2" / "flip_rates.csv",
@@ -533,6 +543,8 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "d4_report.md": HERE / "heldout" / "d4_report.md",
         "d4_metrics.csv": HERE / "heldout" / "d4_metrics.csv",
         "d4_predictions.csv": HERE / "heldout" / "d4_predictions.csv",
+        "d4_repeatability.csv": HERE / "heldout" / "d4_repeatability.csv",
+        "d4_static_metrics.json": HERE / "heldout" / "d4_static_metrics.json",
         "d4_overlap.json": HERE / "heldout" / "d4_overlap.json",
         "static_codeql_d1_predictions.csv": HERE / "static_baselines" / "codeql" / "d1_predictions.csv",
         "static_codeql_d1_js_custom_predictions.csv": HERE / "static_baselines" / "codeql" / "custom" / "d1_js_custom_predictions.csv",

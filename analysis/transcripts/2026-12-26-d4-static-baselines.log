@@ -1,0 +1,52 @@
+=== SSReFuse D4 static baselines (Semgrep upstream, CodeQL, Psalm) ===
+timestamp_utc=2026-12-26T02:15:00Z
+commit=245cb3b2fc3e2ae5089bbe301ec2dc04938ac27d
+tools:
+  Semgrep 1.181.0 (WSL venv), rules semgrep/semgrep-rules commit bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+  CodeQL CLI 2.27.7, packs python-queries 1.9.2 / javascript-queries 2.5.2
+  Psalm 7.51.1@79679b225750c38143608851553b83814227a74c (PHP 8.4.28 wrapper)
+sources:
+  CodeQL python database: corpus/heldout/d4 (py_worker/app.py, url_policy.py, job_store.py)
+  CodeQL javascript database: corpus/heldout/d4 (node_router/server.js, url_policy.js, job_store.js)
+  Psalm taint project: php_dispatcher/index.php, url_policy.php, job_store.php (all three files in one project)
+  upstream Semgrep targets: corpus/heldout/d4 (all 12 files)
+commands:
+  codeql database create <dbs>/d4-python --language=python --source-root=corpus/heldout/d4
+  codeql database create <dbs>/d4-javascript --language=javascript --source-root=corpus/heldout/d4
+  codeql database analyze <dbs>/d4-python --format=sarif-latest \
+    codeql/python-queries:Security/CWE-918/FullServerSideRequestForgery.ql \
+    codeql/python-queries:Security/CWE-918/PartialServerSideRequestForgery.ql
+  codeql database analyze <dbs>/d4-javascript --format=sarif-latest \
+    codeql/javascript-queries:Security/CWE-918/RequestForgery.ql
+  codeql database analyze <dbs>/d4-javascript --format=sarif-latest \
+    analysis/static_baselines/codeql/custom/CustomRequestForgery.ql
+  wsl bash analysis/static_tools/psalm_d4_wsl.sh
+  wsl bash analysis/static_tools/semgrep_d4_wsl.sh
+artifacts:
+  analysis/static_baselines/codeql/d4-python.sarif bytes=27601 sha256=c6e9b9ff9ec6bf1c9f74923fd5a5befeb3ac33540bf56895f8454bbf98f4f4ea
+  analysis/static_baselines/codeql/d4-javascript.sarif bytes=6414 sha256=a3cfc06b64eac7e85f1d80ce43c8a1b9a07c20c4e5207e523bb0950984547b52
+  analysis/static_baselines/codeql/custom/d4-javascript-custom.sarif bytes=21514 sha256=a076460e201311469682a410eab84d4cb7649cceef38bb74d46a7717d937b971
+  analysis/static_baselines/psalm/d4_php_raw.json bytes=54134 sha256=56ec10470a514b5e7212e611fb7be2ab1ec06f996a8cbc7140b66959f53801d4
+  results/heldout/d4/semgrep-upstream-raw.json bytes=7933 sha256=c1df664574d1f3197f02801b5129980c3ce412ebb275072e24de5c8e442b84a0
+  results/heldout/d4/semgrep-upstream-controls.json bytes=264
+  results/heldout/d4/semgrep-upstream-results.json bytes=1747 sha256=2bc234d2e5ca2fea7fef14267f5a54d3b639b559a03a0520b9a979c45feda243
+  analysis/heldout/d4_static_metrics.json bytes=3121 sha256=2aaa2e1d0c956b890353cbc1f7f37b0a0770e9bf64a40f4cb07f66ef3e639571
+controls:
+  CodeQL control.py -> py/full-ssrf at line 10 (same query bundle, prior static-baseline run)
+  CodeQL control.js -> js/request-forgery at line 5 (same query bundle, prior static-baseline run)
+  Psalm control.php -> TaintedSSRF at line 3 (same taint command, prior static-baseline run)
+  Semgrep rule-pack fixtures in this run:
+    python/flask/security/injection/ssrf-requests.yaml findings=9 errors=0
+    javascript/express/security/audit/express-ssrf.yaml findings=16 errors=0
+    php/lang/security/php-ssrf.yaml findings=8 errors=0
+scoring: python analysis/heldout/score_d4_static.py
+  Always-positive                    n=18 TP=12 FP= 6 FN= 0 TN= 0 P=0.667 R=1.000 F1=0.800 MCC=0.000 BA=0.500 Spec=0.000
+  Semgrep upstream                   n=18 TP= 1 FP= 2 FN=11 TN= 4 P=0.333 R=0.083 F1=0.133 MCC=-0.316 BA=0.375 Spec=0.667
+  Custom static inventory            n=18 TP=12 FP= 6 FN= 0 TN= 0 P=0.667 R=1.000 F1=0.800 MCC=0.000 BA=0.500 Spec=0.000
+  Custom taint analysis              n=18 TP=10 FP= 6 FN= 2 TN= 0 P=0.625 R=0.833 F1=0.714 MCC=-0.250 BA=0.417 Spec=0.000
+  CodeQL (Python)                    n= 6 TP= 3 FP= 2 FN= 1 TN= 0 P=0.600 R=0.750 F1=0.667 MCC=-0.316 BA=0.375 Spec=0.000
+  CodeQL (JS, out-of-box)            n= 6 TP= 0 FP= 0 FN= 4 TN= 2 P=n/a   R=0.000 F1=0.000 MCC=0.000 BA=0.500 Spec=1.000
+  CodeQL (JS, custom model)          n= 6 TP= 4 FP= 1 FN= 0 TN= 1 P=0.800 R=1.000 F1=0.889 MCC=0.632 BA=0.750 Spec=0.500
+  Psalm 7.51.1 (PHP)                 n= 6 TP= 3 FP= 2 FN= 1 TN= 0 P=0.600 R=0.750 F1=0.667 MCC=-0.316 BA=0.375 Spec=0.000
+  unattributed findings: none
+=== end ===

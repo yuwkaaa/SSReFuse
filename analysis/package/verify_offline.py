@@ -34,6 +34,7 @@ def main() -> int:
         "analysis/statistical_analysis.py", "analysis/generate_tables.py",
         "analysis/generate_fresh_tables.py", "analysis/generate_figures.py",
         "results/factorial_summary.csv", "results/factorial_costs.csv",
+        "results/d1_variant_status.csv", "results/d2_variant_status.csv",
         "results/d2_repeatability_summary.csv", "results/d2_repeatability_costs.csv",
         "results/d2_repeatability_flip_rates.csv",
         "results/coverage_common_definite.csv",
@@ -47,6 +48,7 @@ def main() -> int:
         "results/d4_probe_result.json", "results/d4_static_runs.json",
         "results/d4_summary.json", "results/d4_report.md",
         "results/d4_metrics.csv", "results/d4_predictions.csv",
+        "results/d4_repeatability.csv", "results/d4_static_metrics.json",
         "results/d4_overlap.json",
         "expected/tables/paper/e2_metrics.tex", "expected/tables/paper/e3_d2.tex",
         "expected/tables/paper/d4_multifile.tex",
@@ -114,12 +116,15 @@ def main() -> int:
         d4_safe = sum(1 for row in d4_pred if row.get("label") == "safe")
         if (d4_vuln, d4_safe) != (12, 6):
             failures.append(f"D4 label counts {d4_vuln}/{d4_safe}, expected 12/6")
-        if len(d4_metrics) != 7:
-            failures.append(f"d4_metrics.csv has {len(d4_metrics)} rows, expected 7")
+        if len(d4_metrics) != 12:
+            failures.append(f"d4_metrics.csv has {len(d4_metrics)} rows, expected 12")
         if d4_summary.get("residual_errors"):
             failures.append(f"D4 residual errors: {d4_summary['residual_errors']}")
-        if d4_summary.get("successful_rows") != 72:
-            failures.append(f"D4 successful rows {d4_summary.get('successful_rows')}, expected 72")
+        if d4_summary.get("successful_rows") != 216:
+            failures.append(f"D4 successful rows {d4_summary.get('successful_rows')}, expected 216")
+        for method in d4_summary.get("methods", {}).values():
+            if method.get("repeats") != [1, 2, 3]:
+                failures.append(f"D4 arm repeats {method.get('repeats')} != [1, 2, 3]")
 
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:
@@ -132,6 +137,7 @@ def main() -> int:
         copied_results = [
             "predictions.csv", "repeatability.csv", "repeatability_summary.csv",
             "repeatability_costs.csv", "flip_rates.csv",
+            "d1_variant_status.csv", "d2_variant_status.csv",
             "d2_metrics.csv", "d2_repeatability_summary.csv",
             "d2_repeatability_costs.csv", "d2_repeatability_flip_rates.csv",
             "factorial_summary.csv", "factorial_costs.csv",
@@ -140,7 +146,7 @@ def main() -> int:
             "static_codeql_d1_js_custom_predictions.csv",
             "static_psalm_d1_php_predictions.csv",
             "e5_d2_summary.json", "e5_d2_agreement.json",
-            "d1_probe_result.json", "d4_metrics.csv",
+            "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
         ]
         for name in copied_results:
             src = root / "results" / name
