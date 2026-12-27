@@ -69,9 +69,16 @@ def main() -> int:
         "results/d4_metrics.csv", "results/d4_predictions.csv",
         "results/d4_repeatability.csv", "results/d4_repeat_status.csv",
         "results/d4_static_metrics.json", "results/d4_overlap.json",
+        "results/d5_probe_result.json", "results/d5_static_runs.json",
+        "results/d5_static_metrics.json", "results/d5_static_predictions.csv",
+        "results/d5_metrics.csv", "results/d5_repeatability.csv",
+        "results/d5_deepseek_summary.json", "results/d5_deepseek_predictions.csv",
+        "results/d5_qwen_summary.json", "results/d5_qwen_predictions.csv",
+        "results/d5_overlap.json", "results/d5_report.md",
         "expected/tables/paper/attack_families.tex",
         "expected/tables/paper/e2_metrics.tex", "expected/tables/paper/e3_d2.tex",
         "expected/tables/paper/d4_multifile.tex",
+        "expected/tables/paper/d5_independent.tex",
         "expected/tables/paper/e4_statistics.tex",
         "expected/tables/paper/e5_cross_model.tex",
         "expected/tables/paper/factorial.tex",
@@ -146,6 +153,95 @@ def main() -> int:
         for method in d4_summary.get("methods", {}).values():
             if method.get("repeats") != [1, 2, 3]:
                 failures.append(f"D4 arm repeats {method.get('repeats')} != [1, 2, 3]")
+
+    # D5 independent single-file tier sanity checks.
+    try:
+        d5_probe = json.loads(
+            (root / "results" / "d5_probe_result.json").read_text(encoding="utf-8"))
+        d5_static = json.loads(
+            (root / "results" / "d5_static_metrics.json").read_text(encoding="utf-8"))
+        d5_metrics = list(csv.DictReader(
+            (root / "results" / "d5_metrics.csv").open(encoding="utf-8")))
+        d5_ds = json.loads(
+            (root / "results" / "d5_deepseek_summary.json").read_text(encoding="utf-8"))
+        d5_qw = json.loads(
+            (root / "results" / "d5_qwen_summary.json").read_text(encoding="utf-8"))
+        d5_static_pred = list(csv.DictReader(
+            (root / "results" / "d5_static_predictions.csv").open(encoding="utf-8")))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        failures.append(f"cannot read D5 result artifacts: {exc}")
+    else:
+        corpus_counts = d5_probe.get("corpus", {})
+        if not d5_probe.get("ok"):
+            failures.append("D5 probe ok is not true")
+        if (corpus_counts.get("variants"), corpus_counts.get("vulnerable"),
+                corpus_counts.get("safe")) != (24, 15, 9):
+            failures.append(f"D5 corpus counts {corpus_counts}, expected 24/15/9")
+        if len(d5_metrics) != 12:
+            failures.append(f"d5_metrics.csv has {len(d5_metrics)} rows, expected 12")
+        if len(d5_static_pred) != 8 * 24:
+            failures.append(
+                f"d5_static_predictions.csv has {len(d5_static_pred)} rows, expected 192")
+        expected_static = {
+            "semgrep_upstream": (9, 5, 6, 4),
+            "custom_inventory": (15, 9, 0, 0),
+            "custom_taint": (13, 9, 2, 0),
+            "codeql_python": (4, 2, 1, 1),
+            "codeql_js": (0, 0, 5, 3),
+            "codeql_js_custom": (5, 2, 0, 1),
+            "psalm_php": (4, 2, 1, 1),
+        }
+        for key, expected in expected_static.items():
+            row = d5_static.get(key, {})
+            got = (row.get("tp"), row.get("fp"), row.get("fn"), row.get("tn"))
+            if got != expected:
+                failures.append(f"D5 static {key} counts {got}, expected {expected}")
+        # Recompute LLM per-repeat F1/F1_ai from de-identified prediction CSVs.
+        for pred_name, summary in (
+                ("d5_deepseek_predictions.csv", d5_ds),
+                ("d5_qwen_predictions.csv", d5_qw)):
+            pred = list(csv.DictReader(
+                (root / "results" / pred_name).open(encoding="utf-8")))
+            if len(pred) != 144:
+                failures.append(f"{pred_name} has {len(pred)} rows, expected 144")
+                continue
+            for method in ("whole_file_generic_high", "guard_aware_high"):
+                rows_m = [r for r in pred if r.get("method") == method]
+                reps = sorted({int(r["repeat"]) for r in rows_m})
+                if reps != [1, 2, 3] or len(rows_m) != 72:
+                    failures.append(
+                        f"{pred_name} {method}: {len(rows_m)} rows reps={reps}")
+                    continue
+                for rep in reps:
+                    rr = [r for r in rows_m if int(r["repeat"]) == rep]
+                    tp = sum(1 for r in rr if r["label"] == "vulnerable"
+                             and r["verdict"] == "vulnerable")
+                    fn = sum(1 for r in rr if r["label"] == "vulnerable"
+                             and r["verdict"] != "vulnerable")
+                    fp = sum(1 for r in rr if r["label"] == "safe"
+                             and r["verdict"] == "vulnerable")
+                    fp_ai = sum(1 for r in rr if r["label"] == "safe"
+                                and r["verdict"] != "safe")
+                    f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
+                    fn_ai = sum(1 for r in rr if r["label"] == "vulnerable"
+                                and r["verdict"] != "vulnerable")
+                    p_ai = tp / (tp + fp_ai) if tp + fp_ai else 0.0
+                    r_ai = tp / (tp + fn_ai) if (tp + fn_ai) else 0.0
+                    f1_ai = 2 * p_ai * r_ai / (p_ai + r_ai) if p_ai + r_ai else 0.0
+                    saved = summary["methods"][method]["all_repeats"][str(rep)]
+                    if round(f1, 4) != round(saved.get("f1", -1), 4):
+                        failures.append(
+                            f"{pred_name} {method} r{rep} F1 recompute {f1:.4f} "
+                            f"!= summary {saved.get('f1')}")
+                    if round(f1_ai, 4) != round(saved.get("f1_ai", -1), 4):
+                        failures.append(
+                            f"{pred_name} {method} r{rep} F1_ai recompute "
+                            f"{f1_ai:.4f} != summary {saved.get('f1_ai')}")
+        d5_overlap = json.loads(
+            (root / "results" / "d5_overlap.json").read_text(encoding="utf-8"))
+        for lang in ("python", "javascript", "php"):
+            if lang not in d5_overlap:
+                failures.append(f"d5_overlap.json missing language {lang}")
 
     # Dataflow-slice arm sanity checks.
     try:
@@ -396,6 +492,7 @@ def main() -> int:
             "qwen_d1_variant_status.csv",
             "second_reasoning_summary.json",
             "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
+            "d5_metrics.csv",
         ]
         for name in copied_results:
             src = root / "results" / name
@@ -436,8 +533,8 @@ def main() -> int:
         # CSV/JSON artifacts and compare byte-for-byte with expected/tables/paper.
         fresh_names = [
             "e2_metrics.tex", "e3_d2.tex", "e4_statistics.tex",
-            "e5_cross_model.tex", "d4_multifile.tex", "factorial.tex",
-            "factorial_clean.tex",
+            "e5_cross_model.tex", "d4_multifile.tex", "d5_independent.tex",
+            "factorial.tex", "factorial_clean.tex",
             "coverage_common.tex", "cost_summary.tex", "runtime_divergence.tex",
             "matched_batch.tex", "paired_tests.tex",
         ]

@@ -210,7 +210,8 @@ sides were rerun once (2 calls, 22,643 reasoning tokens,
   hostnames and private IP literals without resolving DNS. On 0.30.1 the judge
   sees the added `getaddrinfo` loop but notes that validation resolves once and
   httpx resolves again at fetch time (plus CGNAT), so it returns
-  `needs_dynamic_test` rather than safe; no local rebinding proof was run.
+  `needs_dynamic_test` rather than safe; a reduced local DNS-rebinding proof
+  confirms the residual (below).
 - **Typecho v1.3.0** returns `needs_dynamic_test` because its caller
   (`Widget/XmlRpc.php`, `pingbackPing` -> `new Pingback($source, $target)`) is
   in a file the heuristic PHP slicer refuses (heredoc), so the sliced code does
@@ -220,14 +221,27 @@ sides were rerun once (2 calls, 22,643 reasoning tokens,
 - **Vvveb 1.0.8.5** is flagged vulnerable (IPv4-only `gethostbynamel()` check).
   The retry fixed side 1.0.8.6 is also flagged: `validateUrl()` runs before
   `html_entity_decode($url)`, its `CURLOPT_RESOLVE` entries are hard-coded to
-  port 443 (so other ports re-resolve), and CGNAT is not covered. This is a
-  source-read residual, not dynamically proven.
+  port 443 (so other ports re-resolve), and CGNAT is not covered. Reduced local
+  proof (`analysis/d3_dynamic_proofs/vvveb_fixed_proof.php`,
+  `vvveb-fixed-results.json`): the shipped `validateUrl()` returns a port-443
+  pin for a port-19001 URL, and the actual curl + hosts rebinding reaches the
+  loopback canary after the second resolution.
 - **smallcode 1.0.2** is flagged vulnerable (dotted-quad denylist and no route
   revalidation). The retry fixed side 1.1.0 is also flagged: route URLs are
   revalidated and `hostVariants()` canonicalises IPv4-mapped IPv6, but
   `_assertUrlSafe` compares `u.hostname` against `'::1'` while Node returns
-  bracketed `[::1]`, so loopback IPv6 is still accepted. Source-read residual,
-  not dynamically proven.
+  bracketed `[::1]`, so loopback IPv6 is still accepted. Reduced local proof
+  (`analysis/d3_dynamic_proofs/smallcode_fixed_proof.js`,
+  `smallcode-fixed-results.json`): shipped `assertEndpointAllowed` and
+  `_assertUrlSafe` both accept `http://[::1]:19001/`, while loopback 127 and
+  metadata controls are rejected.
+- **fast-mcp-telegram 0.30.1** fixed-side guard-only residual is also confirmed
+  by a real local DNS-rebinding proof
+  (`analysis/d3_dynamic_proofs/fastmcp_fixed_proof.py`,
+  `fastmcp-rebind-results.json`): `_validate_url_security` passes on the first
+  public answer and the subsequent real `httpx.get` connects to loopback; the
+  blocked-host control is rejected and the 0.30.0 vulnerable side reaches the
+  canary.
 
 Combined fresh repeat over all eight pairs: 6/8 vulnerable revisions flagged
 vulnerable (mcp-atlassian 0.16.1 and Typecho 1.3.0 return
@@ -359,6 +373,14 @@ wrapper, and says so in its output:
 The dummy credentials are `cve-client` / `cve-secret`; no real secret is used.
 The dynamic result is in `dynamic-results.json`.
 
+Four reduced local proofs were added on 2026-12-27 (scripts and JSON results
+under `analysis/d3_dynamic_proofs/`): `fastmcp_fixed_proof.py` (real local DNS
+rebinding + real `httpx.get` against shipped `_validate_url_security`),
+`vvveb_fixed_proof.php` (shipped `validateUrl` + curl against hosts rebinding),
+`smallcode_fixed_proof.js` (shipped guard functions on `http://[::1]:19001/`),
+and the earlier `b14_rebind_proof.py` for mcp-atlassian. Each is guard-level,
+not the full application endpoint, and is reported as reduced evidence.
+
 ## Not built
 
 - **Firecrawl** — the Playwright service and DNS rebinding would need a full
@@ -372,8 +394,9 @@ The dynamic result is in `dynamic-results.json`.
   affected update level; there is no `javac` here, and the product needs a full
   deployment. Not run.
 - **Added four pairs** — fast-mcp-telegram, Typecho, Vvveb and smallcode are
-  static/judgement only; no MCP server, PHP CMS/XML-RPC endpoint, browser or
-  database is started.
+  static/judgement plus reduced guard-level proofs only (shipped validator/guard
+  functions run with a loopback canary or a hosts rebinding); no MCP server,
+  PHP CMS/XML-RPC endpoint, browser or database is started.
 - **Plex** — closed source, rejected for the corpus in the YAML; no static
   analysis is possible, and the record is disputed.
 

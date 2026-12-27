@@ -1,0 +1,16 @@
+{
+  "proof": "Vvveb 1.0.8.6 fixed-side residual (reduced validate+curl)",
+  "source_root": "vvveb-1.0.8.6",
+  "url": "http://rebind.ssrefuse.test:19001/rebind-proof",
+  "validateUrl_entries": [
+    "rebind.ssrefuse.test:443:[93.184.216.34]"
+  ],
+  "pinned_ports": [
+    "443"
+  ],
+  "url_port": 19001,
+  "curl_followed_to_second_answer": true,
+  "curl_http_code": 200,
+  "curl_error": "",
+  "body_prefix": "CANARY-REBIND"
+}

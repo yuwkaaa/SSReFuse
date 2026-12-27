@@ -1,0 +1,29 @@
+{
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "effort": "high",
+  "temperature": 0.0,
+  "cache_enabled": false,
+  "comments_stripped": true,
+  "extra_body": {
+    "max_tokens": 32768
+  },
+  "repeats": [
+    1,
+    2,
+    3
+  ],
+  "whole_targets": 24,
+  "guard_locations": 24,
+  "browser_headers_used": [
+    "Accept",
+    "Accept-Encoding",
+    "Accept-Language",
+    "Sec-Fetch-Dest",
+    "Sec-Fetch-Mode",
+    "Sec-Fetch-Site",
+    "Sec-Fetch-User",
+    "Upgrade-Insecure-Requests",
+    "User-Agent"
+  ]
+}

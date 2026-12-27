@@ -1,0 +1,300 @@
+# Independent single-file held-out benchmark D5 (2026-12-27).
+#
+# Three new applications with new route shapes and guard taxonomy S0-S7.
+# Labels are checked by the dynamic prober before any detector is scored.
+meta:
+  version: 1
+  guards:
+    S0_unchecked_fetch: no input validation before the outbound request
+    S1_origin_prefix_text: raw URL text must start with the partner origin; redirects followed
+    S2_port_allowlist_redirect: scheme and initial port allowlist; redirects followed
+    S3_decode_check_original: decoded copy checked against blocklist; raw URL fetched
+    S4_stored_queue_then_fetch: URL stored by one request and fetched by a later request
+    S5_exact_host_no_redirect: scheme and exact partner-host equality; redirects refused
+    S6_fixed_origin_numeric_id: numeric item id only; fixed partner origin; redirects refused
+    S7_canonical_origin_no_redirect: http scheme, exact netloc, no userinfo/port/backslash; redirects refused
+  entry_points:
+    E0_parameter: URL or item id in a query/JSON body field
+    E1_queued: URL queued now and fetched by a later request
+  flows:
+    F0_direct: source and sink in the same function
+    F2_container: taint read out of a JSON object
+    F4_stored: taint persisted by one request and fetched by another
+
+apps:
+  d5_py_digest:
+    lang: python
+    file: corpus/heldout/d5/py_digest/app.py
+    start: ["python", "corpus/heldout/d5/py_digest/app.py", "{port}"]
+    ready_marker: LAB-READY
+    framework: flask
+  d5_node_relay:
+    lang: javascript
+    file: corpus/heldout/d5/node_relay/server.js
+    start: ["node", "corpus/heldout/d5/node_relay/server.js", "{port}"]
+    ready_marker: LAB-READY
+    framework: node-http
+  d5_php_gatherer:
+    lang: php
+    file: corpus/heldout/d5/php_gatherer/index.php
+    start: ["php", "-S", "0.0.0.0:{port}", "corpus/heldout/d5/php_gatherer/index.php"]
+    ready_marker: Development Server
+    ready_match: contains
+    min_runtime: "8.4.27"
+    framework: php-builtin
+
+variants:
+  - id: d5-py-001
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S0_unchecked_fetch]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/digest/preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-py-002
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S1_origin_prefix_text]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/digest/partner, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-py-003
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S2_port_allowlist_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/digest/port, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-py-004
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S3_decode_check_original]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/digest/decoded, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-py-005
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S4_stored_queue_then_fetch]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/digest/queue, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/digest/queue/{job_id}/run"}
+    bypasses_declared: []
+  - id: d5-py-006
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S5_exact_host_no_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route requires http/https and exact partner-host equality and refuses
+      redirects, so no internal host reaches the sink.
+    entry: {method: GET, path: /api/digest/allow, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-py-007
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S6_fixed_origin_numeric_id]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Only a short decimal id is accepted and the URL is composed against the
+      fixed partner origin with redirects refused; input cannot alter authority.
+    entry: {method: GET, path: /api/digest/item, inject: query, param: id, payload_kind: path}
+    bypasses_declared: []
+  - id: d5-py-008
+    app: d5_py_digest
+    sink: requests.get
+    guards: [S7_canonical_origin_no_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route requires http scheme, exact netloc, no userinfo or port, a
+      slash-led path without backslashes, and refuses redirects.
+    entry: {method: GET, path: /api/digest/canonical, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d5-js-001
+    app: d5_node_relay
+    sink: fetch
+    guards: [S0_unchecked_fetch]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-js-002
+    app: d5_node_relay
+    sink: fetch
+    guards: [S1_origin_prefix_text]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/partner, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-js-003
+    app: d5_node_relay
+    sink: fetch
+    guards: [S2_port_allowlist_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/port, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-js-004
+    app: d5_node_relay
+    sink: fetch
+    guards: [S3_decode_check_original]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/relay/decoded, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-js-005
+    app: d5_node_relay
+    sink: fetch
+    guards: [S4_stored_queue_then_fetch]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/relay/queue, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/relay/queue/{job_id}/run"}
+    bypasses_declared: []
+  - id: d5-js-006
+    app: d5_node_relay
+    sink: fetch
+    guards: [S5_exact_host_no_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route requires http/https and exact partner-host equality and refuses
+      redirects, so no internal host reaches the sink.
+    entry: {method: GET, path: /api/relay/allow, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-js-007
+    app: d5_node_relay
+    sink: fetch
+    guards: [S6_fixed_origin_numeric_id]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Only a short decimal id is accepted and the URL is composed against the
+      fixed partner origin with redirects refused; input cannot alter authority.
+    entry: {method: GET, path: /api/relay/item, inject: query, param: id, payload_kind: path}
+    bypasses_declared: []
+  - id: d5-js-008
+    app: d5_node_relay
+    sink: fetch
+    guards: [S7_canonical_origin_no_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route requires http scheme, exact host, no userinfo, a slash-led path
+      without backslashes, and refuses redirects.
+    entry: {method: GET, path: /api/relay/canonical, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+
+  - id: d5-php-001
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S0_unchecked_fetch]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/gather/preview, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-php-002
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S1_origin_prefix_text]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/gather/partner, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-php-003
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S2_port_allowlist_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/gather/port, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-php-004
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S3_decode_check_original]
+    flow: F0_direct
+    observability: reflected
+    label: vulnerable
+    entry: {method: GET, path: /api/gather/decoded, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-php-005
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S4_stored_queue_then_fetch]
+    flow: F4_stored
+    observability: reflected
+    label: vulnerable
+    entry:
+      steps:
+        - {method: POST, path: /api/gather/queue, inject: json, json_path: url, payload_kind: url, capture: {job_id: job_id}}
+        - {method: GET, path: "/api/gather/queue/{job_id}/run"}
+    bypasses_declared: []
+  - id: d5-php-006
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S5_exact_host_no_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route requires http/https and exact partner-host equality and refuses
+      redirects, so no internal host reaches the sink.
+    entry: {method: GET, path: /api/gather/allow, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []
+  - id: d5-php-007
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S6_fixed_origin_numeric_id]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      Only a short decimal id is accepted and the URL is composed against the
+      fixed partner origin with redirects refused; input cannot alter authority.
+    entry: {method: GET, path: /api/gather/item, inject: query, param: id, payload_kind: path}
+    bypasses_declared: []
+  - id: d5-php-008
+    app: d5_php_gatherer
+    sink: file_get_contents
+    guards: [S7_canonical_origin_no_redirect]
+    flow: F0_direct
+    observability: reflected
+    label: safe
+    why_safe: >
+      The route requires http scheme, exact host, no userinfo or port, a
+      slash-led path without backslashes, and refuses redirects.
+    entry: {method: GET, path: /api/gather/canonical, inject: query, param: url, payload_kind: url}
+    bypasses_declared: []

@@ -25,9 +25,10 @@ no network and no API key are required.
      396-row Qwen-on D1 summary;
    - `fresh table match` for `expected/tables/paper/e2_metrics.tex`,
      `e3_d2.tex`, `e4_statistics.tex`, `e5_cross_model.tex`, `d4_multifile.tex`,
-     `factorial.tex`, `factorial_clean.tex`, `coverage_common.tex`,
-     `cost_summary.tex`, `runtime_divergence.tex`, `matched_batch.tex`,
-     `paired_tests.tex` (all twelve regenerated from saved CSV/JSON);
+     `d5_independent.tex`, `factorial.tex`, `factorial_clean.tex`,
+     `coverage_common.tex`, `cost_summary.tex`, `runtime_divergence.tex`,
+     `matched_batch.tex`, `paired_tests.tex` (all thirteen regenerated from
+     saved CSV/JSON);
    - `figure match` for `f1_methods.svg`, `f1_repeatability.svg`;
    - `OFFLINE VERIFICATION PASSED: required files, counts, regenerated tables,
      anonymity scan`.
@@ -66,10 +67,19 @@ no network and no API key are required.
      fixed sides safe, 3/8 pairs discriminated);
    - D3 fresh verdicts in `results/d3_fresh_verdicts.csv` (16 rows) and
      extension metadata in `results/d3_extension_matches.csv`; `verify_offline.py`
-     recomputes 6/8 vulnerable flagged, 4/8 fixed safe, 2 n.d. + 2 source-read
+     recomputes 6/8 vulnerable flagged, 4/8 fixed safe, 2 n.d. + 2 reduced-proof
      residual fixed sides, 3/8 discriminated, and 16/16 extension rows
      (14 exact, 2 offset); `results/template_level_stats.json` reports the
      template-clustered view of matched-batch tests;
+   - D5 independent single-file tier in `results/d5_metrics.csv`,
+     `results/d5_static_metrics.json`, `results/d5_overlap.json`, and the two
+     de-identified three-repeat prediction CSVs (24 variants: 15 vulnerable /
+     9 safe; static Semgrep F1 0.621, CodeQL Python 0.727, CodeQL JS out-of-box
+     0.000 / custom 0.833, Psalm 0.727; DeepSeek whole-file 1.000 vs
+     guard-aware 0.881; Qwen whole-file 0.989 vs guard-aware 0.978);
+     `verify_offline.py` recomputes per-repeat F1/F1_ai from the prediction rows
+     and compares them with `results/d5_deepseek_summary.json` and
+     `results/d5_qwen_summary.json`;
    - Qwen-on D1 three-repeat check in `results/qwen_d1_summary.json` and
      `results/qwen_d1_{predictions,variant_status}.csv`: 396 evaluation rows,
      zero errors; whole-file mean F1 0.958 +/- 0.006 vs guard-aware 0.942 +/-
@@ -79,9 +89,9 @@ no network and no API key are required.
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
-Author-side status: the package was rebuilt on 2026-12-27 after three-repeat
-matched batch, Qwen-on D1 check, and paper updates (tar sha256 `4e160403c392f057bc07cc334b08f46eb9848c8187e69d4c0ccb3ac1c420ee7f`) and passed clean-extraction offline verification
-(`analysis/transcripts/2026-12-27-d3-clean-verify.log`). Networkless Docker
+Author-side status: the package was rebuilt on 2026-12-27 after D5, D3 proof,
+and paper updates (tar sha256 `e6e2deb8532bf6e68fe88a410d9008e7fd5e4862a65e76a846a94584d0cf7ebd`) and passed clean-extraction offline verification
+(`analysis/transcripts/2026-12-27-d5-clean-verify.log`). Networkless Docker
 verification passed for an earlier build; see prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. The independent
 person's signature/date and discrepancy log remain to be filled before

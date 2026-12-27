@@ -22,5 +22,5 @@ smallcode (JS) & 1.0.2/1.1.0 & 0/1 & 2/2 & --- & vuln./vuln. & bracket IPv6 resi
 \end{tabular}
 \\[1pt]
 \raggedright\scriptsize
-$^*$Loc./Regex ran on first four pairs; regex alone hits 1/4 added sinks. $^\dagger$Import-following pass; extension scans \texttt{proxy-request.js:26} vs.\ patch-diff \texttt{router-server.js:628/629}. $^\ddagger$Stored run vuln./vuln.; local proof confirms 0.17.0 residual. $^\S$SAP rescan 0; fixed sides not misses. \textbf{Fixed non-safe (2 n.d.; 2 source-review residual):} mcp-atlassian 0.17.0 and fast-mcp 0.30.1 re-resolve after validation (B14), judged \texttt{n.d.}; Vvveb validates pre-decode and pins :443; smallcode misses \texttt{[::1]}; not dynamically proven.
+$^*$Loc./Regex ran on first four pairs; regex alone hits 1/4 added sinks. $^\dagger$Import-following pass; extension scans \texttt{proxy-request.js:26} vs.\ patch-diff \texttt{router-server.js:628/629}. $^\ddagger$Stored run vuln./vuln.; local proof confirms 0.17.0 residual. $^\S$SAP rescan 0; fixed sides not misses. \textbf{Fixed non-safe (2 n.d.; 2 judge residuals):} mcp-atlassian 0.17.0 and fast-mcp 0.30.1 re-resolve (B14), judged \texttt{n.d.}; Vvveb pins :443 only; smallcode misses \texttt{[::1]}; reduced dynamic proofs confirm all four.
 \end{table}

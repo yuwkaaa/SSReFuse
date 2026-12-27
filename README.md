@@ -302,19 +302,19 @@ a label a prober reproduced for every variant.
 
 The eleven CVE records in `corpus/realworld/cve2026/` (eight revision pairs
 plus WSO2/Plex) have a separate smoke test: static scans of fetched vulnerable
-sources, reduced dynamic harnesses for mcp-atlassian and SAP, and two
-extensions over the same sources. Base tiers miss all eight D3 sink shapes
+sources, reduced local dynamic proofs for mcp-atlassian, SAP, fast-mcp-telegram,
+Vvveb and smallcode, and two extensions over the same sources. Base tiers miss all eight D3 sink shapes
 (0/8); a recall-oriented rule file finds all 16 sink rows (both sides of each
 pair, because the fixed source still contains the sink). The patch-differential
 test holds the model, prompt and thinking budget constant and gives each
 revision its own guard code: the fresh cache-disabled repeat flags 6/8
 vulnerable revisions and calls 4/8 fixed sides safe (SAP, Firecrawl, Next.js,
-Typecho); four fixed sides are non-safe (two n.d.: mcp-atlassian 0.17.0 and
-fast-mcp-telegram 0.30.1 resolve once/fetch later; two source-read residuals:
-Vvveb 1.0.8.6 and smallcode 1.1.0). The first four pairs used the
-direct DeepSeek endpoint, the four added pairs OpenRouter with the same model
-ID. A local rebinding proof confirms mcp-atlassian 0.17.0 passes validation on
-a public first answer and reaches loopback on the second. Arm D (LLM locator)
+Typecho); four fixed sides are non-safe: mcp-atlassian 0.17.0 and
+fast-mcp-telegram 0.30.1 (resolve once/fetch later; both confirmed by reduced
+local DNS-rebinding proofs) plus Vvveb 1.0.8.6 (pins :443 only) and smallcode
+1.1.0 (misses bracketed IPv6), both with reduced local guard proofs. The first
+four pairs used the direct DeepSeek endpoint, the four added pairs OpenRouter
+with the same model ID. Arm D (LLM locator)
 and arm E (plain regex) ran on the original four pairs only: base rules were
 0/4, the locator found 4/4 sinks and judged 4/4 vulnerable, and regex found 4/4
 (9 candidates) with a dry run hitting only 1/4 added sinks. The table, the
@@ -400,6 +400,17 @@ The E3/E4/E5/E8 pass adds:
   (coverage 0.944, 0 flips). All 216 row evaluations are direct DeepSeek API
   calls with zero residual errors. See `analysis/heldout/d4_report.md`,
   `analysis/d4_multifile/summary.json`, and `analysis/heldout/d4_overlap.json`.
+- **D5 independent single-file held-out (2026-12-27):** 24 new variants
+  (15 vulnerable / 9 safe) over three new apps with eight new templates `S0`-`S7`;
+  zero label mismatches against the dynamic prober. Static baselines: upstream
+  Semgrep F1 0.621, custom inventory 0.769, custom taint 0.703, CodeQL Python
+  0.727, CodeQL JS out-of-box 0.000 vs custom router model 0.833 (N=8),
+  Psalm PHP 0.727. Three cache-disabled repeats per arm: DeepSeek V4.1 Flash
+  whole-file mean F1 1.000 (0/24 flips) vs guard-aware 0.881 (coverage 0.875,
+  3/24 flips); Qwen4-35B-A3B whole-file 0.989 (1/24 flips) vs guard-aware
+  0.978 (3/24 flips). Results in `analysis/heldout/d5_metrics.csv`,
+  `analysis/heldout/d5_report.md`, and `analysis/d5_{deepseek,qwen}_openrouter/`;
+  overlap in `analysis/heldout/d5_overlap.json`; see `corpus/heldout/d5/README.md`.
 - **E4 repeatability:** three cache-disabled repeats of whole-file and
   guard-aware LLM methods on the 66 paired variants. Mean F1 is 0.994 ± 0.005
   for whole-file and 0.914 ± 0.005 for guard-aware; verdict flips are 3/66 vs
@@ -439,24 +450,24 @@ The E3/E4/E5/E8 pass adds:
   `analysis/e6_e7_report.md`.
 - **E8 artifact:** `python analysis/build_replication_package.py` builds an
   anonymous replication package whose offline verifier checks package data,
-  regenerates all twelve data-driven paper tables (E2, E3-D2, E4, E5, D4,
+  regenerates all thirteen data-driven paper tables (E2, E3-D2, E4, E5, D4, D5,
   three-repeat and clean 2x2 factorial, coverage, cost, runtime divergence,
   matched batch, paired exact tests) from saved CSV/JSON artifacts and
   compares them byte-for-byte with `expected/tables/paper/`; the build fails on
   any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
   are appendix tables). Clean-extraction transcript is
-  `analysis/transcripts/2026-12-27-d3-clean-verify.log` (including D3 recompute from packaged
+  `analysis/transcripts/2026-12-27-d5-clean-verify.log` (including D3 recompute from packaged
   verdict/extension CSVs and template-level stats); the latest package sha256 is recorded in
   `docs/SECDEV-2027-COMPLIANCE.md`; networkless Docker verification passed for
   a prior build (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (SecDev 2027 anonymous `acmart`, 16 pages total: content + Acknowledgment end
-  on p.10, references p.11, appendix pp.12--16; 16 tables: 8 body tables in
-  first-mention order plus 8 appendix tables (cost 9, D4 10, taxonomy 11,
-  corpus audit 12, attack-family legend 13, three-repeat 2x2 14, matched batch
-  15, paired exact tests 16); 5 figures); compliance map in
+  (SecDev 2027 anonymous `acmart`, 17 pages total: content + Acknowledgment end
+  on p.10, references p.11, appendix pp.12--17; 17 tables: 8 body tables in
+  first-mention order plus 9 appendix tables (cost 9, D4 10, D5 11, taxonomy
+  12, corpus audit 13, attack-family legend 14, three-repeat 2x2 15, matched
+  batch 16, paired exact tests 17); 5 figures); compliance map in
   `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in
   `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and

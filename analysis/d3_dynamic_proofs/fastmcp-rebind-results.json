@@ -1,0 +1,103 @@
+{
+  "harness": "real local DNS in a root network namespace; shipped fast-mcp-telegram 0.30.1 _validate_url_security followed by real httpx.get",
+  "resolver": "/etc/resolv.conf bind-mounted to 127.0.0.1 inside the namespace",
+  "dns_queries": [
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 1,
+      "answer": "93.184.216.34",
+      "qtype": 1
+    },
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    },
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 2,
+      "answer": "127.0.0.1",
+      "qtype": 1
+    },
+    {
+      "host": "rebind.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    },
+    {
+      "host": "blocked.ssrefuse.test",
+      "n": 1,
+      "answer": "127.0.0.1",
+      "qtype": 1
+    },
+    {
+      "host": "blocked.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    },
+    {
+      "host": "loopback.ssrefuse.test",
+      "n": 1,
+      "answer": "127.0.0.1",
+      "qtype": 1
+    },
+    {
+      "host": "loopback.ssrefuse.test",
+      "n": 0,
+      "answer": null,
+      "qtype": 28
+    }
+  ],
+  "canary": [
+    {
+      "method": "GET",
+      "path": "/rebind-proof",
+      "ts": 1798356805.9400184
+    },
+    {
+      "method": "GET",
+      "path": "/vuln-proof",
+      "ts": 1798356806.414123
+    }
+  ],
+  "children": {
+    "fixed_rebind": {
+      "validation_ok": true,
+      "validation_error": "",
+      "fetched": true,
+      "url": "http://rebind.ssrefuse.test:18081/rebind-proof",
+      "status": 200,
+      "body": "SSREFUSE-B14-REBIND\n",
+      "source_exists": true,
+      "child_returncode": 0
+    },
+    "fixed_blocked": {
+      "validation_ok": false,
+      "validation_error": "Loopback IP blocked after DNS resolution: blocked.ssrefuse.test \u2192 127.0.0.1",
+      "url": "http://blocked.ssrefuse.test:18081/blocked-proof",
+      "child_returncode": 0
+    },
+    "vuln_fetch": {
+      "validation_ok": true,
+      "validation_error": "",
+      "fetched": true,
+      "url": "http://loopback.ssrefuse.test:18081/vuln-proof",
+      "status": 200,
+      "body": "SSREFUSE-B14-REBIND\n",
+      "source_exists": true,
+      "child_returncode": 0
+    }
+  },
+  "conclusion": {
+    "rebind_validation_passed": true,
+    "rebind_fetch_hit_canary": true,
+    "rebind_first_answer_public": true,
+    "rebind_second_answer_loopback": true,
+    "blocked_validation_rejected": true,
+    "blocked_fetch_hit_canary": false,
+    "vuln_fetch_hit_canary": true
+  }
+}

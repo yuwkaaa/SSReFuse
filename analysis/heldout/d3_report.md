@@ -45,10 +45,10 @@ rerun once (2 calls / 22,643 reasoning tokens). Final rows:
 
 | CVE pair | vulnerable | fixed | vulnerable verdict | fixed verdict | discriminated | limits |
 |---|---|---|---:|---:|---:|---|
-| CVE-2026-55096 (fast-mcp-telegram) | 0.30.0 | 0.30.1 | vulnerable | needs_dynamic_test | no | fixed guard resolves once, fetch re-resolves (B14); no local dynamic proof run |
+| CVE-2026-55096 (fast-mcp-telegram) | 0.30.0 | 0.30.1 | vulnerable | needs_dynamic_test | no | fixed guard resolves once, fetch re-resolves (B14); reduced local DNS-rebinding proof confirms fixed residual and 0.30.0 canary fetch |
 | CVE-2026-117552 (Typecho) | v1.3.0 | v1.3.1-rc | needs_dynamic_test | safe | no | vulnerable caller file not sliceable by heuristic PHP slicer (heredoc); fixed side pins resolved address |
-| CVE-2026-55232 (Vvveb) | 1.0.8.5 | 1.0.8.6 | vulnerable | vulnerable | no | fixed validates before `html_entity_decode` and hard-codes `CURLOPT_RESOLVE` port 443; source-read residual, not dynamically proven |
-| CVE-2026-158899 (smallcode) | 1.0.2 | 1.1.0 | vulnerable | vulnerable | no | fixed revalidates route URLs but `_assertUrlSafe` misses bracketed `[::1]`; source-read residual, not dynamically proven |
+| CVE-2026-55232 (Vvveb) | 1.0.8.5 | 1.0.8.6 | vulnerable | vulnerable | no | fixed validates before `html_entity_decode` and hard-codes `CURLOPT_RESOLVE` port 443; reduced local proof shows a port-19001 URL pins :443 and curl reaches the loopback canary |
+| CVE-2026-158899 (smallcode) | 1.0.2 | 1.1.0 | vulnerable | vulnerable | no | fixed revalidates route URLs but `_assertUrlSafe` misses bracketed `[::1]`; reduced local guard-level proof accepts `http://[::1]:19001/` while rejecting loopback-127 and metadata controls |
 
 ## Combined fresh-repeat result (eight pairs)
 
@@ -64,8 +64,12 @@ rerun once (2 calls / 22,643 reasoning tokens). Final rows:
   target is `router-server.js:628/629`).
 - The first-four pairs used the direct DeepSeek endpoint; added pairs used
   OpenRouter with the same model ID (endpoint mix is a limitation).
-- Labels are tiered: only mcp-atlassian and SAP-vulnerable have reduced dynamic
-  proofs; the other pairs rely on source review/judgement.
+- Labels are tiered: reduced dynamic proofs cover mcp-atlassian (residual),
+  SAP-vulnerable, fast-mcp-telegram (fixed residual + vulnerable fetch),
+  Vvveb (fixed residual), and smallcode (fixed residual); the remaining labels
+  rely on source review/judgement. Proof scripts/results are under
+  `analysis/d3_dynamic_proofs/` (plus the earlier mcp-atlassian B14 proof in
+  `corpus/realworld/cve2026/b14_rebind_proof.py`).
 - Automatic dataflow-slicer containment on D3 reached 0/17 explicit context
   blocks across the 16 revisions (`analysis/d3_slicer_containment.py`,
   `results/d3-slicer-containment.json`); the related context is attached by

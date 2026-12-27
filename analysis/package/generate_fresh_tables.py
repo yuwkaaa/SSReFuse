@@ -900,6 +900,44 @@ def _table_d4(root: Path) -> list[str]:
     return lines
 
 
+def _table_d5(root: Path) -> list[str]:
+    rows = list(csv.DictReader(
+        (root / "results" / "d5_metrics.csv").open(encoding="utf-8")))
+    by_label = {r["method"]: _d4_row(r) for r in rows}
+    labels = [
+        ("Always-positive", "Always-pos."),
+        ("Semgrep upstream", "Semgrep upstream"),
+        ("Custom static inventory", "Custom inventory"),
+        ("Custom taint analysis", "Custom taint"),
+        ("CodeQL (Python)", "CodeQL (Py)"),
+        ("CodeQL (JS, out-of-box)", "CodeQL (JS box)"),
+        ("CodeQL (JS, custom model)", "CodeQL (JS custom)"),
+        ("Psalm 7.51.1 (PHP)", "Psalm (PHP)"),
+        ("Whole-file generic (mean 3)", "Whole-file (mean 3)"),
+        ("Guard-aware (mean 3)", "Guard-aware (mean 3)"),
+        ("Qwen-on whole-file (mean 3)", "Qwen-on whole-file"),
+        ("Qwen-on guard-aware (mean 3)", "Qwen-on guard-aware"),
+    ]
+    lines = [
+        "% D5 independent single-file held-out tier (24 variants; three repeats per LLM arm; static baselines)",
+        "\\begin{table}[t]",
+        "\\centering",
+        "\\caption{Independent single-file held-out tier D5 (24 variants: 15 vulnerable, 9 safe; three new applications; eight guard/flow templates S0--S7). Static baselines receive one file per app (N=8 for CodeQL Python/JS, including a custom router source model, and Psalm PHP; N=24 otherwise). DeepSeek V4.1 Flash rows (OpenRouter, same model ID as the matched batch) are three cache-disabled repeats (144 evaluations per arm; mean of per-repeat metrics, counts are per-repeat means); Qwen-on rows are three cache-disabled repeats per arm (\\texttt{qwen/qwen4-35b-a3b}, effort high). Count columns are definite counts; conventions as in Section~4.3.}",
+        "\\label{tab:d5}",
+        "\\scriptsize",
+        "\\setlength{\\tabcolsep}{1.6pt}",
+        "\\begin{tabular}{@{}lrrrrrrr@{}}",
+        "\\toprule",
+        _HEADER_9,
+        "\\midrule",
+    ]
+    for key, label in labels:
+        m = by_label[key]
+        lines.append(_row_latex(label, m["n"], m))
+    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+    return lines
+
+
 def _table_matched(root: Path) -> list[str]:
     data = json.loads((root / "results" / "dataflow_slice_summary.json").read_text(encoding="utf-8"))
     agg = data.get("aggregate", {})
@@ -1103,6 +1141,7 @@ def main() -> int:
         "coverage_common.tex": _table_coverage,
         "cost_summary.tex": _table_cost,
         "d4_multifile.tex": _table_d4,
+        "d5_independent.tex": _table_d5,
         "matched_batch.tex": _table_matched,
         "paired_tests.tex": _table_pairstats,
         "runtime_divergence.tex": _table_runtime,

@@ -1,0 +1,23 @@
+{
+  "python": {
+    "route_file": "corpus/heldout/d5/py_digest/app.py",
+    "shingles": 465,
+    "vs_d1": 0.2688,
+    "vs_d2": 0.4645,
+    "vs_d4": 0.3419
+  },
+  "javascript": {
+    "route_file": "corpus/heldout/d5/node_relay/server.js",
+    "shingles": 659,
+    "vs_d1": 0.3126,
+    "vs_d2": 0.5979,
+    "vs_d4": 0.5508
+  },
+  "php": {
+    "route_file": "corpus/heldout/d5/php_gatherer/index.php",
+    "shingles": 544,
+    "vs_d1": 0.0423,
+    "vs_d2": 0.4118,
+    "vs_d4": 0.3529
+  }
+}

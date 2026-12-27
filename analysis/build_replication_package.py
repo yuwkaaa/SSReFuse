@@ -137,8 +137,8 @@ PACKAGE_README = """# SSReFuse replication package (anonymous)
 Artifact for the double-anonymous SecDev 2027 submission. The package contains
 the stored predictions, probe results, fresh-run summaries, cost tables and
 generators. `verify_offline.py` checks the package data and regenerates all
-twelve data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
-three-repeat 2x2 factorial, clean 2x2 factorial, coverage, cost, runtime
+thirteen data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
+D5, three-repeat 2x2 factorial, clean 2x2 factorial, coverage, cost, runtime
 divergence, matched batch, and paired exact tests) byte-for-byte from
 saved CSV/JSON artifacts under `results/`, recomputes the matched dataflow
 summary metrics and API accounting from the per-location prediction and
@@ -160,7 +160,7 @@ described in `source/docker/`.
   `repeatability.csv` (E4), `costs.csv` (measured costs), E5 full-D2 Qwen summaries
   (`e5_d2_summary.json`, `e5_d2_agreement.json`, `e5_d2_summary.md`) plus the earlier
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
-  D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, Qwen second-reasoning summaries,
+  D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, D5 independent single-file tier summary/report/metrics/repeatability/static metrics/overlap plus de-identified DeepSeek and Qwen prediction CSVs, Qwen second-reasoning summaries,
   `factorial_summary.csv`, `clean_factorial_summary.csv`, `repeatability_flip_split.csv`, `d2_repeatability_summary.csv`,
   `dataflow_slice_summary.json` (matched five-arm tree-sitter backward dataflow slice run on D1/D2/D4),
   `dataflow_slice_predictions.csv` and `dataflow_slice_variant_status.csv`
@@ -184,7 +184,7 @@ described in `source/docker/`.
   `expected/tables/paper/`.
 - `documentation/` — `experimental_protocol.md`, `labeling_guidelines.md`,
   `threats_to_validity.md`.
-- `source/` - sanitized source tree (labs, held-out D2/D4 apps, rules, tests,
+- `source/` - sanitized source tree (labs, held-out D2/D4/D5 apps, rules, tests,
   container scripts, analysis scripts and baseline artifacts).
 - `environment/` — pinned requirements and measured runtime versions.
 - `MANIFEST.json`, `CHECKSUMS.sha256` — file inventory and hashes.
@@ -198,7 +198,7 @@ python analysis/verify_offline.py --root .
 `verify_offline.py` checks required files and counts, recomputes the matched
 dataflow summary and the Qwen-on D1 summary from per-location prediction/status
 rows, regenerates the stored
-E2/E4/D2 intermediate tables and summary figures plus all twelve data-driven
+E2/E4/D2 intermediate tables and summary figures plus all thirteen data-driven
 fresh paper tables from saved CSV/JSON artifacts in a temporary directory,
 compares them byte-for-byte with `expected/tables/` and
 `expected/tables/paper/`, and scans for identity/path tokens. Do not run
@@ -241,6 +241,12 @@ python corpus/heldout/run_d4.py validate
 ./docker/run.sh python corpus/heldout/run_d4.py probe
 ./docker/run.sh python corpus/heldout/run_d4.py static
 python analysis/d4_multifile_runner.py --dry-context
+python corpus/heldout/run_d5.py validate
+./docker/run.sh python corpus/heldout/run_d5.py probe
+./docker/run.sh python corpus/heldout/run_d5.py static
+python analysis/heldout/score_d5_static.py
+python analysis/d5_deepseek_openrouter_runner.py --repeats 1,2,3 --workers 4 --effort high
+python analysis/d5_qwen_openrouter_runner.py --repeats 1,2,3 --workers 4 --effort high
 ```
 
 E1/E2 analysis scripts are in `source/analysis/`. E4 repeatability uses
@@ -332,6 +338,28 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
   abstention and reports abstention-as-incorrect metrics (F1_ai, MCC_ai,
   BA/Spec_ai). D4 is reported separately from D1 and D2.
 
+## D5 independent single-file held-out tier (2026-12-27)
+
+- 24 new variants (15 vulnerable / 9 safe) over three new single-file
+  applications (Python/Flask, Node standard library, PHP built-in server) with
+  eight new guard/flow templates S0-S7: unchecked fetch, origin-prefix text,
+  port allowlist with redirects, decode-check-original, stored queue, exact
+  host without redirects, fixed origin with numeric item id, and canonical
+  origin without redirects.
+- The dynamic prober confirmed all 24 labels with zero mismatches (15 vulnerable
+  with reproduced bypasses, 9 safe with none).
+- Static baselines: upstream semgrep/semgrep-rules SSRF rules, custom
+  inventory/taint, CodeQL 2.27.7 (Python, JavaScript out-of-box, JavaScript
+  custom-router source model) and Psalm 7.51.1 (PHP), scored by
+  `analysis/heldout/score_d5_static.py` with zero unattributed findings.
+- Two reasoning-enabled models each run whole-file generic and guard-aware arms
+  with three cache-disabled repeats per arm (24 variants x 2 arms x 3 repeats =
+  144 evaluations per model): DeepSeek V4.1 Flash via OpenRouter
+  (`deepseek/deepseek-v4.1-flash-1214`) and Qwen4-35B-A3B via OpenRouter
+  (`qwen/qwen4-35b-a3b`, effort high). Raw provider responses are withheld;
+  de-identified per-location verdicts and per-location/repeat metrics ship under
+  `results/`. A separate 24-variant D5 overlap audit is in `results/d5_overlap.json`.
+
 ## Matched parser-backed dataflow slicing
 
 The matched fresh OpenRouter DeepSeek V4.1 Flash batch runs whole-file,
@@ -362,16 +390,17 @@ line), the recall extension finds 16/16 sink rows within five lines (14 exact,
 target), and the cache-disabled patch-differential judge flags 6/8
 vulnerable revisions and 4/8 fixed sides safe (3/8 pairs discriminated: SAP,
 Firecrawl, Next.js). Four fixed sides are non-safe: two n.d. (mcp-atlassian
-0.17.0 and fast-mcp-telegram 0.30.1 resolve once/fetch later; the former has
-a local rebinding proof) and two source-read residuals (Vvveb 1.0.8.6
-validates before decode and pins only port 443; smallcode 1.1.0 misses
-bracketed IPv6). The first four pairs used direct DeepSeek, the added four
-OpenRouter with the same model ID. A whole-file generic baseline (with and
-without related context, first four pairs only) calls 3/4 vulnerable revisions
-vulnerable and 4/4 fixed revisions safe, but matches both tiered labels on only
-2/4 pairs (SAP and Next.js). Label evidence is tiered (reduced dynamic proof
-for mcp-atlassian and SAP-vulnerable; source review/judgement for the other six
-pairs); not a population estimate.
+0.17.0 and fast-mcp-telegram 0.30.1 resolve once/fetch later; both confirmed by
+reduced local DNS-rebinding proofs) and two residuals with reduced local guard
+proofs (Vvveb 1.0.8.6 validates before decode and pins only port 443; smallcode
+1.1.0 accepts bracketed IPv6). The first four pairs used direct DeepSeek, the
+added four OpenRouter with the same model ID. A whole-file generic baseline
+(with and without related context, first four pairs only) calls 3/4 vulnerable
+revisions vulnerable and 4/4 fixed revisions safe, but matches both tiered
+labels on only 2/4 pairs (SAP and Next.js). Label evidence is tiered (reduced
+dynamic proofs for mcp-atlassian, SAP-vulnerable, fast-mcp-telegram, Vvveb and
+smallcode; source review/judgement for the remaining labels); not a population
+estimate.
 
 ## E4 repeatability, factorial, and statistics
 
@@ -450,15 +479,16 @@ validated against the prober before any detector was scored.
 
 THREATS_DOC = """# Threats to validity
 
-- **Synthetic benchmark.** D1 (72 variants), D2 (36 variants), and D4 (18
-  variants) are controlled labs written around guard taxonomies and a payload
-  catalog, not samples drawn from production code; prevalence in the wild is
-  not estimated.
+- **Synthetic benchmark.** D1 (72 variants), D2 (36 variants), D4 (18
+  variants), and D5 (24 variants) are controlled labs written around guard
+  taxonomies and a payload catalog, not samples drawn from production code;
+  prevalence in the wild is not estimated.
 - **Small project count.** D1 has three applications, D2 has three new
-  applications, and D4 has three three-file applications. D1's 66 paired
-  variants collapse to 27 guard/flow/label/payload templates and D2's 36 cases
-  are 12 templates x 3 languages, so variant-level tests overstate
-  independence. D4 helper modules are new while route files reuse generic
+  applications, D4 has three three-file applications, and D5 has three new
+  single-file applications. D1's 66 paired variants collapse to 27
+  guard/flow/label/payload templates, D2's 36 cases are 12 templates x 3
+  languages, D4 adds 6 multi-file templates, and D5 adds 8 templates S0-S7, so
+  variant-level tests overstate independence. D4 helper modules are new while route files reuse generic
   dispatch boilerplate from D2 (5-token containment vs D2: 45.0% Python, 68.0%
   JavaScript, 47.4% PHP; helper modules: 27.7% / 13.8% / 11.7%); D4 LLM arms
   are three cache-disabled direct-API repeats per arm (four arms, 216 row
@@ -495,7 +525,8 @@ THREATS_DOC = """# Threats to validity
   unavailable; the first four pairs used direct DeepSeek and the added four
   OpenRouter with the same model ID. Two other CVE targets are unusable here
   (WSO2 source not fetched / no javac; Plex closed source). Reduced dynamic
-  harnesses are noted for mcp-atlassian and SAP only.
+  proofs cover mcp-atlassian, SAP-vulnerable, fast-mcp-telegram, Vvveb and
+  smallcode; the remaining labels rely on source review/judgement.
 - **Anonymized paths and evidence copies.** Absolute runner paths in copied JSON
   artifacts were normalized to repository-relative paths; counts, verdicts and
   labels were not altered. The package's offline check recomputes tables from
@@ -619,6 +650,18 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "d4_repeat_status.csv": HERE / "heldout" / "d4_repeat_status.csv",
         "d4_static_metrics.json": HERE / "heldout" / "d4_static_metrics.json",
         "d4_overlap.json": HERE / "heldout" / "d4_overlap.json",
+        "d5_probe_result.json": REPO / "results" / "heldout" / "d5" / "probe.json",
+        "d5_static_runs.json": REPO / "results" / "heldout" / "d5" / "static-runs.json",
+        "d5_static_metrics.json": HERE / "heldout" / "d5_static_metrics.json",
+        "d5_static_predictions.csv": HERE / "heldout" / "d5_static_predictions.csv",
+        "d5_metrics.csv": HERE / "heldout" / "d5_metrics.csv",
+        "d5_repeatability.csv": HERE / "heldout" / "d5_repeatability.csv",
+        "d5_deepseek_summary.json": HERE / "d5_deepseek_openrouter" / "summary.json",
+        "d5_deepseek_predictions.csv": HERE / "heldout" / "d5_deepseek_predictions.csv",
+        "d5_qwen_summary.json": HERE / "d5_qwen_openrouter" / "summary.json",
+        "d5_qwen_predictions.csv": HERE / "heldout" / "d5_qwen_predictions.csv",
+        "d5_overlap.json": HERE / "heldout" / "d5_overlap.json",
+        "d5_report.md": HERE / "heldout" / "d5_report.md",
         "static_codeql_d1_predictions.csv": HERE / "static_baselines" / "codeql" / "d1_predictions.csv",
         "static_codeql_d1_js_custom_predictions.csv": HERE / "static_baselines" / "codeql" / "custom" / "d1_js_custom_predictions.csv",
         "static_psalm_d1_php_predictions.csv": HERE / "static_baselines" / "psalm" / "d1_php_predictions.csv",
@@ -699,7 +742,7 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
                  "coverage_common.tex", "cost_summary.tex",
                  "d3_case_study.tex", "runtime_divergence.tex", "corpus_audit.tex",
                  "taxonomy.tex", "attack_families.tex", "d4_multifile.tex",
-                 "matched_batch.tex", "paired_tests.tex"):
+                 "d5_independent.tex", "matched_batch.tex", "paired_tests.tex"):
         src = REPO / "tables" / name
         if src.exists():
             _copy_file(src, paper_tables / name, sanitize=False)
@@ -748,6 +791,9 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
             "d4_cases": 18,
             "d4_vulnerable": 12,
             "d4_safe": 6,
+            "d5_cases": 24,
+            "d5_vulnerable": 15,
+            "d5_safe": 9,
         },
         "files": manifest_files,
     }
