@@ -69,8 +69,9 @@ of whole-file 0.991, and D2/D4 local guard 0.921/0.927 to 0.973/0.972
 0.611/0.525$\rightarrow$1.000/0.957. On D3, base rules miss 8/8 vulnerable
 sink lines; an extension recovers 16/16 revision rows (8 vulnerable + 8 fixed;
 14 exact, 2 offset). A patch-differential judge at fix-patch locations with
-curated context flags 6/8 vulnerable revisions and 4/8 fixed sides safe (3/8
-pairs discriminated); labels are tiered and this is not an automatic pipeline.
+curated context flags 6/8 vulnerable revisions and classifies 4/8 fixed sides as
+safe (3/8 pairs discriminated); labels are tiered and this is not an automatic
+pipeline.
 \end{abstract}
 
 \begin{CCSXML}
@@ -130,7 +131,7 @@ This paper makes three main contributions:
   replication tier (24 across 8 templates in three new app files that share D2
   scaffolding and mirror earlier mechanisms), and exploratory eight-pair D3 CVE
   tier. All D1/D2/D4/D5 labels are prober-confirmed with zero mismatches;
-  together they cover 150 variants over 12 small apps. Deduplication,
+  together they cover 150 variants over 12 app files across four tiers. Deduplication,
   multi-owner attribution, and comment-leakage audits are included.
 \item \textbf{Benchmark-centered measurement protocol.} Multi-view scoring with
   coverage/abstention, comment stripping, cache-disabled repeats with
@@ -203,7 +204,7 @@ post-hoc single-file replication tier with eight templates, and exploratory D3
 eight historical CVE revision pairs. The hermetic prober establishes labels by
 execution; detectors cover Semgrep, custom inventory/taint, CodeQL, Psalm, and
 LLM arms; downstream stages score baselines, repeatability (three cache-disabled
-repeats on D1/D2/D4, Table~5, and D5, Table~11), cost, and offline artifact verification. Fresh D5/D3 provider logs and API keys are excluded; stored
+repeats on D1/D2/D4/D5; Tables~5 and 11, D5 ranges in Section~5.4), cost, and offline artifact verification. Fresh D5/D3 provider logs and API keys are excluded; stored
 historical result JSONs retain model reasoning; all prompt templates are in
 the source tree.}
 \Description{Workflow diagram from benchmarks D1, D2, D4 multi-file, D5 post-hoc single-file, and exploratory D3 through the hermetic prober, execution-confirmed labels, and detectors into integrity and baseline scoring, held-out and CVE checks, repeatability and model checks, and cost, leakage, and artifact verification; fresh D5/D3 provider logs and API keys are excluded while stored historical result JSONs retain reasoning and all prompt templates are included.}
@@ -259,11 +260,15 @@ and port-only checks (\texttt{G9}, \texttt{G17}), checking a decoded copy while
 fetching the raw URL (\texttt{G11}), unvalidated path/host concatenation
 (\texttt{G12}), trusted source-address checks (\texttt{G14}), and
 registration-time webhook checks (\texttt{G19}). Of the 72 variants, 18 carry
-\texttt{G0\_none}, 48 carry a concrete guard code, and 6 no guard tag (two
-no-sink, two no-attacker-URL, two two-step webhooks); the no-sink six also
-include G19/G14-tagged \texttt{py-025}/\texttt{js-025} and
-\texttt{py-028}/\texttt{js-028}. The safe path-only controls
-\texttt{py-023}/\texttt{js-023} share the \texttt{G12} route shape and tag.
+\texttt{G0\_none}, 48 a concrete guard code, and 6 no guard tag: two no-sink
+(\texttt{py-019}/\texttt{js-019}), two no-attacker-URL
+(\texttt{py-022}/\texttt{js-022}), and two webhook
+(\texttt{py-026}/\texttt{js-026}). Six variants have no sink: those two
+untagged ones plus four tagged (\texttt{py-025}/\texttt{js-025},
+\texttt{py-028}/\texttt{js-028}). The path-only controls
+\texttt{py-023}/\texttt{js-023} share \texttt{G12}. A \emph{tier-local
+template} is a unique (guard tags, flow, observability) triple within one
+tier; the 27/12/6/8 counts are not additive across tiers.
 
 \begin{figure}[t]
 \begin{lstlisting}[language=Python]
@@ -428,8 +433,9 @@ from import/require/include statements in the route file, sorted, deduplicated,
 and comment-stripped; they are not hand-picked. Static baselines receive all
 three files per app; four direct-API LLM arms run three cache-disabled repeats
 each (216 evaluation rows from 266 API calls, zero residual errors; provider
-fields for 51 repeat-1 rows were backfilled from the run logs). D4 is reported
-separately from D1/D2.
+fields for 51 repeat-1 rows were backfilled from the run logs). D4 was authored
+during revision and hashed before detector scoring, but not pre-registered
+before method development; it is reported separately from D1/D2.
 
 D5 is a post-hoc single-file replication tier: 24 variants (15 vulnerable, 9
 safe) over three new app files (Python/Flask, Node standard library, PHP
@@ -978,7 +984,7 @@ scoring.
 \section{Conclusion and Data Availability}
 
 \textsc{SSReFuse} provides a synthetic execution-validated benchmark of SSRF
-guard semantics (D1/D2/D4/D5: 72/36/18/24 variants over 12 small apps; tier-local templates 27/12/6/8 overlap in mechanisms), an exploratory eight-pair CVE
+guard semantics (D1/D2/D4/D5: 72/36/18/24 variants over 12 app files across four tiers; tier-local templates 27/12/6/8 overlap in mechanisms), an exploratory eight-pair CVE
 study (D3), a payload catalog, a prober, and multi-view scoring. All
 D1/D2/D4/D5 labels are prober-confirmed; D3 base rules find 0/8 sink-line
 candidates while the extension recovers 16/16 revision rows. Whole-file
