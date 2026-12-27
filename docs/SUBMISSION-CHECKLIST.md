@@ -129,7 +129,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-27 after D5/audit/TS/Express/paper updates
       (tar sha256
-      `2f24dc7d2ea8d967e8582c4b4f07b0ffccb9a1a3f5be8279ca1d91a10d29c31c`; 13 fresh
+      `98918adccb1e4213e39af0bc3e6fa521bf0b63edb61c7e6490a00f83408bee1a`; 13 fresh
       paper tables byte-verified; clean-extraction verification
       `analysis/transcripts/2026-12-27-d5-clean-verify.log` passed;
       networkless Docker verification passed for an earlier build (log

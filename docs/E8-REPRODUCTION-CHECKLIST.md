@@ -95,7 +95,7 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-27 after D5, D3 proof,
-anti-fabrication/TS/Express/paper updates (tar sha256 `2f24dc7d2ea8d967e8582c4b4f07b0ffccb9a1a3f5be8279ca1d91a10d29c31c`) and passed clean-extraction offline verification
+anti-fabrication/TS/Express/paper updates (tar sha256 `98918adccb1e4213e39af0bc3e6fa521bf0b63edb61c7e6490a00f83408bee1a`) and passed clean-extraction offline verification
 (`analysis/transcripts/2026-12-27-d5-clean-verify.log`). Networkless Docker
 verification passed for an earlier build; see prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. The independent

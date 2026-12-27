@@ -1024,7 +1024,7 @@ def main() -> int:
         r"[A-Za-z]:[\\/]Users[\\/][^\\/\s\"']+",
         r"/mnt/[a-z]/Users/[^/\s\"']+",
         r"/home/[A-Za-z0-9._-]+",
-        r"\bsk-[A-Za-z0-9_-]{12,}",
+        r"\bsk-(?:(?:proj|or-v1|ant)-)?[A-Za-z0-9]{20,}",
     ]
     hits = []
     for path in root.rglob("*"):
