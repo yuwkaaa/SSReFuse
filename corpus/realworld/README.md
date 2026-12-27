@@ -91,7 +91,8 @@ or proxy-hop shapes these products use.
 
 Two extensions use the same sources. A recall-oriented rule file
 (`rules/semgrep/realworld-inventory.yaml`) finds all sixteen sink rows, on both
-sides of each of the eight pairs (15 exact + 1 adjacent Next.js row), because
+sides of each of the eight pairs (16/16 within 5 lines: 14 exact, 2 offset by
+1-4 lines), because
 the fixed source still contains the sink. The patch-differential harness then
 asks the question the inventory cannot: with the model, prompt and thinking
 budget held constant, does the judge call the vulnerable revision vulnerable

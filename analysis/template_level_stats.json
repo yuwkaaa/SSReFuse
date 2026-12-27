@@ -1,0 +1,118 @@
+{
+  "note": "template-level sign test (D1: guards/flow/label templates; D2/D4: matched route-ID ordinals); variant-level McNemar tests in Table 16 treat language replicas as independent and are descriptive",
+  "methods": {
+    "d1": {
+      "variants": 66,
+      "templates": 27
+    },
+    "d2": {
+      "variants": 36,
+      "templates": 12
+    },
+    "d4": {
+      "variants": 18,
+      "templates": 6
+    }
+  },
+  "comparisons": {
+    "d1|local_slice_guard_vs_dataflow_slice_guard": {
+      "variant_a_only_correct": 0,
+      "variant_b_only_correct": 8,
+      "variant_discordant_n": 8,
+      "variant_exact_mcnemar_p": 0.007812,
+      "template_a_only_correct": 0,
+      "template_b_only_correct": 4,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 0.125,
+      "template_count": 4
+    },
+    "d1|whole_file_generic_vs_dataflow_slice_guard": {
+      "variant_a_only_correct": 2,
+      "variant_b_only_correct": 0,
+      "variant_discordant_n": 2,
+      "variant_exact_mcnemar_p": 0.5,
+      "template_a_only_correct": 1,
+      "template_b_only_correct": 0,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 1.0,
+      "template_count": 1
+    },
+    "d1|local_slice_generic_vs_dataflow_slice_generic": {
+      "variant_a_only_correct": 3,
+      "variant_b_only_correct": 2,
+      "variant_discordant_n": 5,
+      "variant_exact_mcnemar_p": 1.0,
+      "template_a_only_correct": 3,
+      "template_b_only_correct": 2,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 1.0,
+      "template_count": 5
+    },
+    "d2|local_slice_guard_vs_dataflow_slice_guard": {
+      "variant_a_only_correct": 1,
+      "variant_b_only_correct": 3,
+      "variant_discordant_n": 4,
+      "variant_exact_mcnemar_p": 0.625,
+      "template_a_only_correct": 1,
+      "template_b_only_correct": 1,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 1.0,
+      "template_count": 2
+    },
+    "d2|whole_file_generic_vs_dataflow_slice_guard": {
+      "variant_a_only_correct": 2,
+      "variant_b_only_correct": 0,
+      "variant_discordant_n": 2,
+      "variant_exact_mcnemar_p": 0.5,
+      "template_a_only_correct": 2,
+      "template_b_only_correct": 0,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 0.5,
+      "template_count": 2
+    },
+    "d2|local_slice_generic_vs_dataflow_slice_generic": {
+      "variant_a_only_correct": 1,
+      "variant_b_only_correct": 0,
+      "variant_discordant_n": 1,
+      "variant_exact_mcnemar_p": 1.0,
+      "template_a_only_correct": 1,
+      "template_b_only_correct": 0,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 1.0,
+      "template_count": 1
+    },
+    "d4|local_slice_guard_vs_dataflow_slice_guard": {
+      "variant_a_only_correct": 0,
+      "variant_b_only_correct": 2,
+      "variant_discordant_n": 2,
+      "variant_exact_mcnemar_p": 0.5,
+      "template_a_only_correct": 0,
+      "template_b_only_correct": 1,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 1.0,
+      "template_count": 1
+    },
+    "d4|whole_file_generic_vs_dataflow_slice_guard": {
+      "variant_a_only_correct": 0,
+      "variant_b_only_correct": 11,
+      "variant_discordant_n": 11,
+      "variant_exact_mcnemar_p": 0.000977,
+      "template_a_only_correct": 0,
+      "template_b_only_correct": 5,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 0.0625,
+      "template_count": 5
+    },
+    "d4|whole_file_with_context_vs_dataflow_slice_guard": {
+      "variant_a_only_correct": 0,
+      "variant_b_only_correct": 0,
+      "variant_discordant_n": 0,
+      "variant_exact_mcnemar_p": 1.0,
+      "template_a_only_correct": 0,
+      "template_b_only_correct": 0,
+      "template_conflicting": 0,
+      "template_exact_sign_p": 1.0,
+      "template_count": 0
+    }
+  }
+}

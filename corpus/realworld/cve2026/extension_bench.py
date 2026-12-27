@@ -71,15 +71,24 @@ def main() -> int:
             "realworld-inventory", [RULES / "realworld-inventory.yaml"],
             [target], controls=controls,
         )
-        near = [
+        same_file = [
             c for c in run.candidates
             if Path(c.file).resolve() == target.resolve()
-            and abs(c.line - sink_line) <= 5
         ]
+        near = [c for c in same_file if abs(c.line - sink_line) <= 5]
+        closest = min(same_file, key=lambda c: abs(c.line - sink_line), default=None)
+        offset = abs(closest.line - sink_line) if closest is not None else None
+        match_kind = ("missing" if offset is None else
+                      "exact" if offset == 0 else
+                      f"offset_{offset}" if offset <= 5 else
+                      f"out_of_window_{offset}")
         rows.append({
             "cve": cve, "version": version, "file": file,
             "status": run.status(), "candidates": len(run.candidates),
-            "sink_line": sink_line, "sink_hit": bool(near),
+            "sink_line": sink_line,
+            "matched_line": closest.line if closest is not None else None,
+            "offset": offset, "match_kind": match_kind,
+            "sink_hit": bool(near),
             "sink_candidates": [
                 {"line": c.line, "rule": c.rule_id, "sink": c.sink}
                 for c in near

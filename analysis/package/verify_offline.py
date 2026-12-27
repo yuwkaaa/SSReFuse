@@ -53,6 +53,10 @@ def main() -> int:
         "results/qwen_d1_summary.json",
         "results/qwen_d1_predictions.csv",
         "results/qwen_d1_variant_status.csv",
+        "results/d3_fresh_verdicts.csv",
+        "results/d3_extension_matches.csv",
+        "results/template_level_stats.json",
+        "expected/tables/paper/d3_case_study.tex",
         "results/second_reasoning_summary.json",
         "results/second_reasoning_d2_predictions.csv",
         "results/second_reasoning_d4_predictions.csv",
@@ -453,6 +457,62 @@ def main() -> int:
             else:
                 print(f"figure match: expected/figures/{fig.name} "
                       f"sha256={_sha(fig)[:16]}")
+
+    # D3 evidence recompute: verdicts and extension matches from packaged CSVs.
+    d3_path = root / "results" / "d3_fresh_verdicts.csv"
+    ext_path = root / "results" / "d3_extension_matches.csv"
+    if d3_path.exists() and ext_path.exists():
+        d3_rows = list(csv.DictReader(d3_path.open(encoding="utf-8")))
+        by_pair = {}
+        for row in d3_rows:
+            by_pair.setdefault(row["pair"], {})[row["side"]] = row["verdict"]
+        vuln_flagged = sum(1 for v in by_pair.values()
+                           if v.get("vulnerable") == "vulnerable")
+        fixed_safe = sum(1 for v in by_pair.values() if v.get("fixed") == "safe")
+        fixed_vuln = sum(1 for v in by_pair.values() if v.get("fixed") == "vulnerable")
+        fixed_nd = sum(1 for v in by_pair.values()
+                       if v.get("fixed") == "needs_dynamic_test")
+        discriminated = sum(1 for v in by_pair.values()
+                            if v.get("vulnerable") == "vulnerable"
+                            and v.get("fixed") == "safe")
+        ext_rows = list(csv.DictReader(ext_path.open(encoding="utf-8")))
+        ext_exact = sum(1 for r in ext_rows if r.get("match_kind") == "exact")
+        ext_offset = sum(1 for r in ext_rows if r.get("match_kind", "").startswith("offset_"))
+        ext_within = sum(1 for r in ext_rows if r.get("sink_hit") == "True")
+        computed = {
+            "pairs": len(by_pair),
+            "vulnerable_revisions_flagged": vuln_flagged,
+            "fixed_sides_safe": fixed_safe,
+            "fixed_sides_vulnerable_residual": fixed_vuln,
+            "fixed_sides_needs_dynamic_test": fixed_nd,
+            "pairs_discriminated": discriminated,
+            "extension_rows": len(ext_rows),
+            "extension_within_5_lines": ext_within,
+            "extension_exact": ext_exact,
+            "extension_offset": ext_offset,
+        }
+        expected = {
+            "pairs": 8,
+            "vulnerable_revisions_flagged": 6,
+            "fixed_sides_safe": 4,
+            "fixed_sides_vulnerable_residual": 2,
+            "fixed_sides_needs_dynamic_test": 2,
+            "pairs_discriminated": 3,
+            "extension_rows": 16,
+            "extension_within_5_lines": 16,
+            "extension_exact": 14,
+            "extension_offset": 2,
+        }
+        if computed != expected:
+            failures.append(f"D3 recompute mismatch: got {computed}, expected {expected}")
+        else:
+            print("D3 recompute: " + ", ".join(f"{k}={v}" for k, v in computed.items()))
+        table_path = root / "expected" / "tables" / "paper" / "d3_case_study.tex"
+        if table_path.exists():
+            table_text = table_path.read_text(encoding="utf-8")
+            for token in ("0/8", "16/16", "6/8; 4/8 safe"):
+                if token not in table_text:
+                    failures.append(f"D3 static table missing recomputed token {token!r}")
 
     # Identity/path scan using generic absolute-path and key patterns.
     patterns = [

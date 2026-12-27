@@ -11,9 +11,11 @@ held-out evaluation:
   apps: `corpus/heldout/d4/` (12 vulnerable, 6 safe; imported policy/job-store
   helpers; guard templates `M0`-`M5`). Runner: `corpus/heldout/run_d4.py`;
   LLM arms: `analysis/d4_multifile_runner.py`; overlap: `d4_overlap.json`.
-- **D3** — four historical public CVE revision pairs with stored
-  patch-differential judgements: `d3_report.md` (preliminary, below the 10-20
-  pair target).
+- **D3** — eight historical public CVE revision pairs (four added 2026-12-27;
+  PHP included) with fresh patch-differential judgements: `d3_report.md`
+  (exploratory, below the 10-20 pair target); de-identified verdicts in
+  `corpus/realworld/cve2026/d3-fresh-verdicts.csv` and extension matches in
+  `d3-extension-matches.csv`.
 
 Outputs committed here:
 

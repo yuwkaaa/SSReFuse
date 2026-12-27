@@ -1,0 +1,17 @@
+cve,version,file,declared_line,matched_line,offset,match_kind,sink_hit,candidates
+CVE-2026-27826/27825,mcp-atlassian 0.16.1,mcp-atlassian-0.16.1/mcp_atlassian/confluence/attachments.py,194,194,0,exact,True,1
+CVE-2026-27826/27825,mcp-atlassian 0.17.0,mcp-atlassian-0.17.0/mcp_atlassian/confluence/attachments.py,194,198,4,offset_4,True,1
+CVE-2026-89111,sap-cloud-sdk 0.45.1,sap-cloud-sdk-0.45.1/sap_cloud_sdk/destination/_http.py,73,74,1,offset_1,True,1
+CVE-2026-89111,sap-cloud-sdk 0.45.2,sap-cloud-sdk-0.45.2/sap_cloud_sdk/destination/_http.py,73,73,0,exact,True,1
+CVE-2026-116066,firecrawl v2.11.585,firecrawl-v2.11.585/apps/playwright-service-ts/api.ts,299,299,0,exact,True,1
+CVE-2026-116066,firecrawl v2.11.586,firecrawl-v2.11.586/apps/playwright-service-ts/api.ts,273,273,0,exact,True,1
+CVE-2026-44578,next.js 15.5.15,next-15.5.15/dist/server/lib/router-utils/proxy-request.js,26,26,0,exact,True,2
+CVE-2026-44578,next.js 15.5.16,next-15.5.16/dist/server/lib/router-utils/proxy-request.js,26,26,0,exact,True,2
+CVE-2026-55096,fast-mcp-telegram 0.30.0,fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py,221,221,0,exact,True,1
+CVE-2026-55096,fast-mcp-telegram 0.30.1,fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py,221,221,0,exact,True,1
+CVE-2026-117552,typecho v1.3.0,typecho-v1.3.0/var/IXR/Pingback.php,40,40,0,exact,True,1
+CVE-2026-117552,typecho v1.3.1-rc,typecho-v1.3.1-rc/var/IXR/Pingback.php,42,42,0,exact,True,1
+CVE-2026-55232,vvveb 1.0.8.5,vvveb-1.0.8.5/admin/controller/editor/editor.php,66,66,0,exact,True,1
+CVE-2026-55232,vvveb 1.0.8.6,vvveb-1.0.8.6/admin/controller/editor/editor.php,66,66,0,exact,True,1
+CVE-2026-158899,smallcode v1.0.2,smallcode-v1.0.2/src/tools/builtin/web_browse.js,156,156,0,exact,True,2
+CVE-2026-158899,smallcode v1.1.0,smallcode-v1.1.0/src/tools/builtin/web_browse.js,170,170,0,exact,True,2

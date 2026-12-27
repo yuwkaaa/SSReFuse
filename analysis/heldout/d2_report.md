@@ -1,5 +1,10 @@
 # E3 held-out D2 evaluation
 
+Note: this is the stored single-run evaluation (whole-file F1 1.000,
+guard-aware F1 0.933). The paper reports the three completed cache-disabled
+repeats: whole-file mean F1 0.993 +/- 0.012, guard-aware 0.941 +/- 0.013
+(flips 1/36 vs 2/36).
+
 Frozen 36-case benchmark over three new applications (24 vulnerable, 12 safe).
 
 - label mismatches against dynamic probe: 0

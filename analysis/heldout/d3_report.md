@@ -12,8 +12,11 @@ Source: `corpus/realworld/cve2026/patch_diff.py`,
 `results/patch-diff-fresh.json` (ignored raw run),
 `results/patch-diff-fresh-expansion.json` and
 `results/patch-diff-fresh-expansion-retry.json` (ignored raw runs),
-`corpus/realworld/cve2026/manifest.csv`, and
-`corpus/realworld/cve2026/results.md`.
+`corpus/realworld/cve2026/manifest.csv`,
+`corpus/realworld/cve2026/d3-fresh-verdicts.csv`,
+`corpus/realworld/cve2026/d3-extension-matches.csv`, and
+`corpus/realworld/cve2026/results.md`. The package verifier recomputes the
+headline D3 counts from the two de-identified CSVs.
 
 ## Original four pairs — stored run (direct DeepSeek)
 
@@ -56,7 +59,9 @@ rerun once (2 calls / 22,643 reasoning tokens). Final rows:
   `needs_dynamic_test` (mcp-atlassian, fast-mcp-telegram).
 - Pairs discriminated: **3/8** (SAP, Firecrawl, Next.js).
 - Base static tiers: **0/8** sink-line candidates on vulnerable revisions;
-  extension: **16/16** sink rows (15 exact + 1 adjacent Next.js row).
+  extension: **16/16** sink rows within five lines (14 exact, 2 offset by
+  1--4 lines; Next.js is scanned at `proxy-request.js:26` while the patch-diff
+  target is `router-server.js:628/629`).
 - The first-four pairs used the direct DeepSeek endpoint; added pairs used
   OpenRouter with the same model ID (endpoint mix is a limitation).
 - Labels are tiered: only mcp-atlassian and SAP-vulnerable have reduced dynamic

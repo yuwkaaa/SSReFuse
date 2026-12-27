@@ -374,7 +374,8 @@ The table and the blocked targets are in `corpus/realworld/cve2026/results.md`.
 The base static zeros are rule misses, not a clean result: the base inventory
 does not name the session-method, OAuth-token, client-object, fluent PHP send,
 helper-call, Playwright-navigation or proxy-hop sink shapes. The extension finds
-all 16 sink rows (15 exact + 1 adjacent), but finds them in the fixed versions
+all 16 sink rows within five lines (14 exact, 2 offset by 1-4 lines), but
+finds them in the fixed versions
 too; only the patch-differential judgement asks whether the guard holds.
 
 ## Real-world check

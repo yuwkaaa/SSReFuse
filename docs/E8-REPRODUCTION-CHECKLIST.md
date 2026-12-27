@@ -1,4 +1,4 @@
-# E8 independent clean-room reproduction checklist
+﻿# E8 independent clean-room reproduction checklist
 
 This step is for a second team member (not the author of the package) to run
 before submission. Offline verification needs only Python 3 standard library;
@@ -34,9 +34,9 @@ no network and no API key are required.
 4. Independently spot-check the paper's headline numbers against
    `expected/tables/paper/` and the saved result CSVs:
    - 72 cases (54 vulnerable / 18 safe), 66 paired inventory;
-   - E4 D1 means: whole-file F1 0.994 ± 0.005, guard-aware 0.914 ± 0.005;
-   - D2 three completed repeats: whole-file F1 1.000/1.000/0.979 (mean 0.993 ±
-     0.012), guard-aware mean 0.941 ± 0.013 (0.933, 0.957, 0.933; flip 2/36);
+   - E4 D1 means: whole-file F1 0.994 Â± 0.005, guard-aware 0.914 Â± 0.005;
+   - D2 three completed repeats: whole-file F1 1.000/1.000/0.979 (mean 0.993 Â±
+     0.012), guard-aware mean 0.941 Â± 0.013 (0.933, 0.957, 0.933; flip 2/36);
    - E5 Qwen full D2 (36 cases, both arms, one clean cache-disabled run,
   reasoning disabled, 0/72 residual errors): whole-file F1 0.979 vs
   guard-aware 0.902; agreement 35/36 and 29/36 (three-class kappa 0.939/0.604);
@@ -44,7 +44,7 @@ no network and no API key are required.
      `results/static_baseline_summary.csv`;
    - coverage/common-definite table in
      `results/coverage_common_definite.csv` (D1 common-definite accuracy
-     0.982–1.000; D2 1.000).
+     0.982â€“1.000; D2 1.000).
    - D4 multi-file tier in `results/d4_metrics.csv` / `d4_predictions.csv`
      (18 variants: 12 vulnerable / 6 safe; 12 rows: 8 static baselines +
      4 LLM arm means; route-only whole-file mean F1 0.611 with 12/18 flips and
@@ -62,7 +62,14 @@ no network and no API key are required.
      from per-location rows.
    - D3 case-study table in `expected/tables/paper/d3_case_study.tex` (eight
      CVE-2026 pairs, 16 revisions, last four added 2026-12-27; total row 0/8,
-     15/16 exact + 1 adjacent, 6/8 vulnerable revisions flagged, 4/8 fixed safe);
+     14 exact + 2 offset by 1-4 lines, 6/8 vulnerable revisions flagged, 4/8
+     fixed sides safe, 3/8 pairs discriminated);
+   - D3 fresh verdicts in `results/d3_fresh_verdicts.csv` (16 rows) and
+     extension metadata in `results/d3_extension_matches.csv`; `verify_offline.py`
+     recomputes 6/8 vulnerable flagged, 4/8 fixed safe, 2 n.d. + 2 source-read
+     residual fixed sides, 3/8 discriminated, and 16/16 extension rows
+     (14 exact, 2 offset); `results/template_level_stats.json` reports the
+     template-clustered view of matched-batch tests;
    - Qwen-on D1 three-repeat check in `results/qwen_d1_summary.json` and
      `results/qwen_d1_{predictions,variant_status}.csv`: 396 evaluation rows,
      zero errors; whole-file mean F1 0.958 +/- 0.006 vs guard-aware 0.942 +/-
@@ -73,7 +80,7 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-27 after three-repeat
-matched batch, Qwen-on D1 check, and paper updates (tar sha256 `43f27e20618970d4dff37a9abf74e30cc3653a939dd40fd9d6a4f8280f94e116`) and passed clean-extraction offline verification
+matched batch, Qwen-on D1 check, and paper updates (tar sha256 `4e160403c392f057bc07cc334b08f46eb9848c8187e69d4c0ccb3ac1c420ee7f`) and passed clean-extraction offline verification
 (`analysis/transcripts/2026-12-27-d3-clean-verify.log`). Networkless Docker
 verification passed for an earlier build; see prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. The independent

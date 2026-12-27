@@ -309,9 +309,9 @@ pair, because the fixed source still contains the sink). The patch-differential
 test holds the model, prompt and thinking budget constant and gives each
 revision its own guard code: the fresh cache-disabled repeat flags 6/8
 vulnerable revisions and calls 4/8 fixed sides safe (SAP, Firecrawl, Next.js,
-Typecho); four fixed sides are non-safe (mcp-atlassian 0.17.0 and
-fast-mcp-telegram 0.30.1 resolve once/fetch later, n.d.; Vvveb 1.0.8.6 and
-smallcode 1.1.0 are source-read residuals). The first four pairs used the
+Typecho); four fixed sides are non-safe (two n.d.: mcp-atlassian 0.17.0 and
+fast-mcp-telegram 0.30.1 resolve once/fetch later; two source-read residuals:
+Vvveb 1.0.8.6 and smallcode 1.1.0). The first four pairs used the
 direct DeepSeek endpoint, the four added pairs OpenRouter with the same model
 ID. A local rebinding proof confirms mcp-atlassian 0.17.0 passes validation on
 a public first answer and reaches loopback on the second. Arm D (LLM locator)
@@ -446,13 +446,14 @@ The E3/E4/E5/E8 pass adds:
   any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
   are appendix tables). Clean-extraction transcript is
-  `analysis/transcripts/2026-12-27-d3-clean-verify.log`; the latest package sha256 is recorded in
+  `analysis/transcripts/2026-12-27-d3-clean-verify.log` (including D3 recompute from packaged
+  verdict/extension CSVs and template-level stats); the latest package sha256 is recorded in
   `docs/SECDEV-2027-COMPLIANCE.md`; networkless Docker verification passed for
   a prior build (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
   (SecDev 2027 anonymous `acmart`, 16 pages total: content + Acknowledgment end
-  on p.10, references start on p.10 and end p.11, appendix pp.12--16; 16 tables: 8 body tables in
+  on p.10, references p.11, appendix pp.12--16; 16 tables: 8 body tables in
   first-mention order plus 8 appendix tables (cost 9, D4 10, taxonomy 11,
   corpus audit 12, attack-family legend 13, three-repeat 2x2 14, matched batch
   15, paired exact tests 16); 5 figures); compliance map in

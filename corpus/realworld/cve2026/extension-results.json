@@ -6,6 +6,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 194,
+    "matched_line": 194,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -22,6 +25,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 194,
+    "matched_line": 198,
+    "offset": 4,
+    "match_kind": "offset_4",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -38,6 +44,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 73,
+    "matched_line": 74,
+    "offset": 1,
+    "match_kind": "offset_1",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -54,6 +63,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 73,
+    "matched_line": 73,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -70,6 +82,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 299,
+    "matched_line": 299,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -86,6 +101,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 273,
+    "matched_line": 273,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -102,6 +120,9 @@
     "status": "ok",
     "candidates": 2,
     "sink_line": 26,
+    "matched_line": 26,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -118,6 +139,9 @@
     "status": "ok",
     "candidates": 2,
     "sink_line": 26,
+    "matched_line": 26,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -134,6 +158,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 221,
+    "matched_line": 221,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -150,6 +177,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 221,
+    "matched_line": 221,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -166,6 +196,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 40,
+    "matched_line": 40,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -182,6 +215,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 42,
+    "matched_line": 42,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -198,6 +234,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 66,
+    "matched_line": 66,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -214,6 +253,9 @@
     "status": "ok",
     "candidates": 1,
     "sink_line": 66,
+    "matched_line": 66,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -230,6 +272,9 @@
     "status": "ok",
     "candidates": 2,
     "sink_line": 156,
+    "matched_line": 156,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
@@ -246,6 +291,9 @@
     "status": "ok",
     "candidates": 2,
     "sink_line": 170,
+    "matched_line": 170,
+    "offset": 0,
+    "match_kind": "exact",
     "sink_hit": true,
     "sink_candidates": [
       {
