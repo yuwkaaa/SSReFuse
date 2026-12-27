@@ -13,8 +13,8 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - Format: ACM two-column proceedings, `acmart` `sigconf,review`, 10 pages
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
-- Compiled draft: 17 pages total - content and Acknowledgment end on p.10,
-  references p.11, appendix pp.12-17; 17 tables, 5 figures (eight body
+- Compiled draft: 18 pages total - content and Acknowledgment end on p.10,
+  references p.11, appendix pp.12-18; 17 tables, 5 figures (eight body
   tables in first-mention order, including D3 Table 2 and clean 2x2 Table 4;
   nine appendix tables: cost 9, D4 10, D5 11, taxonomy 12, corpus audit 13,
   attack-family legend 14, three-repeat 2x2 15, matched batch 16, paired exact
@@ -28,8 +28,8 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (17 pages total: content and Acknowledgment end on p.10, references
-      p.11, appendix pp.12-17; eight body tables 1-8, appendix cost/D4/D5/
+      (18 pages total: content and Acknowledgment end on p.10, references
+      p.11, appendix pp.12-18; eight body tables 1-8, appendix cost/D4/D5/
       taxonomy/corpus-audit/attack-family/three-repeat-2x2/matched-batch/
       paired-test tables 9-17; Figure 5 cited; appendix figures marked
       Appendix A; SecDev template `sigconf,review,anonymous`)
@@ -47,7 +47,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       `analysis/heldout/d4_report.md`
 - [x] E3 D3 eight historical CVE pairs (16 revisions, PHP included; four added
       2026-12-27) documented as exploratory case study (unified revision
-      denominators; below 10--20 target; base 0/8 sink-line candidates, extension
+      denominators; below 10--20 target; base 0/8 candidates at declared wrapper/target lines, extension
       16/16 sink rows; fresh judge 6/8 vulnerable revisions flagged, 4/8 fixed
       sides safe, 3/8 pairs discriminated; whole-file generic baseline on first
       four pairs matches both tiered labels on 2/4 pairs)
@@ -127,17 +127,18 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       three times per arm on the same sample (mean F1 0.987 vs 0.948; 1 vs 4
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
-      anonymity scan; latest rebuild 2026-12-27 after D5/proof/paper updates
+      anonymity scan; latest rebuild 2026-12-27 after D5/audit/TS/Express/paper updates
       (tar sha256
-      `657ed649b49ff4610527fd8184d1d57d34efbc7c216e9c990113081ab09a7901`; 13 fresh
+      `2f24dc7d2ea8d967e8582c4b4f07b0ffccb9a1a3f5be8279ca1d91a10d29c31c`; 13 fresh
       paper tables byte-verified; clean-extraction verification
       `analysis/transcripts/2026-12-27-d5-clean-verify.log` passed;
       networkless Docker verification passed for an earlier build (log
       `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`))
-- [x] Round-11 reviewer fixes (2026-12-27): abstract removes orphan 675/278/96 and 14/13/18; D4 dataflow+generic Abst. V/S 0/0.3 (parse error accounted); Sec 5 roadmap lists Tables 9-16 and Figures 3-5; OpenRouter/direct token gap explained and Tables 3/8 matched rows marked (m) with rule; Sec 5.1 names both base static tiers; Table 2 strict-judge value later corrected by the round-13 fresh-JSON/extension metadata fixes; raw-response withholding reason and AI-role Acknowledgment clarified; dataflow error modes paragraph added; `figures/build_fig3_data.py` reads `analysis/costs.csv`; package rebuilt/verified
+- [x] Round-11 reviewer fixes (2026-12-27): abstract removes orphan 675/278/96 and 14/13/18; D4 dataflow+generic Abst. V/S 0/0.3 (parse error accounted); Sec 5 roadmap lists Tables 9-17 and Figures 3-5; OpenRouter/direct token gap explained and Tables 3/8 matched rows marked (m) with rule; Sec 5.1 names both base static tiers; Table 2 strict-judge value later corrected by the round-13 fresh-JSON/extension metadata fixes; raw-response withholding reason and AI-role Acknowledgment clarified; dataflow error modes paragraph added; `figures/build_fig3_data.py` reads `analysis/costs.csv`; package rebuilt/verified
 - [x] Round-14 structural strengthening (2026-12-27): added post-hoc D5 replication tier (24 variants, 15 vulnerable / 9 safe, 3 new app files, 8 templates S0-S7 mirroring earlier mechanisms; shares D2 scaffolding, hashed after scoring; probe 0 mismatches; static baselines with CodeQL JS custom 0.833; DeepSeek/Qwen three-repeat LLM arms; Qwen D5 arms tied; D5 table 11 in appendix); added reduced local D3 dynamic proofs for fast-mcp-telegram, Vvveb, smallcode (plus existing mcp-atlassian/SAP); added D3 judge fix-patch-location/curated-context precondition, D3 model-alias caveat, D5 overlap in Threats, D5 table 72/144 fix; paper reframed as synthetic guard-semantics benchmark; content + Acknowledgment still end on p.10; package rebuilt/clean-verified (13 fresh tables, tar sha256 `657ed649b49ff4610527fd8184d1d57d34efbc7c216e9c990113081ab09a7901`).
 - [x] Round-13 reviewer fixes (2026-12-27): fixed abstract N (Semgrep 66, CodeQL Python 25, Psalm 16; CodeQL JS 0/0.933), removed variant-level p=0.008 claim and added template-level sign tests (D1 0/4 p=0.125, D4 0/5 p=0.0625; `analysis/template_level_stats.json`, package result); D3 extension metadata now programmatically records declared/matched line and offset (14 exact, 2 offset; Next.js extension target differs from patch-diff target); D3 fresh verdicts packaged (`results/d3_fresh_verdicts.csv`) and verifier recomputes D3 counts (6/8 vulnerable flagged, 4/8 fixed safe = 2 n.d. + 2 reduced-proof residuals, 3/8 discriminated, 16/16 extension); express control wording fixed (stock F1 0.75; 0.889 is D4 JS custom, 0.933 D1 JS custom); Qwen D4 overclaim narrowed; D4 control wording qualified (controls from prior D1/D2 run); D2 stored-report note and heldout README updated; paper page limit kept (content + Acknowledgment end p.10); package rebuilt/verified
 - [x] Round-12 D3 expansion + Express control (2026-12-27): D3 doubled from four to eight CVE-2026 pairs (16 revisions; PHP added via Typecho/Vvveb, plus fast-mcp-telegram and smallcode); base static 0/8 sink-line candidates, extension 16/16 rows within five lines (14 exact, 2 offset by 1-4; Next.js proxy target differs from patch-diff target); fresh cache-disabled judge: original four direct DeepSeek 3/4 vulnerable/3/4 fixed safe, added four OpenRouter (model alias not verified) 3/4 vulnerable/1/4 fixed safe, combined 6/8 vulnerable revisions flagged and 4/8 fixed sides safe (3/8 discriminated); Vvveb/smallcode fixed sides are source-read residuals, fast-mcp/Typecho n.d. on one side; corrected Firecrawl fresh table value (L299 vulnerable/safe, no L263 fallback counted); six-route Express control for stock CodeQL JS (3/3 vulnerable, 2/3 safe FP); paper Table 2/text/RQ1/RQ4/Threats/Conclusion and package docs updated; page limit kept (content + Acknowledgment end p.10).
+- [x] Round-15 anti-fabrication/Gemini audit fixes (2026-12-27): D3 slicer containment corrected to 2/19 after TypeScript/TSX grammar support (`tree-sitter-typescript==0.23.2` in `pyproject.toml`/`requirements-lock.txt`; Firecrawl only, vulnerable 1/1 + fixed 1/5); Semgrep upstream JS recall disclosed as 0% at all tiers with per-language F1 and six-route Express control 0/6 (new `results/express_control_semgrep.json`, package verifier checks both 2/19 and 0/6); D3 wrapper/target-line nuance (base 0/8 at declared lines; lower-level inventory candidates), Vvveb/smallcode retry and smallcode guard-level Node proof, mcp-atlassian judge-file mismatch footnoted; Table 2 spacing/footnotes fixed; unified tier-local template definition (27/12/6/8; Table 13/17 note), D5 rows added to Tables 5/9 (including Qwen D5 7.6x reasoning-token contrast); token ratio corrected to 0.88-5.83x; prompt-catalog/schema bias and D5 self-evaluation contamination disclosed; Qwen model-alias caveat; `d2-py-011` FP added; unparsable counts corrected; Figures 1/2/4 text/labels updated and rebuilt; package rebuilt/clean-verified (18 pages total, content+Acknowledgment end p.10).
 - [ ] E8 independent human clean-room reproduction (another person, separate
       machine/container; record discrepancies and fixes)
 - [ ] Final author-side checks before HotCRP submission: strip any remaining

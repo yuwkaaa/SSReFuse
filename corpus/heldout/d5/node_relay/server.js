@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * D5 independent single-file lab (Node standard library): link relay.
+ * D5 post-hoc single-file lab (Node standard library): link relay.
  * New app/route shapes and S0-S7 guard implementations for the independent tier.
  */
 

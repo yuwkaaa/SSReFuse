@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score static baselines on the D5 independent single-file benchmark."""
+"""Score static baselines on the D5 post-hoc single-file benchmark."""
 from __future__ import annotations
 
 import csv

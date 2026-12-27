@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Held-out D5 independent single-file benchmark runner: validate and dynamic probe."""
+"""Held-out D5 post-hoc single-file benchmark runner: validate and dynamic probe."""
 from __future__ import annotations
 
 import argparse

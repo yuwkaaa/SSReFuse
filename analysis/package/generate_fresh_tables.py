@@ -414,7 +414,7 @@ def _table_e4(root: Path) -> list[str]:
         "% generated from analysis/repeatability, repeatability_d2, D4 summary, flip split, and Qwen repeats",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Repeatability with cache disabled: D1 (66 paired variants), D2 (36 cases), and D4 (18 variants) each have three repeats; Qwen-on rows are the second reasoning-enabled model with three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms). SD is sample standard deviation; Flip S/P separates semantic verdict changes from parse-induced changes (DeepSeek from per-repeat records; Qwen-on from three-repeat raw records). Coverage and abstention are repeat means; F1 is end-to-end (abstention as no alert).}",
+        "\\caption{Repeatability with cache disabled: D1 (66 paired variants), D2 (36 cases), D4 (18 variants), and D5 (24 variants) each have three repeats; Qwen-on rows are the second reasoning-enabled model with three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms, D5 two arms). SD is sample standard deviation; Flip S/P separates semantic verdict changes from parse-induced changes (DeepSeek from per-repeat records; Qwen-on from three-repeat raw records). Coverage and abstention are repeat means; F1 is end-to-end (abstention as no alert).}",
         "\\label{tab:e4}",
         "\\scriptsize",
         "\\renewcommand{\\arraystretch}{0.88}",
@@ -458,6 +458,25 @@ def _table_e4(root: Path) -> list[str]:
         lines.append(
             f"D4 (18) & {label} & 3 & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
             f"{flip_pair('D4', method)} & {cov:.3f} / {abst:.3f}\\\\")
+    for summary_name, model_label in (("d5_deepseek_summary.json", ""),
+                                      ("d5_qwen_summary.json", "Qwen ")):
+        d5_path = results / summary_name
+        if not d5_path.is_file():
+            continue
+        d5 = json.loads(d5_path.read_text(encoding="utf-8"))
+        for method, label in (("whole_file_generic_high", f"{model_label}whole-file"),
+                              ("guard_aware_high", f"{model_label}guard-aware")):
+            data = d5["methods"][method]
+            f1s = [float(data["all_repeats"][rep]["f1"]) for rep in ("1", "2", "3")]
+            mean = statistics.mean(f1s)
+            std = statistics.stdev(f1s) if len(f1s) > 1 else 0.0
+            rng = f"{min(f1s):.3f}--{max(f1s):.3f}"
+            cov = data["mean"]["coverage"]
+            abst = data["mean"]["abstention_rate"]
+            fl = data.get("flips", {}).get("verdict_flip_rate", 0.0)
+            lines.append(
+                f"D5 (24) & {label} & 3 & {mean:.3f} $\\pm$ {std:.3f} & {rng} & "
+                f"{fl:.3f} / 0.000 & {cov:.3f} / {abst:.3f}\\\\")
     qwen_d1_path = results / "qwen_d1_summary.json"
     if qwen_d1_path.is_file():
         qd = json.loads(qwen_d1_path.read_text(encoding="utf-8"))
@@ -702,6 +721,8 @@ def _table_cost(root: Path) -> list[str]:
     qwen = json.loads((results / "e5_d2_summary.json").read_text(encoding="utf-8"))
     second = json.loads((results / "second_reasoning_summary.json").read_text(encoding="utf-8"))
     d4_summary = json.loads((results / "d4_summary.json").read_text(encoding="utf-8"))
+    d5_ds_summary = json.loads((results / "d5_deepseek_summary.json").read_text(encoding="utf-8"))
+    d5_qw_summary = json.loads((results / "d5_qwen_summary.json").read_text(encoding="utf-8"))
     qwen_d1_path = results / "qwen_d1_summary.json"
     qwen_d1 = json.loads(qwen_d1_path.read_text(encoding="utf-8")) if qwen_d1_path.is_file() else None
     df_path = results / "dataflow_slice_summary.json"
@@ -737,7 +758,7 @@ def _table_cost(root: Path) -> list[str]:
         "% generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\\ref{tab:matched}) and show their repeat count in Rep.\\ column." + cost_caption_extra + qwen_d1_note + " Static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
+        "\\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms, D5 two arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); DeepSeek D5-OR rows use OpenRouter (two arms, three repeats); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\\ref{tab:matched}) and show their repeat count in Rep.\\ column." + cost_caption_extra + qwen_d1_note + " Static scans take 7.0--7.4\\,s on D1 and 4.6--5.6\\,s on D2 and spend zero model tokens.}",
         "\\label{tab:cost}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{2.2pt}",
@@ -794,6 +815,14 @@ def _table_cost(root: Path) -> list[str]:
         lines.append(
             f"Qwen-on D4 (18) & {label} & {second['repeats']} & {q['calls']:,} & {q['tokens_in']:,} & "
             f"{q['tokens_out']:,} & {q['reasoning_tokens']:,} & {q['seconds_sum']:,.1f}\\\\")
+    for model_data, summary in (("DeepSeek D5-OR (24)", d5_ds_summary),
+                                ("Qwen-on D5 (24)", d5_qw_summary)):
+        for method, label in (("whole_file_generic_high", "Whole-file"),
+                              ("guard_aware_high", "Guard-aware")):
+            d = summary["methods"][method]
+            lines.append(
+                f"{model_data} & {label} & 3 & {d['calls']:,} & {d['tokens_in']:,} & "
+                f"{d['tokens_out']:,} & {d['reasoning_tokens']:,} & {d['seconds_sum']:,.1f}\\\\")
     if df:
         matched_rows = [
             ("d1", "whole_file_generic", "D1 (66)", "Whole-file"),
@@ -1010,7 +1039,7 @@ def _table_matched(root: Path) -> list[str]:
         "% generated from results/dataflow_slice_summary.json",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). " + rep_text + f" On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so {executed_rows:,} executed rows equal the {table_rows:,} N$\\times$repeats total minus {duplicate_rows} duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs are in Table~\\ref{{tab:pairstats}}.}}",
+        "\\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier use the same endpoint/model configuration across three repeats, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). " + rep_text + f" On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so {executed_rows:,} executed rows equal the {table_rows:,} N$\\times$repeats total minus {duplicate_rows} duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs are in Table~\\ref{{tab:pairstats}}.}}",
         "\\label{tab:matched}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",

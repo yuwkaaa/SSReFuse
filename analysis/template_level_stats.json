@@ -1,5 +1,5 @@
 {
-  "note": "template-level sign test (D1: guards/flow/label templates; D2/D4: matched route-ID ordinals); variant-level McNemar tests in Table 16 treat language replicas as independent and are descriptive",
+  "note": "template-level sign test (D1: guards/flow/label templates; D2/D4: matched route-ID ordinals); variant-level McNemar tests in Table 17 treat language replicas as independent and are descriptive",
   "methods": {
     "d1": {
       "variants": 66,

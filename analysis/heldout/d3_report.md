@@ -58,22 +58,31 @@ rerun once (2 calls / 22,643 reasoning tokens). Final rows:
   fixed sides are judge residuals (Vvveb, smallcode); two return
   `needs_dynamic_test` (mcp-atlassian, fast-mcp-telegram).
 - Pairs discriminated: **3/8** (SAP, Firecrawl, Next.js).
-- Base static tiers: **0/8** sink-line candidates on vulnerable revisions;
-  extension: **16/16** sink rows within five lines (14 exact, 2 offset by
-  1--4 lines; Next.js is scanned at `proxy-request.js:26` while the patch-diff
-  target is `router-server.js:628/629`).
+- Base static tiers: **0/8** sink-line candidates at the declared wrapper/target
+  lines on vulnerable revisions (including targeted SAP rescan, 0 findings);
+  base inventory still emits lower-level candidates away from those wrapper
+  lines (Typecho `Client.php` `curl_exec`: 1; Vvveb `functions.php` curl: 15;
+  smallcode fetch: 2). Extension: **16/16** sink rows within five lines (14
+  exact, 2 offset by 1--4 lines; Next.js is scanned at `proxy-request.js:26`
+  while the patch-diff target is `router-server.js:628/629`).
 - The first-four pairs used the direct DeepSeek endpoint; added pairs used
   OpenRouter with the same model family alias (direct `deepseek-flash` vs OpenRouter `deepseek/deepseek-v4.1-flash-1214`; alias not independently verified) (endpoint mix is a limitation).
-- Labels are tiered: reduced dynamic proofs cover mcp-atlassian (residual),
+- Labels are tiered: reduced local proofs cover mcp-atlassian (residual),
   SAP-vulnerable, fast-mcp-telegram (fixed residual + vulnerable fetch),
-  Vvveb (fixed residual), and smallcode (fixed residual); the remaining labels
-  rely on source review/judgement. Proof scripts/results are under
-  `analysis/d3_dynamic_proofs/` (plus the earlier mcp-atlassian B14 proof in
-  `corpus/realworld/cve2026/b14_rebind_proof.py`).
-- Automatic dataflow-slicer containment on D3 reached 0/17 explicit context
-  blocks across the 16 revisions (`analysis/d3_slicer_containment.py`,
-  `results/d3-slicer-containment.json`); the related context is attached by
-  the harness, not discovered automatically.
+  Vvveb (fixed residual), and smallcode (fixed-level guard proof); the remaining
+  labels rely on source review/judgement. The smallcode proof invokes two
+  shipped JS guard functions in Node only, not an HTTP/Playwright fetch.
+  Vvveb/smallcode fixed contexts were re-run once after adding an omitted
+  helper (verdicts unchanged from the first pass). mcp-atlassian static/Ext/Loc
+  target `attachments.py:194/198`, while the patch-diff judge runs at
+  `servers/main.py:486/504` (no outbound HTTP call). Proof scripts/results are
+  under `analysis/d3_dynamic_proofs/` (plus the earlier mcp-atlassian B14 proof
+  in `corpus/realworld/cve2026/b14_rebind_proof.py`).
+- Automatic dataflow-slicer containment on D3 reached 2/19 explicit context
+  blocks across the 16 revisions after switching .ts/.tsx files to the
+  TypeScript grammar (both on Firecrawl); the other 17 blocks, including all
+  non-TypeScript contexts, are attached by the harness (`analysis/d3_slicer_containment.py`,
+  `results/d3-slicer-containment.json`).
 
 ## Whole-file baseline (first four pairs only)
 

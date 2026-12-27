@@ -1,4 +1,4 @@
-"""D5 independent single-file lab (Python / Flask): digest fetcher.
+"""D5 post-hoc single-file lab (Python / Flask): digest fetcher.
 
 New application and route shapes written for the post-review independent tier.
 Guards are S0-S7 and are implemented here, not shared with D1/D2/D4.

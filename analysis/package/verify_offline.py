@@ -57,6 +57,8 @@ def main() -> int:
         "results/qwen_d1_variant_status.csv",
         "results/d3_fresh_verdicts.csv",
         "results/d3_extension_matches.csv",
+        "results/d3_slicer_containment.json",
+        "results/express_control_semgrep.json",
         "results/template_level_stats.json",
         "expected/tables/paper/d3_case_study.tex",
         "results/second_reasoning_summary.json",
@@ -156,7 +158,7 @@ def main() -> int:
             if method.get("repeats") != [1, 2, 3]:
                 failures.append(f"D4 arm repeats {method.get('repeats')} != [1, 2, 3]")
 
-    # D5 independent single-file tier sanity checks.
+    # D5 post-hoc single-file tier sanity checks.
     try:
         d5_probe = json.loads(
             (root / "results" / "d5_probe_result.json").read_text(encoding="utf-8"))
@@ -785,7 +787,7 @@ def main() -> int:
             "qwen_d1_variant_status.csv",
             "second_reasoning_summary.json",
             "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
-            "d5_metrics.csv",
+            "d5_metrics.csv", "d5_deepseek_summary.json", "d5_qwen_summary.json",
         ]
         for name in copied_results:
             src = root / "results" / name
@@ -851,6 +853,45 @@ def main() -> int:
     # D3 evidence recompute: verdicts and extension matches from packaged CSVs.
     d3_path = root / "results" / "d3_fresh_verdicts.csv"
     ext_path = root / "results" / "d3_extension_matches.csv"
+    slicer_path = root / "results" / "d3_slicer_containment.json"
+    if slicer_path.exists():
+        try:
+            slicer = json.loads(slicer_path.read_text(encoding="utf-8"))
+            s_rows = slicer.get("rows", [])
+            s_total = sum(r["vulnerable"]["context_total"] + r["fixed"]["context_total"]
+                          for r in s_rows)
+            s_cont = sum(r["vulnerable"]["context_contained"] + r["fixed"]["context_contained"]
+                         for r in s_rows)
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+            failures.append(f"cannot read D3 slicer containment artifact: {exc}")
+        else:
+            if s_total != 19 or s_cont != 2:
+                failures.append(
+                    f"D3 slicer containment total/contained {s_total}/{s_cont}, expected 19/2")
+            else:
+                print(f"D3 slicer containment recompute: contained={s_cont}/{s_total}")
+    express_path = root / "results" / "express_control_semgrep.json"
+    if express_path.exists():
+        try:
+            express = json.loads(express_path.read_text(encoding="utf-8"))
+            ex_rows = express.get("rows", [])
+            ex_sum = express.get("summary", {})
+            ex_v = sum(1 for r in ex_rows
+                       if r.get("label") == "vulnerable" and r.get("flagged"))
+            ex_s = sum(1 for r in ex_rows
+                       if r.get("label") == "safe" and r.get("flagged"))
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            failures.append(f"cannot read Express Semgrep control artifact: {exc}")
+        else:
+            if (len(ex_rows) != 6 or ex_v != 0 or ex_s != 0
+                    or ex_sum.get("findings") != 0
+                    or ex_sum.get("vulnerable_total") != 3
+                    or ex_sum.get("safe_total") != 3):
+                failures.append(
+                    f"Express Semgrep control mismatch: rows={len(ex_rows)} "
+                    f"vulnerable_flagged={ex_v} safe_flagged={ex_s} summary={ex_sum}")
+            else:
+                print("Express Semgrep control recompute: 0/6 flagged (0/3 vulnerable)")
     if d3_path.exists() and ext_path.exists():
         d3_rows = list(csv.DictReader(d3_path.open(encoding="utf-8")))
         by_pair = {}

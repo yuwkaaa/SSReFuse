@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D5 independent single-file tier: Qwen reasoning-on clean run via OpenRouter.
+"""D5 post-hoc single-file tier: Qwen reasoning-on clean run via OpenRouter.
 
 Both whole-file generic and guard-aware arms, cache disabled, temperature 0,
 comments stripped, reasoning effort high. Uses the 24 D5 variants and the

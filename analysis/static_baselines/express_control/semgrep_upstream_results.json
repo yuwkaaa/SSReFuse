@@ -1,0 +1,54 @@
+{
+  "rules_commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3",
+  "rows": [
+    {
+      "id": "V1",
+      "line": 39,
+      "label": "vulnerable",
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "id": "V2",
+      "line": 46,
+      "label": "vulnerable",
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "id": "V3",
+      "line": 53,
+      "label": "vulnerable",
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "id": "S1",
+      "line": 71,
+      "label": "safe",
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "id": "S2",
+      "line": 78,
+      "label": "safe",
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "id": "S3",
+      "line": 88,
+      "label": "safe",
+      "flagged": false,
+      "rules": []
+    }
+  ],
+  "summary": {
+    "vulnerable_flagged": 0,
+    "vulnerable_total": 3,
+    "safe_flagged": 0,
+    "safe_total": 3,
+    "findings": 0
+  }
+}

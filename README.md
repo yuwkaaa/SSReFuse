@@ -303,16 +303,25 @@ a label a prober reproduced for every variant.
 The eleven CVE records in `corpus/realworld/cve2026/` (eight revision pairs
 plus WSO2/Plex) have a separate smoke test: static scans of fetched vulnerable
 sources, reduced local dynamic proofs for mcp-atlassian, SAP, fast-mcp-telegram,
-Vvveb and smallcode, and two extensions over the same sources. Base tiers miss all eight D3 sink shapes
-(0/8); a recall-oriented rule file finds all 16 sink rows (both sides of each
-pair, because the fixed source still contains the sink). The patch-differential
-test holds the model, prompt and thinking budget constant and gives each
-revision its own guard code: the fresh cache-disabled repeat flags 6/8
-vulnerable revisions and calls 4/8 fixed sides safe (SAP, Firecrawl, Next.js,
-Typecho); four fixed sides are non-safe: mcp-atlassian 0.17.0 and
-fast-mcp-telegram 0.30.1 (resolve once/fetch later; both confirmed by reduced
-local DNS-rebinding proofs) plus Vvveb 1.0.8.6 (pins :443 only) and smallcode
-1.1.0 (misses bracketed IPv6), both with reduced local guard proofs. The first
+Vvveb and smallcode, and two extensions over the same sources. Base tiers find 0/8
+candidates at the declared wrapper/target lines, while the base inventory still
+emits lower-level candidates away from those wrapper lines (Typecho `Client.php`
+`curl_exec`: 1; Vvveb `functions.php` curl: 15; smallcode fetch: 2); a
+recall-oriented rule file finds all 16 sink rows (both sides of each pair,
+because the fixed source still contains the sink). Automatic slicer containment
+is 2/19 context blocks (Firecrawl only; vulnerable 1/1, fixed 1/5) after the
+TypeScript/TSX grammar fix (`tree-sitter-typescript`); Vvveb/smallcode fixed
+contexts were re-run once after adding an omitted helper (verdicts unchanged),
+and the smallcode proof invokes shipped JS guard functions in Node only, not an
+HTTP/Playwright fetch. The patch-differential test holds the model, prompt and
+thinking budget constant and gives each revision its own guard code: the fresh
+cache-disabled repeat flags 6/8 vulnerable revisions and calls 4/8 fixed sides
+safe (SAP, Firecrawl, Next.js, Typecho); four fixed sides are non-safe:
+mcp-atlassian 0.17.0 and fast-mcp-telegram 0.30.1 (resolve once/fetch later;
+both confirmed by reduced local DNS-rebinding proofs) plus Vvveb 1.0.8.6
+(pins :443 only) and smallcode 1.1.0 (misses bracketed IPv6), both with reduced
+local guard proofs. The mcp-atlassian table target is attachments.py:194/198
+while the judge runs at servers/main.py:486/504 (no outbound HTTP call). The
 first four pairs used direct `deepseek-flash`, the added four OpenRouter
 `deepseek/deepseek-v4.1-flash-1214` (model alias not independently verified).
 Arm D (LLM locator)
@@ -405,7 +414,15 @@ The E3/E4/E5/E8 pass adds:
   (15 vulnerable / 9 safe) in three new app files with eight templates `S0`-`S7`
   that mirror earlier mechanisms; shares D2 scaffolding (containment
   0.46/0.60/0.41 Python/JS/PHP) and hashed after scoring (not pre-registered);
-  zero label mismatches against the dynamic prober. Static baselines: upstream
+  zero label mismatches against the dynamic prober.
+  Upstream Semgrep has 0% JS recall at every tier (0/21 D1, 0/8 D2, 0/4 D4,
+  0/5 D5) because its Express rule matches only the `request` package, and the
+  six-route Express control is 0/6 (0/3 vulnerable); per-language D1 paired F1
+  is 0.789 Python / 0.880 PHP (D2 0.778/0.667, D4 0.333/0.000, D5 0.769/0.727).
+  D3 automatic slicer containment is 2/19 context blocks (Firecrawl, after the
+  .ts/.tsx TypeScript-grammar fix); Vvveb/smallcode fixed sides were re-run once
+  after an omitted helper was added (verdicts unchanged), and the smallcode
+  proof is guard-level Node only (no HTTP/Playwright fetch). Static baselines: upstream
   Semgrep F1 0.621, custom inventory 0.769, custom taint 0.703, CodeQL Python
   0.727, CodeQL JS out-of-box 0.000 vs custom router model 0.833 (N=8),
   Psalm PHP 0.727. Three cache-disabled repeats per arm: DeepSeek V4.1 Flash
@@ -461,13 +478,14 @@ The E3/E4/E5/E8 pass adds:
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
   are appendix tables). Clean-extraction transcript is
   `analysis/transcripts/2026-12-27-d5-clean-verify.log` (including D3 recompute from packaged
-  verdict/extension CSVs and template-level stats); the latest package sha256 is recorded in
+  verdict/extension CSVs, slicer containment 2/19, Express Semgrep control 0/6,
+  and template-level stats); the latest package sha256 is recorded in
   `docs/SECDEV-2027-COMPLIANCE.md`; networkless Docker verification passed for
   a prior build (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (SecDev 2027 anonymous `acmart`, 17 pages total: content + Acknowledgment end
-  on p.10, references p.11, appendix pp.12--17; 17 tables: 8 body tables in
+  (SecDev 2027 anonymous `acmart`, 18 pages total: content + Acknowledgment end
+  on p.10, references p.11, appendix pp.12--18; 17 tables: 8 body tables in
   first-mention order plus 9 appendix tables (cost 9, D4 10, D5 11, taxonomy
   12, corpus audit 13, attack-family legend 14, three-repeat 2x2 15, matched
   batch 16, paired exact tests 17); 5 figures); compliance map in

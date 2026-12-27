@@ -378,3 +378,29 @@ def test_php_stored_flow_keeps_request_globals_bootstrap_only(tmp_path):
     assert "/internal/admin" not in text
     assert "/healthz" not in text
 
+
+def test_typescript_route_slices_with_typescript_grammar(tmp_path):
+    target = tmp_path / "server.ts"
+    target.write_text(
+        "import fetch from 'node-fetch';\n"
+        "const BLOCKED = new Set(['127.0.0.1']);\n"
+        "export async function preview(req: any, res: any) {\n"
+        "  const unrelated: number = 1 + 2;\n"
+        "  const url: string = req.query.url || '';\n"
+        "  const host = new URL(url).hostname;\n"
+        "  if (BLOCKED.has(host)) {\n"
+        "    return res.status(403).json({ blocked: true });\n"
+        "  }\n"
+        "  const response = await fetch(url, { redirect: 'manual' });\n"
+        "  return res.status(200).send(await response.text());\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    res = slice_dataflow(target, 10)
+    text = res.primary.render()
+    assert "req.query.url" in text
+    assert "BLOCKED.has(host)" in text
+    assert "fetch(url" in text
+    assert "unrelated" not in text
+    assert ">>   10" in res.primary.render()
+

@@ -1,7 +1,7 @@
 % generated from results/dataflow_slice_summary.json
 \begin{table}[t]
 \centering
-\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier share one invocation, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). All rows average 3 cache-disabled repeats per arm. On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so 1,830 executed rows equal the 1,854 N$\times$repeats total minus 24 duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs are in Table~\ref{tab:pairstats}.}
+\caption{Matched fresh OpenRouter DeepSeek V4.1 Flash batch (cache disabled, temperature 0, high effort). All arms within a tier use the same endpoint/model configuration across three repeats, prompt schema, and candidate set; D4 helper rows attach helper context (full or auto-sliced). All rows average 3 cache-disabled repeats per arm. On D4, whole-file generic is route-only, local-window rows attach full helpers, and dataflow rows use auto-sliced helpers. D1 slice arms run on 64 unique locations for 66 attributed variants, so 1,830 executed rows equal the 1,854 N$\times$repeats total minus 24 duplicate-variant evaluations. Count columns are per-repeat means, F1 is the mean of per-repeat F1, and paired exact McNemar tests for selected pairs are in Table~\ref{tab:pairstats}.}
 \label{tab:matched}
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}

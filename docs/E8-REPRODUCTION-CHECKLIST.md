@@ -62,15 +62,20 @@ no network and no API key are required.
      dataflow guard 2/0 p=0.5; `verify_offline.py` recomputes these aggregates
      from per-location rows.
    - D3 case-study table in `expected/tables/paper/d3_case_study.tex` (eight
-     CVE-2026 pairs, 16 revisions; total row 0/8,
+     CVE-2026 pairs, 16 revisions; total row 0/8 at declared wrapper/target lines (base inventory lower-level candidates noted),
      14 exact + 2 offset by 1-4 lines, 6/8 vulnerable revisions flagged, 4/8
      fixed sides safe, 3/8 pairs discriminated);
    - D3 fresh verdicts in `results/d3_fresh_verdicts.csv` (16 rows) and
      extension metadata in `results/d3_extension_matches.csv`; `verify_offline.py`
      recomputes 6/8 vulnerable flagged, 4/8 fixed safe, 2 n.d. + 2 reduced-proof
      residual fixed sides, 3/8 discriminated, and 16/16 extension rows
-     (14 exact, 2 offset); `results/template_level_stats.json` reports the
-     template-clustered view of matched-batch tests;
+     (14 exact, 2 offset); `results/d3_slicer_containment.json`
+     (recomputed by `verify_offline.py`: 2/19 context blocks contained,
+     Firecrawl only, vulnerable 1/1 + fixed 1/5); `results/express_control_semgrep.json`
+     (recomputed: six Express routes, 0/6 flagged, 0/3 vulnerable);
+     `results/template_level_stats.json` reports the template-clustered view
+     of matched-batch tests; `environment/requirements-lock.txt` pins
+     `tree-sitter-typescript==0.23.2` for the TypeScript/TSX dataflow path;
    - D5 post-hoc single-file replication tier in `results/d5_metrics.csv`,
      `results/d5_static_metrics.json`, `results/d5_overlap.json`, and the two
      de-identified three-repeat prediction CSVs (24 variants: 15 vulnerable /
@@ -90,7 +95,7 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-27 after D5, D3 proof,
-and paper updates (tar sha256 `657ed649b49ff4610527fd8184d1d57d34efbc7c216e9c990113081ab09a7901`) and passed clean-extraction offline verification
+anti-fabrication/TS/Express/paper updates (tar sha256 `2f24dc7d2ea8d967e8582c4b4f07b0ffccb9a1a3f5be8279ca1d91a10d29c31c`) and passed clean-extraction offline verification
 (`analysis/transcripts/2026-12-27-d5-clean-verify.log`). Networkless Docker
 verification passed for an earlier build; see prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. The independent

@@ -30,9 +30,14 @@ try:
     import tree_sitter_python as _tspy
     import tree_sitter_javascript as _tsjs
     import tree_sitter_php as _tsphp
+    try:
+        import tree_sitter_typescript as _tsts
+    except Exception:  # optional; fall back to JavaScript grammar
+        _tsts = None
 except Exception as exc:  # pragma: no cover - exercised by tests without deps
     Language = Parser = None  # type: ignore[assignment]
     _TS_IMPORT_ERROR = exc
+    _tsts = None
 else:
     _TS_IMPORT_ERROR = None
 
@@ -40,6 +45,8 @@ from ssrefuse.slicing import CodeSlice
 
 PY_SUFFIXES = (".py", ".pyi")
 JS_SUFFIXES = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts")
+TS_SUFFIXES = (".ts", ".mts", ".cts")
+TSX_SUFFIXES = (".tsx",)
 PHP_SUFFIXES = (".php", ".phtml")
 
 _LANG_CACHE: dict[str, object] = {}
@@ -57,6 +64,13 @@ def _language(name: str):
         lang = Language(_tspy.language())
     elif name == "javascript":
         lang = Language(_tsjs.language())
+    elif name in ("typescript", "tsx"):
+        if _tsts is None:
+            lang = Language(_tsjs.language())
+        elif name == "tsx":
+            lang = Language(_tsts.language_tsx())
+        else:
+            lang = Language(_tsts.language_typescript())
     elif name == "php":
         lang = Language(_tsphp.language_php())
     else:  # pragma: no cover
@@ -74,6 +88,17 @@ def lang_of_suffix(suffix: str) -> str:
     if suffix in PHP_SUFFIXES:
         return "php"
     raise ValueError(f"no dataflow slicer for {suffix!r}")
+
+
+def _parser_language(suffix: str) -> str:
+    """Use the TypeScript grammar for .ts/.tsx when available."""
+    suffix = suffix.lower()
+    if _tsts is not None:
+        if suffix in TS_SUFFIXES:
+            return "typescript"
+        if suffix in TSX_SUFFIXES:
+            return "tsx"
+    return lang_of_suffix(suffix)
 
 
 # ---------------------------------------------------------------------------
@@ -1323,7 +1348,7 @@ def build_file_model(path: Path, adapter=None) -> FileModel:
     source_bytes = path.read_bytes()
     source = source_bytes.decode("utf-8", "replace")
     lines = source.splitlines()
-    parser = Parser(_language(lang))
+    parser = Parser(_language(_parser_language(path.suffix)))
     tree = parser.parse(source_bytes)
     model = FileModel(path=path, lang=lang, source_bytes=source_bytes,
                       source=source, lines=lines, tree=tree)

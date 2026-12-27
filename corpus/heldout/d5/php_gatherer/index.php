@@ -1,6 +1,6 @@
 <?php
 /**
- * D5 independent single-file lab (PHP built-in server): gatherer.
+ * D5 post-hoc single-file lab (PHP built-in server): gatherer.
  * New app/route shapes and S0-S7 guard implementations for the independent tier.
  */
 declare(strict_types=1);

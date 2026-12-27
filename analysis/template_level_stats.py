@@ -81,7 +81,7 @@ def main() -> int:
         rows = list(csv.DictReader(fh))
     out = {"note": "template-level sign test (D1: guards/flow/label templates; "
                    "D2/D4: matched route-ID ordinals); variant-level McNemar tests in "
-                   "Table 16 treat language replicas as independent and are descriptive",
+                   "Table 17 treat language replicas as independent and are descriptive",
            "methods": {}, "comparisons": {}}
     for ds in ("d1", "d2", "d4"):
         variants = {r["variant"] for r in rows if r["dataset"] == ds and r["variant"] in templates}

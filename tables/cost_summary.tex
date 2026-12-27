@@ -1,7 +1,7 @@
 % generated from analysis/repeatability, analysis/repeatability_d2, analysis/e5_d2_cross_model
 \begin{table}[t]
 \centering
-\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\ref{tab:matched}) and show their repeat count in Rep.\ column. D1 slice arms run on 64 unique locations for 66 attributed variants, so 1,830 executed rows equal the 1,854 N$\times$repeats total minus 24 duplicate-variant evaluations. Qwen-on D1 rows are the three-repeat D1 check. Static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
+\caption{Measured accounting by model and dataset (cache disabled). Calls, tokens, and task seconds are totals across the reported repeats; task seconds is cumulative worker/sequential time, not wall-clock time. Qwen-off D2 (reasoning disabled) and Qwen-on (reasoning high, OpenRouter) ran on different endpoints, so their task-second columns reflect different endpoint latency and throttling and are not comparable across rows. Qwen-off D2 is one clean run per arm (0/72 residual errors; no reasoning field returned, n/a not zero; Section~4.2 and Table~\ref{tab:e5}); Qwen-on rows aggregate three cache-disabled repeats per arm (D1 two arms, D2 two arms, D4 four arms, D5 two arms). DeepSeek direct-API D1, D2, and D4 show three completed repeats (D4 four arms); DeepSeek D5-OR rows use OpenRouter (two arms, three repeats); rows marked ``(m)'' are from the separate matched fresh OpenRouter batch (Section~4.2, Table~\ref{tab:matched}) and show their repeat count in Rep.\ column. D1 slice arms run on 64 unique locations for 66 attributed variants, so 1,830 executed rows equal the 1,854 N$\times$repeats total minus 24 duplicate-variant evaluations. Qwen-on D1 rows are the three-repeat D1 check. Static scans take 7.0--7.4\,s on D1 and 4.6--5.6\,s on D2 and spend zero model tokens.}
 \label{tab:cost}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -27,6 +27,10 @@ Qwen-on D4 (18) & Whole-file & 3 & 54 & 130,305 & 102,322 & 78,170 & 497.6\\
 Qwen-on D4 (18) & Whole-file+help & 3 & 54 & 175,694 & 91,510 & 70,269 & 439.1\\
 Qwen-on D4 (18) & Guard-aware & 3 & 104 & 324,264 & 495,125 & 416,450 & 2,646.1\\
 Qwen-on D4 (18) & Guard-aware+help & 3 & 55 & 216,318 & 490,886 & 446,294 & 2,531.2\\
+DeepSeek D5-OR (24) & Whole-file & 3 & 72 & 175,031 & 248,643 & 237,975 & 882.1\\
+DeepSeek D5-OR (24) & Guard-aware & 3 & 82 & 235,548 & 765,841 & 725,599 & 3,382.5\\
+Qwen-on D5 (24) & Whole-file & 3 & 72 & 211,580 & 129,490 & 105,877 & 531.8\\
+Qwen-on D5 (24) & Guard-aware & 3 & 80 & 250,716 & 865,173 & 799,598 & 3,288.1\\
 OpenRouter D1 (66) & Whole-file (m) & 3 & 198 & 1,218,233 & 364,806 & 330,669 & 3,269.1\\
 OpenRouter D1 (66) & Local-window generic (m) & 3 & 192 & 146,302 & 892,554 & 861,942 & 4,926.6\\
 OpenRouter D1 (66) & Local-window guard (m) & 3 & 210 & 612,572 & 1,738,005 & 1,630,483 & 9,333.6\\

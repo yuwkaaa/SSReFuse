@@ -63,7 +63,7 @@
 \node[box, fill=hlPink!48, text width=37mm] (e3) at (67.5,17.5)
   {\textbf{Held-out \& CVE checks}\\
    D2 36; D4 18 \mbox{3-file}; D5 24\\
-   independent single-file; D3 8 CVE\\
+   post-hoc replication; D3 8 CVE\\
    pairs; Juice Shop \& WAF oracle\\
    checks separate};
 
@@ -98,6 +98,6 @@
 
 % Bottom annotation: keep consistent with the package (no raw response text).
 \node[note, anchor=south west] at (2,1.5)
-  {raw model response text and API keys are excluded; verdict and parse\_error fields are retained; all prompt templates are in source/.};
+  {fresh D5/D3 provider logs and API keys are excluded; stored historical result JSONs retain reasoning; verdict/parse\_error fields are retained; all prompt templates are in source/.};
 \end{tikzpicture}
 \end{document}

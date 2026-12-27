@@ -243,6 +243,8 @@ sides were rerun once (2 calls, 22,643 reasoning tokens,
   blocked-host control is rejected and the 0.30.0 vulnerable side reaches the
   canary.
 
+Note on the expanded D3 transparency: (1) base static recall is 0/8 at the declared wrapper/target lines, while base inventory still emits lower-level candidates (Typecho Client.php curl_exec: 1; Vvveb functions.php curl: 15; smallcode fetch: 2), none at the declared wrapper line; (2) the Vvveb and smallcode fixed-side contexts were re-run once after adding an omitted helper function?both verdicts remained vulnerable as in the first pass; (3) the Table 2 mcp-atlassian static/Ext/Loc target is `attachments.py:194/198`, whereas the patch-diff judge runs at `servers/main.py:486/504`, which has no outbound HTTP call; (4) the smallcode fixed-side proof invokes two shipped JS guard functions in Node only, not an HTTP/Playwright fetch.
+
 Combined fresh repeat over all eight pairs: 6/8 vulnerable revisions flagged
 vulnerable (mcp-atlassian 0.16.1 and Typecho 1.3.0 return
 `needs_dynamic_test`), 4/8 fixed sides safe (SAP, Firecrawl, Next.js, Typecho),
@@ -251,9 +253,10 @@ smallcode), two return `needs_dynamic_test` (mcp-atlassian, fast-mcp-telegram).
 
 A containment check with the automatic dataflow slicer on the 16 revisions
 (`analysis/d3_slicer_containment.py`, transcript
-`2026-12-27-d3-slicer-containment.log`) reached 0/17 of the explicit related
-context blocks (imports are dynamic/aliased in these projects). The D3 judge
-therefore still receives harness-attached context; automatic cross-file
+`2026-12-27-d3-slicer-containment-tsfix.log`) reached 2/19 of the explicit related
+context blocks after switching .ts/.tsx files to the TypeScript grammar
+(Firecrawl only; 17 missing, including all non-TypeScript contexts). The D3
+judge therefore still receives harness-attached context; automatic cross-file
 context recovery on D3 is not claimed.
 
 ### B14 rebinding proof for the mcp-atlassian fix
