@@ -62,7 +62,7 @@ no network and no API key are required.
      dataflow guard 2/0 p=0.5; `verify_offline.py` recomputes these aggregates
      from per-location rows.
    - D3 case-study table in `expected/tables/paper/d3_case_study.tex` (eight
-     CVE-2026 pairs, 16 revisions, last four added 2026-12-27; total row 0/8,
+     CVE-2026 pairs, 16 revisions; total row 0/8,
      14 exact + 2 offset by 1-4 lines, 6/8 vulnerable revisions flagged, 4/8
      fixed sides safe, 3/8 pairs discriminated);
    - D3 fresh verdicts in `results/d3_fresh_verdicts.csv` (16 rows) and
@@ -71,7 +71,7 @@ no network and no API key are required.
      residual fixed sides, 3/8 discriminated, and 16/16 extension rows
      (14 exact, 2 offset); `results/template_level_stats.json` reports the
      template-clustered view of matched-batch tests;
-   - D5 independent single-file tier in `results/d5_metrics.csv`,
+   - D5 post-hoc single-file replication tier in `results/d5_metrics.csv`,
      `results/d5_static_metrics.json`, `results/d5_overlap.json`, and the two
      de-identified three-repeat prediction CSVs (24 variants: 15 vulnerable /
      9 safe; static Semgrep F1 0.621, CodeQL Python 0.727, CodeQL JS out-of-box
@@ -90,7 +90,7 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-27 after D5, D3 proof,
-and paper updates (tar sha256 `e6e2deb8532bf6e68fe88a410d9008e7fd5e4862a65e76a846a94584d0cf7ebd`) and passed clean-extraction offline verification
+and paper updates (tar sha256 `657ed649b49ff4610527fd8184d1d57d34efbc7c216e9c990113081ab09a7901`) and passed clean-extraction offline verification
 (`analysis/transcripts/2026-12-27-d5-clean-verify.log`). Networkless Docker
 verification passed for an earlier build; see prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. The independent

@@ -190,7 +190,7 @@ route-interception verdict is counted in the patch-differential table.
 
 The four pairs added on 2026-12-27 were judged fresh with the same prompt and
 high effort, cache disabled, through OpenRouter
-(`deepseek/deepseek-v4.1-flash-1214`, same model ID; direct DeepSeek credit was
+(`deepseek/deepseek-v4.1-flash-1214`, same model family alias (direct `deepseek-flash` vs OpenRouter `deepseek/deepseek-v4.1-flash-1214`; alias not independently verified); direct DeepSeek credit was
 exhausted). The run used 13 calls and 142,241 reasoning tokens
 (`results/patch-diff-fresh-expansion.json`). After the first pass, the judge
 asked for two fixed-side functions omitted from the context: `getUrl()` for

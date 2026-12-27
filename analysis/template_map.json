@@ -1,0 +1,793 @@
+{
+  "py-001": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-002": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-003": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F1_interprocedural",
+    "vulnerable"
+  ],
+  "py-004": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F2_container",
+    "vulnerable"
+  ],
+  "py-005": [
+    "d1",
+    [
+      "G12_path_concat_unvalidated"
+    ],
+    "F3_assembled",
+    "vulnerable"
+  ],
+  "py-006": [
+    "d1",
+    [
+      "G1_denylist_substring"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-007": [
+    "d1",
+    [
+      "G2_denylist_host"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-008": [
+    "d1",
+    [
+      "G3_allowlist_prefix"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-009": [
+    "d1",
+    [
+      "G4_allowlist_substring"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-010": [
+    "d1",
+    [
+      "G10_regex_unanchored"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-011": [
+    "d1",
+    [
+      "G5_allowlist_host_redirects"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-012": [
+    "d1",
+    [
+      "G6_allowlist_host_noredirect",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "py-013": [
+    "d1",
+    [
+      "G7_resolve_check_public",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-014": [
+    "d1",
+    [
+      "G8_resolve_pin_connect",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "py-015": [
+    "d1",
+    [
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-024": [
+    "d1",
+    [
+      "G17_port_allowlist",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-016": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-017": [
+    "d1",
+    [
+      "G2_denylist_host"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-018": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-019": [
+    "d1",
+    [],
+    "F4_stored",
+    "safe"
+  ],
+  "py-020": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F4_stored",
+    "vulnerable"
+  ],
+  "py-021": [
+    "d1",
+    [
+      "G11_guard_wrong_value"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "py-022": [
+    "d1",
+    [],
+    "F0_direct",
+    "safe"
+  ],
+  "py-023": [
+    "d1",
+    [
+      "G12_path_concat_unvalidated"
+    ],
+    "F3_assembled",
+    "safe"
+  ],
+  "py-025": [
+    "d1",
+    [
+      "G19_checked_at_registration"
+    ],
+    "F4_stored",
+    "safe"
+  ],
+  "py-026": [
+    "d1",
+    [],
+    "F4_stored",
+    "vulnerable"
+  ],
+  "py-027": [
+    "d1",
+    [
+      "G6_allowlist_host_noredirect"
+    ],
+    "F1_interprocedural",
+    "vulnerable"
+  ],
+  "py-028": [
+    "d1",
+    [
+      "G14_trusts_source_address"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "js-001": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-002": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-003": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F1_interprocedural",
+    "vulnerable"
+  ],
+  "js-004": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F2_container",
+    "vulnerable"
+  ],
+  "js-005": [
+    "d1",
+    [
+      "G12_path_concat_unvalidated"
+    ],
+    "F3_assembled",
+    "vulnerable"
+  ],
+  "js-006": [
+    "d1",
+    [
+      "G1_denylist_substring"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-007": [
+    "d1",
+    [
+      "G13_denylist_host_legacy_parser"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-008": [
+    "d1",
+    [
+      "G2_denylist_host"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-009": [
+    "d1",
+    [
+      "G3_allowlist_prefix"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-010": [
+    "d1",
+    [
+      "G4_allowlist_substring"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-011": [
+    "d1",
+    [
+      "G10_regex_unanchored"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-012": [
+    "d1",
+    [
+      "G5_allowlist_host_redirects"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-013": [
+    "d1",
+    [
+      "G6_allowlist_host_noredirect",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "js-014": [
+    "d1",
+    [
+      "G7_resolve_check_public",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-015": [
+    "d1",
+    [
+      "G8_resolve_pin_connect",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "js-016": [
+    "d1",
+    [
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-024": [
+    "d1",
+    [
+      "G17_port_allowlist",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-017": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-018": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-019": [
+    "d1",
+    [],
+    "F4_stored",
+    "safe"
+  ],
+  "js-020": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F4_stored",
+    "vulnerable"
+  ],
+  "js-021": [
+    "d1",
+    [
+      "G11_guard_wrong_value"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "js-022": [
+    "d1",
+    [],
+    "F0_direct",
+    "safe"
+  ],
+  "js-023": [
+    "d1",
+    [
+      "G12_path_concat_unvalidated"
+    ],
+    "F3_assembled",
+    "safe"
+  ],
+  "js-025": [
+    "d1",
+    [
+      "G19_checked_at_registration"
+    ],
+    "F4_stored",
+    "safe"
+  ],
+  "js-026": [
+    "d1",
+    [],
+    "F4_stored",
+    "vulnerable"
+  ],
+  "js-027": [
+    "d1",
+    [
+      "G6_allowlist_host_noredirect"
+    ],
+    "F1_interprocedural",
+    "vulnerable"
+  ],
+  "js-028": [
+    "d1",
+    [
+      "G14_trusts_source_address"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "php-001": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-002": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-003": [
+    "d1",
+    [
+      "G1_denylist_substring"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-004": [
+    "d1",
+    [
+      "G2_denylist_host"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-005": [
+    "d1",
+    [
+      "G3_allowlist_prefix"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-006": [
+    "d1",
+    [
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-007": [
+    "d1",
+    [
+      "G7_resolve_check_public"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-008": [
+    "d1",
+    [
+      "G6_allowlist_host_noredirect",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "php-009": [
+    "d1",
+    [
+      "G5_allowlist_host_redirects"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-010": [
+    "d1",
+    [
+      "G10_regex_unanchored"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-011": [
+    "d1",
+    [
+      "G12_path_concat_unvalidated"
+    ],
+    "F3_assembled",
+    "vulnerable"
+  ],
+  "php-012": [
+    "d1",
+    [
+      "G8_resolve_pin_connect"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-013": [
+    "d1",
+    [
+      "G11_guard_wrong_value"
+    ],
+    "F0_direct",
+    "vulnerable"
+  ],
+  "php-014": [
+    "d1",
+    [
+      "G8_resolve_pin_connect",
+      "G17_port_allowlist",
+      "G9_scheme_only"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "php-015": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F0_direct",
+    "safe"
+  ],
+  "php-016": [
+    "d1",
+    [
+      "G0_none"
+    ],
+    "F2_container",
+    "safe"
+  ],
+  "d2-py-001": [
+    "d2",
+    "001"
+  ],
+  "d2-py-002": [
+    "d2",
+    "002"
+  ],
+  "d2-py-003": [
+    "d2",
+    "003"
+  ],
+  "d2-py-004": [
+    "d2",
+    "004"
+  ],
+  "d2-py-005": [
+    "d2",
+    "005"
+  ],
+  "d2-py-006": [
+    "d2",
+    "006"
+  ],
+  "d2-py-007": [
+    "d2",
+    "007"
+  ],
+  "d2-py-008": [
+    "d2",
+    "008"
+  ],
+  "d2-py-009": [
+    "d2",
+    "009"
+  ],
+  "d2-py-010": [
+    "d2",
+    "010"
+  ],
+  "d2-py-011": [
+    "d2",
+    "011"
+  ],
+  "d2-py-012": [
+    "d2",
+    "012"
+  ],
+  "d2-js-001": [
+    "d2",
+    "001"
+  ],
+  "d2-js-002": [
+    "d2",
+    "002"
+  ],
+  "d2-js-003": [
+    "d2",
+    "003"
+  ],
+  "d2-js-004": [
+    "d2",
+    "004"
+  ],
+  "d2-js-005": [
+    "d2",
+    "005"
+  ],
+  "d2-js-006": [
+    "d2",
+    "006"
+  ],
+  "d2-js-007": [
+    "d2",
+    "007"
+  ],
+  "d2-js-008": [
+    "d2",
+    "008"
+  ],
+  "d2-js-009": [
+    "d2",
+    "009"
+  ],
+  "d2-js-010": [
+    "d2",
+    "010"
+  ],
+  "d2-js-011": [
+    "d2",
+    "011"
+  ],
+  "d2-js-012": [
+    "d2",
+    "012"
+  ],
+  "d2-php-001": [
+    "d2",
+    "001"
+  ],
+  "d2-php-002": [
+    "d2",
+    "002"
+  ],
+  "d2-php-003": [
+    "d2",
+    "003"
+  ],
+  "d2-php-004": [
+    "d2",
+    "004"
+  ],
+  "d2-php-005": [
+    "d2",
+    "005"
+  ],
+  "d2-php-006": [
+    "d2",
+    "006"
+  ],
+  "d2-php-007": [
+    "d2",
+    "007"
+  ],
+  "d2-php-008": [
+    "d2",
+    "008"
+  ],
+  "d2-php-009": [
+    "d2",
+    "009"
+  ],
+  "d2-php-010": [
+    "d2",
+    "010"
+  ],
+  "d2-php-011": [
+    "d2",
+    "011"
+  ],
+  "d2-php-012": [
+    "d2",
+    "012"
+  ],
+  "d4-py-001": [
+    "d4",
+    "001"
+  ],
+  "d4-py-002": [
+    "d4",
+    "002"
+  ],
+  "d4-py-003": [
+    "d4",
+    "003"
+  ],
+  "d4-py-004": [
+    "d4",
+    "004"
+  ],
+  "d4-py-005": [
+    "d4",
+    "005"
+  ],
+  "d4-py-006": [
+    "d4",
+    "006"
+  ],
+  "d4-js-001": [
+    "d4",
+    "001"
+  ],
+  "d4-js-002": [
+    "d4",
+    "002"
+  ],
+  "d4-js-003": [
+    "d4",
+    "003"
+  ],
+  "d4-js-004": [
+    "d4",
+    "004"
+  ],
+  "d4-js-005": [
+    "d4",
+    "005"
+  ],
+  "d4-js-006": [
+    "d4",
+    "006"
+  ],
+  "d4-php-001": [
+    "d4",
+    "001"
+  ],
+  "d4-php-002": [
+    "d4",
+    "002"
+  ],
+  "d4-php-003": [
+    "d4",
+    "003"
+  ],
+  "d4-php-004": [
+    "d4",
+    "004"
+  ],
+  "d4-php-005": [
+    "d4",
+    "005"
+  ],
+  "d4-php-006": [
+    "d4",
+    "006"
+  ]
+}

@@ -1,4 +1,4 @@
-# D5 independent single-file held-out tier
+# D5 post-hoc single-file replication tier
 
 Probe ok=True variants=24 vulnerable=15 safe=9 with_line_span=24.
 DeepSeek rows=144 errors=0 residual=0; Qwen rows=144 errors=0 residual=0.

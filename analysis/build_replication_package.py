@@ -160,7 +160,7 @@ described in `source/docker/`.
   `repeatability.csv` (E4), `costs.csv` (measured costs), E5 full-D2 Qwen summaries
   (`e5_d2_summary.json`, `e5_d2_agreement.json`, `e5_d2_summary.md`) plus the earlier
   D1 24-case `cross_model_report.md`, `e6_e7_report.md`, D2 held-out summaries,
-  D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, D5 independent single-file tier summary/report/metrics/repeatability/static metrics/overlap plus de-identified DeepSeek and Qwen prediction CSVs, Qwen second-reasoning summaries,
+  D4 multi-file external-validity summary/report/metrics/predictions/repeatability/per-repeat status/static baselines, D5 post-hoc single-file replication tier summary/report/metrics/repeatability/static metrics/overlap plus de-identified DeepSeek and Qwen prediction CSVs, Qwen second-reasoning summaries,
   `factorial_summary.csv`, `clean_factorial_summary.csv`, `repeatability_flip_split.csv`, `d2_repeatability_summary.csv`,
   `dataflow_slice_summary.json` (matched five-arm tree-sitter backward dataflow slice run on D1/D2/D4),
   `dataflow_slice_predictions.csv` and `dataflow_slice_variant_status.csv`
@@ -338,14 +338,16 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
   abstention and reports abstention-as-incorrect metrics (F1_ai, MCC_ai,
   BA/Spec_ai). D4 is reported separately from D1 and D2.
 
-## D5 independent single-file held-out tier (2026-12-27)
+## D5 post-hoc single-file replication tier (2026-12-27)
 
-- 24 new variants (15 vulnerable / 9 safe) over three new single-file
-  applications (Python/Flask, Node standard library, PHP built-in server) with
-  eight new guard/flow templates S0-S7: unchecked fetch, origin-prefix text,
-  port allowlist with redirects, decode-check-original, stored queue, exact
-  host without redirects, fixed origin with numeric item id, and canonical
-  origin without redirects.
+- 24 variants (15 vulnerable / 9 safe) in three new app files (Python/Flask,
+  Node standard library, PHP built-in server) with eight templates S0-S7 that
+  mirror earlier mechanism families (unchecked, origin-prefix, port allowlist,
+  decode-check-original, stored queue, exact-host, fixed-origin id,
+  canonical-origin) and share D2 scaffolding (5-token containment
+  0.46/0.60/0.41 Python/JS/PHP). D5 adds no new mechanism families; files were
+  hashed after scoring, so it is a post-hoc replication tier, not a
+  pre-registered held-out test.
 - The dynamic prober confirmed all 24 labels with zero mismatches (15 vulnerable
   with reproduced bypasses, 9 safe with none).
 - Static baselines: upstream semgrep/semgrep-rules SSRF rules, custom
@@ -356,9 +358,10 @@ catalog, testbed, and pinned runtimes; it is not proof of absolute safety.
   with three cache-disabled repeats per arm (24 variants x 2 arms x 3 repeats =
   144 evaluations per model): DeepSeek V4.1 Flash via OpenRouter
   (`deepseek/deepseek-v4.1-flash-1214`) and Qwen4-35B-A3B via OpenRouter
-  (`qwen/qwen4-35b-a3b`, effort high). Raw provider responses are withheld;
-  de-identified per-location verdicts and per-location/repeat metrics ship under
-  `results/`. A separate 24-variant D5 overlap audit is in `results/d5_overlap.json`.
+  (`qwen/qwen4-35b-a3b`, effort high). Fresh D5/D3 provider logs are withheld;
+  stored historical result JSONs under `source/` retain model reasoning; de-identified
+  per-location verdicts and per-location/repeat metrics ship under `results/`. A
+  separate 24-variant D5 overlap audit is in `results/d5_overlap.json`.
 
 ## Matched parser-backed dataflow slicing
 
@@ -484,11 +487,14 @@ THREATS_DOC = """# Threats to validity
   taxonomies and a payload catalog, not samples drawn from production code;
   prevalence in the wild is not estimated.
 - **Small project count.** D1 has three applications, D2 has three new
-  applications, D4 has three three-file applications, and D5 has three new
-  single-file applications. D1's 66 paired variants collapse to 27
-  guard/flow/label/payload templates, D2's 36 cases are 12 templates x 3
-  languages, D4 adds 6 multi-file templates, and D5 adds 8 templates S0-S7, so
-  variant-level tests overstate independence. D4 helper modules are new while route files reuse generic
+  applications, D4 has three three-file applications, and D5 is a post-hoc
+  replication tier in three new single-file app files that share D2 scaffolding
+  (containment 0.46/0.60/0.41 Python/JS/PHP) and add no new mechanism families.
+  D1's 66 paired variants collapse to 27 tier-local (guards, flow, observability)
+  templates, D2's 36 cases are 12 templates x 3 languages, D4 adds 6 multi-file
+  templates, and D5 adds 8 templates S0-S7 mirroring earlier mechanisms; these
+  counts are not additive as distinct mechanisms, and variant-level tests
+  overstate independence. D4 helper modules are new while route files reuse generic
   dispatch boilerplate from D2 (5-token containment vs D2: 45.0% Python, 68.0%
   JavaScript, 47.4% PHP; helper modules: 27.7% / 13.8% / 11.7%); D4 LLM arms
   are three cache-disabled direct-API repeats per arm (four arms, 216 row
@@ -705,6 +711,7 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
     analysis.mkdir(parents=True, exist_ok=True)
     _copy_file(HERE / "offline_metrics.py", analysis / "compute_metrics.py", sanitize=False)
     _copy_file(HERE / "statistical_analysis.py", analysis / "statistical_analysis.py", sanitize=False)
+    _copy_file(HERE / "template_map.json", analysis / "template_map.json", sanitize=False)
     for name in ("generate_tables.py", "generate_fresh_tables.py",
                  "generate_figures.py", "verify_offline.py"):
         _copy_file(HERE / "package" / name, analysis / name, sanitize=False)

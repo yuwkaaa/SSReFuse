@@ -73,6 +73,9 @@ PAIRS = {
 
 def main() -> int:
     templates = load_templates()
+    (HERE / "template_map.json").write_text(
+        json.dumps({k: list(v) for k, v in templates.items()}, indent=2) + "\n",
+        encoding="utf-8")
     with (REPO / "analysis" / "dataflow_slice" / "variant_status.csv").open(
             encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))

@@ -6,6 +6,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -34,6 +35,7 @@ def main() -> int:
         "results/exclusions.csv", "analysis/compute_metrics.py",
         "analysis/statistical_analysis.py", "analysis/generate_tables.py",
         "analysis/generate_fresh_tables.py", "analysis/generate_figures.py",
+        "analysis/template_map.json",
         "results/factorial_summary.csv", "results/factorial_costs.csv",
         "results/clean_factorial_summary.csv",
         "results/repeatability_flip_split.csv",
@@ -196,7 +198,99 @@ def main() -> int:
             got = (row.get("tp"), row.get("fp"), row.get("fn"), row.get("tn"))
             if got != expected:
                 failures.append(f"D5 static {key} counts {got}, expected {expected}")
-        # Recompute LLM per-repeat F1/F1_ai from de-identified prediction CSVs.
+        # Rescore D5 static baselines from de-identified prediction rows.
+        pred_static = d5_static_pred
+        static_subsets = {
+            "always_positive": None,
+            "semgrep_upstream": None,
+            "custom_inventory": None,
+            "custom_taint": None,
+            "codeql_python": "python",
+            "codeql_js": "javascript",
+            "codeql_js_custom": "javascript",
+            "psalm_php": "php",
+        }
+        if {r["method"] for r in pred_static} != set(static_subsets):
+            failures.append("d5_static_predictions.csv method set mismatch")
+        for key, lang in static_subsets.items():
+            rows_m = [r for r in pred_static if r["method"] == key
+                      and (lang is None or r["lang"] == lang)]
+            tp = sum(1 for r in rows_m if r["label"] == "vulnerable"
+                     and r["predicted_positive"] == "true")
+            fn = sum(1 for r in rows_m if r["label"] == "vulnerable"
+                     and r["predicted_positive"] != "true")
+            fp = sum(1 for r in rows_m if r["label"] == "safe"
+                     and r["predicted_positive"] == "true")
+            tn = sum(1 for r in rows_m if r["label"] == "safe"
+                     and r["predicted_positive"] != "true")
+            saved = d5_static.get(key, {})
+            got = (tp, fp, fn, tn)
+            want = (saved.get("tp"), saved.get("fp"), saved.get("fn"), saved.get("tn"))
+            if got != want or saved.get("n") != len(rows_m):
+                failures.append(f"D5 static rescore {key}: {got}/{len(rows_m)} != {want}")
+            f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
+            if abs(round(f1, 4) - round(float(saved.get("f1", -1)), 4)) > 1e-6:
+                failures.append(f"D5 static rescore {key}: F1 {f1:.4f} != {saved.get('f1')}")
+
+        def _d5_rep_metrics(rr):
+            d_tp = d_fp = d_fn = d_tn = abv = abs_ = 0
+            for r in rr:
+                verdict, label = r["verdict"], r["label"]
+                if verdict == "vulnerable":
+                    if label == "vulnerable":
+                        d_tp += 1
+                    else:
+                        d_fp += 1
+                elif verdict == "safe":
+                    if label == "vulnerable":
+                        d_fn += 1
+                    else:
+                        d_tn += 1
+                elif label == "vulnerable":
+                    abv += 1
+                else:
+                    abs_ += 1
+            n = len(rr)
+            tp, fp = d_tp, d_fp
+            fn, tn = d_fn + abv, d_tn + abs_
+            p = tp / (tp + fp) if tp + fp else 0.0
+            r = tp / (tp + fn) if tp + fn else 0.0
+            f1 = 2 * p * r / (p + r) if p + r else 0.0
+            denom = (tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)
+            mcc = (tp * tn - fp * fn) / (denom ** 0.5) if denom else 0.0
+            ai_fp, ai_fn = d_fp + abs_, d_fn + abv
+            pa = d_tp / (d_tp + ai_fp) if d_tp + ai_fp else 0.0
+            ra = d_tp / (d_tp + ai_fn) if d_tp + ai_fn else 0.0
+            f1_ai = 2 * pa * ra / (pa + ra) if pa + ra else 0.0
+            denom_ai = (d_tp + ai_fp) * (d_tp + ai_fn) * (d_tn + ai_fp) * (d_tn + ai_fn)
+            mcc_ai = (d_tp * d_tn - ai_fp * ai_fn) / (denom_ai ** 0.5) if denom_ai else 0.0
+            spec = d_tn / (d_tn + ai_fp) if (d_tn + ai_fp) else 0.0
+            ba = (ra + spec) / 2
+            return {
+                "n": n, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+                "definite_tp": d_tp, "definite_fp": d_fp,
+                "definite_fn": d_fn, "definite_tn": d_tn,
+                "abstain": abv + abs_, "abstain_vuln": abv, "abstain_safe": abs_,
+                "parse_error": 0, "other_vuln": 0, "other_safe": 0,
+                "precision": round(p, 4), "recall": round(r, 4),
+                "f1": round(f1, 4), "mcc": round(mcc, 4),
+                "precision_ai": round(pa, 4), "recall_ai": round(ra, 4),
+                "f1_ai": round(f1_ai, 4), "mcc_ai": round(mcc_ai, 4),
+                "balanced_accuracy_ai": round(ba, 4),
+                "specificity_ai": round(spec, 4),
+                "coverage": round(1 - (abv + abs_) / n, 4) if n else 0.0,
+                "abstention_rate": round((abv + abs_) / n, 4) if n else 0.0,
+            }
+
+        compare_fields = (
+            "tp", "fp", "fn", "tn", "definite_tp", "definite_fp",
+            "definite_fn", "definite_tn", "abstain_vuln", "abstain_safe",
+            "precision", "recall", "f1", "mcc", "precision_ai", "recall_ai",
+            "f1_ai", "mcc_ai", "balanced_accuracy_ai", "specificity_ai",
+            "coverage", "abstention_rate",
+        )
+        d5_summary_means = {}
+        d5_rep_rows = []
         for pred_name, summary in (
                 ("d5_deepseek_predictions.csv", d5_ds),
                 ("d5_qwen_predictions.csv", d5_qw)):
@@ -205,6 +299,10 @@ def main() -> int:
             if len(pred) != 144:
                 failures.append(f"{pred_name} has {len(pred)} rows, expected 144")
                 continue
+            if summary.get("raw_rows") != 144 or summary.get("successful_rows") != 144:
+                failures.append(f"{pred_name}: summary row counts not 144")
+            if summary.get("error_attempts") or summary.get("residual_errors"):
+                failures.append(f"{pred_name}: summary has errors")
             for method in ("whole_file_generic_high", "guard_aware_high"):
                 rows_m = [r for r in pred if r.get("method") == method]
                 reps = sorted({int(r["repeat"]) for r in rows_m})
@@ -212,31 +310,137 @@ def main() -> int:
                     failures.append(
                         f"{pred_name} {method}: {len(rows_m)} rows reps={reps}")
                     continue
+                per_rep = {}
                 for rep in reps:
                     rr = [r for r in rows_m if int(r["repeat"]) == rep]
-                    tp = sum(1 for r in rr if r["label"] == "vulnerable"
-                             and r["verdict"] == "vulnerable")
-                    fn = sum(1 for r in rr if r["label"] == "vulnerable"
-                             and r["verdict"] != "vulnerable")
-                    fp = sum(1 for r in rr if r["label"] == "safe"
-                             and r["verdict"] == "vulnerable")
-                    fp_ai = sum(1 for r in rr if r["label"] == "safe"
-                                and r["verdict"] != "safe")
-                    f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
-                    fn_ai = sum(1 for r in rr if r["label"] == "vulnerable"
-                                and r["verdict"] != "vulnerable")
-                    p_ai = tp / (tp + fp_ai) if tp + fp_ai else 0.0
-                    r_ai = tp / (tp + fn_ai) if (tp + fn_ai) else 0.0
-                    f1_ai = 2 * p_ai * r_ai / (p_ai + r_ai) if p_ai + r_ai else 0.0
+                    if len(rr) != 24:
+                        failures.append(f"{pred_name} {method} r{rep}: {len(rr)} rows")
+                        continue
+                    recomputed = _d5_rep_metrics(rr)
+                    per_rep[rep] = recomputed
                     saved = summary["methods"][method]["all_repeats"][str(rep)]
-                    if round(f1, 4) != round(saved.get("f1", -1), 4):
-                        failures.append(
-                            f"{pred_name} {method} r{rep} F1 recompute {f1:.4f} "
-                            f"!= summary {saved.get('f1')}")
-                    if round(f1_ai, 4) != round(saved.get("f1_ai", -1), 4):
-                        failures.append(
-                            f"{pred_name} {method} r{rep} F1_ai recompute "
-                            f"{f1_ai:.4f} != summary {saved.get('f1_ai')}")
+                    for field in compare_fields:
+                        got, want = recomputed[field], saved.get(field)
+                        if got is None or want is None:
+                            if got != want:
+                                failures.append(
+                                    f"{pred_name} {method} r{rep} {field}: {got} != {want}")
+                        elif abs(float(got) - float(want)) > 5e-4:
+                            failures.append(
+                                f"{pred_name} {method} r{rep} {field}: {got} != {want}")
+                if len(per_rep) == 3:
+                    mean_re = {
+                        f: round(sum(per_rep[r][f] for r in (1, 2, 3)) / 3, 4)
+                        for f in compare_fields
+                    }
+                    mean_re["n"] = 24
+                    mean_re["repeats"] = 3
+                    saved_mean = summary["methods"][method]["mean"]
+                    for field in compare_fields + ("n", "repeats"):
+                        got, want = mean_re.get(field), saved_mean.get(field)
+                        if got is None or want is None:
+                            if got != want:
+                                failures.append(
+                                    f"{pred_name} {method} mean {field}: {got} != {want}")
+                        elif abs(float(got) - float(want)) > 1e-3:
+                            failures.append(
+                                f"{pred_name} {method} mean {field}: {got} != {want}")
+                    d5_summary_means[method + "|" + pred_name] = mean_re
+        # Validate d5_metrics.csv against static metrics and summary means.
+        d5_by_label = {r["method"]: r for r in d5_metrics}
+        static_labels = {
+            "always_positive": "Always-positive",
+            "semgrep_upstream": "Semgrep upstream",
+            "custom_inventory": "Custom static inventory",
+            "custom_taint": "Custom taint analysis",
+            "codeql_python": "CodeQL (Python)",
+            "codeql_js": "CodeQL (JS, out-of-box)",
+            "codeql_js_custom": "CodeQL (JS, custom model)",
+            "psalm_php": "Psalm 7.51.1 (PHP)",
+        }
+        for key, label in static_labels.items():
+            row = d5_by_label.get(label)
+            saved = d5_static.get(key, {})
+            if not row:
+                failures.append(f"d5_metrics.csv missing row {label}")
+                continue
+            for col, src in (("tp", "tp"), ("fp", "fp"), ("fn", "fn"), ("tn", "tn"),
+                             ("f1", "f1"), ("f1_ai", "f1"), ("precision", "precision"),
+                             ("recall", "recall")):
+                want = saved.get(src)
+                got = row.get(col)
+                if want is None or want == "":
+                    if got not in ("", None):
+                        failures.append(f"d5_metrics {label} {col} expected empty")
+                elif got in ("", None) or abs(float(got) - float(want)) > 5e-4:
+                    failures.append(f"d5_metrics {label} {col} {got} != {want}")
+        llm_metric_specs = [
+            ("Whole-file generic (mean 3)", "whole_file_generic_high",
+             "d5_deepseek_predictions.csv"),
+            ("Guard-aware (mean 3)", "guard_aware_high",
+             "d5_deepseek_predictions.csv"),
+            ("Qwen-on whole-file (mean 3)", "whole_file_generic_high",
+             "d5_qwen_predictions.csv"),
+            ("Qwen-on guard-aware (mean 3)", "guard_aware_high",
+             "d5_qwen_predictions.csv"),
+        ]
+        for label, method, pred_name in llm_metric_specs:
+            row = d5_by_label.get(label)
+            mean_re = d5_summary_means.get(method + "|" + pred_name)
+            if not row or mean_re is None:
+                failures.append(f"d5_metrics/summary missing {label}")
+                continue
+            for col, field in (("tp", "tp"), ("fp", "fp"), ("fn", "fn"), ("tn", "tn"),
+                               ("definite_tp", "definite_tp"),
+                               ("definite_fp", "definite_fp"),
+                               ("definite_fn", "definite_fn"),
+                               ("definite_tn", "definite_tn"),
+                               ("abstain_vuln", "abstain_vuln"),
+                               ("abstain_safe", "abstain_safe"),
+                               ("f1", "f1"), ("f1_ai", "f1_ai"),
+                               ("precision", "precision"), ("recall", "recall"),
+                               ("mcc_ai", "mcc_ai"),
+                               ("balanced_accuracy_ai", "balanced_accuracy_ai"),
+                               ("specificity_ai", "specificity_ai"),
+                               ("coverage", "coverage"),
+                               ("abstention_rate", "abstention_rate")):
+                got = row.get(col)
+                want = mean_re.get(field)
+                if got in ("", None) or abs(float(got) - float(want)) > 1e-3:
+                    failures.append(f"d5_metrics {label} {col} {got} != {want}")
+        # Validate d5_repeatability.csv against summary all_repeats.
+        try:
+            d5_rep = list(csv.DictReader(
+                (root / "results" / "d5_repeatability.csv").open(encoding="utf-8")))
+        except OSError as exc:
+            failures.append(f"cannot read d5_repeatability.csv: {exc}")
+        else:
+            if len(d5_rep) != 12:
+                failures.append(f"d5_repeatability.csv has {len(d5_rep)} rows, expected 12")
+            for model_name, summary in (("deepseek", d5_ds), ("qwen", d5_qw)):
+                for method_key, method_label in (
+                        ("whole_file_generic_high", "whole-file"),
+                        ("guard_aware_high", "guard-aware")):
+                    for rep in ("1", "2", "3"):
+                        row = next((r for r in d5_rep
+                                    if r.get("model") == model_name
+                                    and r.get("method") == method_label
+                                    and r.get("repeat") == rep), None)
+                        if not row:
+                            failures.append(
+                                f"d5_repeatability missing {model_name}/{method_label}/r{rep}")
+                            continue
+                        saved = summary["methods"][method_key]["all_repeats"][rep]
+                        for col, field in (("f1", "f1"), ("f1_ai", "f1_ai"),
+                                           ("tp", "tp"), ("fp", "fp"), ("fn", "fn"),
+                                           ("tn", "tn"), ("abstain", "abstain"),
+                                           ("coverage", "coverage")):
+                            got = row.get(col)
+                            want = saved.get(field)
+                            if got in ("", None) or abs(float(got) - float(want)) > 5e-4:
+                                failures.append(
+                                    f"d5_repeatability {model_name}/{method_label}/r{rep} "
+                                    f"{col} {got} != {want}")
         d5_overlap = json.loads(
             (root / "results" / "d5_overlap.json").read_text(encoding="utf-8"))
         for lang in ("python", "javascript", "php"):
@@ -463,6 +667,95 @@ def main() -> int:
             print(f"qwen-on D1 recompute: {len(qd_pred)} prediction rows, "
                   f"{len(qd_status)} variant-status rows")
 
+    # Template-level clustered stats: recompute from matched-batch status rows.
+    try:
+        tl = json.loads(
+            (root / "results" / "template_level_stats.json").read_text(encoding="utf-8"))
+        tmap_raw = json.loads(
+            (root / "analysis" / "template_map.json").read_text(encoding="utf-8"))
+        df_vs_rows = list(csv.DictReader(
+            (root / "results" / "dataflow_slice_variant_status.csv").open(encoding="utf-8")))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        failures.append(f"cannot read template-level inputs: {exc}")
+    else:
+        def _freeze(x):
+            if isinstance(x, list):
+                return tuple(_freeze(v) for v in x)
+            return x
+        tmap = {k: _freeze(v) for k, v in tmap_raw.items()}
+
+        def _exact_two_sided(b, c):
+            n = b + c
+            if n == 0:
+                return 1.0
+            tail = sum(math.comb(n, k) for k in range(0, min(b, c) + 1)) / (2 ** n)
+            return min(1.0, 2 * tail)
+
+        def _modal_correct(dataset, method):
+            vals = {}
+            for r in df_vs_rows:
+                if r["dataset"] == dataset and r["method"] == method:
+                    ok = 1 if (r["definite"] == "1" and r["verdict"] == r["label"]) else 0
+                    vals.setdefault(r["variant"], []).append(ok)
+            return {v: (1 if sum(xs) * 2 > len(xs) else 0) for v, xs in vals.items() if xs}
+
+        pairs_spec = {
+            "d1": [("local_slice_guard", "dataflow_slice_guard"),
+                   ("whole_file_generic", "dataflow_slice_guard"),
+                   ("local_slice_generic", "dataflow_slice_generic")],
+            "d2": [("local_slice_guard", "dataflow_slice_guard"),
+                   ("whole_file_generic", "dataflow_slice_guard"),
+                   ("local_slice_generic", "dataflow_slice_generic")],
+            "d4": [("local_slice_guard", "dataflow_slice_guard"),
+                   ("whole_file_generic", "dataflow_slice_guard"),
+                   ("whole_file_with_context", "dataflow_slice_guard")],
+        }
+        expected_tl = {"methods": {}, "comparisons": {}}
+        for ds in ("d1", "d2", "d4"):
+            variants = {r["variant"] for r in df_vs_rows
+                        if r["dataset"] == ds and r["variant"] in tmap}
+            expected_tl["methods"][ds] = {
+                "variants": len(variants),
+                "templates": len({tmap[v][1:] for v in variants}),
+            }
+        for ds, pairs in pairs_spec.items():
+            for a, b in pairs:
+                ca, cb = _modal_correct(ds, a), _modal_correct(ds, b)
+                common = sorted(set(ca) & set(cb))
+                a_only = [v for v in common if ca[v] == 1 and cb[v] == 0]
+                b_only = [v for v in common if ca[v] == 0 and cb[v] == 1]
+                tdirs = {}
+                for v in common:
+                    key = tmap[v][1:]
+                    if ca[v] == 1 and cb[v] == 0:
+                        tdirs.setdefault(key, [0, 0])[0] += 1
+                    elif ca[v] == 0 and cb[v] == 1:
+                        tdirs.setdefault(key, [0, 0])[1] += 1
+                t_a = sum(1 for x in tdirs.values() if x[0] > 0 and x[1] == 0)
+                t_b = sum(1 for x in tdirs.values() if x[1] > 0 and x[0] == 0)
+                t_conf = sum(1 for x in tdirs.values() if x[0] > 0 and x[1] > 0)
+                expected_tl["comparisons"][f"{ds}|{a}_vs_{b}"] = {
+                    "variant_a_only_correct": len(a_only),
+                    "variant_b_only_correct": len(b_only),
+                    "variant_discordant_n": len(a_only) + len(b_only),
+                    "variant_exact_mcnemar_p": round(_exact_two_sided(len(a_only), len(b_only)), 6),
+                    "template_a_only_correct": t_a,
+                    "template_b_only_correct": t_b,
+                    "template_conflicting": t_conf,
+                    "template_exact_sign_p": round(_exact_two_sided(t_a, t_b), 6),
+                    "template_count": len(tdirs),
+                }
+        if tl.get("methods") != expected_tl["methods"]:
+            failures.append("template_level_stats.json methods mismatch")
+        if set(tl.get("comparisons", {})) != set(expected_tl["comparisons"]):
+            failures.append("template_level_stats.json comparison keys mismatch")
+        for key, want in expected_tl["comparisons"].items():
+            got = tl.get("comparisons", {}).get(key, {})
+            if got != want:
+                failures.append(f"template_level_stats.json {key}: {got} != {want}")
+        print("template-level stats recompute: "
+              f"{len(expected_tl['comparisons'])} comparisons verified")
+
     # Recompute tables and figures in a clean temporary root and compare.
     with tempfile.TemporaryDirectory() as tmp:
         troot = Path(tmp)
@@ -604,12 +897,86 @@ def main() -> int:
             failures.append(f"D3 recompute mismatch: got {computed}, expected {expected}")
         else:
             print("D3 recompute: " + ", ".join(f"{k}={v}" for k, v in computed.items()))
+        # Base static scan recompute: 8 vulnerable revisions, 0 sink hits.
+        static_path = root / "source" / "corpus" / "realworld" / "cve2026" / "static-results.json"
+        sap_path = root / "source" / "corpus" / "realworld" / "cve2026" / "sap-base-results.json"
+        if not static_path.exists() or not sap_path.exists():
+            failures.append("missing packaged D3 static scan artifacts")
+        else:
+            base_rows = json.loads(static_path.read_text(encoding="utf-8"))
+            revs = {}
+            for row in base_rows:
+                revs.setdefault((row.get("cve"), row.get("version")), []).append(row)
+            vuln_revs = [k for k, v in revs.items()
+                         if any(int(x.get("sink_line", 0)) > 0 for x in v)]
+            base_hits = sum(1 for k in vuln_revs
+                            if any(x.get("sink_hit") for x in revs[k]))
+            if len(vuln_revs) != 8 or base_hits != 0:
+                failures.append(
+                    f"D3 base static recompute: vuln_revs={len(vuln_revs)} hits={base_hits}")
+            sap = json.loads(sap_path.read_text(encoding="utf-8"))
+            sap_findings = sum(int(x.get("findings", 0)) for x in sap.get("scans", []))
+            sap_errors = sum(int(x.get("errors", 0)) for x in sap.get("scans", []))
+            if sap_findings != 0 or sap_errors != 0:
+                failures.append(
+                    f"SAP base rescan findings={sap_findings} errors={sap_errors}")
+            print(f"D3 base static recompute: vulnerable_revisions={len(vuln_revs)} "
+                  f"sink_hits={base_hits} sap_findings={sap_findings}")
+        # Extension per-row arithmetic checks.
+        for r in ext_rows:
+            try:
+                declared = int(r["declared_line"])
+                matched = int(r["matched_line"])
+                offset = int(r["offset"])
+            except (KeyError, ValueError):
+                failures.append(f"D3 extension row malformed: {r}")
+                continue
+            if matched - declared != offset:
+                failures.append(f"D3 extension offset mismatch: {r}")
+            if offset == 0 and r.get("match_kind") != "exact":
+                failures.append(f"D3 extension exact kind mismatch: {r}")
+            if offset != 0 and r.get("match_kind") != f"offset_{offset}":
+                failures.append(f"D3 extension offset kind mismatch: {r}")
+
         table_path = root / "expected" / "tables" / "paper" / "d3_case_study.tex"
         if table_path.exists():
             table_text = table_path.read_text(encoding="utf-8")
             for token in ("0/8", "16/16", "6/8; 4/8 safe"):
                 if token not in table_text:
                     failures.append(f"D3 static table missing recomputed token {token!r}")
+            # Per-row table correspondence with the de-identified verdict CSV.
+            lines_t = table_text.splitlines()
+            mids = [i for i, ln in enumerate(lines_t) if ln.strip() == "\\midrule"]
+            pair_rows = []
+            if len(mids) >= 2:
+                pair_rows = [ln for ln in lines_t[mids[0] + 1:mids[1]]
+                             if "&" in ln]
+            pair_order = [
+                "CVE-2026-27826/27825", "CVE-2026-89111", "CVE-2026-116066",
+                "CVE-2026-44578", "CVE-2026-55096", "CVE-2026-117552",
+                "CVE-2026-55232", "CVE-2026-158899",
+            ]
+            vmap = {"vulnerable": "vuln.", "safe": "safe",
+                    "needs_dynamic_test": "n.d."}
+            if len(pair_rows) != 8:
+                failures.append(f"D3 table pair rows {len(pair_rows)} != 8")
+            for idx, pair in enumerate(pair_order):
+                if idx >= len(pair_rows):
+                    break
+                cells = [c.strip() for c in pair_rows[idx].split("&")]
+                if len(cells) < 6:
+                    failures.append(f"D3 table row {idx} columns {len(cells)}")
+                    continue
+                judge = cells[5]
+                if "$" in judge:
+                    judge = judge.split("$", 1)[0]
+                judge = judge.strip()
+                want = (vmap.get(by_pair.get(pair, {}).get("vulnerable"), "?"),
+                        vmap.get(by_pair.get(pair, {}).get("fixed"), "?"))
+                if judge != f"{want[0]}/{want[1]}":
+                    failures.append(
+                        f"D3 table row {pair} judge {judge!r} != {want[0]}/{want[1]}")
+            print("D3 table row correspondence verified: 8 rows")
 
     # Identity/path scan using generic absolute-path and key patterns.
     patterns = [

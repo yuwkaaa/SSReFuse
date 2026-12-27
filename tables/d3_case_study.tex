@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Exploratory D3 case study (eight CVE-2026 pairs, 16 revisions, three ecosystems; last four added 2026-12-27). Base = hit/measured vulnerable revisions (fixed sides lack base sink line); Ext.\ = recovered sink rows; Loc./Regex = non-Semgrep fallbacks on vulnerable revisions (hit line; first four pairs only); Judge V/F = cache-disabled fresh repeat (first four direct DeepSeek, last four OpenRouter, same model ID; \texttt{n.d.}=\texttt{needs\_dynamic\_test}); labels tiered (proof/source review).}
+\caption{Exploratory D3 case study (eight CVE-2026 pairs, 16 revisions, three ecosystems). Base = hit/measured vulnerable revisions (fixed sides lack base sink line); Ext.\ = recovered sink rows over all 16 revisions (8 vulnerable + 8 fixed); Loc./Regex = non-Semgrep fallbacks on vulnerable revisions (hit line; first four pairs only); Judge V/F = cache-disabled patch-differential repeat at fix-patch target locations with curated context (first four direct \texttt{deepseek-flash}, last four OpenRouter \texttt{deepseek-v4.1-flash-1214}; alias not independently verified; not an automatic pipeline; \texttt{n.d.}=\texttt{needs\_dynamic\_test}); labels tiered (proof/source review).}
 \label{tab:d3}
 \scriptsize
 \setlength{\tabcolsep}{0.1pt}

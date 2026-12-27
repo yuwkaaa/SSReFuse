@@ -313,8 +313,9 @@ Typecho); four fixed sides are non-safe: mcp-atlassian 0.17.0 and
 fast-mcp-telegram 0.30.1 (resolve once/fetch later; both confirmed by reduced
 local DNS-rebinding proofs) plus Vvveb 1.0.8.6 (pins :443 only) and smallcode
 1.1.0 (misses bracketed IPv6), both with reduced local guard proofs. The first
-four pairs used the direct DeepSeek endpoint, the four added pairs OpenRouter
-with the same model ID. Arm D (LLM locator)
+first four pairs used direct `deepseek-flash`, the added four OpenRouter
+`deepseek/deepseek-v4.1-flash-1214` (model alias not independently verified).
+Arm D (LLM locator)
 and arm E (plain regex) ran on the original four pairs only: base rules were
 0/4, the locator found 4/4 sinks and judged 4/4 vulnerable, and regex found 4/4
 (9 candidates) with a dry run hitting only 1/4 added sinks. The table, the
@@ -400,8 +401,10 @@ The E3/E4/E5/E8 pass adds:
   (coverage 0.944, 0 flips). All 216 row evaluations are direct DeepSeek API
   calls with zero residual errors. See `analysis/heldout/d4_report.md`,
   `analysis/d4_multifile/summary.json`, and `analysis/heldout/d4_overlap.json`.
-- **D5 independent single-file held-out (2026-12-27):** 24 new variants
-  (15 vulnerable / 9 safe) over three new apps with eight new templates `S0`-`S7`;
+- **D5 post-hoc single-file replication tier (2026-12-27):** 24 variants
+  (15 vulnerable / 9 safe) in three new app files with eight templates `S0`-`S7`
+  that mirror earlier mechanisms; shares D2 scaffolding (containment
+  0.46/0.60/0.41 Python/JS/PHP) and hashed after scoring (not pre-registered);
   zero label mismatches against the dynamic prober. Static baselines: upstream
   Semgrep F1 0.621, custom inventory 0.769, custom taint 0.703, CodeQL Python
   0.727, CodeQL JS out-of-box 0.000 vs custom router model 0.833 (N=8),

@@ -1,4 +1,4 @@
-# D5 independent single-file tier - DeepSeek V4.1 Flash (OpenRouter) results
+# D5 post-hoc single-file replication tier - DeepSeek V4.1 Flash (OpenRouter) results
 
 raw_rows=144 successful_rows=144 error_attempts=0 residual_errors=0
 variants=24

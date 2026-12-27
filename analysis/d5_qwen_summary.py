@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize the D5 independent tier Qwen (OpenRouter) three-repeat run."""
+"""Summarize the D5 post-hoc replication tier Qwen (OpenRouter) three-repeat run."""
 from __future__ import annotations
 
 import csv
@@ -145,7 +145,7 @@ def main() -> int:
     out["residual_errors"] = residual
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    lines = ["# D5 independent single-file tier — Qwen (OpenRouter) results", "",
+    lines = ["# D5 post-hoc single-file replication tier - Qwen (OpenRouter) results", "",
              f"raw_rows={out['raw_rows']} successful_rows={out['successful_rows']} "
              f"error_attempts={out['error_attempts']} residual_errors={len(residual)}",
              f"variants={len(variants)}", ""]

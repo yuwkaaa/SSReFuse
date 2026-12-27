@@ -1,8 +1,11 @@
-# D5 — independent single-file held-out benchmark (post-review tier)
+# D5 — post-hoc single-file replication tier
 
-D5 is a separately written 24-variant benchmark added after the first review
-round to increase the number of independent applications and guard templates.
-It has 15 vulnerable and 9 safe variants across three new applications:
+D5 is a 24-variant post-hoc replication tier authored after the main evaluation
+round. It has 15 vulnerable and 9 safe variants across three new app files that
+share D2 scaffolding (identifier 5-token containment 0.46/0.60/0.41
+Python/JS/PHP). Its eight templates mirror earlier mechanism families rather
+than adding new ones; files were hashed after scoring, so D5 is not a
+pre-registered held-out test.
 
 - `py_digest/app.py` — Python/Flask digest fetcher (8 routes)
 - `node_relay/server.js` — Node standard-library link relay (8 variants)
@@ -23,11 +26,13 @@ The guard taxonomy is `S0`–`S7` (defined in `ground-truth.yaml`):
 
 ## Provenance and overlap
 
-D5 is newly written; identifier 5-token shingle containment against D1/D2/D4 in
+Identifier 5-token shingle containment against D1/D2/D4 in
 `analysis/heldout/d5_overlap.json` is 0.27/0.46/0.34 (Python),
-0.31/0.60/0.55 (JavaScript), and 0.04/0.41/0.35 (PHP), reflecting shared
-generic request-dispatch scaffolding; routes and guard implementations are new.
-The 8 guard templates add to the 27/12/6 guard/route templates of D1/D2/D4.
+0.31/0.60/0.55 (JavaScript), and 0.04/0.41/0.35 (PHP). Apps/routes are newly
+written files but reuse D2 router and helper scaffolding, and the eight
+templates mirror earlier guard families; they are tier-local templates, not new
+mechanism families. D5 is a replication tier, not an independent held-out
+test.
 
 ## Dynamic confirmation
 

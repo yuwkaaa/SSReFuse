@@ -133,7 +133,7 @@ def main() -> int:
     corpus = probe.get("corpus", {})
     overlap = json.loads((HERE / "d5_overlap.json").read_text(encoding="utf-8"))
     lines = [
-        "# D5 independent single-file held-out tier", "",
+        "# D5 post-hoc single-file replication tier", "",
         f"Probe ok={probe.get('ok')} variants={corpus.get('variants')} "
         f"vulnerable={corpus.get('vulnerable')} safe={corpus.get('safe')} "
         f"with_line_span={corpus.get('with_line_span')}.",

@@ -1,7 +1,7 @@
-% D5 independent single-file held-out tier (24 variants; three repeats per LLM arm; static baselines)
+% D5 post-hoc single-file replication tier (24 variants; three repeats per LLM arm; static baselines)
 \begin{table}[t]
 \centering
-\caption{Independent single-file held-out tier D5 (24 variants: 15 vulnerable, 9 safe; three new applications; eight guard/flow templates S0--S7). Static baselines receive one file per app (N=8 for CodeQL Python/JS, including a custom router source model, and Psalm PHP; N=24 otherwise). DeepSeek V4.1 Flash rows (OpenRouter, same model ID as the matched batch) are three cache-disabled repeats (144 evaluations per arm; mean of per-repeat metrics, counts are per-repeat means); Qwen-on rows are three cache-disabled repeats per arm (\texttt{qwen/qwen4-35b-a3b}, effort high). Count columns are definite counts; conventions as in Section~4.3.}
+\caption{Post-hoc single-file replication tier D5 (24 variants: 15 vulnerable, 9 safe; three new app files; eight guard/flow templates S0--S7 mirroring earlier mechanisms; shares D2 scaffolding; hashed after scoring, not pre-registered). Static baselines receive one file per app (N=8 for CodeQL Python/JS, including a custom router source model, and Psalm PHP; N=24 otherwise). DeepSeek V4.1 Flash rows (OpenRouter) are three cache-disabled repeats (72 evaluations per arm; 144 per model; mean of per-repeat metrics, counts are per-repeat means); Qwen-on rows are three cache-disabled repeats per arm (\texttt{qwen/qwen4-35b-a3b}, effort high). Custom inventory equals always-positive on D5 (candidate-generation only). Count columns are definite counts; conventions as in Section~4.3.}
 \label{tab:d5}
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}

@@ -36,7 +36,7 @@ vulnerable/safe on SAP, Firecrawl (`page.goto` L299) and Next.js. It flags
 
 ## Added four pairs — cache-disabled fresh run (2026-12-27, OpenRouter)
 
-Run with the same model ID (`deepseek/deepseek-v4.1-flash-1214`) through
+Run with the same model family alias (direct `deepseek-flash` vs OpenRouter `deepseek/deepseek-v4.1-flash-1214`; alias not independently verified) (`deepseek/deepseek-v4.1-flash-1214`) through
 OpenRouter because direct credit was exhausted: 13 calls / 142,241 reasoning
 tokens for the first pass. After the first pass the judge requested two omitted
 fixed-side functions (`getUrl()` for Vvveb, `assertEndpointAllowed()` for
@@ -63,7 +63,7 @@ rerun once (2 calls / 22,643 reasoning tokens). Final rows:
   1--4 lines; Next.js is scanned at `proxy-request.js:26` while the patch-diff
   target is `router-server.js:628/629`).
 - The first-four pairs used the direct DeepSeek endpoint; added pairs used
-  OpenRouter with the same model ID (endpoint mix is a limitation).
+  OpenRouter with the same model family alias (direct `deepseek-flash` vs OpenRouter `deepseek/deepseek-v4.1-flash-1214`; alias not independently verified) (endpoint mix is a limitation).
 - Labels are tiered: reduced dynamic proofs cover mcp-atlassian (residual),
   SAP-vulnerable, fast-mcp-telegram (fixed residual + vulnerable fetch),
   Vvveb (fixed residual), and smallcode (fixed residual); the remaining labels
