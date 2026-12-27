@@ -27,3 +27,13 @@ whose guards are custom code the query does not model.
 
 Language coverage limits: CodeQL has no PHP query or extractor in this bundle;
 Psalm targets PHP only, so neither tool covers all 72/36 variants.
+
+Express framework-shape control (`express_control/app.js`, stock
+`js/request-forgery`, CodeQL 2.27.7): on six ordinary Express routes the stock
+query flags 3/3 vulnerable routes (`fetch`, `axios.get`, `http.get`) and 2/3
+safe routes whose custom guards its query does not model. Thus the 0/21 D1
+JavaScript result reflects the lab's hand-written router, not an inability of
+the stock query to recognize request sources in Express; the custom source
+model is a benchmark-router adapter, not a suggested production patch.
+Raw SARIF and row scores: `express_control/stock.sarif`,
+`express_control/results.json`.

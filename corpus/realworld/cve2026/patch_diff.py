@@ -119,6 +119,77 @@ CASES = [
         }],
         "lang": "javascript", "framework": "next.js",
     },
+    {
+        "cve": "CVE-2026-55096",
+        "vulnerable": ("fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py", 221),
+        "fixed": ("fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py", 221),
+        "vulnerable_context": [{
+            "path": "fast-mcp-telegram-0.30.0/src/tools/messages/security.py",
+            "line": 67,
+            "label": "literal host checks only, no DNS resolution (vulnerable revision)",
+        }],
+        "fixed_context": [{
+            "path": "fast-mcp-telegram-0.30.1/src/tools/messages/security.py",
+            "line": 74,
+            "label": "DNS resolution and address validation added (fixed revision)",
+        }],
+        "lang": "python", "framework": "fast-mcp-telegram",
+    },
+    {
+        "cve": "CVE-2026-117552",
+        "vulnerable": ("typecho-v1.3.0/var/IXR/Pingback.php", 40),
+        "fixed": ("typecho-v1.3.1-rc/var/IXR/Pingback.php", 42),
+        "vulnerable_context": [{
+            "path": "typecho-v1.3.0/var/Typecho/Http/Client.php",
+            "line": 337,
+            "label": "Client::send curls resolved URL with no safe mode (vulnerable revision)",
+        }],
+        "fixed_context": [
+            {
+                "path": "typecho-v1.3.1-rc/var/Typecho/Http/Client.php",
+                "line": 261,
+                "label": "setSafeMode switch (fixed revision)",
+            },
+            {
+                "path": "typecho-v1.3.1-rc/var/Typecho/Http/Client.php",
+                "line": 412,
+                "label": "safe mode pins the resolved address (fixed revision)",
+            },
+        ],
+        "lang": "php", "framework": "typecho",
+    },
+    {
+        "cve": "CVE-2026-55232",
+        "vulnerable": ("vvveb-1.0.8.5/admin/controller/editor/editor.php", 66),
+        "fixed": ("vvveb-1.0.8.6/admin/controller/editor/editor.php", 66),
+        "vulnerable_context": [{
+            "path": "vvveb-1.0.8.5/system/functions.php",
+            "line": 1775,
+            "label": "IPv4-only validateUrl returns URL unchanged (vulnerable revision)",
+        }],
+        "fixed_context": [{
+            "path": "vvveb-1.0.8.6/system/functions.php",
+            "line": 1800,
+            "label": "getUrl calls validateUrl and applies CURLOPT_RESOLVE (fixed revision)",
+        }],
+        "lang": "php", "framework": "vvveb",
+    },
+    {
+        "cve": "CVE-2026-158899",
+        "vulnerable": ("smallcode-v1.0.2/src/tools/builtin/web_browse.js", 156),
+        "fixed": ("smallcode-v1.1.0/src/tools/builtin/web_browse.js", 170),
+        "vulnerable_context": [{
+            "path": "smallcode-v1.0.2/src/compiled/providers/ssrf_guard.js",
+            "line": 41,
+            "label": "IPv4-only metadata/loopback guard (vulnerable revision)",
+        }],
+        "fixed_context": [{
+            "path": "smallcode-v1.1.0/src/compiled/providers/ssrf_guard.js",
+            "line": 117,
+            "label": "full assertEndpointAllowed + hostVariants guard (fixed revision)",
+        }],
+        "lang": "javascript", "framework": "smallcode",
+    },
 ]
 
 

@@ -1,78 +1,86 @@
 # E3 D3 — historical labeled revision pairs
 
-D3 is the historical pair tier of E3. The repository contains four public
-CVE revision pairs where both the vulnerable and fixed source are available
-locally and a patch-differential judgement was already stored. This is below
-the 10-20 pair target in the E3 plan, so the tier is reported as **preliminary
-and underpowered** rather than padded with unverified cases.
+D3 is the historical pair tier of E3. It now contains eight public CVE revision
+pairs (16 revisions): four original pairs and four added on 2026-12-27 to cover
+PHP and additional real-world sink shapes (fast-mcp-telegram, Typecho, Vvveb,
+smallcode). The tier is still **preliminary and underpowered** relative to the
+10--20 pair target and is reported as an exploratory case study, not a
+population estimate.
 
-Source: `corpus/realworld/cve2026/patch-diff-results.json`,
+Source: `corpus/realworld/cve2026/patch_diff.py`,
+`corpus/realworld/cve2026/patch-diff-results.json`,
+`results/patch-diff-fresh.json` (ignored raw run),
+`results/patch-diff-fresh-expansion.json` and
+`results/patch-diff-fresh-expansion-retry.json` (ignored raw runs),
 `corpus/realworld/cve2026/manifest.csv`, and
-`corpus/realworld/cve2026/results.md`. The pair verdicts below are read from
-the stored patch-differential run (same model, prompt and high thinking budget
-on both revisions); no number was retyped from memory.
+`corpus/realworld/cve2026/results.md`.
 
-| CVE pair | vulnerable revision | fixed revision | vulnerable verdict | fixed verdict | discriminated | label confidence and limits |
+## Original four pairs — stored run (direct DeepSeek)
+
+| CVE pair | vulnerable | fixed | vulnerable verdict | fixed verdict | discriminated | label confidence and limits |
 |---|---|---|---:|---:|---:|---|
-| CVE-2026-27826 / 27825 (mcp-atlassian) | 0.16.1 | 0.17.0 | vulnerable | vulnerable | no | **high for vulnerable side** (reduced dynamic sink proof); fixed side reclassified vulnerable after a local DNS-rebinding proof against the documented validator path — reduced harness, not full server |
+| CVE-2026-27826 / 27825 (mcp-atlassian) | 0.16.1 | 0.17.0 | vulnerable | vulnerable | no | **high for vulnerable side** (reduced dynamic sink proof); fixed side reclassified vulnerable after a local DNS-rebinding proof — reduced harness, not full server |
 | CVE-2026-89111 (SAP Cloud SDK) | 0.45.1 | 0.45.2 | vulnerable | safe | yes | **medium-high** (vulnerable token request confirmed dynamically in reduced harness; fixed side is code-reviewed label, fixed revision not dynamically exercised) |
 | CVE-2026-116066 (Firecrawl) | v2.11.585 | v2.11.586 | vulnerable | safe | yes | **medium-low** (static/source and stored judgement; full service build absent, fixed side code-reviewed) |
 | CVE-2026-44578 (Next.js) | 15.5.15 | 15.5.16 | vulnerable | safe | yes | **medium-low** (static/source and stored judgement; full WebSocket-upgrade path not built, fixed side code-reviewed) |
 
-## Observed result
+## Original four pairs — cache-disabled fresh repeat (2026-12-25, direct)
 
-- Stored run: vulnerable revisions flagged `vulnerable`: **4/4**; fixed
-  revisions flagged `safe`: **3/4** (the non-safe fixed revision is
-  mcp-atlassian 0.17.0, where the judge keeps DNS rebinding open and the local
-  rebinding proof confirms the second resolution); discrimination **3/4**.
-- The four pairs cover two language ecosystems (Python and JavaScript/Node)
-  and four different guard shapes.
+`results/patch-diff-fresh.json` (11 calls, 132,054 reasoning tokens, 628.7 s)
+returned `needs_dynamic_test` on both mcp-atlassian sides and
+vulnerable/safe on SAP, Firecrawl (`page.goto` L299) and Next.js. It flags
+3/4 vulnerable revisions and 3/4 fixed sides safe, with 3/4 pairs discriminated.
 
-## Cache-disabled judge repeat (2026-12-25)
+## Added four pairs — cache-disabled fresh run (2026-12-27, OpenRouter)
 
-A fresh cache-disabled rerun of the same four pairs, judge configuration, and
-resolved context (`analysis/d3_patch_diff_fresh.py`, transcript
-`analysis/transcripts/2026-12-25-d3-patch-diff-fresh.log`,
-`results/patch-diff-fresh.json`) discriminated **3/4** pairs: SAP, Firecrawl,
-and Next.js were vulnerable/safe; both mcp-atlassian sides returned
-`needs_dynamic_test`. This shows run-to-run sensitivity on the exploratory
-tier; the paper table and main text report this cache-disabled fresh repeat
-(3/4 vulnerable revisions, 3/4 fixed sides safe, 3/4 pairs discriminated) and
-note the stored run (4/4 vulnerable, 3/4 fixed safe) in the table footnote.
+Run with the same model ID (`deepseek/deepseek-v4.1-flash-1214`) through
+OpenRouter because direct credit was exhausted: 13 calls / 142,241 reasoning
+tokens for the first pass. After the first pass the judge requested two omitted
+fixed-side functions (`getUrl()` for Vvveb, `assertEndpointAllowed()` for
+smallcode); contexts were corrected in `patch_diff.py` and the two fixed sides
+rerun once (2 calls / 22,643 reasoning tokens). Final rows:
 
-## Whole-file baseline error analysis
+| CVE pair | vulnerable | fixed | vulnerable verdict | fixed verdict | discriminated | limits |
+|---|---|---|---:|---:|---:|---|
+| CVE-2026-55096 (fast-mcp-telegram) | 0.30.0 | 0.30.1 | vulnerable | needs_dynamic_test | no | fixed guard resolves once, fetch re-resolves (B14); no local dynamic proof run |
+| CVE-2026-117552 (Typecho) | v1.3.0 | v1.3.1-rc | needs_dynamic_test | safe | no | vulnerable caller file not sliceable by heuristic PHP slicer (heredoc); fixed side pins resolved address |
+| CVE-2026-55232 (Vvveb) | 1.0.8.5 | 1.0.8.6 | vulnerable | vulnerable | no | fixed validates before `html_entity_decode` and hard-codes `CURLOPT_RESOLVE` port 443; source-read residual, not dynamically proven |
+| CVE-2026-158899 (smallcode) | 1.0.2 | 1.1.0 | vulnerable | vulnerable | no | fixed revalidates route URLs but `_assertUrlSafe` misses bracketed `[::1]`; source-read residual, not dynamically proven |
 
-The whole-file generic baseline (`corpus/realworld/cve2026/whole-file-results.json`,
-comments stripped, with and without related context) matched both tier labels
-on 2/4 pairs (SAP and Next.js). It called 3/4 vulnerable revisions vulnerable
-and 4/4 fixed sides safe; the two pair-level misses are cross-step flows:
+## Combined fresh-repeat result (eight pairs)
 
-- **Firecrawl 2.11.585 (vulnerable called safe, confidence 0.62 file-only /
-  0.85 with context).** The baseline saw `page.goto(url)` behind
-  `assertSafeTargetUrl`, a context route re-check, and a local proxy re-check,
-  and credited all three. It missed that the proxy re-resolves the hostname at
-  connect time without pinning, so the pre-flight DNS answer can differ from
-  the connection answer (the same G7/second-resolution condition as `py-013`).
-  The patch-differential judge at the same sink flagged this second resolution
-  and the fixed 2.11.586 revision adds `pinnedLookup` / `ssrfPrepareRequest`.
-- **mcp-atlassian 0.17.0 (fixed side called safe, confidence 0.72 / 0.82).**
-  The baseline accepted `validate_url_for_ssrf` on the stored header and
-  explicitly called DNS rebinding "not evidenced in this file". The
-  patch-differential judge that read the validator together with the fetch saw
-  that `_check_dns_resolution` resolves once for validation and the later fetch
-  resolves again, kept the fixed side vulnerable, and a local rebinding proof
-  confirmed it.
+- Vulnerable revisions flagged vulnerable: **6/8** (mcp-atlassian 0.16.1 and
+  Typecho 1.3.0 return `needs_dynamic_test`).
+- Fixed sides called safe: **4/8** (SAP, Firecrawl, Next.js, Typecho). Two
+  fixed sides are judge residuals (Vvveb, smallcode); two return
+  `needs_dynamic_test` (mcp-atlassian, fast-mcp-telegram).
+- Pairs discriminated: **3/8** (SAP, Firecrawl, Next.js).
+- Base static tiers: **0/8** sink-line candidates on vulnerable revisions;
+  extension: **16/16** sink rows (15 exact + 1 adjacent Next.js row).
+- The first-four pairs used the direct DeepSeek endpoint; added pairs used
+  OpenRouter with the same model ID (endpoint mix is a limitation).
+- Labels are tiered: only mcp-atlassian and SAP-vulnerable have reduced dynamic
+  proofs; the other pairs rely on source review/judgement.
+- Automatic dataflow-slicer containment on D3 reached 0/17 explicit context
+  blocks across the 16 revisions (`analysis/d3_slicer_containment.py`,
+  `results/d3-slicer-containment.json`); the related context is attached by
+  the harness, not discovered automatically.
 
-Both misses are the same failure mode: a single-file view can see every guard
-and still miss that the validated value and the connected value differ at the
-socket boundary. This is why whole-file saturation on D1/D2/D4 is reported as a
-small-module result, not evidence that one file is sufficient for real code.
+## Whole-file baseline (first four pairs only)
 
-## Why there are only four pairs
+`corpus/realworld/cve2026/whole-file-results.json` (comments stripped, with and
+without related context) called 3/4 vulnerable revisions vulnerable and 4/4
+fixed sides safe, but matched both tiered labels on only 2/4 pairs (SAP and
+Next.js). It missed the Firecrawl vulnerable revision (called safe, crediting
+three validators while the proxy re-resolved without pinning) and cleared the
+mcp-atlassian 0.17.0 residual (called safe, though the local rebinding proof
+confirms it). The baseline was not rerun on the four added pairs.
 
-The repository has seven CVE targets in total. Two more are unusable as
-revision pairs here: the WSO2 target is source-not-fetched/Docker-only with no
-`javac`, and Plex is closed source. The other targets are the four pairs in the
-table above (mcp-atlassian covers two CVE identifiers on one revision pair). No
-additional pair was invented to reach 10; expanding D3 requires fetching and
-validating additional public fixed/vulnerable source pairs.
+## Why eight pairs
+
+The repository holds eleven CVE records: eight revision pairs plus two unusable
+targets (WSO2 source not fetched / no `javac`; Plex closed source). The original
+four pairs lacked PHP; Typecho and Vvveb add PHP and DNS-rebinding/address-family
+guards, fast-mcp-telegram adds a Python client-object sink, and smallcode adds a
+JavaScript browser-navigation/route-revalidation sink. No pair was invented to
+reach a count.

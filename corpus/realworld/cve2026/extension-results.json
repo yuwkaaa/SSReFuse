@@ -126,5 +126,133 @@
         "sink": "requires login"
       }
     ]
+  },
+  {
+    "cve": "CVE-2026-55096",
+    "version": "fast-mcp-telegram 0.30.0",
+    "file": "fast-mcp-telegram-0.30.0/src/tools/messages/file_handling.py",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 221,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 221,
+        "rule": "rules.semgrep.ssrefuse-realworld-python-client-get",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-55096",
+    "version": "fast-mcp-telegram 0.30.1",
+    "file": "fast-mcp-telegram-0.30.1/src/tools/messages/file_handling.py",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 221,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 221,
+        "rule": "rules.semgrep.ssrefuse-realworld-python-client-get",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-117552",
+    "version": "typecho v1.3.0",
+    "file": "typecho-v1.3.0/var/IXR/Pingback.php",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 40,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 40,
+        "rule": "rules.semgrep.ssrefuse-realworld-php-client-send",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-117552",
+    "version": "typecho v1.3.1-rc",
+    "file": "typecho-v1.3.1-rc/var/IXR/Pingback.php",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 42,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 42,
+        "rule": "rules.semgrep.ssrefuse-realworld-php-client-send",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-55232",
+    "version": "vvveb 1.0.8.5",
+    "file": "vvveb-1.0.8.5/admin/controller/editor/editor.php",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 66,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 66,
+        "rule": "rules.semgrep.ssrefuse-realworld-php-geturl",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-55232",
+    "version": "vvveb 1.0.8.6",
+    "file": "vvveb-1.0.8.6/admin/controller/editor/editor.php",
+    "status": "ok",
+    "candidates": 1,
+    "sink_line": 66,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 66,
+        "rule": "rules.semgrep.ssrefuse-realworld-php-geturl",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-158899",
+    "version": "smallcode v1.0.2",
+    "file": "smallcode-v1.0.2/src/tools/builtin/web_browse.js",
+    "status": "ok",
+    "candidates": 2,
+    "sink_line": 156,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 156,
+        "rule": "rules.semgrep.ssrefuse-realworld-js-playwright-goto",
+        "sink": "requires login"
+      }
+    ]
+  },
+  {
+    "cve": "CVE-2026-158899",
+    "version": "smallcode v1.1.0",
+    "file": "smallcode-v1.1.0/src/tools/builtin/web_browse.js",
+    "status": "ok",
+    "candidates": 2,
+    "sink_line": 170,
+    "sink_hit": true,
+    "sink_candidates": [
+      {
+        "line": 170,
+        "rule": "rules.semgrep.ssrefuse-realworld-js-playwright-goto",
+        "sink": "requires login"
+      }
+    ]
   }
 ]

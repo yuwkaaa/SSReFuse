@@ -304,7 +304,8 @@ artifact, not a tracked file.
 
 ## CVE smoke test
 
-The seven CVE targets have their own harness under `corpus/realworld/cve2026/`:
+The eleven CVE records (eight revision pairs plus WSO2/Plex) have their own
+harness under `corpus/realworld/cve2026/`:
 
 ```sh
 # fetch the pinned sources into corpus/realworld/_src (gitignored)
@@ -326,7 +327,9 @@ python3.13 -m venv /tmp/cve-venv
 /tmp/cve-venv/bin/python corpus/realworld/cve2026/dynamic_bench.py
 ```
 
-Two more harnesses build on the same sources:
+Further harnesses build on the same sources (the added four pairs are covered by
+`extension_bench.py`, `static_bench.py` and the expansion judge script
+`analysis/d3_patch_diff_expansion.py`; arm D/E were run on the first four pairs):
 
 ```sh
 # recall-oriented sink inventory over the same files (no network)
@@ -353,8 +356,13 @@ sudo unshare -nm /tmp/cve-venv/bin/python \
 # arm D: known sink line, LLM locator fallback, import-following judge
 python corpus/realworld/cve2026/agent_fallback.py
 
-# arm E: same four files with a plain-regex candidate generator (no Semgrep)
+# arm E: original four files with a plain-regex candidate generator (no Semgrep)
 python corpus/realworld/cve2026/arm_e_regex.py
+
+# cache-disabled fresh D3 judge repeats (old four direct; added four OpenRouter)
+python analysis/d3_patch_diff_fresh.py
+UA_PY_PATH=/path/to/ua.py python analysis/d3_patch_diff_expansion.py \
+  --provider openrouter --model deepseek/deepseek-v4.1-flash-1214 --effort high
 ```
 
 `patch_diff.py` uses the repository's own Python environment (with `ssrefuse`
@@ -364,10 +372,10 @@ the judge tier is the only phase that needs the network. It writes
 
 The table and the blocked targets are in `corpus/realworld/cve2026/results.md`.
 The base static zeros are rule misses, not a clean result: the base inventory
-does not name the session-method, OAuth-token, Playwright-navigation or
-proxy-hop sink shapes. The extension finds all of them, but finds them in the
-fixed versions too; only the patch-differential judgement separates vulnerable
-from fixed.
+does not name the session-method, OAuth-token, client-object, fluent PHP send,
+helper-call, Playwright-navigation or proxy-hop sink shapes. The extension finds
+all 16 sink rows (15 exact + 1 adjacent), but finds them in the fixed versions
+too; only the patch-differential judgement asks whether the guard holds.
 
 ## Real-world check
 

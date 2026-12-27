@@ -14,7 +14,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
 - Compiled draft: 16 pages total - content and Acknowledgment end on p.10,
-  references on p.11, appendix pp.12-16; 16 tables, 5 figures (eight body
+  references start on p.10 and end p.11, appendix pp.12-16; 16 tables, 5 figures (eight body
   tables in first-mention order, including D3 Table 2 and clean 2x2 Table 4;
   eight appendix tables: cost 9, D4 10, taxonomy 11, corpus audit 12,
   attack-family legend 13, three-repeat 2x2 14, matched batch 15, paired exact
@@ -28,8 +28,8 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (16 pages total: content and Acknowledgment end on p.10, references on
-      p.11, appendix pp.12-16; eight body tables 1-8, appendix cost/D4/taxonomy/
+      (16 pages total: content and Acknowledgment end on p.10, references start
+      on p.10 and end p.11, appendix pp.12-16; eight body tables 1-8, appendix cost/D4/taxonomy/
       corpus-audit/attack-family/three-repeat-2x2/matched-batch/paired-test
       tables 9-16; Figure 5 cited; appendix figures marked Appendix A; SecDev
       template `sigconf,review,anonymous`)
@@ -45,9 +45,12 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       216 evaluation rows from 266 API calls, 51 repeat-1 provider fields
       backfilled from run logs) in `corpus/heldout/d4/`, `analysis/d4_multifile/`,
       `analysis/heldout/d4_report.md`
-- [x] E3 D3 four historical CVE pairs documented as exploratory case study
-      (unified revision denominators; below 10--20 target; whole-file generic
-      baseline matches both tiered labels on 2/4 pairs)
+- [x] E3 D3 eight historical CVE pairs (16 revisions, PHP included; four added
+      2026-12-27) documented as exploratory case study (unified revision
+      denominators; below 10--20 target; base 0/8 sink-line candidates, extension
+      16/16 sink rows; fresh judge 6/8 vulnerable revisions flagged, 4/8 fixed
+      sides safe, 3/8 pairs discriminated; whole-file generic baseline on first
+      four pairs matches both tiered labels on 2/4 pairs)
 - [x] E4 three cache-disabled repeats on D1/D2/D4, exact McNemar on modal
       predictions, bootstrap CIs, flip rates, abstention sensitivity in
       `analysis/repeatability/`, `analysis/repeatability_d2/`, and D4 summary;
@@ -68,8 +71,9 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       loss), matching the three-repeat table (kept in Appendix Table 14)
 - [x] CodeQL 2.27.7 (Python/JS CWE-918), Psalm 7.51.1 (PHP taint), and pinned
       upstream Semgrep baselines in `analysis/static_baselines/` with positive
-      controls; custom CodeQL Node-router source model gives JS recall 1.000
-      (D1 JS F1 0.933, D2 JS F1 0.842, D4 JS 0.889) with guard-unaware FPs
+      controls; six-route Express control shows stock CodeQL JS flags 3/3 vulnerable
+      routes (2/3 safe also flagged); custom CodeQL Node-router source model gives
+      JS recall 1.000 (D1 JS F1 0.933, D2 JS F1 0.842, D4 JS 0.889) with guard-unaware FPs
 - [x] D2 identifier/route anonymized whole-file replicate: 24/0/0/12 (F1
       1.000), identical to original, parameter placeholders and line numbers
       preserved (`analysis/transcripts/2026-12-25-d2-anonymized.log`)
@@ -125,13 +129,13 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-27 after three-repeat matched batch,
       Qwen-on D1 check, and paper updates (tar sha256
-      `3b2457c7845dc44e710b6c907cd9d997973bbb77ab384665e3a9437f83249bd6`; fresh
+      `43f27e20618970d4dff37a9abf74e30cc3653a939dd40fd9d6a4f8280f94e116`; fresh
       paper tables byte-verified; clean-extraction verification
-      `analysis/transcripts/2026-12-27-r11-clean-verify.log` passed;
-      networkless Docker verification passed for the prior build (daemon
-      unavailable at final rebuild; log
+      `analysis/transcripts/2026-12-27-d3-clean-verify.log` passed;
+      networkless Docker verification passed for an earlier build (log
       `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`))
 - [x] Round-11 reviewer fixes (2026-12-27): abstract removes orphan 675/278/96 and 14/13/18; D4 dataflow+generic Abst. V/S 0/0.3 (parse error accounted); Sec 5 roadmap lists Tables 9-16 and Figures 3-5; OpenRouter/direct token gap explained and Tables 3/8 matched rows marked (m) with rule; Sec 5.1 names both base static tiers; Table 2 strict target-line judge 2/4 (3/4* fallback); raw-response withholding reason and AI-role Acknowledgment clarified; dataflow error modes paragraph added; `figures/build_fig3_data.py` reads `analysis/costs.csv`; package rebuilt/verified
+- [x] Round-12 D3 expansion + Express control (2026-12-27): D3 doubled from four to eight CVE-2026 pairs (16 revisions; PHP added via Typecho/Vvveb, plus fast-mcp-telegram and smallcode); base static 0/8 sink-line candidates, extension 16/16 rows (15 exact + 1 adjacent); fresh cache-disabled judge: original four direct DeepSeek 3/4 vulnerable/3/4 fixed safe, added four OpenRouter same model ID 3/4 vulnerable/1/4 fixed safe, combined 6/8 vulnerable revisions flagged and 4/8 fixed sides safe (3/8 discriminated); Vvveb/smallcode fixed sides are source-read residuals, fast-mcp/Typecho n.d. on one side; corrected Firecrawl fresh table value (L299 vulnerable/safe, no L263 fallback counted); six-route Express control for stock CodeQL JS (3/3 vulnerable, 2/3 safe FP); paper Table 2/text/RQ1/RQ4/Threats/Conclusion and package docs updated; page limit kept (content + Acknowledgment end p.10).
 - [ ] E8 independent human clean-room reproduction (another person, separate
       machine/container; record discrepancies and fixes)
 - [ ] Final author-side checks before HotCRP submission: strip any remaining

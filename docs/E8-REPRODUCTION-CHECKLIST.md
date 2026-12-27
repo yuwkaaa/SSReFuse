@@ -60,6 +60,9 @@ no network and no API key are required.
      tests D1 local guard vs dataflow guard 0/8 p=0.008 and whole-file vs
      dataflow guard 2/0 p=0.5; `verify_offline.py` recomputes these aggregates
      from per-location rows.
+   - D3 case-study table in `expected/tables/paper/d3_case_study.tex` (eight
+     CVE-2026 pairs, 16 revisions, last four added 2026-12-27; total row 0/8,
+     15/16 exact + 1 adjacent, 6/8 vulnerable revisions flagged, 4/8 fixed safe);
    - Qwen-on D1 three-repeat check in `results/qwen_d1_summary.json` and
      `results/qwen_d1_{predictions,variant_status}.csv`: 396 evaluation rows,
      zero errors; whole-file mean F1 0.958 +/- 0.006 vs guard-aware 0.942 +/-
@@ -70,10 +73,9 @@ no network and no API key are required.
    or expected table, rebuild, and repeat this checklist from step 1.
 
 Author-side status: the package was rebuilt on 2026-12-27 after three-repeat
-matched batch, Qwen-on D1 check, and paper updates (tar sha256 `3b2457c7845dc44e710b6c907cd9d997973bbb77ab384665e3a9437f83249bd6`) and passed clean-extraction offline verification
-(`analysis/transcripts/2026-12-27-r11-clean-verify.log`). Networkless Docker
-verification passed for a prior build (`12dbf4bb...`); the Docker daemon was
-unavailable at this rebuild (prior log
-`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). The independent
+matched batch, Qwen-on D1 check, and paper updates (tar sha256 `43f27e20618970d4dff37a9abf74e30cc3653a939dd40fd9d6a4f8280f94e116`) and passed clean-extraction offline verification
+(`analysis/transcripts/2026-12-27-d3-clean-verify.log`). Networkless Docker
+verification passed for an earlier build; see prior log
+`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. The independent
 person's signature/date and discrepancy log remain to be filled before
 submission.

@@ -23,7 +23,7 @@ answer on its own.
     cve2026/results.md        what was statically and dynamically measured
     cve2026/static_bench.py   Semgrep smoke test over the fetched sources
     cve2026/dynamic_bench.py  reduced canary harness for the two Python targets
-    cve2026/extension_bench.py  recall check for four real-world sink shapes
+    cve2026/extension_bench.py  recall check for real-world sink shapes
     cve2026/patch_diff.py     LLM judgement of vulnerable vs fixed revisions
     cve2026/patch-diff-results.json  the raw patch-differential judgements
     cve2026/agent_fallback.py  arm D: oracle + LLM locator + import context
@@ -75,40 +75,48 @@ ground truth, so it does not enter the precision/recall table.
 
 ## Running the CVE targets
 
-The seven CVE targets now have a static smoke test over the fetched sources and
-two reduced dynamic harnesses; see `cve2026/results.md`. Correction (2026-12-25):
-the original base smoke bench omitted SAP's CVE sink file and scanned the
-sibling `agent_memory/_http_transport.py` instead; a targeted rescan of
+The eleven CVE records (eight revision pairs plus two unusable targets) have a
+static smoke test over the fetched sources and two reduced dynamic harnesses;
+see `cve2026/results.md`. Correction (2026-12-25): the original base smoke bench
+omitted SAP's CVE sink file and scanned the sibling
+`agent_memory/_http_transport.py` instead; a targeted rescan of
 `destination/_http.py` returned 0 findings for both base configs, and
-fixed-side entries carry `sink_line=0` so they cannot register a sink hit;
-base recall is therefore 0/4 vulnerable revisions. The base tiers are
-real-world false negatives: the rules see the lab's `requests.get`/`fetch`/`http.get` shapes, not
-the session-method, OAuth-token, Playwright-navigation or proxy-hop shapes these
-products use.
+fixed-side entries carry `sink_line=0` so they cannot register a sink hit.
+Base recall is therefore 0/4 on the original four vulnerable revisions and
+0/8 after the 2026-12-27 expansion (fast-mcp-telegram, Typecho, Vvveb,
+smallcode). The base tiers are real-world false negatives: the rules see the
+lab's `requests.get`/`fetch`/`http.get` shapes, not the session-method,
+OAuth-token, client-object, fluent PHP send, helper call, Playwright-navigation
+or proxy-hop shapes these products use.
 
 Two extensions use the same sources. A recall-oriented rule file
-(`rules/semgrep/realworld-inventory.yaml`) finds all eight sink rows, on both
-sides of each pair, because the fixed source still contains the sink. The
-patch-differential harness then asks the question the inventory cannot: with
-the model, prompt and thinking budget held constant, does the judge call the
-vulnerable revision vulnerable and the fixed revision safe? It does for SAP,
-Firecrawl and Next.js (3/4). The mcp-atlassian fix validates the exact URL and
-blocks direct internal addresses, but resolves once and fetches later; a local
-rebinding proof confirms the validator passes a public first answer and the
-fetch hits loopback on the second. That is a residual in the fix, not a slicing
-failure; see `cve2026/results.md` for the table and the reasoning.
+(`rules/semgrep/realworld-inventory.yaml`) finds all sixteen sink rows, on both
+sides of each of the eight pairs (15 exact + 1 adjacent Next.js row), because
+the fixed source still contains the sink. The patch-differential harness then
+asks the question the inventory cannot: with the model, prompt and thinking
+budget held constant, does the judge call the vulnerable revision vulnerable
+and the fixed revision safe? On the original four pairs (direct DeepSeek
+endpoint) it does for SAP, Firecrawl and Next.js (3/4), while mcp-atlassian
+0.17.0 remains DNS-rebinding-vulnerable by local proof. On the four added pairs
+(OpenRouter DeepSeek endpoint) the judge flags fast-mcp 0.30.0, Vvveb 1.0.8.5
+and smallcode 1.0.2 vulnerable, returns n.d. on Typecho's unsliced caller and
+fast-mcp 0.30.1's unpinned re-resolution, and treats the Vvveb and smallcode
+fixed sides as residuals; see `cve2026/results.md` for the detailed table,
+context corrections and reasoning.
 
 Arm D covers the case the reviewer will ask about: Semgrep found no sink, so
-the agent located one itself and judged it. Base rules were 0/4 on the four
-files; the locator found the sink in 4/4, and the judge — following imports
-when it asked for more code — called all 4 vulnerable. The harness is
+the agent located one itself and judged it. Base rules were 0/4 on the original
+four files; the locator found the sink in 4/4, and the judge — following
+imports when it asked for more code — called all 4 vulnerable. The harness is
 `cve2026/agent_fallback.py`; the dependency analysis is `docs/REVIEW-RQ1.md`.
 Arm E replaces the generator with plain regexes (`cve2026/arm_e_regex.py`):
-9 candidates, 4/4 sink hits, 4/4 vulnerable judgements, no Semgrep.
+9 candidates, 4/4 sink hits, 4/4 vulnerable judgements, no Semgrep; a dry run
+of that list on the four added vulnerable files hits only 1/4 sinks
+(smallcode), showing the post-hoc list does not transfer.
 
-Full builds of Firecrawl and Next.js are not done; WSO2 and Plex are blocked as
-described in that file. Juice Shop is the real-app dynamic check described
-above.
+Full builds of Firecrawl, Next.js, and the four added targets are not done;
+WSO2 and Plex are blocked as described in that file. Juice Shop is the
+real-app dynamic check described above.
 
 The CVE targets are not in `corpus/ground-truth.yaml`, and no number in the
 scored 72-variant table comes from them.

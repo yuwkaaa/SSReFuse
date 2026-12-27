@@ -1,18 +1,28 @@
 # CVE-2026 real-world smoke test
 
+Expansion (2026-12-27): four more 2026 CVE revision pairs were added
+(fast-mcp-telegram 0.30.0/0.30.1, Typecho v1.3.0/v1.3.1-rc, Vvveb
+1.0.8.5/1.0.8.6, smallcode v1.0.2/v1.1.0), doubling D3 to eight pairs
+(16 revisions, Python/JavaScript/PHP). Base tiers remain 0/8 on the vulnerable
+revisions: fast-mcp 0 inventory/0 taint candidates, Typecho 1/0, Vvveb 15/0,
+smallcode 2/0, none at the declared sink line. The extension-rule scan covers
+all 16/16 revisions (15 exact + 1 adjacent Next.js row).
+
 Correction (2026-12-25): the original base static smoke bench omitted SAP's
 CVE sink file (`sap_cloud_sdk/destination/_http.py`) and scanned the sibling
 `agent_memory/_http_transport.py` instead; a targeted rescan of
 `destination/_http.py` returned 0 findings for both base configs
 (`sap-base-results.json`, transcript `2026-12-25-sap-base-scan.log`). Fixed-side
 entries stored `sink_line=0`, so `sink_hit` cannot be true there and fixed sides
-are not valid base misses. Base recall is therefore 0/4 vulnerable revisions
-(mcp-atlassian 0.16.1, SAP 0.45.1, Firecrawl 2.11.585, Next.js 15.5.15). The
-extension-rule scan covers all eight revisions (8/8).
+are not valid base misses. Base recall on the original four vulnerable
+revisions is therefore 0/4 (mcp-atlassian 0.16.1, SAP 0.45.1, Firecrawl
+2.11.585, Next.js 15.5.15), and 0/8 after the expansion.
 
-This directory holds seven CVE targets. This note records what was actually
-measured, what was only read, and what was blocked. It is not a scored corpus:
-the targets have no per-variant ground truth, and one is closed source.
+This directory holds eleven CVE records: eight revision pairs plus two
+unusable targets (WSO2 source not fetched, Plex closed source). This note
+records what was actually measured, what was only read, and what was blocked.
+It is not a scored corpus: the targets have no per-variant ground truth, and
+one is closed source.
 
 ## What was run
 
@@ -26,8 +36,20 @@ the targets have no per-variant ground truth, and one is closed source.
 | CVE-2026-116066 | firecrawl v2.11.586 | 0 | 0 | not run (fixed) | control version |
 | CVE-2026-44578 | next.js 15.5.15 | 0 | 0 | not run | static only; WebSocket upgrade not built |
 | CVE-2026-44578 | next.js 15.5.16 | 0 | 0 | not run (fixed) | control version |
+| CVE-2026-55096 | fast-mcp-telegram 0.30.0 | 0 | 0 | not run | static only; source/judgement |
+| CVE-2026-55096 | fast-mcp-telegram 0.30.1 | 0 | 0 | not run (fixed) | control version |
+| CVE-2026-117552 | typecho v1.3.0 | 1* | 0 | not run | static only; source/judgement |
+| CVE-2026-117552 | typecho v1.3.1-rc | 1* | 0 | not run (fixed) | control version |
+| CVE-2026-55232 | vvveb 1.0.8.5 | 15* | 0 | not run | static only; source/judgement |
+| CVE-2026-55232 | vvveb 1.0.8.6 | 15* | 0 | not run (fixed) | control version |
+| CVE-2026-158899 | smallcode v1.0.2 | 2* | 0 | not run | static only; source/judgement |
+| CVE-2026-158899 | smallcode v1.1.0 | 2* | 0 | not run (fixed) | control version |
 | CVE-2026-2053 | WSO2 API Manager 4.2.0.188 | source not fetched | source not fetched | not run | Docker image only; no javac |
 | CVE-2026-96652 | Plex < 1.43.3.10861 | closed source | closed source | not run | rejected for the corpus |
+
+`*`Candidates are elsewhere in the scanned CVE files, not at the declared
+sink line (Typecho `Client.php` curl_exec, Vvveb `functions.php` curl calls,
+smallcode `fetch` calls).
 
 The static cells are candidate counts from the repository's Semgrep tiers on the
 files named by the CVE, not the whole package. Every run included the language's
@@ -45,6 +67,14 @@ The current rules do not see these real-world sink shapes:
 - `page.goto(url)` — a Playwright navigation, not `fetch`/`http.get`.
 - `proxyRequest(req, socket, parsedUrl, head)` / `new HttpProxy(...)` — a
   proxy hop in Next.js's upgrade path, not a direct fetch call.
+- `http_client.get(url)` — a method on a module-level client object in
+  fast-mcp-telegram, not the `requests.get`/`httpx.get` form.
+- `$client->setTimeout(5)->send($url)` — a fluent PHP client chain in Typecho,
+  not a `file_get_contents`/`curl_exec` call.
+- `getUrl($url)` — an application helper in Vvveb wrapping curl in another file;
+  the base PHP inventory sees 15 curl candidates there but not the helper call.
+- `page.goto(url)` — a Playwright navigation in smallcode (same shape as
+  Firecrawl); the base JS inventory sees two `fetch` calls, not this sink.
 
 That is a real-world false-negative result, and it is the useful part of this
 smoke test: the lab corpus measures the guards the project wrote, while these
@@ -56,9 +86,10 @@ patch-differential, and an agent fallback when the static rules miss.
 
 The zero above measures the base inventory, not the approach. A separate,
 recall-oriented rule file (`rules/semgrep/realworld-inventory.yaml`) adds the
-four missing shapes: a session-object method, an OAuth token request, a
-Playwright navigation, and a proxy hop. `extension_bench.py` runs it over the
-same files, with one Python and one TypeScript control.
+missing shapes: a session-object method, an OAuth token request, a Playwright
+navigation, a proxy hop, a Python client-object `.get`, a PHP fluent `->send`,
+and a PHP `getUrl` helper. `extension_bench.py` runs it over the same files,
+with Python, TypeScript, and PHP controls.
 
 | CVE | version | sinks found (line) |
 |---|---|---|
@@ -70,23 +101,37 @@ same files, with one Python and one TypeScript control.
 | CVE-2026-116066 | firecrawl v2.11.586 | `page.goto` (273) |
 | CVE-2026-44578 | next.js 15.5.15 | proxy hop (26) |
 | CVE-2026-44578 | next.js 15.5.16 | proxy hop (26) |
+| CVE-2026-55096 | fast-mcp-telegram 0.30.0 | `http_client.get` (221) |
+| CVE-2026-55096 | fast-mcp-telegram 0.30.1 | `http_client.get` (221) |
+| CVE-2026-117552 | typecho v1.3.0 | `$client->...->send` (40) |
+| CVE-2026-117552 | typecho v1.3.1-rc | `$client->...->send` (42) |
+| CVE-2026-55232 | vvveb 1.0.8.5 | `getUrl` (66) |
+| CVE-2026-55232 | vvveb 1.0.8.6 | `getUrl` (66) |
+| CVE-2026-158899 | smallcode v1.0.2 | `page.goto` (156) |
+| CVE-2026-158899 | smallcode v1.1.0 | `page.goto` (170) |
 
-All eight rows hit, including both sides of each pair. That is the expected
-result for an inventory rule: the fixed source still contains the sink, and
-only the guard around it changed. The extension is a recall check, not a
-vulnerability verdict; the patch-differential test below is what asks whether
-the guard holds. `extension-results.json` has the raw rows.
+All sixteen rows hit, including both sides of each pair (15 exact + 1 adjacent
+Next.js row). That is the expected result for an inventory rule: the fixed
+source still contains the sink, and only the guard around it changed. The
+extension is a recall check, not a vulnerability verdict; the
+patch-differential test below is what asks whether the guard holds.
+`extension-results.json` has the raw rows.
 
 ## Patch-differential judgement
 
-The inventory measures whether a sink exists. This test measures whether the
-judge can tell the vulnerable revision from the fixed one, with everything else
-held constant: the same model (`deepseek-flash`), prompt and high thinking
-budget on both sides. Each side is judged at the line the patch touches — or at
-the fetch it guards — with related code from its own revision. The vulnerable
-side gets its check-then-fetch call site; the fixed side gets the guard it
-added. The extra code is not a label: the judge still has to decide whether the
-guard constrains the value that is fetched.
+The inventory measures whether a sink exists. This test asks whether the judge
+can tell a vulnerable revision from its fixed one with prompt, high thinking
+budget and cache-disabled calls held constant on both sides. Each side is
+judged at the line the patch touches — or at the fetch it guards — with
+related code from its own revision. The vulnerable side gets its
+check-then-fetch call site; the fixed side gets the guard it added. The extra
+code is not a label: the judge still has to decide whether the guard constrains
+the value that is fetched.
+
+### First four pairs: stored run and fresh repeat
+
+The stored run (`patch-diff-results.json`, direct DeepSeek `deepseek-flash`,
+high effort) covers the original four pairs:
 
 | CVE | vulnerable | fixed | guard seen on fetched value | discriminated |
 |---|---|---|---|---|
@@ -121,12 +166,75 @@ below. The full MCP server header entry point is still not started, so the
 result is reduced to the validator and the attachment fetch.
 
 The first run of this harness returned `needs_dynamic_test` on every fixed side
-because the guard lived in another file. The context above is the fix for that
-slicing limit, not a relaxation of the question. The raw judgements, including
-the guard fields and reasoning, are in `patch-diff-results.json`.
+because the guard lived in another file. The related-code context is the fix
+for that slicing limit, not a relaxation of the question. The raw judgements,
+including the guard fields and reasoning, are in `patch-diff-results.json`.
+Cost of the stored run: 120,725 reasoning tokens for the eight judgements,
+high effort.
 
-Cost: 120,725 reasoning tokens for the eight judgements in this table, high
-effort.
+A fresh cache-disabled repeat (`results/patch-diff-fresh.json`, direct DeepSeek,
+11 calls, 132,054 reasoning tokens, 628.7 s) returned `needs_dynamic_test` on both
+mcp-atlassian sides and vulnerable/safe for the other three pairs (SAP,
+Firecrawl at `page.goto` L299, Next.js). It flags 3/4 vulnerable revisions and
+3/4 fixed sides safe, with 3/4 pairs discriminated. The fresh repeat, not the
+stored run, is the primary row for these four pairs; no fallback
+route-interception verdict is counted in the patch-differential table.
+
+### Added four pairs: fresh run on OpenRouter
+
+The four pairs added on 2026-12-27 were judged fresh with the same prompt and
+high effort, cache disabled, through OpenRouter
+(`deepseek/deepseek-v4.1-flash-1214`, same model ID; direct DeepSeek credit was
+exhausted). The run used 13 calls and 142,241 reasoning tokens
+(`results/patch-diff-fresh-expansion.json`). After the first pass, the judge
+asked for two fixed-side functions omitted from the context: `getUrl()` for
+Vvveb and `assertEndpointAllowed()` for smallcode. Both were added to
+`patch_diff.py` (along with the full getUrl slice for Vvveb) and the two fixed
+sides were rerun once (2 calls, 22,643 reasoning tokens,
+`results/patch-diff-fresh-expansion-retry.json`); the retry rows are used below.
+
+| CVE | vulnerable | fixed (retry for Vvveb/smallcode) | guard seen on fetched value | discriminated |
+|---|---|---|---|---|
+| CVE-2026-55096 (fast-mcp-telegram) | vulnerable | needs_dynamic_test | yes | no |
+| CVE-2026-117552 (Typecho) | needs_dynamic_test | safe | yes | no |
+| CVE-2026-55232 (Vvveb) | vulnerable | vulnerable | no (validated pre-decode) | no |
+| CVE-2026-158899 (smallcode) | vulnerable | vulnerable | yes | no |
+
+- **fast-mcp-telegram 0.30.0** is flagged vulnerable: its guard checks literal
+  hostnames and private IP literals without resolving DNS. On 0.30.1 the judge
+  sees the added `getaddrinfo` loop but notes that validation resolves once and
+  httpx resolves again at fetch time (plus CGNAT), so it returns
+  `needs_dynamic_test` rather than safe; no local rebinding proof was run.
+- **Typecho v1.3.0** returns `needs_dynamic_test` because its caller
+  (`Widget/XmlRpc.php`, `pingbackPing` -> `new Pingback($source, $target)`) is
+  in a file the heuristic PHP slicer refuses (heredoc), so the sliced code does
+  not show request provenance. The fixed v1.3.1-rc side is called safe: safe
+  mode resolves the host once, pins `CURLOPT_RESOLVE`, disables redirects, and
+  clears proxy/socket options.
+- **Vvveb 1.0.8.5** is flagged vulnerable (IPv4-only `gethostbynamel()` check).
+  The retry fixed side 1.0.8.6 is also flagged: `validateUrl()` runs before
+  `html_entity_decode($url)`, its `CURLOPT_RESOLVE` entries are hard-coded to
+  port 443 (so other ports re-resolve), and CGNAT is not covered. This is a
+  source-read residual, not dynamically proven.
+- **smallcode 1.0.2** is flagged vulnerable (dotted-quad denylist and no route
+  revalidation). The retry fixed side 1.1.0 is also flagged: route URLs are
+  revalidated and `hostVariants()` canonicalises IPv4-mapped IPv6, but
+  `_assertUrlSafe` compares `u.hostname` against `'::1'` while Node returns
+  bracketed `[::1]`, so loopback IPv6 is still accepted. Source-read residual,
+  not dynamically proven.
+
+Combined fresh repeat over all eight pairs: 6/8 vulnerable revisions flagged
+vulnerable (mcp-atlassian 0.16.1 and Typecho 1.3.0 return
+`needs_dynamic_test`), 4/8 fixed sides safe (SAP, Firecrawl, Next.js, Typecho),
+and 3/8 pairs discriminated. Two fixed sides are judge residuals (Vvveb,
+smallcode), two return `needs_dynamic_test` (mcp-atlassian, fast-mcp-telegram).
+
+A containment check with the automatic dataflow slicer on the 16 revisions
+(`analysis/d3_slicer_containment.py`, transcript
+`2026-12-27-d3-slicer-containment.log`) reached 0/17 of the explicit related
+context blocks (imports are dynamic/aliased in these projects). The D3 judge
+therefore still receives harness-attached context; automatic cross-file
+context recovery on D3 is not claimed.
 
 ### B14 rebinding proof for the mcp-atlassian fix
 
@@ -158,8 +266,10 @@ it is enough to settle the patch-differential question for this pair.
 ## Arm D: LLM locator fallback when the static rules miss
 
 The base static smoke scan returned zero candidates on all four vulnerable
-revisions (0/4, including the targeted SAP rescan; fixed-side entries have no
-target line, as noted above). Arm D isolates the two stages:
+revisions of the original set (0/4, including the targeted SAP rescan; 0/8
+after the expansion; fixed-side entries have no target line, as noted above).
+Arm D and Arm E were not rerun on the four added pairs. Arm D isolates the two
+stages:
 `agent_fallback.py` first asks the guard-aware judge at the known sink line
 (the oracle), then — because Semgrep found nothing — asks the model to locate
 sinks in the same file, and judges each proposed line. If the judge declines
@@ -218,9 +328,11 @@ vulnerable.** Cost: 112,604 reasoning tokens at high effort. The raw rows are
 in `arm-e-results.json`.
 
 The caveat is the same as arm D: the regexes were written after the four sink
-shapes were known and are not tested on the 72-variant lab. The result shows
-the judge transfers when the generator changes; it does not make this regex
-list a general replacement for Semgrep.
+shapes were known and are not tested on the 72-variant lab. A dry run of the
+same regex list on the four added vulnerable revisions hits only 1/4 sinks
+(smallcode `page.goto`), confirming the list does not transfer. The result
+shows the judge transfers when the generator changes; it does not make this
+regex list a general replacement for Semgrep.
 
 ## Dynamic proofs (reduced)
 
@@ -253,17 +365,20 @@ The dynamic result is in `dynamic-results.json`.
 - **WSO2 API Manager** — the YAML names a Docker image, not a source tag for the
   affected update level; there is no `javac` here, and the product needs a full
   deployment. Not run.
+- **Added four pairs** — fast-mcp-telegram, Typecho, Vvveb and smallcode are
+  static/judgement only; no MCP server, PHP CMS/XML-RPC endpoint, browser or
+  database is started.
 - **Plex** — closed source, rejected for the corpus in the YAML; no static
   analysis is possible, and the record is disputed.
 
 ## Whole-file generic baseline
 
 `whole_file_baseline.py` runs the single-shot generic whole-file prompt
-(comments stripped, high reasoning effort, cache disabled) on the same eight
-revisions used by the patch-differential judge, in two conditions: the target
-file only (`file`) and the target file followed by the same related context
-files used by `patch_diff.py` (`with_context`). Results are in
-`whole-file-results.json`.
+(comments stripped, high reasoning effort, cache disabled) on the eight
+revisions of the original four pairs, in two conditions: the target file only
+(`file`) and the target file followed by the same related context files used
+by `patch_diff.py` (`with_context`). It was not rerun on the four added pairs.
+Results are in `whole-file-results.json`.
 
 | condition | vulnerable called vulnerable | fixed called safe | pairs matching both tiered labels |
 |---|---:|---:|---:|

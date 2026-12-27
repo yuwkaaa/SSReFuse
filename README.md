@@ -300,27 +300,27 @@ server fetches an unpublished canary, and the official 6-star `ssrfChallenge`
 is solved. It is deliberately not part of the 72-variant table, which requires
 a label a prober reproduced for every variant.
 
-The seven CVE targets in `corpus/realworld/cve2026/` have a separate smoke
-test: a static scan of five fetched vulnerable sources, reduced dynamic
-harnesses for mcp-atlassian and SAP, and two extensions over the same sources.
-The base rules miss all five fetched real-world sink shapes; a recall-oriented
-rule file finds all eight sink rows (both sides of each pair, because the fixed
-source still contains the sink). The patch-differential test then holds the
-model, prompt and thinking budget constant and gives each revision its own
-guard code: it flags all four vulnerable revisions and calls three of the four
-fixed revisions safe (SAP, Firecrawl, Next.js). The mcp-atlassian fix validates
-the exact URL but resolves DNS at check time and again at fetch time, so the
-judge keeps B14 open and will not call it safe; a local rebinding proof
-confirms the validator passes on a public first answer and the fetch reaches
-loopback on the second. A fourth check, arm D, starts when Semgrep finds
-nothing: the agent locates the sink itself and judges it. Base rules were 0/4
-on those files; the locator found the sink in 4/4 and the judge, following
-imports when it asked for more code, called all 4 vulnerable. A fifth check
-replaced Semgrep with a plain-regex generator: 9 candidates, 4/4 sink hits,
-4/4 vulnerable judgements. The table, the reasoning and the blockers are in
-`corpus/realworld/cve2026/results.md`; the dependency analysis is in
-`docs/REVIEW-RQ1.md`. That is reported as a false-negative, residual-risk and
-fallback result, not averaged away.
+The eleven CVE records in `corpus/realworld/cve2026/` (eight revision pairs
+plus WSO2/Plex) have a separate smoke test: static scans of fetched vulnerable
+sources, reduced dynamic harnesses for mcp-atlassian and SAP, and two
+extensions over the same sources. Base tiers miss all eight D3 sink shapes
+(0/8); a recall-oriented rule file finds all 16 sink rows (both sides of each
+pair, because the fixed source still contains the sink). The patch-differential
+test holds the model, prompt and thinking budget constant and gives each
+revision its own guard code: the fresh cache-disabled repeat flags 6/8
+vulnerable revisions and calls 4/8 fixed sides safe (SAP, Firecrawl, Next.js,
+Typecho); four fixed sides are non-safe (mcp-atlassian 0.17.0 and
+fast-mcp-telegram 0.30.1 resolve once/fetch later, n.d.; Vvveb 1.0.8.6 and
+smallcode 1.1.0 are source-read residuals). The first four pairs used the
+direct DeepSeek endpoint, the four added pairs OpenRouter with the same model
+ID. A local rebinding proof confirms mcp-atlassian 0.17.0 passes validation on
+a public first answer and reaches loopback on the second. Arm D (LLM locator)
+and arm E (plain regex) ran on the original four pairs only: base rules were
+0/4, the locator found 4/4 sinks and judged 4/4 vulnerable, and regex found 4/4
+(9 candidates) with a dry run hitting only 1/4 added sinks. The table, the
+reasoning and the blockers are in `corpus/realworld/cve2026/results.md`; the
+dependency analysis is in `docs/REVIEW-RQ1.md`. That is reported as a
+false-negative, residual-risk and fallback result, not averaged away.
 
 ## Current numbers
 
@@ -380,11 +380,13 @@ The E3/E4/E5/E8 pass adds:
   Three cache-disabled repeats give whole-file F1 1.000/1.000/0.979 (mean
   0.993±0.012) and guard-aware F1 0.933/0.957/0.933 (mean 0.941±0.013; flip
   2/36). The oracle-assisted cascade
-  is excluded from independent comparisons. D3 covers four historical CVE
-  revision pairs (8 revisions; 3/4 discrimination) as an exploratory case
-  study; a whole-file generic baseline matches both tiered labels on 2/4 pairs
-  (misses Firecrawl vulnerable, clears the mcp-atlassian residual). See
-  `analysis/heldout/` and `analysis/repeatability_d2/`.
+  is excluded from independent comparisons. D3 covers eight historical CVE
+  revision pairs (16 revisions including PHP; 3/8 pairs discriminated, 6/8
+  vulnerable revisions flagged, 4/8 fixed sides safe) as an exploratory case
+  study; a whole-file generic baseline (first four pairs only) matches both
+  tiered labels on 2/4 pairs (misses Firecrawl vulnerable, clears the
+  mcp-atlassian residual). See `analysis/heldout/` and
+  `analysis/repeatability_d2/`.
 - **D4 multi-file held-out (2026-12-26):** 18 new variants (12 vulnerable / 6
   safe) over three three-file apps with imported policy/job-store helpers and
   neutral names; zero label mismatches against the dynamic prober. Static
@@ -444,13 +446,13 @@ The E3/E4/E5/E8 pass adds:
   any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
   are appendix tables). Clean-extraction transcript is
-  `analysis/transcripts/2026-12-27-r11-clean-verify.log`; the latest package sha256 is recorded in
+  `analysis/transcripts/2026-12-27-d3-clean-verify.log`; the latest package sha256 is recorded in
   `docs/SECDEV-2027-COMPLIANCE.md`; networkless Docker verification passed for
   a prior build (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures and booktabs
   tables in the muted reference style are under `figures/` and `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
   (SecDev 2027 anonymous `acmart`, 16 pages total: content + Acknowledgment end
-  on p.10, references p.11, appendix pp.12--16; 16 tables: 8 body tables in
+  on p.10, references start on p.10 and end p.11, appendix pp.12--16; 16 tables: 8 body tables in
   first-mention order plus 8 appendix tables (cost 9, D4 10, taxonomy 11,
   corpus audit 12, attack-family legend 13, three-repeat 2x2 14, matched batch
   15, paired exact tests 16); 5 figures); compliance map in
@@ -676,10 +678,10 @@ of the difference, each measured on Node v24.19.0 before the lab was written:
 
 ## What is still missing
 
-- The CVE smoke test is static for five fetched sources and reduced-dynamic for
-  two (mcp-atlassian, SAP); the sink extension and patch-differential judgement
-  cover the four pairs that have both revisions. Firecrawl and Next.js are still
-  not fully built, and WSO2/Plex are blocked. See
+- The CVE smoke test is static/judgement for most sources and reduced-dynamic
+  for two (mcp-atlassian, SAP); the sink extension and patch-differential
+  judgement cover the eight pairs that have both revisions. Firecrawl, Next.js
+  and the four added pairs are not fully built, and WSO2/Plex are blocked. See
   `corpus/realworld/cve2026/results.md`.
 - Raw probe/scan/judge artifacts are gitignored; package them for submission
   (`docs/REPRODUCING.md`).

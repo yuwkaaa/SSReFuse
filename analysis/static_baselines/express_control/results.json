@@ -1,0 +1,77 @@
+{
+  "query": "codeql/javascript-queries:Security/CWE-918/RequestForgery.ql",
+  "codeql": "2.27.7",
+  "rows": [
+    {
+      "id": "V1",
+      "route": "/preview/fetch",
+      "line": 39,
+      "label": "vulnerable",
+      "guard": "fetch(req.query.url)",
+      "flagged": true,
+      "rules": [
+        "js/request-forgery"
+      ]
+    },
+    {
+      "id": "V2",
+      "route": "/preview/axios",
+      "line": 46,
+      "label": "vulnerable",
+      "guard": "axios.get(req.body.url)",
+      "flagged": true,
+      "rules": [
+        "js/request-forgery"
+      ]
+    },
+    {
+      "id": "V3",
+      "route": "/preview/http",
+      "line": 53,
+      "label": "vulnerable",
+      "guard": "http.get(req.query.target)",
+      "flagged": true,
+      "rules": [
+        "js/request-forgery"
+      ]
+    },
+    {
+      "id": "S1",
+      "route": "/preview/allowlist",
+      "line": 71,
+      "label": "safe",
+      "guard": "exact-host allowlist, no redirect",
+      "flagged": true,
+      "rules": [
+        "js/request-forgery"
+      ]
+    },
+    {
+      "id": "S2",
+      "route": "/preview/fixed",
+      "line": 78,
+      "label": "safe",
+      "guard": "constant origin, encoded path only",
+      "flagged": false,
+      "rules": []
+    },
+    {
+      "id": "S3",
+      "route": "/preview/anchored",
+      "line": 88,
+      "label": "safe",
+      "guard": "anchored scheme/host regex",
+      "flagged": true,
+      "rules": [
+        "js/request-forgery"
+      ]
+    }
+  ],
+  "summary": {
+    "vulnerable_flagged": 3,
+    "vulnerable_total": 3,
+    "safe_flagged": 2,
+    "safe_total": 3,
+    "findings": 5
+  }
+}

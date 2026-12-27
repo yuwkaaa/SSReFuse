@@ -52,8 +52,8 @@ constrains the value reaching the socket across redirects, second DNS
 resolution, and spellings. We present \textsc{SSReFuse}, an execution-validated
 SSRF benchmark and measurement protocol for static and LLM-assisted detection
 in Python, Node.js, and PHP. D1 has 72 variants (54/18 vulnerable/safe), D2 36
-cases, D4 18 multi-file variants, and exploratory D3 four CVE-2026 pairs; labels
-are execution-confirmed with zero mismatches. Static baselines reach D1 paired
+cases, D4 18 multi-file variants, and exploratory D3 eight CVE-2026 pairs;
+D1/D2/D4 labels are execution-confirmed with zero mismatches. Static baselines reach D1 paired
 F1 0.619/0.850/0.923 (Semgrep/CodeQL Python/Psalm PHP; N=25/25/16). Whole-file
 prompting attains mean F1 0.994/0.993 (D1/D2) versus 0.914/0.941 for
 local-window guard-aware. In a matched batch (1,830 rows/1,883 calls; three
@@ -110,7 +110,7 @@ dynamic prober with 34 attack families (137 concrete payloads), fake internal
 services, an OOB canary, and a TTL=0 DNS-rebinding zone. Matched rows with
 fixed guard logic across runtimes isolate measured effects. We add a frozen
 36-case held-out benchmark (D2), an 18-variant multi-file tier (D4), and an
-exploratory four-pair CVE tier (D3), plus Juice Shop/WAF oracle checks outside the
+exploratory eight-pair CVE tier (D3), plus Juice Shop/WAF oracle checks outside the
 scored tables.
 
 This paper makes three main contributions:
@@ -119,7 +119,7 @@ This paper makes three main contributions:
   variants across Python, Node.js, and PHP), frozen D2 (36 variants across
   three new applications and guards \texttt{H0}--\texttt{H9}), a D4 multi-file
   tier (18 variants across three three-file apps), and an exploratory
-  four-pair D3 CVE tier. Every modeled D1, D2, and D4 label is confirmed
+  eight-pair D3 CVE tier. Every modeled D1, D2, and D4 label is confirmed
   dynamically with zero mismatches; we add deduplication, multi-owner
   attribution, and comment-leakage audits.
 \item \textbf{Measurement-discipline protocol.} Multi-view scoring with
@@ -188,7 +188,7 @@ sensitivity.
 \caption{SSReFuse benchmark and evaluation workflow. D1 provides the primary
 72-variant lab, D2 the frozen 36-case held-out benchmark over three new
 applications, D4 the 18-variant three-file held-out tier, and exploratory D3
-four historical CVE revision pairs. The hermetic prober establishes labels by
+eight historical CVE revision pairs. The hermetic prober establishes labels by
 execution; detectors cover Semgrep, custom inventory/taint, CodeQL, Psalm, and
 LLM arms; downstream stages score baselines, repeatability (three cache-disabled
 repeats on D1/D2/D4), cost, and offline artifact verification. Raw model
@@ -422,7 +422,7 @@ each (216 evaluation rows from 266 API calls, zero residual errors; provider
 fields for 51 repeat-1 rows were backfilled from the run logs). D4 is reported
 separately from D1/D2.
 
-Three external tiers stay separate from detector tables: D3 (four CVE-2026
+Three external tiers stay separate from detector tables: D3 (eight CVE-2026
 revision pairs), a pinned Juice Shop v20.1.1 container proving live SSRF via
 \texttt{POST /profile/image/url} (official challenge scoring not established),
 and a four-case WAF harness; the latter two are dynamic-oracle sanity checks,
@@ -568,33 +568,32 @@ batch, paired tests) and Figures~\ref{fig:mechanism}--\ref{fig:cost}
 The benchmark and execution oracle do not depend on Semgrep, whereas the
 end-to-end LLM pipeline evaluates inventory candidates. On D1 the custom
 inventory reaches 1.000 recall (54/54) because lab routes match known client
-shapes; this does not transfer: on all four D3 vulnerable revisions
-(mcp-atlassian 0.16.1, SAP 0.45.1, Firecrawl 2.11.585, Next.js 15.5.15) both
-base static tiers (custom inventory and custom taint) produce 0/4 candidates,
-including a targeted SAP
-\texttt{destination/\_http.py} rescan (0 findings) while controls fire.
-Fixed-side entries have no target line and are not counted as misses. A
-recall-oriented extension recovers 8/8 sink rows (7 exact + 1 adjacent;
-Table~\ref{tab:d3}; Next.js hits \texttt{proxy-request.js:26}, not the
+shapes; this does not transfer: on all eight D3 vulnerable revisions across
+Python, Node.js and PHP, both base static tiers (custom inventory and custom
+taint) find 0/8 sink-line candidates, including a targeted SAP
+\texttt{destination/\_http.py} rescan (0 findings) while controls fire; fixed
+sides are not counted. A recall-oriented extension recovers 16/16 sink rows
+(15 exact + 1 adjacent; Next.js hits \texttt{proxy-request.js:26}, not the
 declared target), confirming sink presence without deciding vulnerability.
 
 \input{../tables/d3_case_study.tex}
 
-Two post-hoc non-Semgrep fallbacks test decoupling after inspecting these
-targets: (i)~an LLM locator plus guard-aware judge (following imports on
-demand) hit 4/4 targets and called all four vulnerable (122,460 reasoning
-tokens); Firecrawl's strict \texttt{page.goto} judge abstained while the
-related route-interception handler was flagged. (ii)~Regex plumbing hit 4/4
-targets (4/4 vulnerable, 112,604 tokens) but was written after seeing these
-sinks and not benchmarked on D1, so neither is an independent generator. These
-fallbacks are separate from the
-fresh cache-disabled repeat in Table~\ref{tab:d3}, whose strict target-line
-judge flags 2/4 (3/4* with fallback) and returns \texttt{n.d.} on both
-mcp-atlassian sides.
+Two post-hoc non-Semgrep fallbacks were run on the first four pairs: (i)~an LLM
+locator plus guard-aware judge (following imports on demand) hit 4/4 targets
+and called all four vulnerable (122,460 reasoning tokens); Firecrawl's strict
+\texttt{page.goto} judge abstained while the related route-interception
+handler was flagged. (ii)~Regex plumbing hit 4/4 targets (4/4 vulnerable,
+112,604 tokens) but was written after seeing those sinks; a dry run on the four
+added pairs hits only 1/4 sinks, so neither is an independent generator. These
+fallbacks are separate from the fresh cache-disabled repeat in
+Table~\ref{tab:d3}: the strict target-line judge flags 6/8 vulnerable
+revisions and returns \texttt{n.d.} on two vulnerable revisions (mcp-atlassian
+0.16.1, Typecho 1.3.0); four fixed sides are non-safe (two judge residuals,
+two \texttt{n.d.}).
 
 \textbf{RQ1 takeaway.} Perfect D1 inventory recall masks a candidate-generation
-bottleneck: base static rules find no candidate on any of the four exploratory
-D3 vulnerable revisions.
+bottleneck: base static rules find no sink-line candidate on any of the eight
+exploratory D3 vulnerable revisions.
 
 \subsection{RQ2: Baselines, Guard-Aware Judgement, and Thinking Budget}\label{sec:rq2}
 
@@ -806,26 +805,23 @@ from the direct-API run logs. Three Qwen reasoning-on repeats
 give route-only whole-file 0.545$\pm$0.218 vs.\ +helpers 0.986$\pm$0.025, and
 guard-aware 0.552$\pm$0.137 vs.\ +helpers 0.971$\pm$0.025 (coverage 0.963).
 
-\textbf{Exploratory D3 CVE pairs.} D3 studies four CVE-2026 revision pairs
-(eight revisions) from public advisories/fixes, not a production sample. The
-cache-disabled repeat flags 3/4 vulnerable revisions (Firecrawl via the L263
-fallback) and 3/4 fixed sides safe (SAP regex; Firecrawl pinning proxy;
-Next.js rejects absolute targets); both \texttt{mcp-atlassian} sides return
-\texttt{needs\_dynamic\_test}. The stored run marked 3/4 fixed safe plus one
-confirmed \texttt{mcp-atlassian} 0.17.0 residual (separate validation/fetch
-lookups; reduced local rebinding proof). Labels are tiered: mcp-atlassian and
-SAP-vulnerable have reduced dynamic proofs; Firecrawl/Next.js and SAP-fixed
-rely on code review. Oracle checks confirm Juice Shop and 4/4 WAF outcomes.
+\textbf{Exploratory D3 CVE pairs.} D3 studies eight CVE-2026 revision pairs
+(16 revisions, Python/Node.js/PHP) from public advisories/fixes, not a
+production sample; the last four were added after the first review. The
+cache-disabled repeat flags 6/8 vulnerable revisions and 4/8 fixed sides safe
+(3/8 pairs discriminated: SAP, Firecrawl, Next.js). Four fixed sides are
+non-safe: \texttt{mcp-atlassian} 0.17.0 and fast-mcp 0.30.1 resolve once and
+fetch later (\texttt{n.d.}; the former has a local rebinding proof); Vvveb
+1.0.8.6 (validates pre-decode, pins :443 only) and smallcode 1.1.0 (bracketed
+IPv6) are source-read residuals. Typecho 1.3.0 abstains (caller unsliceable);
+1.3.1-rc is safe. Oracle checks confirm Juice Shop and 4/4 WAF outcomes.
 
-\textbf{Whole-file overconfidence vs.\ judge abstention on D3.} Real
-revisions split pre-flight checks from connection-time resolution: on Firecrawl
-2.11.585 the baseline credited three validators and called the vulnerable
-revision safe (confidence 0.62/0.85, uncalibrated scores), missing that the
-local proxy re-resolves the hostname without pinning (2.11.586 adds
-\texttt{pinnedLookup}); on mcp-atlassian 0.17.0 it accepted
-\texttt{validate\_url\_for\_ssrf} on the header and cleared the revision
-(0.72/0.82), while the fresh judge abstained on both sides---whole-file
-overconfidence plus judge instability.
+\textbf{Whole-file overconfidence vs.\ judge abstention on D3.} On the first
+four pairs the whole-file baseline called Firecrawl 2.11.585 safe (confidence
+0.62/0.85, uncalibrated), crediting three validators while the proxy
+re-resolved without pinning; on mcp-atlassian 0.17.0 it accepted
+\texttt{validate\_url\_for\_ssrf} (0.72/0.82) while the fresh judge abstained on
+both sides.
 
 \textbf{Measured cost.} Table~\ref{tab:cost} and Figure~\ref{fig:cost}
 (Appendix~\ref{app:supp}) report calls, tokens, and cumulative task seconds; we
@@ -900,7 +896,7 @@ PHP's \texttt{filter\_var} misses CGNAT under resolve-and-pin; and port
 allowlists leave port-80 metadata open. HTTPS pinning must connect to the resolved IP
 while preserving Host, SNI, and certificate verification, cover A/AAAA, and
 revalidate every redirect instead of rewriting netloc. In CI/CD, our 4.6--7.4\,s inventory cost
-does not carry over to real code: the same base rules found 0/4 sinks on D3, so
+does not carry over to real code: the same base rules found 0/8 sinks on D3, so
 teams need repo-specific sink rules or AST/LLM sink discovery before whole-file
 LLM triage; attach imported helpers when guards or stored-flow writers live
 outside the route; reserve the guard-aware checklist and dynamic confirmation for complete
@@ -935,8 +931,8 @@ catalog, testbed, and pinned runtimes, not proof of absolute safety;
 \texttt{why\_safe} records the rationale. The OOB instrument is not a bypass
 and fires for three safe D1 controls. We pair \texttt{abstain\_as\_negative}
 with \texttt{selective\_definite}, coverage, abstention, and common-definite
-accuracy. D3 labels for Firecrawl/Next.js and SAP-fixed rely on source review;
-\texttt{mcp-atlassian} and SAP-vulnerable have reduced dynamic proofs.
+accuracy. D3 labels are tiered (reduced dynamic proofs for \texttt{mcp-atlassian} and
+SAP-vulnerable; source review/judgement for the other six pairs).
 
 \textbf{External validity.} D1 (72) and D2 (36) are single-file apps where
 whole-file prompting is near saturation (0.994/0.993). D4 is synthetic and
@@ -952,11 +948,11 @@ dominating guards and static-import helper slices (including state
 writers/callers); it has no points-to/alias, dynamic-dispatch, or
 path-sensitive solver and is not a full PDG. D4 helper slices use static import
 discovery (17.8 vs.\ 96.4 lines); repositories with dozens of modules and
-retrieval remain untested. CodeQL's stock JS query loses taint in our
-custom router (not Express/Fastify), while a custom source model recovers
-0.889 on the six-case subset. D3 is exploratory (four pairs, no PHP; whole-file
-matches 2/4 tiered labels; fallback generators scored at target sinks), not a
-population estimate. Generic whole-file prompting is near ceiling on D1/D2/D4(+helpers),
+retrieval remain untested. A six-route Express control flags 3/3 vulnerable routes (2/3 safe also flagged)
+with stock CodeQL JS and 0.889 with the custom model; D1 JS 0/21 is the
+hand-written router. D3 is exploratory (eight pairs incl.\ PHP; baseline on
+first four matches 2/4 labels; fallbacks at target sinks), not a population
+estimate. Generic whole-file prompting is near ceiling on D1/D2/D4(+helpers),
 so the benchmark audits measurement and failure modes rather than ranking
 frontier models. Safe controls are few (D2/D1 5-shingle 37.3\%--39.3\%;
 D4/D2 route 45.0\%--68.0\%), and the pinning pair (\texttt{py-014}) is
@@ -975,21 +971,21 @@ scoring.
 \section{Conclusion and Data Availability}
 
 \textsc{SSReFuse} provides an execution-validated SSRF benchmark (D1/D2/D4:
-72/36/18 variants), an exploratory four-pair CVE study (D3), a 34-family payload
-catalog, a prober, and multi-view scoring. Labels reproduce with zero
-mismatches; D3 base tiers find 0/4 vulnerable revisions while fallbacks recover
-4/4. Whole-file prompting beats guard-aware within these labs (D1 0.994 vs.\
-0.914; D2 0.993 vs.\ 0.941) with fewer reasoning tokens; D4 helpers raise F1
-from 0.611/0.525 to 1.000/0.957; Qwen repeats the ordering. Parser-backed
-slicing raises D1/D2/D4 guard-aware F1 from 0.908/0.921/0.927 to
-0.982/0.973/0.972 but not above whole-file on D1/D2.
-\textbf{Data availability.} The anonymous MIT-licensed package includes an
-offline verifier regenerating all data-driven tables; raw provider responses
-are withheld.
+72/36/18 variants), an exploratory eight-pair CVE study (D3), a 34-family
+payload catalog, a prober, and multi-view scoring. D1/D2/D4 labels reproduce
+with zero mismatches; D3 base tiers find 0/8 sink-line candidates while the
+extension recovers 16/16 sink rows. Whole-file prompting beats guard-aware in
+these labs (D1 0.994 vs.\ 0.914; D2 0.993 vs.\ 0.941) with fewer tokens; D4
+helpers raise F1 0.611/0.525$\rightarrow$1.000/0.957; Qwen repeats the
+ordering. Parser-backed slicing raises D1/D2/D4 guard-aware F1
+0.908/0.921/0.927$\rightarrow$0.982/0.973/0.972 but not above whole-file on
+D1/D2. \textbf{Data availability.} The anonymous MIT-licensed package includes
+an offline verifier regenerating all data-driven tables; raw provider
+responses are withheld.
 
 \section*{Acknowledgment}
-OpenCode/DeepSeek V4.1 Flash and Antigravity drafted/edited prose in all
-sections and assisted with analysis scripts, tables, figures, LaTeX, and
+AI coding assistants (OpenCode/DeepSeek V4.1 Flash, Antigravity) drafted/edited
+prose and assisted with analysis scripts, tables, figures, LaTeX, and
 benchmark/harness coding under author specifications and review. D1/D2/D4
 labels are prober-confirmed, not LLM judgments; D3 uses tiered
 dynamic/source-review labels. The authors verified all measurements and take

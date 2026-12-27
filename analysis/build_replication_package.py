@@ -345,20 +345,24 @@ a full PDG; no external SSRF analyzer was run.
 
 ## D3 historical revision pairs (E3)
 
-Exploratory case study of four public CVE revision pairs (eight revisions):
-base static tiers produce 0/4 candidates on the vulnerable revisions (including
-a targeted SAP destination/_http.py rescan with 0 findings; fixed-side entries
-have no sink line), the recall extension finds 8/8 sink rows (7/8 exact + 1
-adjacent), and the cache-disabled patch-differential judge flags 3/4 vulnerable
-revisions and 3/4 fixed sides safe (mcp-atlassian both sides n.d.; stored run
-was 4/4 vulnerable and 3/4 fixed safe with one residual). A whole-file
-generic baseline
-(with and without related context) calls 3/4 vulnerable revisions vulnerable
-and 4/4 fixed revisions safe, but matches both tiered labels on only 2/4
-pairs (SAP and Next.js); it missed the Firecrawl vulnerable revision and
-cleared the mcp-atlassian 0.17.0 residual. Label evidence is tiered
-(reduced dynamic proof vs code review), with no PHP pair; not a population
-estimate.
+Exploratory case study of eight public CVE revision pairs (16 revisions,
+Python/Node.js/PHP; four pairs added 2026-12-27): base static tiers produce
+0/8 sink-line candidates on the vulnerable revisions (including a targeted SAP
+destination/_http.py rescan with 0 findings; fixed-side entries have no sink
+line), the recall extension finds 16/16 sink rows (15/16 exact + 1 adjacent
+Next.js row), and the cache-disabled patch-differential judge flags 6/8
+vulnerable revisions and 4/8 fixed sides safe (3/8 pairs discriminated: SAP,
+Firecrawl, Next.js). Four fixed sides are non-safe: mcp-atlassian 0.17.0 and
+fast-mcp-telegram 0.30.1 return n.d. (resolve-once/fetch-later; the former has
+a local rebinding proof), while Vvveb 1.0.8.6 and smallcode 1.1.0 are
+source-read residuals (validate-before-decode + hard-coded port-443 pin;
+bracketed-IPv6 bypass). The first four pairs used direct DeepSeek, the added
+four OpenRouter with the same model ID. A whole-file generic baseline (with and
+without related context, first four pairs only) calls 3/4 vulnerable revisions
+vulnerable and 4/4 fixed revisions safe, but matches both tiered labels on only
+2/4 pairs (SAP and Next.js). Label evidence is tiered (reduced dynamic proof
+for mcp-atlassian and SAP-vulnerable; source review/judgement for the other six
+pairs); not a population estimate.
 
 ## E4 repeatability, factorial, and statistics
 
@@ -476,12 +480,13 @@ THREATS_DOC = """# Threats to validity
   not model-independent; no human adjudication was run.
 - **Temporal/static rules.** Semgrep versions and upstream rule commits are
   pinned; static-rule results are measurements of those configurations.
-- **Real-world tiers.** D3 has four historical CVE pairs, below the 10-20
-  target; two targets are not full builds (Firecrawl, Next.js) and labels for
-  fixed sides rely on code review where dynamic execution was unavailable.
-  Two other CVE targets are unusable here (WSO2 source not fetched / no javac;
-  Plex closed source). Reduced dynamic harnesses are noted for mcp-atlassian
-  and SAP.
+- **Real-world tiers.** D3 has eight historical CVE pairs, still below the
+  10-20 target; none of the added four (or Firecrawl/Next.js) is a full build
+  and labels rely on code review/judgement where dynamic execution was
+  unavailable; the first four pairs used direct DeepSeek and the added four
+  OpenRouter with the same model ID. Two other CVE targets are unusable here
+  (WSO2 source not fetched / no javac; Plex closed source). Reduced dynamic
+  harnesses are noted for mcp-atlassian and SAP only.
 - **Anonymized paths and evidence copies.** Absolute runner paths in copied JSON
   artifacts were normalized to repository-relative paths; counts, verdicts and
   labels were not altered. The package's offline check recomputes tables from
