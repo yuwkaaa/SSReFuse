@@ -1,4 +1,4 @@
-﻿# SecDev 2027 submission checklist
+# SecDev 2027 submission checklist
 
 Venue changed from EASE 2027 to ACM SecDev 2027 (12--13 July 2027,
 Shenzhen, China, co-located with FSE 2027).
