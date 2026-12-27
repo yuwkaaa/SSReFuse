@@ -34,10 +34,10 @@
 \draw[harrow] (cand.south) -- node[right=2pt, lab] {covered} (judge.north);
 
 % Row 3: definite / abstain
-\node[box, fill=white, text width=28mm] (definite) at (17,11)
+\node[box, fill=white, text width=28mm] (definite) at (17,15)
   {\textbf{definite}\\ \texttt{vulnerable} or \texttt{safe};\\ counted in selective};
 
-\node[box, fill=white, text width=31mm] (abstain) at (55,11)
+\node[box, fill=white, text width=31mm] (abstain) at (56,15)
   {\textbf{abstain}\\ \texttt{needs\_dynamic\_test};\\ not a negative fact};
 
 % Orthogonal clean arrows from judge to Row 3 (no diagonal label overlap)
@@ -55,11 +55,12 @@
    answers only, with $N$ and coverage.};
 
 % Pencil callout placed cleanly below views box with no border collision
-\node[note, anchor=north west] (pnote) at (128,26)
+\node[note, anchor=north west] (pnote) at (130,24)
   {Prober labels are used for\\ evaluation only; they are\\ never a method step.};
 
-% Dashed routing to Three reported views (completely clear of all boxes)
-\draw[pencilarrow] (nocand.east) -- (126,59) -- (126,55) -- (views.west |- 0,55);
-\draw[pencilarrow] (abstain.east) -- (124,11) |- (views.west);
+% Dashed routing from all three outcome states into Three reported views
+\draw[pencilarrow] (nocand.east) -- (124,59) -- (124,56) -- (views.west |- 0,56);
+\draw[pencilarrow] (abstain.east) -- (120,15) -- (120,47) -- (views.west |- 0,47);
+\draw[pencilarrow] (definite.south) -- (17,3.5) -- (124,3.5) -- (124,38) -- (views.west |- 0,38);
 \end{tikzpicture}
 \end{document}

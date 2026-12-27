@@ -14,31 +14,32 @@
 
 % Panel (a): D2 end-to-end F1 (independent methods; cascade omitted)
 \begin{axis}[xc, at={(22mm,20mm)}, anchor=south west, width=55mm, height=34mm, scale only axis,
-  xbar=0pt, bar width=2.2mm, y dir=reverse, ymin=-0.6, ymax=5.6, ytick={0,...,5},
+  xbar=0pt, bar width=2.2mm, bar shift=0pt, y dir=reverse, ymin=-0.6, ymax=5.6, ytick={0,...,5},
   yticklabels={Always-pos.,Semgrep up.,Inventory,Taint,Whole-file,Guard-aware},
-  xmin=0, xmax=1.20, xtick={0,0.25,0.5,0.75,1}, xticklabels={0,0.25,0.5,0.75,1},
+  xmin=0, xmax=1.22, xtick={0,0.25,0.5,0.75,1}, xticklabels={0,0.25,0.5,0.75,1},
   xmajorgrids, xlabel={D2 end-to-end F1 (LLM: 3-repeat mean; $N=36$)}, enlarge y limits=false,
   nodes near coords, nodes near coords align={horizontal},
   every node near coord/.append style={font=\tiny, text=inkK, /pgf/number format/.cd, fixed, fixed zerofill, precision=3}]
-\addplot[sGreen, draw=cbGreen!80!black, line width=0.35pt] table[x=f1, y=i, col sep=comma] {data/d2_f1.csv};
+\addplot[sBlue, draw=cbBlue!85!black, line width=0.35pt, restrict y to domain=0:3]
+  table[x=f1, y=i, col sep=comma] {data/d2_f1.csv};
+\addplot[sGreen, draw=cbGreen!80!black, line width=0.35pt, restrict y to domain=4:5]
+  table[x=f1, y=i, col sep=comma] {data/d2_f1.csv};
 \end{axis}
 \node[font=\scriptsize\bfseries, anchor=north west] at (0.5,60.5) {(a)};
 
 % Panel (b): mean reasoning tokens per repeat (D2 3 repeats, D1 3 repeats)
 \begin{axis}[xc, at={(117mm,20mm)}, anchor=south west, width=59mm, height=34mm, scale only axis,
-  xbar=0pt, bar width=3.2mm, y dir=reverse, ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
+  xbar=0pt, bar width=3.2mm, bar shift=0pt, y dir=reverse, ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
   yticklabels={D2 Whole-file,D2 Guard-aware,D1 Whole-file,D1 Guard-aware},
   xmin=0, xmax=600, xtick={0,150,300,450,600},
   xmajorgrids, xlabel={Reasoning tokens/repeat (thousands, cache off)},
   enlarge y limits=false,
   nodes near coords, nodes near coords align={horizontal},
   every node near coord/.append style={font=\tiny, text=inkK, /pgf/number format/.cd, fixed, fixed zerofill, precision=1}]
-\addplot[sOrange, draw=cbOrange!90!black, line width=0.35pt] coordinates {
-  (31.3,0)
-  (217.3,1)
-  (89.8,2)
-  (461.1,3)
-};
+\addplot[sBlue, draw=cbBlue!85!black, line width=0.35pt, y filter/.code={\ifnum\pgfmathresult=1\def\pgfmathresult{}\fi\ifnum\pgfmathresult=3\def\pgfmathresult{}\fi}]
+  table[x=tokens_k, y=i, col sep=comma] {data/d2_tokens.csv};
+\addplot[sOrange, draw=cbOrange!90!black, line width=0.35pt, y filter/.code={\ifnum\pgfmathresult=0\def\pgfmathresult{}\fi\ifnum\pgfmathresult=2\def\pgfmathresult{}\fi}]
+  table[x=tokens_k, y=i, col sep=comma] {data/d2_tokens.csv};
 \end{axis}
 \node[font=\scriptsize\bfseries, anchor=north west] at (86,60.5) {(b)};
 
