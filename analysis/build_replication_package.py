@@ -403,24 +403,28 @@ smallcode fetch: 2). The recall extension finds 16/16 sink rows within five
 lines (14 exact, 2 offset by 1-4 lines; Next.js extension target differs from
 the patch-diff target). Automatic slicer containment is 2/19 context blocks
 (Firecrawl only; vulnerable 1/1, fixed 1/5) after adding TypeScript/TSX
-grammar support (`tree-sitter-typescript`). The cache-disabled
-patch-differential judge flags 6/8 vulnerable revisions and 4/8 fixed sides
-safe (3/8 pairs discriminated: SAP, Firecrawl, Next.js); static/extension/loc
-targets for mcp-atlassian are attachments.py:194/198 while the judge runs at
-servers/main.py:486/504 (no outbound HTTP call). Four fixed sides are non-safe:
-two n.d. (mcp-atlassian 0.17.0 and fast-mcp-telegram 0.30.1 resolve once/fetch
-later; both confirmed by reduced local DNS-rebinding proofs) and two residuals
-with reduced local guard proofs (Vvveb 1.0.8.6 validates before decode and pins
-only port 443; smallcode 1.1.0 accepts bracketed IPv6; the smallcode proof
-invokes two shipped guard functions in Node only, not an HTTP/Playwright fetch).
-Vvveb/smallcode fixed contexts were re-run once after adding an omitted helper
-(verdicts unchanged). The first four pairs used direct DeepSeek, the added four
-OpenRouter with the same model ID. A whole-file generic baseline (with and
-without related context, first four pairs only) calls 3/4 vulnerable revisions
-vulnerable and 4/4 fixed revisions safe, but matches both tiered labels on only
-2/4 pairs (SAP and Next.js). Label evidence is tiered (reduced local proofs for
-mcp-atlassian, SAP-vulnerable, fast-mcp-telegram, Vvveb and smallcode; source
-review/judgement for the remaining labels); not a population estimate.
+grammar support (`tree-sitter-typescript`). The clean cache-disabled
+patch-differential judge uses neutral revision-relative context headings (no
+fixed/vulnerable labels) and all eight pairs via OpenRouter
+`deepseek/deepseek-v4.1-flash-1214` (alias not independently pinned); it flags
+6/8 vulnerable revisions (n.d. on mcp-atlassian 0.16.1 and smallcode 1.0.2)
+and calls 3/8 fixed sides safe (Firecrawl, Next.js, Typecho; 3/8 pairs
+discriminated). Five fixed sides are not judged safe: mcp-atlassian 0.17.0
+and SAP 0.45.2 return n.d.; fast-mcp-telegram 0.30.1, Vvveb 1.0.8.6 and
+smallcode 1.1.0 are residuals judged vulnerable. Four residual fixed sides
+(mcp-atlassian, fast-mcp, Vvveb, smallcode) have reduced local proofs; SAP
+fixed is safe by review; the Vvveb proof executes validateUrl() with resolve
+entries (:443 only), not getUrl()/html_entity_decode() (pre-decode is source
+review); smallcode proof is guard-level Node only. mcp-atlassian
+static/extension/loc targets are attachments.py:194/198 while the judge runs at
+servers/main.py:486/504 (no outbound HTTP call). Vvveb/smallcode contexts were
+corrected once in the earlier expansion pass; the clean run uses them. A
+whole-file generic baseline (with and without related context, first four pairs
+only) calls 3/4 vulnerable revisions vulnerable and 4/4 fixed revisions safe,
+but matches both tiered labels on only 2/4 pairs (SAP and Next.js). Label
+evidence is tiered (reduced local proofs for mcp-atlassian, SAP-vulnerable,
+fast-mcp-telegram, Vvveb and smallcode; source review/judgement for the rest);
+not a population estimate.
 
 ## E4 repeatability, factorial, and statistics
 
@@ -439,8 +443,9 @@ review/judgement for the remaining labels); not a population estimate.
   was not independently pinned.
 - Clean same-day fixed-round 2x2 ablation on the same 66 paired D1 variants:
   one cache-disabled repeat per cell, one LLM round in every cell, all four
-  cells run in a single invocation (`analysis/clean_factorial_runner.py`,
-  `clean_factorial_summary.csv`).
+  cells run in two same-day invocations after a host interruption (59 + 205
+  tasks; `analysis/clean_factorial/run_metadata.json`,
+  `analysis/clean_factorial_runner.py`, `clean_factorial_summary.csv`).
 - Two LLM methods (`whole_file_generic_high`, `guard_aware_high`) over the
   corrected 66-variant paired inventory set, three independent repeats on D1
   and three completed repeats on D2, temperature 0, high reasoning effort,
@@ -554,13 +559,20 @@ THREATS_DOC = """# Threats to validity
 - **Real-world tiers.** D3 has eight historical CVE pairs, still below the
   10-20 target; none of the added four (or Firecrawl/Next.js) is a full build
   and labels rely on code review/judgement where dynamic execution was
-  unavailable; the first four pairs used direct DeepSeek and the added four
-  OpenRouter with the same model ID. Two other CVE targets are unusable here
-  (WSO2 source not fetched / no javac; Plex closed source). Reduced local
-  proofs cover mcp-atlassian, SAP-vulnerable, fast-mcp-telegram, Vvveb and
-  smallcode (smallcode is guard-level Node only); the remaining labels rely on
-  source review/judgement. Automatic slicer containment is 2/19 context blocks
-  (Firecrawl only) after adding TypeScript/TSX grammar support.
+  unavailable. The clean patch-differential judge used neutral
+  revision-relative context headings on all eight pairs via OpenRouter
+  `deepseek/deepseek-v4.1-flash-1214` (alias provider-managed; not independently
+  pinned): 6/8 vulnerable revisions flagged, 3/8 fixed sides safe (Firecrawl,
+  Next.js, Typecho), 2 n.d. and 3 residual fixed sides judged vulnerable. Two
+  other CVE targets are unusable here (WSO2 source not fetched / no javac; Plex
+  closed source). Reduced local proofs cover mcp-atlassian, SAP-vulnerable,
+  fast-mcp-telegram, Vvveb and smallcode (smallcode is guard-level Node only);
+  the remaining labels rely on source review/judgement. Automatic slicer
+  containment is 2/19 context blocks (Firecrawl only) after adding
+  TypeScript/TSX grammar support; the slicer is a lab-tuned prototype (e.g.,
+  add_job mutator hint and D4 PHP $GLOBALS bootstrap; JS import extraction
+  handles CommonJS require only, not ES-module or .ts imports). D3 static checks
+  use custom Semgrep rules only; CodeQL and Psalm were not run on D3.
 - **Prompt specificity.** Guard-aware prompts include a 34-family bypass
   catalog and a 12-field schema with an explicit needs_dynamic_test option;
   this arm is project-specific and non-neutral relative to usage-only prompts.

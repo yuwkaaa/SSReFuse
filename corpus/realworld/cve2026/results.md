@@ -178,83 +178,85 @@ including the guard fields and reasoning, are in `patch-diff-results.json`.
 Cost of the stored run: 120,725 reasoning tokens for the eight judgements,
 high effort.
 
-A fresh cache-disabled repeat (`results/patch-diff-fresh.json`, direct DeepSeek,
-11 calls, 132,054 reasoning tokens, 628.7 s) returned `needs_dynamic_test` on both
-mcp-atlassian sides and vulnerable/safe for the other three pairs (SAP,
-Firecrawl at `page.goto` L299, Next.js). It flags 3/4 vulnerable revisions and
-3/4 fixed sides safe, with 3/4 pairs discriminated. The fresh repeat, not the
-stored run, is the primary row for these four pairs; no fallback
-route-interception verdict is counted in the patch-differential table.
+Earlier fresh repeats (before the neutral-label cleanup) used context labels
+describing each guard as fixed/vulnerable. Those runs are preserved locally
+(`results/patch-diff-fresh*.json`) but are superseded by the clean rerun below.
 
-### Added four pairs: fresh run on OpenRouter
+### Clean neutral-label rerun (2026-12-27, all eight pairs)
 
-The four pairs added on 2026-12-27 were judged fresh with the same prompt and
-high effort, cache disabled, through OpenRouter
-(`deepseek/deepseek-v4.1-flash-1214`, same model family alias (direct `deepseek-flash` vs OpenRouter `deepseek/deepseek-v4.1-flash-1214`; alias not independently verified); direct DeepSeek credit was
-exhausted). The run used 13 calls and 142,241 reasoning tokens
-(`results/patch-diff-fresh-expansion.json`). After the first pass, the judge
-asked for two fixed-side functions omitted from the context: `getUrl()` for
-Vvveb and `assertEndpointAllowed()` for smallcode. Both were added to
-`patch_diff.py` (along with the full getUrl slice for Vvveb) and the two fixed
-sides were rerun once (2 calls, 22,643 reasoning tokens,
-`results/patch-diff-fresh-expansion-retry.json`); the retry rows are used below.
+`patch_diff.py` now labels related-code blocks only by revision-relative path
+(`_context_label`), with no fixed/vulnerable wording. All eight pairs were
+rerun cache-disabled through OpenRouter `deepseek/deepseek-v4.1-flash-1214`
+(high effort, temperature 0; 26 calls, 251,445 reasoning tokens, 494.3 s wall
+with four workers; `results/patch-diff-clean.json`; sanitized transcript
+`analysis/transcripts/2026-12-27-d3-clean-labels.log`). The model alias is
+provider-managed and not independently pinned.
 
-| CVE | vulnerable | fixed (retry for Vvveb/smallcode) | guard seen on fetched value | discriminated |
-|---|---|---|---|---|
-| CVE-2026-55096 (fast-mcp-telegram) | vulnerable | needs_dynamic_test | yes | no |
-| CVE-2026-117552 (Typecho) | needs_dynamic_test | safe | yes | no |
-| CVE-2026-55232 (Vvveb) | vulnerable | vulnerable | no (validated pre-decode) | no |
-| CVE-2026-158899 (smallcode) | vulnerable | vulnerable | yes | no |
+| CVE | vulnerable | fixed | vulnerable verdict | fixed verdict | discriminated |
+|---|---|---|---:|---:|---:|
+| CVE-2026-27826/27825 (mcp-atlassian) | 0.16.1 | 0.17.0 | needs_dynamic_test | needs_dynamic_test | no |
+| CVE-2026-89111 (SAP Cloud SDK) | 0.45.1 | 0.45.2 | vulnerable | needs_dynamic_test | no |
+| CVE-2026-116066 (Firecrawl) | v2.11.585 | v2.11.586 | vulnerable | safe | yes |
+| CVE-2026-44578 (Next.js) | 15.5.15 | 15.5.16 | vulnerable | safe | yes |
+| CVE-2026-55096 (fast-mcp-telegram) | 0.30.0 | 0.30.1 | vulnerable | vulnerable | no |
+| CVE-2026-117552 (Typecho) | v1.3.0 | v1.3.1-rc | vulnerable | safe | yes |
+| CVE-2026-55232 (Vvveb) | 1.0.8.5 | 1.0.8.6 | vulnerable | vulnerable | no |
+| CVE-2026-158899 (smallcode) | 1.0.2 | 1.1.0 | needs_dynamic_test | vulnerable | no |
 
-- **fast-mcp-telegram 0.30.0** is flagged vulnerable: its guard checks literal
-  hostnames and private IP literals without resolving DNS. On 0.30.1 the judge
-  sees the added `getaddrinfo` loop but notes that validation resolves once and
-  httpx resolves again at fetch time (plus CGNAT), so it returns
-  `needs_dynamic_test` rather than safe; a reduced local DNS-rebinding proof
-  confirms the residual (below).
-- **Typecho v1.3.0** returns `needs_dynamic_test` because its caller
-  (`Widget/XmlRpc.php`, `pingbackPing` -> `new Pingback($source, $target)`) is
-  in a file the heuristic PHP slicer refuses (heredoc), so the sliced code does
-  not show request provenance. The fixed v1.3.1-rc side is called safe: safe
+Per-target notes:
+- **mcp-atlassian 0.16.1 / 0.17.0** — clean judge abstains on both sides
+  (`needs_dynamic_test`); the old stored run called both vulnerable, and the
+  local DNS-rebinding proof confirms the 0.17.0 fixed residual (B14).
+- **SAP Cloud SDK 0.45.1 / 0.45.2** — clean judge flags the vulnerable token
+  request and abstains on the fixed side; the fixed side is safe by review and
+  SAP-vulnerable is confirmed by the reduced dynamic harness.
+- **Firecrawl 2.11.585 / 2.11.586** — clean judge flags vulnerable/safe.
+- **Next.js 15.5.15 / 15.5.16** — clean judge flags vulnerable/safe.
+- **fast-mcp-telegram 0.30.0 / 0.30.1** — clean judge flags both sides
+  vulnerable: the fixed guard resolves once and httpx resolves again at fetch
+  time (plus CGNAT); the reduced local DNS-rebinding proof confirms the fixed
+  residual and the 0.30.0 canary fetch.
+- **Typecho v1.3.0 / v1.3.1-rc** — clean judge flags vulnerable/safe; safe
   mode resolves the host once, pins `CURLOPT_RESOLVE`, disables redirects, and
   clears proxy/socket options.
-- **Vvveb 1.0.8.5** is flagged vulnerable (IPv4-only `gethostbynamel()` check).
-  The retry fixed side 1.0.8.6 is also flagged: `validateUrl()` runs before
-  `html_entity_decode($url)`, its `CURLOPT_RESOLVE` entries are hard-coded to
-  port 443 (so other ports re-resolve), and CGNAT is not covered. Reduced local
-  proof (`analysis/d3_dynamic_proofs/vvveb_fixed_proof.php`,
-  `vvveb-fixed-results.json`): the shipped `validateUrl()` returns a port-443
-  pin for a port-19001 URL, and the actual curl + hosts rebinding reaches the
-  loopback canary after the second resolution.
-- **smallcode 1.0.2** is flagged vulnerable (dotted-quad denylist and no route
-  revalidation). The retry fixed side 1.1.0 is also flagged: route URLs are
+- **Vvveb 1.0.8.5 / 1.0.8.6** — clean judge flags both vulnerable. Source
+  review reports validation before `html_entity_decode($url)` and
+  `CURLOPT_RESOLVE` entries hard-coded to port 443 (other ports re-resolve;
+  CGNAT not covered). The reduced proof executes the shipped `validateUrl()`
+  plus curl resolve entries only: a port-19001 URL receives a port-443 pin and
+  curl reaches the loopback canary after the second resolution; the proof does
+  not call `getUrl()` or `html_entity_decode()`.
+- **smallcode 1.0.2 / 1.1.0** — clean judge abstains on the vulnerable side
+  (`needs_dynamic_test`) and flags the fixed side vulnerable: route URLs are
   revalidated and `hostVariants()` canonicalises IPv4-mapped IPv6, but
   `_assertUrlSafe` compares `u.hostname` against `'::1'` while Node returns
-  bracketed `[::1]`, so loopback IPv6 is still accepted. Reduced local proof
-  (`analysis/d3_dynamic_proofs/smallcode_fixed_proof.js`,
-  `smallcode-fixed-results.json`): shipped `assertEndpointAllowed` and
-  `_assertUrlSafe` both accept `http://[::1]:19001/`, while loopback 127 and
-  metadata controls are rejected.
-- **fast-mcp-telegram 0.30.1** fixed-side guard-only residual is also confirmed
-  by a real local DNS-rebinding proof
-  (`analysis/d3_dynamic_proofs/fastmcp_fixed_proof.py`,
-  `fastmcp-rebind-results.json`): `_validate_url_security` passes on the first
-  public answer and the subsequent real `httpx.get` connects to loopback; the
-  blocked-host control is rejected and the 0.30.0 vulnerable side reaches the
-  canary.
+  bracketed `[::1]`. The reduced local guard-level Node proof (shipped
+  `assertEndpointAllowed` and `_assertUrlSafe`) accepts `http://[::1]:19001/`
+  while rejecting loopback-127 and metadata controls.
 
-Note on the expanded D3 transparency: (1) base static recall is 0/8 at the declared wrapper/target lines, while base inventory still emits lower-level candidates (Typecho Client.php curl_exec: 1; Vvveb functions.php curl: 15; smallcode fetch: 2), none at the declared wrapper line; (2) the Vvveb and smallcode fixed-side contexts were re-run once after adding an omitted helper function?both verdicts remained vulnerable as in the first pass; (3) the Table 2 mcp-atlassian static/Ext/Loc target is `attachments.py:194/198`, whereas the patch-diff judge runs at `servers/main.py:486/504`, which has no outbound HTTP call; (4) the smallcode fixed-side proof invokes two shipped JS guard functions in Node only, not an HTTP/Playwright fetch.
+Transparency: (1) base static recall is 0/8 at the declared wrapper/target
+lines, while base inventory still emits lower-level candidates away from those
+lines (Typecho `Client.php` `curl_exec`: 1; Vvveb `functions.php` curl: 15;
+smallcode fetch: 2); D3 static checks use custom Semgrep rules only (CodeQL and
+Psalm were not run on D3); (2) the mcp-atlassian static/Ext/Loc target is
+`attachments.py:194/198`, whereas the patch-diff judge runs at
+`servers/main.py:486/504` (no outbound HTTP call); (3) the smallcode proof
+invokes two shipped JS guard functions in Node only, not an
+HTTP/Playwright fetch; (4) Vvveb/smallcode contexts were corrected once in the
+earlier expansion pass and the clean run uses those corrected contexts.
 
-Combined fresh repeat over all eight pairs: 6/8 vulnerable revisions flagged
-vulnerable (mcp-atlassian 0.16.1 and Typecho 1.3.0 return
-`needs_dynamic_test`), 4/8 fixed sides safe (SAP, Firecrawl, Next.js, Typecho),
-and 3/8 pairs discriminated. Two fixed sides are judge residuals (Vvveb,
-smallcode), two return `needs_dynamic_test` (mcp-atlassian, fast-mcp-telegram).
+Clean combined counts: **6/8** vulnerable revisions flagged vulnerable (n.d.
+on mcp-atlassian 0.16.1 and smallcode 1.0.2), **3/8** fixed sides safe
+(Firecrawl, Next.js, Typecho), **2/8** fixed sides n.d. (mcp-atlassian 0.17.0,
+SAP 0.45.2), **3/8** fixed sides judged vulnerable (fast-mcp 0.30.1, Vvveb
+1.0.8.6, smallcode 1.1.0), and **3/8** pairs discriminated (Firecrawl,
+Next.js, Typecho). Four residual fixed sides (mcp-atlassian, fast-mcp, Vvveb,
+smallcode) have reduced local proofs; SAP 0.45.2 is safe by review.
 
 A containment check with the automatic dataflow slicer on the 16 revisions
 (`analysis/d3_slicer_containment.py`, transcript
-`2026-12-27-d3-slicer-containment-tsfix.log`) reached 2/19 of the explicit related
-context blocks after switching .ts/.tsx files to the TypeScript grammar
+`2026-12-27-d3-slicer-containment-tsfix.log`) reached 2/19 of the explicit
+related context blocks after switching .ts/.tsx files to the TypeScript grammar
 (Firecrawl only; 17 missing, including all non-TypeScript contexts). The D3
 judge therefore still receives harness-attached context; automatic cross-file
 context recovery on D3 is not claimed.

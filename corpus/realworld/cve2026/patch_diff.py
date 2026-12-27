@@ -10,9 +10,9 @@ side's problem may only be visible at the fetch rather than at the check. A
 single-line slice therefore cannot answer the question, and the first run
 returned ``needs_dynamic_test`` on every fixed side. Each case now carries the
 related code from its own revision: guard definitions on the fixed side, and
-the check-then-fetch call site on the vulnerable side. The context is code, not
-a label: the judge still has to decide whether the guard constrains the value
-that is fetched.
+the check-then-fetch call site on the vulnerable side. Context headings
+are neutral revision-relative paths, not labels: the judge still has to
+decide whether the guard constrains the value that is fetched.
 
 Run from the repository root with the real API key in .env:
 
@@ -48,7 +48,6 @@ CASES = [
         "fixed_context": [{
             "path": "mcp-atlassian-0.17.0/mcp_atlassian/utils/urls.py",
             "line": 48,
-            "label": "validate_url_for_ssrf (fixed revision)",
         }],
         "lang": "python", "framework": "mcp-atlassian",
     },
@@ -60,7 +59,6 @@ CASES = [
         "fixed_context": [{
             "path": "sap-cloud-sdk-0.45.2/sap_cloud_sdk/core/_tenant.py",
             "line": 7,
-            "label": "_validate_tenant_subdomain (fixed revision)",
         }],
         "lang": "python", "framework": "sap-cloud-sdk",
     },
@@ -71,34 +69,27 @@ CASES = [
         "vulnerable_context": [{
             "path": "firecrawl-v2.11.585/apps/playwright-service-ts/api.ts",
             "line": 406,
-            "label": "route handler: assertSafeTargetUrl(url) before scrapePage(url) "
-                     "(vulnerable revision)",
         }],
         "fixed_context": [
             {
                 "path": "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts",
                 "line": 198,
-                "label": "browser context uses the local SSRF proxy (fixed revision)",
             },
             {
                 "path": "firecrawl-v2.11.586/apps/playwright-service-ts/api.ts",
                 "line": 82,
-                "label": "ssrfPrepareRequest installed on the proxy (fixed revision)",
             },
             {
                 "path": "firecrawl-v2.11.586/apps/playwright-service-ts/helpers/ssrf.ts",
                 "line": 15,
-                "label": "resolvePublicAddresses (fixed revision)",
             },
             {
                 "path": "firecrawl-v2.11.586/apps/playwright-service-ts/helpers/ssrf.ts",
                 "line": 52,
-                "label": "pinnedLookup (fixed revision)",
             },
             {
                 "path": "firecrawl-v2.11.586/apps/playwright-service-ts/helpers/ssrf.ts",
                 "line": 83,
-                "label": "ssrfPrepareRequest (fixed revision)",
             },
         ],
         "lang": "typescript", "framework": "playwright",
@@ -110,12 +101,10 @@ CASES = [
         "vulnerable_context": [{
             "path": "next-15.5.15/dist/server/lib/router-utils/resolve-routes.js",
             "line": 82,
-            "label": "resolveRoutes (same resolver in the vulnerable revision)",
         }],
         "fixed_context": [{
             "path": "next-15.5.16/dist/server/lib/router-utils/resolve-routes.js",
             "line": 82,
-            "label": "resolveRoutes (fixed revision)",
         }],
         "lang": "javascript", "framework": "next.js",
     },
@@ -126,12 +115,10 @@ CASES = [
         "vulnerable_context": [{
             "path": "fast-mcp-telegram-0.30.0/src/tools/messages/security.py",
             "line": 67,
-            "label": "literal host checks only, no DNS resolution (vulnerable revision)",
         }],
         "fixed_context": [{
             "path": "fast-mcp-telegram-0.30.1/src/tools/messages/security.py",
             "line": 74,
-            "label": "DNS resolution and address validation added (fixed revision)",
         }],
         "lang": "python", "framework": "fast-mcp-telegram",
     },
@@ -142,18 +129,15 @@ CASES = [
         "vulnerable_context": [{
             "path": "typecho-v1.3.0/var/Typecho/Http/Client.php",
             "line": 337,
-            "label": "Client::send curls resolved URL with no safe mode (vulnerable revision)",
         }],
         "fixed_context": [
             {
                 "path": "typecho-v1.3.1-rc/var/Typecho/Http/Client.php",
                 "line": 261,
-                "label": "setSafeMode switch (fixed revision)",
             },
             {
                 "path": "typecho-v1.3.1-rc/var/Typecho/Http/Client.php",
                 "line": 412,
-                "label": "safe mode pins the resolved address (fixed revision)",
             },
         ],
         "lang": "php", "framework": "typecho",
@@ -165,12 +149,10 @@ CASES = [
         "vulnerable_context": [{
             "path": "vvveb-1.0.8.5/system/functions.php",
             "line": 1775,
-            "label": "IPv4-only validateUrl returns URL unchanged (vulnerable revision)",
         }],
         "fixed_context": [{
             "path": "vvveb-1.0.8.6/system/functions.php",
             "line": 1800,
-            "label": "getUrl calls validateUrl and applies CURLOPT_RESOLVE (fixed revision)",
         }],
         "lang": "php", "framework": "vvveb",
     },
@@ -181,16 +163,21 @@ CASES = [
         "vulnerable_context": [{
             "path": "smallcode-v1.0.2/src/compiled/providers/ssrf_guard.js",
             "line": 41,
-            "label": "IPv4-only metadata/loopback guard (vulnerable revision)",
         }],
         "fixed_context": [{
             "path": "smallcode-v1.1.0/src/compiled/providers/ssrf_guard.js",
             "line": 117,
-            "label": "full assertEndpointAllowed + hostVariants guard (fixed revision)",
         }],
         "lang": "javascript", "framework": "smallcode",
     },
 ]
+
+
+
+def _context_label(path: str) -> str:
+    """Neutral context heading: path relative to the revision root."""
+    parts = path.split("/")
+    return "/".join(parts[1:]) if len(parts) > 1 else path
 
 
 def _one(judge: LLMJudge, file: str, line: int, lang: str, framework: str,
@@ -199,7 +186,7 @@ def _one(judge: LLMJudge, file: str, line: int, lang: str, framework: str,
         str(SRC / file), line, "realworld-patch-diff",
         hint={"lang": lang, "framework": framework},
         context=[{"path": str(SRC / item["path"]), "line": item["line"],
-                  "label": item.get("label", "")} for item in context],
+                  "label": _context_label(item["path"])} for item in context],
     )
     return {
         "file": file,
@@ -218,7 +205,7 @@ def _one(judge: LLMJudge, file: str, line: int, lang: str, framework: str,
         "unknowns": judgement.unknowns,
         "rounds": judgement.rounds,
         "slice_lines": judgement.slice_lines,
-        "context": [item["label"] for item in context],
+        "context": [_context_label(item["path"]) for item in context],
         "requested": judgement.requested,
         "parse_error": judgement.parse_error,
         "reasoning_tokens": judgement.reasoning_tokens,

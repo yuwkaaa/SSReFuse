@@ -48,8 +48,8 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E3 D3 eight historical CVE pairs (16 revisions, PHP included; four added
       2026-12-27) documented as exploratory case study (unified revision
       denominators; below 10--20 target; base 0/8 candidates at declared wrapper/target lines, extension
-      16/16 sink rows; fresh judge 6/8 vulnerable revisions flagged, 4/8 fixed
-      sides safe, 3/8 pairs discriminated; whole-file generic baseline on first
+      16/16 sink rows; clean neutral-label judge 6/8 vulnerable revisions flagged,
+      3/8 fixed sides safe, 2 n.d. + 3 residuals, 3/8 pairs discriminated; whole-file generic baseline on first
       four pairs matches both tiered labels on 2/4 pairs)
 - [x] E4 three cache-disabled repeats on D1/D2/D4, exact McNemar on modal
       predictions, bootstrap CIs, flip rates, abstention sensitivity in
@@ -64,7 +64,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       2x2 cells have three repeats (means: whole-file generic 0.994, whole-file
       guard-aware 0.994, slice generic 0.974, slice guard-aware 0.914)
 - [x] Clean same-day fixed-round 2x2 (one cache-disabled repeat per cell, one
-      LLM round in all four cells, single invocation; `analysis/clean_factorial/`):
+      LLM round in all four cells, two same-day invocations (59 + 205 tasks); `analysis/clean_factorial/`):
       whole-file generic F1 1.000, whole-file guard-aware 0.991, local-slice
       generic 0.981, local-slice guard-aware 0.911; 0.061/0.080 guard-aware drop
       coincides with the checklist on context-poor slices (0.019 from context
@@ -111,7 +111,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       modal exact McNemar p=0.008 vs local guard and p=0.5 vs whole-file; D2
       dataflow+guard 0.973 vs local guard 0.921, dataflow+generic 0.965 and
       whole-file 1.000; D4 dataflow+generic 1.000, dataflow+guard 0.972 vs
-      matched local guard+full helpers 0.927 and matched whole-file+helpers
+      matched local guard+full helpers 0.928 and matched whole-file+helpers
       1.000), paper Tables 3/8/10 rows plus appendix matched-batch/paired-test
       tables 15/16 and RQ2/RQ4/Discussion/Threats updates,
       `docs/R2-DATAFLOW-SLICE-2026-12-26.md`
@@ -129,7 +129,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
       anonymity scan; latest rebuild 2026-12-27 after D5/audit/TS/Express/paper updates
       (tar sha256
-      `98918adccb1e4213e39af0bc3e6fa521bf0b63edb61c7e6490a00f83408bee1a`; 13 fresh
+      `69ef1e82d3f82a97545a2804545365edacddc9481c6d0798fb4b04582c596e5d`; 13 fresh
       paper tables byte-verified; clean-extraction verification
       `analysis/transcripts/2026-12-27-d5-clean-verify.log` passed;
       networkless Docker verification passed for an earlier build (log
@@ -139,6 +139,7 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - [x] Round-13 reviewer fixes (2026-12-27): fixed abstract N (Semgrep 66, CodeQL Python 25, Psalm 16; CodeQL JS 0/0.933), removed variant-level p=0.008 claim and added template-level sign tests (D1 0/4 p=0.125, D4 0/5 p=0.0625; `analysis/template_level_stats.json`, package result); D3 extension metadata now programmatically records declared/matched line and offset (14 exact, 2 offset; Next.js extension target differs from patch-diff target); D3 fresh verdicts packaged (`results/d3_fresh_verdicts.csv`) and verifier recomputes D3 counts (6/8 vulnerable flagged, 4/8 fixed safe = 2 n.d. + 2 reduced-proof residuals, 3/8 discriminated, 16/16 extension); express control wording fixed (stock F1 0.75; 0.889 is D4 JS custom, 0.933 D1 JS custom); Qwen D4 overclaim narrowed; D4 control wording qualified (controls from prior D1/D2 run); D2 stored-report note and heldout README updated; paper page limit kept (content + Acknowledgment end p.10); package rebuilt/verified
 - [x] Round-12 D3 expansion + Express control (2026-12-27): D3 doubled from four to eight CVE-2026 pairs (16 revisions; PHP added via Typecho/Vvveb, plus fast-mcp-telegram and smallcode); base static 0/8 sink-line candidates, extension 16/16 rows within five lines (14 exact, 2 offset by 1-4; Next.js proxy target differs from patch-diff target); fresh cache-disabled judge: original four direct DeepSeek 3/4 vulnerable/3/4 fixed safe, added four OpenRouter (model alias not verified) 3/4 vulnerable/1/4 fixed safe, combined 6/8 vulnerable revisions flagged and 4/8 fixed sides safe (3/8 discriminated); Vvveb/smallcode fixed sides are source-read residuals, fast-mcp/Typecho n.d. on one side; corrected Firecrawl fresh table value (L299 vulnerable/safe, no L263 fallback counted); six-route Express control for stock CodeQL JS (3/3 vulnerable, 2/3 safe FP); paper Table 2/text/RQ1/RQ4/Threats/Conclusion and package docs updated; page limit kept (content + Acknowledgment end p.10).
 - [x] Round-15 anti-fabrication/Gemini audit fixes (2026-12-27): D3 slicer containment corrected to 2/19 after TypeScript/TSX grammar support (`tree-sitter-typescript==0.23.2` in `pyproject.toml`/`requirements-lock.txt`; Firecrawl only, vulnerable 1/1 + fixed 1/5); Semgrep upstream JS recall disclosed as 0% at all tiers with per-language F1 and six-route Express control 0/6 (new `results/express_control_semgrep.json`, package verifier checks both 2/19 and 0/6); D3 wrapper/target-line nuance (base 0/8 at declared lines; lower-level inventory candidates), Vvveb/smallcode retry and smallcode guard-level Node proof, mcp-atlassian judge-file mismatch footnoted; Table 2 spacing/footnotes fixed; unified tier-local template definition (27/12/6/8; Table 13/17 note), D5 rows added to Tables 5/9 (including Qwen D5 7.6x reasoning-token contrast); token ratio corrected to 0.88-5.83x; prompt-catalog/schema bias and D5 self-evaluation contamination disclosed; Qwen model-alias caveat; `d2-py-011` FP added; unparsable counts corrected; Figures 1/2/4 text/labels updated and rebuilt; package rebuilt/clean-verified (18 pages total, content+Acknowledgment end p.10).
+- [x] Round-16 source/audit fixes (2026-12-27): removed `(fixed/vulnerable revision)` labels and descriptions from D3 context headings (`patch_diff._context_label` neutral revision-relative paths) and reran clean 8-pair judge via OpenRouter (26 calls/251,445 reasoning tokens; 6/8 vulnerable flagged, 3/8 fixed safe, 2 n.d.+3 residuals, 3/8 discriminated: Firecrawl/Next.js/Typecho); updated Table 2/footnotes, paper/D3 reports/verifier/package docs; Table 13 caption corrected (separate tuple duplicates vs structural near-duplicates); Figure 1 bottom note wrapped; Sec 5.4 matched-batch token/time replaced with matched-batch numbers (87,641 vs 148,287/167,516 tokens, 1.7-1.9x; 371.5 vs 1,178.3/635.6 s, 1.7-3.2x) while direct-arm 25,577/123,387 and 3.8x moved to direct arms; Sec 7 Table 11 ref fixed; D1/D2 parser-era unparsable counts corrected (2 repaired+3 unparsable / 1 repaired+1 unparsable); Table 4 two-invocation caption fixed; py-012 FP and py-027/js-027 first-sink dedup note added; Vvveb proof scope qualified (validateUrl :443 only, pre-decode source review); exact status-row recomputation fixes 0.928/0.552/0.944/0.181 cells; template_level_stats repo/package paths clarified; slicer lab-tuned heuristics/CommonJS-only imports and D3 Semgrep-only caveats added.
 - [ ] E8 independent human clean-room reproduction (another person, separate
       machine/container; record discrepancies and fixes)
 - [ ] Final author-side checks before HotCRP submission: strip any remaining

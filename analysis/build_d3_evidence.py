@@ -33,34 +33,50 @@ NEW_REVISIONS = {
 
 def main() -> int:
     rows = []
-    fresh = json.loads((RES / "patch-diff-fresh.json").read_text(encoding="utf-8"))
-    for row in fresh["rows"]:
-        cve = row["cve"]
-        vuln_rev, fixed_rev = OLD_REVISIONS[cve]
-        for side, rev in (("vulnerable", vuln_rev), ("fixed", fixed_rev)):
-            rows.append({
-                "pair": cve, "revision": rev, "side": side,
-                "verdict": row[side]["verdict"],
-                "run": "2026-12-25-fresh", "endpoint": "deepseek-direct",
-                "model": "deepseek-flash",
-            })
-    expansion = json.loads((RES / "patch-diff-fresh-expansion.json").read_text(encoding="utf-8"))
-    retry = json.loads((RES / "patch-diff-fresh-expansion-retry.json").read_text(encoding="utf-8"))
-    retry_fixed = {r["cve"]: r["fixed"] for r in retry["rows"]}
-    for row in expansion["rows"]:
-        cve = row["cve"]
-        vuln_rev, fixed_rev = NEW_REVISIONS[cve]
-        fixed_obj = retry_fixed.get(cve, row["fixed"])
-        fixed_run = ("2026-12-27-retry" if cve in retry_fixed else "2026-12-27-expansion")
-        for side, rev, obj, run in (
-                ("vulnerable", vuln_rev, row["vulnerable"], "2026-12-27-expansion"),
-                ("fixed", fixed_rev, fixed_obj, fixed_run)):
-            rows.append({
-                "pair": cve, "revision": rev, "side": side,
-                "verdict": obj["verdict"],
-                "run": run, "endpoint": "openrouter",
-                "model": "deepseek/deepseek-v4.1-flash-1214",
-            })
+    clean_path = RES / "patch-diff-clean.json"
+    if clean_path.exists():
+        clean = json.loads(clean_path.read_text(encoding="utf-8"))
+        for row in clean["rows"]:
+            cve = row["cve"]
+            revs = OLD_REVISIONS.get(cve) or NEW_REVISIONS[cve]
+            vuln_rev, fixed_rev = revs
+            for side, rev in (("vulnerable", vuln_rev), ("fixed", fixed_rev)):
+                rows.append({
+                    "pair": cve, "revision": rev, "side": side,
+                    "verdict": row[side]["verdict"],
+                    "run": "2026-12-27-clean-labels",
+                    "endpoint": clean.get("provider", "openrouter"),
+                    "model": clean.get("model", "deepseek/deepseek-v4.1-flash-1214"),
+                })
+    else:
+        fresh = json.loads((RES / "patch-diff-fresh.json").read_text(encoding="utf-8"))
+        for row in fresh["rows"]:
+            cve = row["cve"]
+            vuln_rev, fixed_rev = OLD_REVISIONS[cve]
+            for side, rev in (("vulnerable", vuln_rev), ("fixed", fixed_rev)):
+                rows.append({
+                    "pair": cve, "revision": rev, "side": side,
+                    "verdict": row[side]["verdict"],
+                    "run": "2026-12-25-fresh", "endpoint": "deepseek-direct",
+                    "model": "deepseek-flash",
+                })
+        expansion = json.loads((RES / "patch-diff-fresh-expansion.json").read_text(encoding="utf-8"))
+        retry = json.loads((RES / "patch-diff-fresh-expansion-retry.json").read_text(encoding="utf-8"))
+        retry_fixed = {r["cve"]: r["fixed"] for r in retry["rows"]}
+        for row in expansion["rows"]:
+            cve = row["cve"]
+            vuln_rev, fixed_rev = NEW_REVISIONS[cve]
+            fixed_obj = retry_fixed.get(cve, row["fixed"])
+            fixed_run = ("2026-12-27-retry" if cve in retry_fixed else "2026-12-27-expansion")
+            for side, rev, obj, run in (
+                    ("vulnerable", vuln_rev, row["vulnerable"], "2026-12-27-expansion"),
+                    ("fixed", fixed_rev, fixed_obj, fixed_run)):
+                rows.append({
+                    "pair": cve, "revision": rev, "side": side,
+                    "verdict": obj["verdict"],
+                    "run": run, "endpoint": "openrouter",
+                    "model": "deepseek/deepseek-v4.1-flash-1214",
+                })
     with (OUT_DIR / "d3-fresh-verdicts.csv").open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=["pair", "revision", "side", "verdict",
                                                 "run", "endpoint", "model"])

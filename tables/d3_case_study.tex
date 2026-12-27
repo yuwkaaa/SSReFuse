@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Exploratory D3 case study (eight CVE-2026 pairs, 16 revisions, three ecosystems). Base = hit/measured vulnerable revisions at the declared wrapper/target line (fixed sides lack a target line); Ext.\ = recovered sink rows over all 16 revisions (8 vulnerable + 8 fixed); Loc./Regex = non-Semgrep fallbacks on vulnerable revisions (hit line; first four pairs only); Judge V/F = cache-disabled patch-differential repeat at fix-patch target locations with curated context (first four direct \texttt{deepseek-flash}, last four OpenRouter \texttt{deepseek-v4.1-flash-1214}; alias not independently verified; not an automatic pipeline; \texttt{n.d.}=\texttt{needs\_dynamic\_test}); labels tiered (proof/source review).}
+\caption{Exploratory D3 case study (eight CVE-2026 pairs, 16 revisions, three ecosystems). Base = hit/measured vulnerable revisions at the declared wrapper/target line (fixed sides lack a target line); Ext.\ = recovered sink rows over all 16 revisions (8 vulnerable + 8 fixed); Loc./Regex = non-Semgrep fallbacks on vulnerable revisions (hit line; first four pairs only); Judge V/F = cache-disabled patch-differential repeat at fix-patch target locations with neutral revision-relative context headings (all eight OpenRouter \texttt{deepseek-v4.1-flash-1214}; alias not independently verified; not an automatic pipeline; \texttt{n.d.}=\texttt{needs\_dynamic\_test}); labels tiered (proof/source review).}
 \label{tab:d3}
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -10,18 +10,18 @@
 \textbf{Target (Lang.)} & \textbf{Vuln./fixed} & \textbf{Base} & \textbf{Ext.} & \textbf{Loc./Regex} & \textbf{Judge V/F} & \textbf{Note}\\
 \midrule
 \texttt{mcp-atl.} (Py) & 0.16.1/0.17.0 & 0/1 & 2/2 & L194/L194 & n.d./n.d.$^\ddagger$$^\P$ & DNS rebind residual\\
-SAP SDK (Py) & 0.45.1/0.45.2 & 0/1$^\S$ & 2/2 & L74/L74 & vuln./safe & fix reviewed\\
+SAP SDK (Py) & 0.45.1/0.45.2 & 0/1$^\S$ & 2/2 & L74/L74 & vuln./n.d. & fix reviewed\\
 Firecrawl (TS) & 2.11.585/586 & 0/1 & 2/2$^\dagger$ & L299/L299$^\dagger$ & vuln./safe & proxy pins IP\\
 Next.js (JS) & 15.5.15/16 & 0/1 & 2/2$^\dagger$ & L628$^\dagger$/L628$^\dagger$ & vuln./safe & rejects abs.\ target\\
-fast-mcp (Py) & 0.30.0/0.30.1 & 0/1 & 2/2 & --- & vuln./n.d. & fetch re-resolves\\
-Typecho (PHP) & v1.3.0/rc & 0/1 & 2/2 & --- & n.d./safe & pins IP; caller unsliced\\
-Vvveb (PHP) & 1.0.8.5/.6 & 0/1 & 2/2 & --- & vuln./vuln.$^\parallel$ & decode + :443 pin gap\\
-smallcode (JS) & 1.0.2/1.1.0 & 0/1 & 2/2 & --- & vuln./vuln.$^\parallel$ & bracket IPv6 residual\\
+fast-mcp (Py) & 0.30.0/0.30.1 & 0/1 & 2/2 & --- & vuln./vuln. & fetch re-resolves\\
+Typecho (PHP) & v1.3.0/rc & 0/1 & 2/2 & --- & vuln./safe & pins resolved IP\\
+Vvveb (PHP) & 1.0.8.5/.6 & 0/1 & 2/2 & --- & vuln./vuln.$^\parallel$ & :443 proof; pre-decode src\\
+smallcode (JS) & 1.0.2/1.1.0 & 0/1 & 2/2 & --- & n.d./vuln.$^\parallel$ & bracket IPv6 residual\\
 \midrule
-\textbf{Total} & \textbf{16 rev.} & \textbf{0/8} & \textbf{16/16 (14 exact + 2 off.)} & \textbf{4/4 v.$^*$} & \textbf{6/8; 4/8 safe} & \textbf{2 n.d.; 2 residual}\\
+\textbf{Total} & \textbf{16 rev.} & \textbf{0/8} & \textbf{16/16 (14 exact + 2 off.)} & \textbf{4/4 v.$^*$} & \textbf{6/8; 3/8 safe} & \textbf{2 n.d.; 3 vuln.}\\
 \bottomrule
 \end{tabular}}
 \\[1pt]
 \raggedright\scriptsize
-$^*$Loc./Regex ran on first four pairs; regex alone hits 1/4 added sinks. $^\dagger$Import-following pass; extension scans \texttt{proxy-request.js:26} vs.\ patch-diff \texttt{router-server.js:628/629}. $^\ddagger$Stored run vuln./vuln.; local proof confirms 0.17.0 residual. $^\S$SAP rescan 0; fixed sides not misses. $^\P$mcp-atlassian static/Ext/Loc target \texttt{attachments.py:194/198}; judge runs at \texttt{servers/main.py:486/504}, which has no outbound HTTP call. $^\parallel$Vvveb/smallcode fixed contexts were re-run once after adding an omitted helper (verdicts unchanged); the smallcode proof is guard-level Node only. \textbf{Fixed non-safe (2 n.d.; 2 judge residuals):} mcp-atlassian 0.17.0 and fast-mcp 0.30.1 re-resolve (B14), judged \texttt{n.d.}; Vvveb pins :443 only; smallcode misses \texttt{[::1]}; reduced local proofs confirm all four.
+$^*$Loc./Regex ran on first four pairs; regex alone hits 1/4 added sinks. $^\dagger$Import-following pass; extension scans \texttt{proxy-request.js:26} vs.\ patch-diff \texttt{router-server.js:628/629}. $^\ddagger$Stored run vuln./vuln.; reduced proof confirms 0.17.0 residual. $^\S$SAP rescan 0; fixed sides not misses. $^\P$mcp-atlassian static/Ext/Loc target \texttt{attachments.py:194/198}; judge runs at \texttt{servers/main.py:486/504}, which has no outbound HTTP call. $^\parallel$Vvveb/smallcode fixed contexts were re-run once after adding an omitted helper (verdicts unchanged); the smallcode proof is guard-level Node only. Vvveb reduced proof executes \texttt{validateUrl()} with its resolve entries (:443 only), not \texttt{getUrl()}/\texttt{html\_entity\_decode()}; the pre-decode claim is source review. \textbf{Fixed non-safe judgments (5/8):} mcp-atlassian 0.17.0 and SAP 0.45.2 return \texttt{n.d.}; fast-mcp 0.30.1, Vvveb 1.0.8.6 and smallcode 1.1.0 are residuals judged vulnerable; reduced local proofs cover mcp-atlassian, SAP-vulnerable, fast-mcp, Vvveb and smallcode; SAP-fixed is safe by review.
 \end{table}

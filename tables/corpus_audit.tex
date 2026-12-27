@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{D1 corpus characteristics and integrity audit. The distinct structural count discounts the five scaffolding near-duplicate pairs; the 72 variants occupy 67 distinct (guard, flow, sink, label) tuples, with the five near-duplicate pairs sharing a tuple.}
+\caption{D1 corpus characteristics and integrity audit. Distinct structural variants = 67 after collapsing the five near-duplicate structural pairs ($\ge 0.80$); separately, the 72 variants occupy 67 distinct (guard, flow, sink, label) tuples because five different variant pairs share a tuple.}
 \label{tab:audit}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -17,6 +17,7 @@ Attack families / values & 34 / 137 (+ 1 OOB instrument, 1 benign control) \\
 Probe rows / label mismatches & 7,806 / 0 \\
 Exact duplicate groups & 0 \\
 Near-duplicate structural pairs ($\ge 0.80$) & 5 (scaffolding / client pairs) \\
+Duplicate (guard, flow, sink, label) tuples & 5 pairs: \texttt{py-001/002}, \texttt{js-001/002}, \texttt{py/js-019}, \texttt{py/js-025}, \texttt{py/js-028} \\
 Same-behavior duplicate groups & 0 \\
 Distinct structural variants & 67 (behaviorally 72) \\
 Comments naming guard or label & 43 (stripped before all LLM prompts) \\

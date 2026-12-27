@@ -194,6 +194,79 @@ def _write(path: Path, lines: list[str]) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def _status_score(statuses: list[tuple[str, str]]) -> dict:
+    dtp = dfp = dfn = dtn = abv = abs_ = 0
+    for label, status in statuses:
+        if status == "vulnerable":
+            if label == "vulnerable":
+                dtp += 1
+            else:
+                dfp += 1
+        elif status == "safe":
+            if label == "vulnerable":
+                dfn += 1
+            else:
+                dtn += 1
+        else:
+            if label == "vulnerable":
+                abv += 1
+            else:
+                abs_ += 1
+    n = len(statuses)
+    fp_ai = dfp + abs_
+    fn_ai = dfn + abv
+    p_ai = dtp / (dtp + fp_ai) if dtp + fp_ai else 0.0
+    r_ai = dtp / (dtp + fn_ai) if dtp + fn_ai else 0.0
+    f1_ai = 2 * p_ai * r_ai / (p_ai + r_ai) if p_ai + r_ai else 0.0
+    spec_ai = dtn / (dtn + fp_ai) if dtn + fp_ai else 0.0
+    ba_ai = (r_ai + spec_ai) / 2
+    tp, fp, fn = dtp, dfp, dfn + abv
+    p = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * p * rec / (p + rec) if p + rec else 0.0
+    return {
+        "n": n, "definite_tp": dtp, "definite_fp": dfp,
+        "definite_fn": dfn, "definite_tn": dtn,
+        "abstain_vuln": abv, "abstain_safe": abs_,
+        "f1": f1, "f1_ai": f1_ai,
+        "mcc_ai": _mcc(dtp, fp_ai, fn_ai, dtn),
+        "balanced_accuracy_ai": ba_ai, "specificity_ai": spec_ai,
+        "coverage": 1 - (abv + abs_) / n if n else 0.0,
+        "abstention_rate": (abv + abs_) / n if n else 0.0,
+    }
+
+
+def _mean_status_metrics(rows: list[dict], status_key: str):
+    """Exact repeat means from per-variant status/verdict rows (no 4-dp intermediate rounding)."""
+    by_repeat: dict[int, list[tuple[str, str]]] = {}
+    for row in rows:
+        rep = int(row["repeat"])
+        status = str(row.get(status_key) or row.get("status") or row.get("verdict") or "")
+        if status not in ("vulnerable", "safe"):
+            status = "abstain"
+        by_repeat.setdefault(rep, []).append((row["label"], status))
+    if not by_repeat:
+        return {}, []
+    per_repeat = [_status_score(by_repeat[r]) for r in sorted(by_repeat)]
+    out = {}
+    for field in per_repeat[0]:
+        value = sum(m[field] for m in per_repeat) / len(per_repeat)
+        out[field] = int(round(value)) if field == "n" else value
+    return out, sorted(by_repeat)
+
+
+def _exact_dataflow_mean(root: Path, dataset: str, method: str):
+    path = root / "results" / "dataflow_slice_variant_status.csv"
+    if not path.is_file():
+        return None
+    rows = [r for r in csv.DictReader(path.open(encoding="utf-8"))
+            if r.get("dataset") == dataset and r.get("method") == method]
+    if not rows:
+        return None
+    metrics, repeats = _mean_status_metrics(rows, "verdict")
+    return metrics, repeats
+
+
 def _dataflow_row(root: Path, dataset: str, method: str):
     """Mean metrics and repeat count for a dataflow-slice arm, if measured."""
     path = root / "results" / "dataflow_slice_summary.json"
@@ -203,7 +276,15 @@ def _dataflow_row(root: Path, dataset: str, method: str):
     agg = data.get("aggregate", {}).get(f"{dataset}|{method}")
     if not agg:
         return None
-    return dict(agg["mean"]), list(agg.get("repeats", []))
+    mean = dict(agg["mean"])
+    repeats = list(agg.get("repeats", []))
+    exact = _exact_dataflow_mean(root, dataset, method)
+    if exact is not None:
+        exact_mean, exact_repeats = exact
+        if len(exact_repeats) == len(repeats):
+            mean.update(exact_mean)
+            repeats = exact_repeats
+    return mean, repeats
 
 
 def _dataflow_label(prefix: str, repeats: list[int]) -> str:
@@ -657,7 +738,7 @@ def _table_factorial_clean(root: Path) -> list[str]:
         "% generated from clean same-day fixed-round 2x2 summary",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Clean same-day, fixed-round 2$\\times$2 ablation on the 66 paired D1 variants: one cache-disabled repeat per cell, one LLM round in every cell, identical model, prompts, and schema within each schema arm, run in a single invocation. F1 is end-to-end (abstention as no alert); MCC is abstention-as-incorrect; coverage and abstention are shares; reasoning tokens are the per-cell total. A single repeat cannot estimate run-to-run variance; the three-repeat mixed-batch table (Appendix) shows the same ordering.}",
+        "\\caption{Clean same-day, fixed-round 2$\\times$2 ablation on the 66 paired D1 variants: one cache-disabled repeat per cell, one LLM round in every cell, identical model, prompts, and schema within each schema arm, run in two invocations on the same day after a host interruption (59 + 205 tasks). F1 is end-to-end (abstention as no alert); MCC is abstention-as-incorrect; coverage and abstention are shares; reasoning tokens are the per-cell total. A single repeat cannot estimate run-to-run variance; the three-repeat mixed-batch table (Appendix) shows the same ordering.}",
         "\\label{tab:factorial-clean}",
         "\\footnotesize",
         "\\setlength{\\tabcolsep}{2.2pt}",
@@ -876,6 +957,23 @@ def _table_d4(root: Path) -> list[str]:
     rows = list(csv.DictReader(
         (root / "results" / "d4_metrics.csv").open(encoding="utf-8")))
     by_label = {r["method"]: _d4_row(r) for r in rows}
+    # Recompute LLM-arm means from per-repeat status rows so rounding is done
+    # once, at display precision (avoids 0.1805 -> 0.180 double-rounding).
+    repeat_status = root / "results" / "d4_repeat_status.csv"
+    if repeat_status.is_file():
+        rs_rows = list(csv.DictReader(repeat_status.open(encoding="utf-8")))
+        direct_map = {
+            "Whole-file generic LLM (route file only)": "whole_file_generic",
+            "Whole-file generic LLM (+ imported helpers)": "whole_file_with_context",
+            "LLM guard-aware (no imports)": "guard_no_context",
+            "LLM guard-aware (+ imported helpers)": "guard_with_context",
+        }
+        for label_key, summary_key in direct_map.items():
+            sub = [r for r in rs_rows if r.get("method") == summary_key]
+            if sub and label_key in by_label:
+                exact, _ = _mean_status_metrics(sub, "status")
+                if exact:
+                    by_label[label_key].update(exact)
     labels = [
         ("Always-positive", "Always-pos."),
         ("Semgrep upstream", "Semgrep upstream"),
@@ -1012,8 +1110,13 @@ def _table_matched(root: Path) -> list[str]:
             item = agg.get(f"{ds}|{method}")
             if not item:
                 continue
-            m = item["mean"]
+            m = dict(item["mean"])
             reps = len(item.get("repeats", []))
+            exact = _exact_dataflow_mean(root, ds, method)
+            if exact is not None:
+                exact_mean, exact_repeats = exact
+                if len(exact_repeats) == reps:
+                    m.update(exact_mean)
             n_label = n
             name = {
                 "whole_file_generic": "whole file, generic",
@@ -1083,7 +1186,7 @@ def _table_pairstats(root: Path) -> list[str]:
         "% generated from results/dataflow_slice_summary.json paired_tests",
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Exact two-sided McNemar tests on matched-batch predictions (definite correctness only; abstentions count as incorrect). A/B gives the number of cases correct only under A and only under B; p is the exact two-sided test; n is the discordant count. ``Modal variant'' uses the majority verdict across all repeats on the 66/36/18 variant set; ``repeat-1 location'' uses the 64/36/18 flagged-location set on repeat 1 (D1 has two locations that each carry two vulnerable variants, so variant- and location-level discordances differ). D4 whole file is route-only; local-window rows attach full helpers; dataflow guard attaches auto-sliced helpers. These descriptive tests condition on these small labs and treat cross-language template replicas as independent; template-clustered sign tests are reported in Section~5.2 (D1 0 vs.\\ 4, p=0.125; D4 whole-file vs.\\ dataflow 0 vs.\\ 5, p=0.0625; results in \\texttt{results/template\\_level\\_stats.json}).}",
+        "\\caption{Exact two-sided McNemar tests on matched-batch predictions (definite correctness only; abstentions count as incorrect). A/B gives the number of cases correct only under A and only under B; p is the exact two-sided test; n is the discordant count. ``Modal variant'' uses the majority verdict across all repeats on the 66/36/18 variant set; ``repeat-1 location'' uses the 64/36/18 flagged-location set on repeat 1 (D1 has two locations that each carry two vulnerable variants, so variant- and location-level discordances differ). D4 whole file is route-only; local-window rows attach full helpers; dataflow guard attaches auto-sliced helpers. These descriptive tests condition on these small labs and treat cross-language template replicas as independent; template-clustered sign tests are reported in Section~5.2 (D1 0 vs.\\ 4, p=0.125; D4 whole-file vs.\\ dataflow 0 vs.\\ 5, p=0.0625; results in \\texttt{template\\_level\\_stats.json}; package copy \\texttt{results/template\\_level\\_stats.json}, repository source \\texttt{analysis/template\\_level\\_stats.json}).}",
         "\\label{tab:pairstats}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{1.6pt}",

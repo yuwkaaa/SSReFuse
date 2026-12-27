@@ -787,6 +787,7 @@ def main() -> int:
             "qwen_d1_variant_status.csv",
             "second_reasoning_summary.json",
             "d1_probe_result.json", "d4_metrics.csv", "d4_summary.json",
+            "d4_repeat_status.csv",
             "d5_metrics.csv", "d5_deepseek_summary.json", "d5_qwen_summary.json",
         ]
         for name in copied_results:
@@ -925,8 +926,8 @@ def main() -> int:
         expected = {
             "pairs": 8,
             "vulnerable_revisions_flagged": 6,
-            "fixed_sides_safe": 4,
-            "fixed_sides_vulnerable_residual": 2,
+            "fixed_sides_safe": 3,
+            "fixed_sides_vulnerable_residual": 3,
             "fixed_sides_needs_dynamic_test": 2,
             "pairs_discriminated": 3,
             "extension_rows": 16,
@@ -982,7 +983,7 @@ def main() -> int:
         table_path = root / "expected" / "tables" / "paper" / "d3_case_study.tex"
         if table_path.exists():
             table_text = table_path.read_text(encoding="utf-8")
-            for token in ("0/8", "16/16", "6/8; 4/8 safe"):
+            for token in ("0/8", "16/16", "6/8; 3/8 safe"):
                 if token not in table_text:
                     failures.append(f"D3 static table missing recomputed token {token!r}")
             # Per-row table correspondence with the de-identified verdict CSV.

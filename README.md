@@ -308,22 +308,27 @@ candidates at the declared wrapper/target lines, while the base inventory still
 emits lower-level candidates away from those wrapper lines (Typecho `Client.php`
 `curl_exec`: 1; Vvveb `functions.php` curl: 15; smallcode fetch: 2); a
 recall-oriented rule file finds all 16 sink rows (both sides of each pair,
-because the fixed source still contains the sink). Automatic slicer containment
-is 2/19 context blocks (Firecrawl only; vulnerable 1/1, fixed 1/5) after the
-TypeScript/TSX grammar fix (`tree-sitter-typescript`); Vvveb/smallcode fixed
-contexts were re-run once after adding an omitted helper (verdicts unchanged),
-and the smallcode proof invokes shipped JS guard functions in Node only, not an
-HTTP/Playwright fetch. The patch-differential test holds the model, prompt and
-thinking budget constant and gives each revision its own guard code: the fresh
-cache-disabled repeat flags 6/8 vulnerable revisions and calls 4/8 fixed sides
-safe (SAP, Firecrawl, Next.js, Typecho); four fixed sides are non-safe:
-mcp-atlassian 0.17.0 and fast-mcp-telegram 0.30.1 (resolve once/fetch later;
-both confirmed by reduced local DNS-rebinding proofs) plus Vvveb 1.0.8.6
-(pins :443 only) and smallcode 1.1.0 (misses bracketed IPv6), both with reduced
-local guard proofs. The mcp-atlassian table target is attachments.py:194/198
-while the judge runs at servers/main.py:486/504 (no outbound HTTP call). The
-first four pairs used direct `deepseek-flash`, the added four OpenRouter
-`deepseek/deepseek-v4.1-flash-1214` (model alias not independently verified).
+because the fixed source still contains the sink). These D3 static checks use
+custom Semgrep rules only; CodeQL and Psalm were not run on D3. Automatic slicer
+containment is 2/19 context blocks (Firecrawl only; vulnerable 1/1, fixed 1/5)
+after the TypeScript/TSX grammar fix (`tree-sitter-typescript`); the slicer is
+a lab-tuned prototype (e.g., `add_job`/D4 `$GLOBALS` hints; JS imports only
+CommonJS `require`). Vvveb/smallcode fixed contexts were re-run once after
+adding an omitted helper in the earlier expansion pass; the smallcode proof
+invokes shipped JS guard functions in Node only, not an HTTP/Playwright fetch.
+The clean patch-differential test uses neutral revision-relative context
+headings (no fixed/vulnerable labels), holds model/prompt/thinking budget
+constant, and was rerun cache-disabled on all eight pairs via OpenRouter
+`deepseek/deepseek-v4.1-flash-1214` (alias not independently verified): it flags
+6/8 vulnerable revisions (n.d. on mcp-atlassian 0.16.1 and smallcode 1.0.2) and
+calls 3/8 fixed sides safe (Firecrawl, Next.js, Typecho); five fixed sides are
+not judged safe: mcp-atlassian 0.17.0 and SAP 0.45.2 return n.d.; fast-mcp
+0.30.1, Vvveb 1.0.8.6 and smallcode 1.1.0 are residuals judged vulnerable
+(four residual fixed sides have reduced local proofs; SAP fixed is safe by
+review). The Vvveb reduced proof executes `validateUrl()` with resolve entries
+(:443 only), not `getUrl()`/`html_entity_decode()` (pre-decode is source review).
+The mcp-atlassian table target is attachments.py:194/198 while the judge runs at
+servers/main.py:486/504 (no outbound HTTP call).
 Arm D (LLM locator)
 and arm E (plain regex) ran on the original four pairs only: base rules were
 0/4, the locator found 4/4 sinks and judged 4/4 vulnerable, and regex found 4/4
@@ -391,8 +396,9 @@ The E3/E4/E5/E8 pass adds:
   0.993±0.012) and guard-aware F1 0.933/0.957/0.933 (mean 0.941±0.013; flip
   2/36). The oracle-assisted cascade
   is excluded from independent comparisons. D3 covers eight historical CVE
-  revision pairs (16 revisions including PHP; 3/8 pairs discriminated, 6/8
-  vulnerable revisions flagged, 4/8 fixed sides safe) as an exploratory case
+  revision pairs (16 revisions including PHP; clean neutral-label run: 3/8
+  pairs discriminated, 6/8 vulnerable revisions flagged, 3/8 fixed sides safe)
+  as an exploratory case
   study; a whole-file generic baseline (first four pairs only) matches both
   tiered labels on 2/4 pairs (misses Firecrawl vulnerable, clears the
   mcp-atlassian residual). See `analysis/heldout/` and
@@ -462,7 +468,7 @@ The E3/E4/E5/E8 pass adds:
   0.982 (F1_ai 0.979) vs local guard 0.908 and matched whole-file 0.991 (modal
   exact McNemar p=0.008 vs local guard; p=0.5 vs whole-file); D2 dataflow+guard
   0.973 vs local guard 0.921; D4 dataflow+generic 1.000, dataflow+guard 0.972
-  vs matched local guard+full helpers 0.927 and matched whole-file+helpers
+  vs matched local guard+full helpers 0.928 and matched whole-file+helpers
   1.000. See `analysis/dataflow_slice/` and
   `docs/R2-DATAFLOW-SLICE-2026-12-26.md`.
 - **E6/E7:** measured cost table and figure in `analysis/costs.csv`,
