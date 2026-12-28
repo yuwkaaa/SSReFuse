@@ -486,8 +486,9 @@ The E3/E4/E5/E8 pass adds:
   separate `sensitivity-supplement.zip` with the post-hoc omission analysis and
   Table 18 verifier (counts 900 rows, folds 318, summary 50; package-mode and
   counts-only checks passed). Clean-extraction transcripts are
-  `analysis/transcripts/2026-12-28-clean-verify.log` and
-  `analysis/transcripts/2026-12-28-sensitivity-verify.log`; latest package
+  `analysis/transcripts/2026-12-28-clean-verify.log`,
+  `analysis/transcripts/2026-12-28-sensitivity-verify.log`, and
+  `analysis/transcripts/2026-12-28-linux-wsl-clean-verify.log`; latest package
   sha256 values are recorded in `docs/SECDEV-2027-COMPLIANCE.md`; networkless
   Docker verification passed for a prior build
   (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures

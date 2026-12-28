@@ -57,6 +57,8 @@ def test_sensitivity_outputs_match_paper_table_and_guide_values():
     assert abs(d1a["max"] - 0.097326) < 1e-5
     assert abs(d2a["min"] - 0.044444) < 1e-5
     assert abs(d2a["max"] - 0.066667) < 1e-5
+    for row in result["summary"]:
+        assert row["positive"] + row["zero"] + row["negative"] == row["omissions"]
 
 
 def test_counts_roundtrip_matches_direct_computation():

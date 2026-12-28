@@ -862,11 +862,11 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
         "files": manifest_files,
     }
     (out_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n",
-                                           encoding="utf-8")
+                                           encoding="utf-8", newline="\n")
     checksum_lines = [f"{item['sha256']}  {item['path']}" for item in manifest_files]
     checksum_lines.append(f"{_sha256(out_dir / 'MANIFEST.json')}  MANIFEST.json")
     (out_dir / "CHECKSUMS.sha256").write_text("\n".join(checksum_lines) + "\n",
-                                              encoding="utf-8")
+                                              encoding="utf-8", newline="\n")
 
     if tar_path is not None:
         tar_path.parent.mkdir(parents=True, exist_ok=True)
@@ -874,7 +874,7 @@ def build_package(out_dir: Path, tar_path: Path | None) -> Path:
             tar.add(out_dir, arcname="replication-package")
         tar_digest = _sha256(tar_path)
         tar_path.with_suffix(tar_path.suffix + ".sha256").write_text(
-            f"{tar_digest}  {tar_path.name}\n", encoding="utf-8")
+            f"{tar_digest}  {tar_path.name}\n", encoding="utf-8", newline="\n")
     return out_dir
 
 

@@ -119,12 +119,14 @@ no network and no API key are required.
 
 Author-side status: the base package and sensitivity supplement were rebuilt
 on 2026-12-28 after the post-hoc omission analyses and paper shortening
-(base tar sha256 `39063dcbf8ff3f42bfb6e70bdd48f2435cfb526d836e67c65ee1d1c2db575b57`;
-supplement zip sha256 `8453118225155724f6c8b62c748a071e75f67f809d1d093fc44a936df48ac89e`).
+(base tar sha256 `8235eaabf0d20f5314882a32842a17dcae1255dc0248e7cf2dee4300186bd4ae`;
+supplement zip sha256 `df778b375982400e2cc61f895aec08862285370a20f9ff79d1cb897bf2a9bfef`).
 The base passed clean-extraction offline verification
 (`analysis/transcripts/2026-12-28-clean-verify.log`); the supplement passed
 clean-extraction package-mode and counts-only verification
-(`analysis/transcripts/2026-12-28-sensitivity-verify.log`). Networkless Docker
+(`analysis/transcripts/2026-12-28-sensitivity-verify.log`). Both packages
+also passed offline Linux/WSL clean-extraction checks with GNU sha256sum and
+`cmp` of the recomputed Table 18 (`analysis/transcripts/2026-12-28-linux-wsl-clean-verify.log`); the package `.sha256` and `CHECKSUMS.sha256` files use LF line endings for Linux. Handover folder with sheet plus `inbox/` is prepared at `results/e8-handover/`. Networkless Docker
 verification passed for an earlier build; see prior log
 `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. A clean handover
 sheet is `docs/Phieu_E8_nguoi_tai_lap.md`. The independent person's

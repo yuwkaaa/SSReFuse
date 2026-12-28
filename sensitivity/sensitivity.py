@@ -74,7 +74,7 @@ TABLE_ROWS = (
 )
 
 TABLE_HEADER = (
-    "\\begin{table}[H]\n"
+    "\\begin{table}[tbp]\n"
     "\\caption{Post-hoc omissions. $\\Delta$ is the difference in mean scores\n"
     "(A minus B). For D1, D2 and D5-Q, A uses the whole file and B a local\n"
     "guard-aware slice. D2-M uses the matched OpenRouter batch. D5-Q uses\n"
@@ -361,9 +361,12 @@ def derive_from_counts_rows(count_rows: list) -> dict:
             }
         meta = subset_order[key]
         method = row["method"]
-        meta["methods"].setdefault(method, {})[str(row["repeat"])] = {
-            k: int(row[k]) for k in ("TP", "FP", "FN", "TN", "Upos", "Uneg")
-        }
+        counts = {k: int(row[k]) for k in ("TP", "FP", "FN", "TN", "Upos", "Uneg")}
+        if sum(counts.values()) != int(row["n_variants"]):
+            raise ValueError(
+                f"counts do not sum to n_variants for {key} {method}: {counts}"
+            )
+        meta["methods"].setdefault(method, {})[str(row["repeat"])] = counts
         counts_by_key.setdefault(key, []).append(row)
 
     folds_rows = []
@@ -411,6 +414,7 @@ def derive_from_counts_rows(count_rows: list) -> dict:
                 positive = sum(1 for x in deltas if x > 0)
                 negative = sum(1 for x in deltas if x < 0)
                 zero = len(deltas) - positive - negative
+                assert positive + zero + negative == len(deltas)
                 summary_rows.append({
                     "comparison": name, "axis": axis, "metric": metric,
                     "full_delta": full["delta_A_minus_B"],

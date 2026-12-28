@@ -1,4 +1,4 @@
-wrote C:\Users\user\AppData\Local\Temp\tmpx0hkh_p5\results\offline_metrics\metrics.csv and C:\Users\user\AppData\Local\Temp\tmpx0hkh_p5\expected\tables\e2_metrics.md
+wrote C:\Users\user\AppData\Local\Temp\tmph8si6lq0\results\offline_metrics\metrics.csv and C:\Users\user\AppData\Local\Temp\tmph8si6lq0\expected\tables\e2_metrics.md
 # E4 repeatability and statistical analysis
 
 - paired inventory variants: N=66
@@ -75,10 +75,10 @@ The app-cluster bootstrap resamples only the three applications in D1;
 it is reported for transparency and its interval should be read with that
 small number of clusters in mind. Repeated runs do not add independent
 applications.
-wrote C:\Users\user\AppData\Local\Temp\tmpx0hkh_p5\expected\tables\e4_statistics.md
-tables regenerated under C:\Users\user\AppData\Local\Temp\tmpx0hkh_p5\expected\tables
-fresh tables regenerated under C:\Users\user\AppData\Local\Temp\tmpx0hkh_p5\expected\tables\fresh (13 files)
-figures written under C:\Users\user\AppData\Local\Temp\tmpx0hkh_p5\expected\figures
+wrote C:\Users\user\AppData\Local\Temp\tmph8si6lq0\expected\tables\e4_statistics.md
+tables regenerated under C:\Users\user\AppData\Local\Temp\tmph8si6lq0\expected\tables
+fresh tables regenerated under C:\Users\user\AppData\Local\Temp\tmph8si6lq0\expected\tables\fresh (13 files)
+figures written under C:\Users\user\AppData\Local\Temp\tmph8si6lq0\expected\figures
 dataflow recompute: 1830 prediction rows, 1854 variant-status rows, 118 slice-audit rows
 qwen-on D1 recompute: 396 prediction rows, 396 variant-status rows
 template-level stats recompute: 9 comparisons verified
