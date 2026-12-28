@@ -1,0 +1,13 @@
+rows: counts=900 folds=318 summary=50
+MATCH counts.csv sha256=366fdef36868ffaa
+MATCH folds.csv sha256=23c84f1b58718bf7
+MATCH summary.csv sha256=7a398b67f40a9ade
+MATCH sensitivity_omissions.tex sha256=99c083fccb4e8816
+COUNTS-ONLY CHECK PASSED
+== package ==  
+rows: counts=900 folds=318 summary=50
+MATCH counts.csv sha256=366fdef36868ffaa
+MATCH folds.csv sha256=23c84f1b58718bf7
+MATCH summary.csv sha256=7a398b67f40a9ade
+MATCH sensitivity_omissions.tex sha256=99c083fccb4e8816
+SENSITIVITY PASSED FROM PACKAGE

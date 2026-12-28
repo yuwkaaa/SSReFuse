@@ -475,26 +475,31 @@ The E3/E4/E5/E8 pass adds:
   `figures/fig3_cost_effectiveness.pdf`; leakage/robustness summary in
   `analysis/e6_e7_report.md`.
 - **E8 artifact:** `python analysis/build_replication_package.py` builds an
-  anonymous replication package whose offline verifier checks package data,
-  regenerates all thirteen data-driven paper tables (E2, E3-D2, E4, E5, D4, D5,
-  three-repeat and clean 2x2 factorial, coverage, cost, runtime divergence,
-  matched batch, paired exact tests) from saved CSV/JSON artifacts and
-  compares them byte-for-byte with `expected/tables/paper/`; the build fails on
-  any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
+  anonymous base replication package whose offline verifier checks package data,
+  regenerates the thirteen base data-driven paper tables (E2, E3-D2, E4, E5,
+  D4, D5, three-repeat and clean 2x2 factorial, coverage, cost, runtime
+  divergence, matched batch, paired exact tests) from saved CSV/JSON artifacts
+  and compares them byte-for-byte with `expected/tables/paper/`; the build fails
+  on any drift. Only taxonomy, corpus-audit, attack-family legend, and D3
   case-study tables are static copies (D3 is in the body; taxonomy/audit/legend
-  are appendix tables). Clean-extraction transcript is
-  `analysis/transcripts/2026-12-27-d5-clean-verify.log` (including D3 recompute from packaged
-  verdict/extension CSVs, slicer containment 2/19, Express Semgrep control 0/6,
-  and template-level stats); the latest package sha256 is recorded in
-  `docs/SECDEV-2027-COMPLIANCE.md`; networkless Docker verification passed for
-  a prior build (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures and booktabs
-  tables in the muted reference style are under `figures/` and `tables/`.
+  are appendix tables). `analysis/build_sensitivity_supplement.py` builds the
+  separate `sensitivity-supplement.zip` with the post-hoc omission analysis and
+  Table 18 verifier (counts 900 rows, folds 318, summary 50; package-mode and
+  counts-only checks passed). Clean-extraction transcripts are
+  `analysis/transcripts/2026-12-28-clean-verify.log` and
+  `analysis/transcripts/2026-12-28-sensitivity-verify.log`; latest package
+  sha256 values are recorded in `docs/SECDEV-2027-COMPLIANCE.md`; networkless
+  Docker verification passed for a prior build
+  (`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`). Paper figures
+  and booktabs tables in the muted reference style are under `figures/` and
+  `tables/`.
 - **Paper draft:** `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-  (SecDev 2027 anonymous `acmart`, 18 pages total: content + Acknowledgment end
-  on p.10, references p.11, appendix pp.12--18; 17 tables: 8 body tables in
-  first-mention order plus 9 appendix tables (cost 9, D4 10, D5 11, taxonomy
+  (SecDev 2027 anonymous `acmart`, 17 pages total: content + Acknowledgment end
+  on p.9, references p.10, appendix pp.11--17; 18 tables: 8 body tables in
+  first-mention order plus 10 appendix tables (cost 9, D4 10, D5 11, taxonomy
   12, corpus audit 13, attack-family legend 14, three-repeat 2x2 15, matched
-  batch 16, paired exact tests 17); 5 figures); compliance map in
+  batch 16, paired exact tests 17, post-hoc omissions 18); 5 figures; body
+  shortened after advisor feedback); compliance map in
   `docs/SECDEV-2027-COMPLIANCE.md`, submission checklist in
   `docs/SUBMISSION-CHECKLIST.md`.
 - **2026-12-25 reviewer follow-up:** fresh cache-disabled one-round and

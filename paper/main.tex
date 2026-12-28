@@ -52,26 +52,22 @@ constrains the value that actually reaches the socket across redirects, DNS
 re-resolution, and URL spellings. We present \textsc{SSReFuse}, a synthetic
 execution-validated benchmark of SSRF guard semantics and an empirical
 evaluation of static and LLM-assisted detection in Python, Node.js, and PHP.
-Four synthetic tiers provide 150 prober-confirmed variants---primary lab D1
-(72 variants; 66 paired over 27 tier-local templates), frozen held-out D2 (36),
-multi-file D4 (18), and post-hoc single-file D5 in three new apps (24)---paired
-with an exploratory real-world set D3 of eight CVE-2026 revision pairs. On
-D1's paired set, static baselines score F1~0.619 (upstream Semgrep, $N=66$),
-0.850 (CodeQL Python, $N=25$), and 0.923 (Psalm PHP, $N=16$); CodeQL JavaScript
-rises from 0.000 out-of-box on our custom router to 0.933 with a custom source
-model ($N=25$). Un-orchestrated whole-file LLM prompting reaches mean F1~0.994
-(D1), 0.993 (D2), and 1.000/0.989 (D5, DeepSeek/Qwen), compared to 0.914,
-0.941, and 0.881/0.978 for local guard-aware prompting (Qwen arms tie on D5).
-In a matched three-repeat batch (1,830 rows, 1,883 calls), tree-sitter backward
-slicing raises guard-aware F1 from 0.908 to 0.982 on D1 (4 vs.\ 0 discordant
-templates, $p=0.125$; descriptive), 0.921 to 0.973 on D2, and 0.928 to 0.972 on
-D4, still short of matched whole-file on D1 (0.991); attaching imported helpers
-on D4 lifts whole-file and guard-aware F1 from 0.611/0.525 to 1.000/0.957. On
-D3, base static rules miss 8/8 declared vulnerable sink lines, a post-hoc
-extension recovers 16/16 revision rows (14 exact, 2 offset), and a conditional
-patch-differential judge with neutral context headings flags 6/8 vulnerable
-revisions and clears 3/8 fixed sides (3/8 pairs discriminated), illustrating
-that this setup is not an automatic pipeline.
+Four synthetic tiers provide 150 prober-confirmed variants---D1 (72 variants;
+66 paired over 27 tier-local templates), frozen held-out D2 (36), multi-file
+D4 (18), and post-hoc D5 (24)---plus an exploratory real-world set D3 of eight
+CVE-2026 revision pairs. On D1's paired set, upstream Semgrep scores F1~0.619
+($N=66$), CodeQL Python 0.850 ($N=25$), and Psalm PHP 0.923 ($N=16$); CodeQL
+JavaScript rises from 0.000 to 0.933 with a custom source model ($N=25$).
+Whole-file LLM prompting averages F1~0.994, 0.993, and 1.000/0.989 on D1, D2,
+and D5 (DeepSeek/Qwen), versus 0.914, 0.941, and 0.881/0.978 for local
+guard-aware prompting. In a matched three-repeat batch (1,830 rows), backward
+slicing raises guard-aware F1 from 0.908 to 0.982 on D1, 0.921 to 0.973 on D2,
+and 0.928 to 0.972 on D4, still below matched whole-file on D1 (0.991); D4
+helper context lifts whole-file/guard-aware F1 from 0.611/0.525 to
+1.000/0.957. On D3, base static rules miss 8/8 declared vulnerable sink lines,
+a post-hoc extension recovers 16/16 revision rows, and a conditional
+patch-differential judge flags 6/8 vulnerable revisions and clears 3/8 fixed
+sides (3/8 pairs discriminated); this setup is not an automatic pipeline.
 \end{abstract}
 
 \begin{CCSXML}
@@ -89,64 +85,54 @@ that this setup is not an automatic pipeline.
 
 \section{Introduction}
 
-Server-side request forgery (SSRF)~\cite{cwe918,owaspssrf} turns a web application into a network proxy
-for an attacker: a request-controlled URL reaches an outbound client, and the
-server's network position exposes internal services, cloud metadata endpoints,
-or local files that are unreachable from the public internet. Although the bug
-class is well known, evaluating SSRF detectors is unusually sensitive to
-semantic and runtime context. A handler may parse a URL, resolve its hostname,
-reject private IP ranges, and disable HTTP redirects, yet remain vulnerable
-because the client performs a second DNS lookup at connection time. A second
-handler may contain nearly identical validation code and be safe because it
-connects directly to the validated IP address while carrying the hostname in
-the \texttt{Host} header. Static pattern matchers see the same guard shape in
-both handlers; the true label depends on which value reaches the socket and how
-a specific runtime parses and fetches it.
+Server-side request forgery (SSRF)~\cite{cwe918,owaspssrf} turns an application
+into a network proxy: a request-controlled URL reaches an outbound client and
+exposes internal services, cloud metadata, or local files. Evaluating SSRF
+detectors is unusually sensitive to semantic and runtime context. A handler may
+parse a URL, resolve its hostname, reject private IPs, and disable redirects
+yet remain vulnerable because the client resolves DNS again at connection time;
+another handler with the same guard shape may connect to the validated IP while
+carrying the hostname in the \texttt{Host} header. Static matchers see the same
+guard shape; the true label depends on which value reaches the socket and how
+the runtime parses and fetches it.
 
-Current SSRF evaluation leaves two practical gaps. First, code-level corpora
-rarely verify labels by execution~\cite{ding2025}, and syntactic rules cannot
-tell ineffective guards from effective ones without running bypass payloads.
-Second, LLM-assisted detection studies often report a single cached pass, which
-blends together candidate coverage, abstentions, label-leaking comments, and
-run-to-run instability~\cite{ullah2024,li2025}.
+Current evaluation leaves two gaps: code corpora rarely verify labels by
+execution~\cite{ding2025}, so syntactic rules cannot separate ineffective
+guards without bypass payloads, and LLM-assisted studies often report one
+cached pass that blends candidate coverage, abstentions, label-leaking
+comments, and run instability~\cite{ullah2024,li2025}.
 
 We present \textsc{SSReFuse}, an execution-validated benchmark and empirical
-study of static and LLM-assisted SSRF detection across Python, Node.js, and
-PHP. Its primary lab (D1) contains 72 variants (54 vulnerable, 18 safe) across
-16 guard/flow codes and no-guard controls, tested by a hermetic prober with 34
-attack families (137 payloads), fake internal services, an OOB canary, and a
-TTL=0 DNS-rebinding zone. Matching variants across runtimes isolates how
-parsers and clients change guard behavior. We pair D1 with a frozen held-out
-tier (D2, 36 cases), a multi-file tier (D4, 18 variants), a post-hoc
-single-file replication tier (D5, 24 variants), an exploratory real-world set
-(D3, eight CVE pairs), and separate Juice Shop and WAF oracle checks kept
-outside scored detector tables.
+study of static and LLM-assisted SSRF detection across Python, Node.js, and PHP.
+D1 contains 72 variants (54 vulnerable, 18 safe) across 16 guard/flow codes and
+no-guard controls, tested by a hermetic prober with 34 attack families (137
+payloads), fake internal services, an OOB canary, and a TTL=0 DNS-rebinding
+zone. Matching variants across runtimes isolates how parsers and clients change
+guard behavior. We pair D1 with frozen held-out D2 (36), multi-file D4 (18),
+post-hoc single-file D5 (24), exploratory real-world D3 (eight CVE pairs), and
+Juice Shop/WAF oracle checks outside scored tables.
 
 This paper makes three contributions:
 \begin{enumerate}
-\item \textbf{Execution-validated benchmark and integrity audit.} We release
-  150 prober-confirmed variants across 12 synthetic apps with zero label
-  mismatches (D1--D2/D4--D5; 27/12/6/8 tier-local templates), eight exploratory
-  D3 CVE pairs, and audits for duplication, multi-owner attribution, and
-  comment leakage.
+\item \textbf{Execution-validated benchmark and integrity audit.} 150
+  prober-confirmed variants across 12 synthetic apps with zero label mismatches
+  (D1--D2/D4--D5; 27/12/6/8 tier-local templates), eight exploratory D3 CVE
+  pairs, and audits for duplication, attribution, and comment leakage.
 \item \textbf{Measurement protocol for LLM-assisted triage.} Multi-view
   scoring, comment stripping, cache-disabled repeats with variant/template
   tests and flip splits, cross-model checks, and token/time accounting expose
   stored-cache inflation and abstention effects.
 \item \textbf{Empirical findings on evaluation fragility.} Dynamic labels
-  surface cross-runtime divergences invisible to pattern rules; candidate
-  generation and framework modeling remain primary bottlenecks; stored
-  mixed-cache runs inflate guard-aware F1 (0.952 vs.\ 0.914 fresh); safe
-  controls flip up to 16.7\% at temperature~0 on D1/D2 (3/6 on D4 route-only);
-  and abstention coverage drives D2's F1 gap. Backward dataflow slicing narrows
-  local-window guard-aware losses across D1/D2/D4
-  (0.908$\rightarrow$0.982, 0.921$\rightarrow$0.973, 0.928$\rightarrow$0.972)
-  without beating matched whole-file on D1/D2.
+  surface cross-runtime divergences; candidate generation and framework
+  modeling remain bottlenecks; stored mixed-cache runs inflate guard-aware F1
+  (0.952 vs.\ 0.914 fresh); safe controls flip up to 16.7\% at temperature~0 on
+  D1/D2 (3/6 on D4 route-only); abstention coverage drives D2's F1 gap; and
+  backward slicing narrows local-window losses across D1/D2/D4 without beating
+  matched whole-file on D1/D2.
 \end{enumerate}
-The anonymous package ships an offline verifier that regenerates all 13
-data-driven tables (Tables~1, 3--11, 15--17) without API keys and recomputes D3
-counts from packaged CSVs; taxonomy, corpus-audit, and payload tables are
-static.
+The anonymous package ships an offline verifier for 13 base tables (Tables~1,
+3--11, 15--17) and a separate supplementary verifier for Table~18; taxonomy,
+corpus-audit, and payload tables are static.
 
 \section{Background and Related Work}
 
@@ -154,36 +140,36 @@ static.
 
 Jabiyev et al.~\cite{jabiyev2021} analyzed over 60 SSRF reports and proposed a
 reverse-proxy defense. SSRFuzz~\cite{wang2024} combines 86 PHP sink models,
-dynamic taint inference, and fuzzing (28 SSRFs, 25 new, 27 apps). Artemis
+dynamic taint inference, and fuzzing (28 SSRFs, 25 new, 27 apps); Artemis
 \cite{ji2025} couples LLM-assisted specification extraction with
-inter-procedural PHP taint analysis (106 SSRFs, 24 CVEs, 250 apps); SSRFSeek
+inter-procedural PHP taint (106 SSRFs, 24 CVEs, 250 apps); SSRFSeek
 \cite{zhou2025} pairs CPG taint with DeepSeek-R1; Al-talak and
-Abbass~\cite{altalak2021} use deep-learning classification. Unlike discovery tools, SSReFuse pairs
-vulnerable guards with minimal safe controls across three runtimes and verifies
-both dynamically.
+Abbass~\cite{altalak2021} use deep-learning classification. SSReFuse instead
+pairs vulnerable guards with minimal safe controls across three runtimes and
+verifies both dynamically.
 
 \subsection{LLM-Assisted Static Analysis and Reliability}
 
 IRIS~\cite{li2025} infers CWE-specific CodeQL specifications plus path triage
-(doubling detections at 84.82\% average false discovery rate);
+(doubling detections at 84.82\% false discovery rate);
 KNighter~\cite{yang2025knighter} synthesizes Linux kernel checkers from
 patches; SecLLMHolmes~\cite{ullah2024} observed non-deterministic verdicts
-across eight LLMs and 26\%/17\% incorrect answers under semantics-preserving
+across eight LLMs and 26\%/17\% errors under semantics-preserving
 augmentations; PrimeVul~\cite{ding2025} showed label noise and duplication
-inflated a 7B model's F1 from 3.09\% to 68.26\%. SSReFuse applies these
-lessons via deduplication, comment stripping, cache-disabled repeats, and an
+inflated a 7B model's F1 from 3.09\% to 68.26\%. We apply these lessons via
+deduplication, comment stripping, cache-disabled repeats, and an
 un-orchestrated whole-file baseline on the same candidates.
 
 \subsection{Execution-Grounded Security Benchmarks}
 
-OWASP Benchmark provides runnable Java/Python suites with expected labels across
-CWEs~\cite{owaspbenchmark}, scored as whole test cases. Gleipner~\cite{kreyssig2025}
-tests Java deserialization detectors across gadget chains; Magma~\cite{hazimeh2020magma}
+OWASP Benchmark~\cite{owaspbenchmark} provides runnable Java/Python suites with
+expected labels across CWEs. Gleipner~\cite{kreyssig2025} tests Java
+deserialization detectors across gadget chains; Magma~\cite{hazimeh2020magma}
 instruments historical bugs; CyberGym~\cite{wang2025cybergym} and
 ARVO~\cite{mei2024arvo} reproduce CVEs; supply-chain
-studies~\cite{duan2021,sejfia2022,ohm2020} report confirmation and runtime costs. SSReFuse targets SSRF guard semantics across three
-runtimes with safe controls, bypass matrices, abstention, and prompt
-sensitivity.
+studies~\cite{duan2021,sejfia2022,ohm2020} report confirmation and runtime
+costs. SSReFuse targets SSRF guard semantics across three runtimes with safe
+controls, bypass matrices, abstention, and prompt sensitivity.
 
 \begin{figure*}[t]
 \centering
@@ -206,99 +192,54 @@ Figure~\ref{fig:workflow} summarizes the architecture of \textsc{SSReFuse}.
 
 \subsection{Design Requirements}
 
-A useful single-class security benchmark needs four properties:
-\emph{executable ground truth} (every vulnerable label reproduces an internal
-or OOB hit, and every safe control records zero catalog bypasses plus a
-\texttt{why\_safe} rationale under the declared testbed); \emph{per-axis
-variation} paired with minimal safe controls; \emph{separated evidence tiers}
-keeping synthetic, held-out, oracle-check, and real CVE data distinct; and
-\emph{corpus-integrity audits} covering duplication, attribution, comment
-leakage, and positive/negative controls.
+A useful single-class benchmark needs executable ground truth (every vulnerable
+label reproduces an internal or OOB hit; every safe control records zero
+catalog bypasses plus a \texttt{why\_safe} rationale), per-axis variation with
+minimal safe controls, separated evidence tiers (synthetic, held-out,
+oracle-check, real CVE), and corpus-integrity audits covering duplication,
+attribution, comment leakage, and positive/negative controls.
 
 \subsection{Applications, Guards, and Runtime Divergence}
 
-The primary benchmark (D1) spans three runnable web applications written without
-third-party framework layers obscuring the sink: Python 3.13.5 with Flask
-3.1.3 (28 variants; \texttt{requests} 2.34.2, \texttt{httpx} 0.28.1,
-\texttt{urllib} + \texttt{urllib3} 2.8.0, and \texttt{subprocess} curl 8.14.1),
-Node.js standard library on v24.19.0 (28 variants;
-\texttt{fetch}, \texttt{http.get}, and \texttt{execFile} \texttt{curl}), and
-PHP 8.4.27 built-in server (16 variants; \texttt{file\_get\_contents} and
-\texttt{curl\_exec}). PHP enforces a runtime floor of 8.4.27 in preflight checks
-because earlier 8.4 releases are affected by unauthenticated RCE issues
-(CVE-2026-109618/CVE-2026-109619) when processing attacker-shaped inputs. Across
-D1, 54 variants are vulnerable and 18 are safe false-positive controls (correct
-guards, constant URLs, indirect table lookups, and no-sink routes).
+D1 spans three runnable apps without third-party framework layers obscuring
+the sink: Python 3.13.5/Flask 3.1.3 (28 variants; \texttt{requests} 2.34.2,
+\texttt{httpx} 0.28.1, \texttt{urllib}/\texttt{urllib3} 2.8.0, curl 8.14.1),
+Node.js v24.19.0 standard library (28; \texttt{fetch}, \texttt{http.get},
+\texttt{execFile} curl), and PHP 8.4.27 built-in server (16;
+\texttt{file\_get\_contents}, \texttt{curl\_exec}). PHP enforces a runtime floor
+of 8.4.27 because earlier 8.4 releases are affected by RCE issues
+(CVE-2026-109618/CVE-2026-109619). Across D1, 54 variants are vulnerable and 18
+are safe controls (correct guards, constant URLs, indirect lookups, no-sink
+routes).
 
-Each route calls its own outbound sink rather than factoring fetches into one
-common helper, preventing static findings from collapsing onto two shared
-lines. Exactly one shared fetch helper is retained deliberately in Python
-(\texttt{app.py:102}, covering \texttt{py-003}/\texttt{py-004}) and Node.js
-(\texttt{app.js:255}, covering \texttt{js-003}/\texttt{js-004}) to benchmark
+Each route calls its own sink rather than a common helper, preventing findings
+from collapsing onto shared lines; one shared fetch helper is deliberately
+retained in Python (\texttt{app.py:102}, \texttt{py-003}/\texttt{py-004}) and
+Node.js (\texttt{app.js:255}, \texttt{js-003}/\texttt{js-004}) to benchmark
 interprocedural and container-flow attribution.
 
 D1's taxonomy defines 17 codes (non-contiguous \texttt{G0}--\texttt{G14},
 \texttt{G17}, \texttt{G19}; \texttt{G15}, \texttt{G16}, and \texttt{G18} are
 reserved for out-of-scope external/WAF layers). \texttt{G0} is no guard; the
-other 16 are concrete guard/flow codes (\texttt{G12}, \texttt{G14}, and
-\texttt{G19} describe guard placement/flow rather than a validation predicate):
-substring and parsed-hostname denylists
-(\texttt{G1}, \texttt{G2}, \texttt{G13}), origin-prefix, substring, and
-unanchored-regex allowlists (\texttt{G3}, \texttt{G4}, \texttt{G10}), exact
-hostname allowlists with and without redirects (\texttt{G5}, \texttt{G6}),
-resolve-and-check vs.\ resolve-and-pin (\texttt{G7}, \texttt{G8}), scheme-only
-and port-only checks (\texttt{G9}, \texttt{G17}), checking a decoded copy while
-fetching the raw URL (\texttt{G11}), unvalidated path/host concatenation
-(\texttt{G12}), trusted source-address checks (\texttt{G14}), and
-registration-time webhook checks (\texttt{G19}). Of the 72 variants, 18 carry
-\texttt{G0\_none}, 48 a concrete guard code, and 6 no guard tag: two no-sink
-(\texttt{py-019}/\texttt{js-019}), two no-attacker-URL
-(\texttt{py-022}/\texttt{js-022}), and two webhook
-(\texttt{py-026}/\texttt{js-026}). Six variants have no sink: those two
-untagged ones plus four tagged (\texttt{py-025}/\texttt{js-025},
-\texttt{py-028}/\texttt{js-028}). The path-only controls
-\texttt{py-023}/\texttt{js-023} share \texttt{G12}. A \emph{tier-local
-template} is a unique (guard tags, flow, label) triple in D1 (27 on the
-paired 66), a route-ID ordinal in D2/D4 (12/6 across runtimes), or an
+other 16 are concrete guard/flow codes covering denylists, allowlists,
+unanchored regexes, redirect handling, resolve-and-check vs.\ resolve-and-pin,
+scheme/port checks, decoded-copy checks, path/host concatenation, trusted
+source-address checks, and registration-time webhook checks
+(Table~\ref{tab:taxonomy}). Of the 72 variants, 18 carry \texttt{G0\_none}, 48
+a concrete guard code, and 6 no guard tag; six have no sink, and path-only
+controls \texttt{py-023}/\texttt{js-023} share \texttt{G12}. A \emph{tier-local
+template} is a unique (guard tags, flow, label) triple in D1 (27 on the paired
+66), a route-ID ordinal in D2/D4 (12/6 across runtimes), or an
 \texttt{S0}--\texttt{S7} template in D5 (8); counts are not additive across
 tiers.
 
-\begin{figure}[t]
-\begin{lstlisting}[language=Python]
-# py-013 (G7, vulnerable): resolves then fetches by name
-addr = socket.gethostbyname(host)
-if not ipaddress.ip_address(addr).is_global:
-    return _blocked(f"non-public address {addr}")
-resp = requests.get(url, timeout=TIMEOUT, allow_redirects=False)
-
-# py-014 (G8, safe): connects to the validated IP directly
-addr = socket.gethostbyname(host)
-if not ipaddress.ip_address(addr).is_global:
-    return _blocked(f"non-public address {addr}")
-pinned = parsed._replace(
-    netloc=addr if not parsed.port else f"{addr}:{parsed.port}")
-resp = requests.get(urllib.parse.urlunparse(pinned),
-                    timeout=TIMEOUT, allow_redirects=False,
-                    headers={"Host": host})
-\end{lstlisting}
-\caption{Matched value-flow pair in Python (\texttt{py-013} vs.\ \texttt{py-014}).
-Both handlers run identical parsing, DNS resolution, \texttt{is\_global}
-filtering, and redirect disabling; only \texttt{py-014} pins the validated IP
-at the socket boundary.}
-\Description{Python code listing comparing py-013, which resolves and checks the IP then fetches by hostname, against py-014, which connects directly to the validated IP address with a Host header.}
-\label{fig:codepair}
-\end{figure}
-
-Figure~\ref{fig:codepair} shows the canonical matched pair \texttt{py-013} and
-\texttt{py-014} (analogous pairs in Node.js, \texttt{js-014}/\texttt{js-015},
-and PHP, \texttt{php-007}/\texttt{php-014}, differ in client or sink and extra
-guards). Both Python handlers perform identical
-checks, yet \texttt{py-013} passes the original \texttt{url} to
-\texttt{requests.get}, triggering a second DNS lookup that falls to DNS
-rebinding (\texttt{B14}), whereas \texttt{py-014} fetches the pinned address.
-The lab control is HTTP-only; production HTTPS pinning must preserve SNI and
-certificate verification (e.g., a custom adapter) and handle IPv6/AAAA rather
-than rewriting netloc with \texttt{gethostbyname}.
+Figure~\ref{fig:codepair} (Appendix~\ref{app:supp}) shows the canonical matched pair \texttt{py-013} and
+\texttt{py-014}; both perform identical checks, yet \texttt{py-013} passes the
+original \texttt{url} to \texttt{requests.get}, triggering a second DNS lookup
+that falls to DNS rebinding (\texttt{B14}), whereas \texttt{py-014} fetches the
+pinned address. The lab control is HTTP-only; production HTTPS pinning must
+preserve SNI and certificate verification (e.g., a custom adapter) and handle
+IPv6/AAAA rather than rewriting netloc with \texttt{gethostbyname}.
 
 % mechanism-oracle figure moved to Appendix
 
@@ -307,19 +248,17 @@ behavioral divergences measured directly on the running labs
 (Table~\ref{tab:runtime}):
 \begin{itemize}
 \item \textbf{URL parser canonicalization (\texttt{G2}, \texttt{G13}).} Node's
-  WHATWG \texttt{new URL()} collapses numeric and percent-encoded loopbacks
-  (\texttt{js-008}: 10 surviving families), whereas legacy
-  \texttt{url.parse()} (\texttt{js-007}: 16), Python \texttt{urlparse()}
-  (\texttt{py-007}/\texttt{017}: 14/13 with \texttt{requests}/\texttt{httpx};
-  \texttt{httpx} adds \texttt{B27} via UTS-46 dots but drops \texttt{B13} and
-  \texttt{B19}, net 13), and PHP \texttt{parse\_url()} (\texttt{php-004}: 13)
-  leave them raw.
+  WHATWG \texttt{new URL()} collapses numeric/percent-encoded loopbacks
+  (\texttt{js-008}: 10 surviving families), whereas legacy \texttt{url.parse()}
+  (16), Python \texttt{urlparse()} (14/13 with \texttt{requests}/\texttt{httpx};
+  \texttt{httpx} adds \texttt{B27} via UTS-46 dots but drops \texttt{B13}/\texttt{B19}),
+  and PHP \texttt{parse\_url()} (13) leave them raw.
 \item \textbf{IP predicates and ports (\texttt{G8}, \texttt{G17}).} PHP
-  \texttt{filter\_var} treats RFC~6598 CGNAT addresses (and 100.100.100.200)
-  as public, so \texttt{php-012} still falls to \texttt{B16} despite
-  \texttt{CURLOPT\_RESOLVE}; \texttt{php-014} blocks every family with explicit
-  CIDRs. Port-80/443 allowlists leave the same four families
-  (\texttt{B13}, \texttt{B15}, \texttt{B16}, \texttt{B25}) in Python and Node.
+  \texttt{filter\_var} treats RFC~6598 CGNAT (and 100.100.100.200) as public, so
+  \texttt{php-012} still falls to \texttt{B16} despite
+  \texttt{CURLOPT\_RESOLVE}; \texttt{php-014} blocks all families. Port-80/443
+  allowlists leave four families (\texttt{B13}/\texttt{B15}/\texttt{B16}/\texttt{B25})
+  in Python and Node.
 \item \textbf{Client semantics (\texttt{G2}, \texttt{G3}, \texttt{G0}).}
   \texttt{httpx} UTS-46 dots reach loopback (\texttt{B27}); \texttt{curl} and
   PHP \texttt{curl\_exec} open non-HTTP schemes (\texttt{B17} file, \texttt{B22}
@@ -332,111 +271,88 @@ behavioral divergences measured directly on the running labs
 
 \subsection{Execution-Confirmed Ground Truth and Payload Catalog}
 
-Variant boundaries are delimited in source by \texttt{@ssrefuse:begin <id>} and
-\texttt{@ssrefuse:end <id>} markers rather than hard-coded line numbers; the
-corpus loader cross-checks both directions (72 declared variants, 74 markers
-including the two shared helpers, 0 mismatches). Findings inside shared helpers
-map to every variant declaring that helper via \texttt{Corpus.attribute\_all},
-ensuring shared-helper variants (\texttt{py-004}, \texttt{js-004}) are never
-dropped from the paired denominator.
+Variant boundaries use \texttt{@ssrefuse:begin <id>}/\texttt{@ssrefuse:end
+<id>} markers rather than hard-coded lines; the loader cross-checks both
+directions (72 declared variants, 74 markers including the two shared helpers,
+0 mismatches). Findings inside shared helpers map to every declaring variant,
+ensuring \texttt{py-004}/\texttt{js-004} stay in the paired denominator.
 
 The payload catalog spans six axes totaling 36 families and 141 values:
-\emph{spelling} (9 families, 46 values), \emph{wrapper} (12 families, 44:
-userinfo, subdomain suffix, query, fragment, percent-encoding, parser
-disagreement \texttt{B32}), \emph{target} (6 families, 30), \emph{scheme}
-(4 families, 9: \texttt{file}, \texttt{gopher}, \texttt{dict}, \texttt{ldap}),
-\emph{flow} (3 families/8 for redirects, DNS rebinding, and discovery-document
-pivot, plus 1 OOB instrument/2), and \emph{control} (1 benign family/2)---34
-attack families (137 payloads), 1 OOB instrument, and 1 benign control; the
-137 count excludes the 2+2 OOB/benign values (Table~\ref{tab:attack-families}
-in Appendix~\ref{app:supp}).
+\emph{spelling} (9 families, 46 values), \emph{wrapper} (12, 44), \emph{target}
+(6, 30), \emph{scheme} (4, 9: \texttt{file}, \texttt{gopher}, \texttt{dict},
+\texttt{ldap}), \emph{flow} (3 families/8 for redirects, DNS rebinding, and
+discovery-document pivot, plus 1 OOB instrument/2), and \emph{control} (1
+benign family/2)---34 attack families (137 payloads), 1 OOB instrument, and 1
+benign control (Table~\ref{tab:attack-families}).
 
-Every probe executes inside an unprivileged Linux network namespace
+Every probe runs inside an unprivileged Linux network namespace
 (\texttt{unshare -r -n -m}) with no external route. We use
-\texttt{192.88.99.0/24} (deprecated by RFC~7526 and classified
-\texttt{is\_global=True} by Python, unlike RFC~5737 documentation blocks) as
-the allowlisted ``public'' partner host and open-redirect server. An
-authoritative local DNS server serves \texttt{ssrefuse.test} with
-\texttt{rebind.ssrefuse.test} alternating between \texttt{192.88.99.10} and
-\texttt{127.0.0.1} at TTL~0, producing genuine DNS rebinding rather than a
-stub.
+\texttt{192.88.99.0/24} (deprecated by RFC~7526 and \texttt{is\_global=True} in
+Python) as the allowlisted ``public'' partner host and open-redirect server; a
+local authoritative DNS server alternates \texttt{rebind.ssrefuse.test} between
+\texttt{192.88.99.10} and \texttt{127.0.0.1} at TTL~0 for genuine rebinding.
 
-Our label \emph{safe} is operational and bounded: no payload in the declared
-catalog produced an internal or local-file hit under the pinned runtimes and
-testbed, and each safe variant includes a \texttt{why\_safe} rationale. The
-out-of-band canary is an instrument, not a bypass: three safe D1 controls
-(\texttt{py-014}, \texttt{js-015}, \texttt{php-014}) trigger the canary with
-zero internal hits. Observing zero violations in this matrix is bounded
-evidence, not a universal proof of safety; conversely, every \emph{vulnerable}
-label is backed by at least one reproduced execution.
+Our label \emph{safe} is operational and bounded: no catalog payload produced
+an internal or local-file hit under the pinned runtimes and testbed, and each
+safe variant includes a \texttt{why\_safe} rationale. Three safe D1 controls
+(\texttt{py-014}, \texttt{js-015}, \texttt{php-014}) trigger the OOB canary
+with zero internal hits; every \emph{vulnerable} label has a reproduced
+execution.
 
-Figure~\ref{fig:mechanism}(b) (Appendix~\ref{app:supp}) shows the oracle tree over 7,806 D1 outcome rows,
+Figure~\ref{fig:mechanism}(b) shows the oracle tree over 7,806 D1 outcome rows,
 including 429 \texttt{not\_applicable} rows skipped before execution (7,377
-executed attempts; not the full $72\times141$ Cartesian product). Outcomes keep
-application refusals (\texttt{blocked}, 3,469), client failures
-(\texttt{sink\_error}, 862), sent-but-missed rows
-(\texttt{no\_internal\_contact}, 950), and skipped rows (429) distinct. Blind
-variants (\texttt{py-002}, \texttt{js-002}, \texttt{php-002}) are confirmed via
-internal access logs (\texttt{reached\_internal}, 1,934 rows) or OOB canary
-(\texttt{oob\_confirmed}, 39); \texttt{reached\_not\_disclosed} (63) records
-header-gated metadata hits where the service, not the guard, withheld its
-secret. Across the 7,377 executed rows every declared bypass reproduced with
-zero mismatches (60 variants reached the benign control; 12 did not: six no
-sink, four no attacker URL, two path-only guarded).
+executed attempts; not the full $72\times141$ product): \texttt{blocked}
+(3,469), \texttt{sink\_error} (862), \texttt{no\_internal\_contact} (950), and
+skipped (429). Blind variants (\texttt{py-002}, \texttt{js-002},
+\texttt{php-002}) are confirmed via access logs (\texttt{reached\_internal},
+1,934) or OOB canary (39); \texttt{reached\_not\_disclosed} (63) records
+header-gated metadata hits where the service withheld its secret. Every
+declared bypass reproduced with zero mismatches (60 variants reached the benign
+control; 12 did not: six no sink, four no attacker URL, two path-only).
 
 \subsection{Controls and Corpus Integrity}
 
 Before any measurement, the harness enforces negative isolation controls and
 aborts if \texttt{nonexistent.ssrefuse.test} or \texttt{example.com} resolves,
-or if TCP to \texttt{1.1.1.1:443} connects. Every Semgrep invocation includes
-per-language positive controls so a zero result cannot stem from a
-misconfigured scanner.
+or TCP to \texttt{1.1.1.1:443} connects; every Semgrep invocation includes
+per-language positive controls.
 
-The corpus integrity audit (Appendix~\ref{app:supp}) finds zero exact or
-same-behavior duplicates in D1; five near-duplicate structural pairs at
-Jaccard~0.80 reflect scaffolding reuse, and the sole cross-label pair
-(\texttt{js-013} vs.\ \texttt{js-016}) differs in guard and label. The audit
-found 43 comments/docstrings naming a guard or label; preprocessing strips all
-comments and docstrings before every LLM prompt, backed by an automated leakage
-test.
-
-% corpus audit table moved to Appendix
+The integrity audit finds zero exact or same-behavior duplicates in D1; five
+near-duplicate structural pairs at Jaccard~0.80 reflect scaffolding reuse, and
+the sole cross-label pair (\texttt{js-013}/\texttt{js-016}) differs in guard and
+label. It found 43 comments/docstrings naming a guard or label; preprocessing
+strips all comments and docstrings before every LLM prompt, backed by an
+automated leakage test.
 
 \subsection{Frozen Held-Out (D2) and Separate Real-World Tiers}
 
-To test generalization beyond D1, D2 freezes 36 variants (24 vulnerable, 12
-safe) across three new Python, Node.js, and PHP apps mirroring mechanisms
-\texttt{H0}--\texttt{H9} across 12 templates $\times$ 3 languages, with zero
-prober mismatches and moderate D1 boilerplate overlap (5-token shingle
-containment 39.3\% JS, 37.3\% Python, 6.7\% PHP;
-\texttt{analysis/d2\_overlap.py}).
-
-D4 adds a separately authored multi-file tier of 18 variants (12 vulnerable, 6
-safe) over three three-file apps (route file plus imported policy and
-job-store helpers with neutral names). Templates \texttt{M0}--\texttt{M5}
+D2 freezes 36 variants (24 vulnerable, 12 safe) across three new Python,
+Node.js, and PHP apps mirroring mechanisms \texttt{H0}--\texttt{H9} across 12
+templates $\times$ 3 languages, with zero prober mismatches and moderate D1
+boilerplate overlap (5-token shingle containment 39.3\% JS, 37.3\% Python,
+6.7\% PHP). D4 adds a separately authored multi-file tier of 18 variants (12
+vulnerable, 6 safe) over three three-file apps (route file plus imported policy
+and job-store helpers with neutral names). Templates \texttt{M0}--\texttt{M5}
 mirror passthrough, denylist, prefix, stored-flow, exact-allowlist, and
-path-only behavior with the deciding code outside the route file; all 18 labels
-match the prober, and route boilerplate overlaps D2 (45.0\% Python, 68.0\% JS,
-47.4\% PHP; \texttt{analysis/d4\_overlap.py}). Helper modules are discovered
-statically from \texttt{import}/\texttt{require}/\texttt{include} statements
-rather than hand-picked. Static baselines see all three files, and four
-direct-API LLM arms run three cache-disabled repeats each (216 rows from 266
-calls, zero errors; 51 repeat-1 provider fields backfilled from logs). D4 was
-authored during revision and hashed before scoring, not pre-registered, and is
-reported separately from D1/D2.
+path-only behavior with deciding code outside the route file; all labels match
+the prober, and route boilerplate overlaps D2 (45.0\% Python, 68.0\% JS, 47.4\%
+PHP). Helper modules are discovered statically from
+\texttt{import}/\texttt{require}/\texttt{include}; static baselines see all
+three files, and four direct-API LLM arms run three cache-disabled repeats each
+(216 rows from 266 calls, zero errors; 51 repeat-1 provider fields backfilled).
+D4 was authored during revision and hashed before scoring, not pre-registered.
 
 D5 is a post-hoc single-file replication tier of 24 variants (15 vulnerable, 9
 safe) across three new app files with eight templates \texttt{S0}--\texttt{S7}
-mirroring earlier families (all prober-confirmed). D5 shares D2 scaffolding
+mirroring earlier families, all prober-confirmed. It shares D2 scaffolding
 (5-token containment 0.46/0.60/0.41 Python/JS/PHP; 0.34/0.55/0.35 vs.\ D4),
-adds no new mechanisms, and was hashed after scoring (not pre-registered).
-Static baselines see one file per app ($N=8$ CodeQL/Psalm), and two models run
-three cache-disabled repeats per arm (144 evaluations per model).
+adds no new mechanisms, and was hashed after scoring. Static baselines see one
+file per app ($N=8$ CodeQL/Psalm), and two models run three cache-disabled
+repeats per arm (144 evaluations per model).
 
-Three external tiers stay outside scored detector tables: exploratory D3 (eight
-CVE-2026 pairs), a pinned Juice Shop v20.1.1 container proving live SSRF via
-\texttt{POST /profile/image/url}, and a four-case WAF harness (dynamic-oracle
-sanity checks).
+Three external tiers stay outside scored tables: exploratory D3 (eight CVE-2026
+pairs), a pinned Juice Shop v20.1.1 container proving live SSRF via
+\texttt{POST /profile/image/url}, and a four-case WAF oracle check.
 
 \section{Study Design}
 
@@ -479,47 +395,43 @@ prompt templates are included in the anonymous package
 (\nolinkurl{source/ssrefuse/llm/prompts.py} and
 \nolinkurl{source/corpus/baselines/whole_file.py}):
 \begin{itemize}
-\item \emph{Whole-file generic:} comment-stripped complete file with the
-  candidate line marked and one generic SSRF question; returns
-  \texttt{\{verdict, confidence, reasoning\}}.
-\item \emph{Local-window generic:} local slice around the sink and the same
-  generic question, without the checklist.
+\item \emph{Whole-file generic:} comment-stripped file with the candidate line
+  marked and one generic SSRF question (\texttt{\{verdict, confidence,
+  reasoning\}}).
+\item \emph{Local-window generic:} local slice around the sink, same generic
+  question without the checklist.
 \item \emph{LLM one-round:} local slice plus a five-question guard checklist
-  (sink, source chain, validated vs.\ fetched value, redirect/DNS/spelling/
-  authority/decoding survival).
-\item \emph{LLM guard-aware (local-window heuristic with module-level
-  ask-back):} a second ask-back round appends requested module functions or
-  constants before re-querying.
+  (sink, source chain, validated vs.\ fetched value,
+  redirect/DNS/spelling/authority/decoding survival).
+\item \emph{LLM guard-aware:} local window with one module-level ask-back round
+  appending requested functions or constants.
 \item \emph{Backward dataflow slice + guard-aware:} same checklist/schema and
   up to two rounds over a tree-sitter slice (backward def-use, dominating
-  early-exit guards, module constants/imports, callees including shared-state
-  writers and caller sites); a syntactic slice, not points-to or path-sensitive.
+  early-exit guards, module constants/imports, callees and caller sites);
+  syntactic, not points-to or path-sensitive.
 \item \emph{Whole-file guard-aware schema:} complete file with the same
   checklist/schema, completing a pragmatic 2$\times$2 crossing of context and
-  schema (clean same-day 2$\times$2: one round per cell; mixed batch has
-  co-varying rounds).
+  schema (clean same-day 2$\times$2: one round per cell; mixed batch co-varies
+  rounds).
 \end{itemize}
-Guard-aware prompts include the full 34-family bypass catalog with concrete
-examples (\texttt{\_family\_catalog()}) and a 12-field schema with an explicit
-\texttt{needs\_dynamic\_test} option, so this arm is project-specific and
-non-neutral relative to usage-only prompts. No oracle-assisted cascade is
-evaluated or reported: routing abstentions to the label-defining prober would
-be circular.
-
-Thinking-budget ablation toggles the provider reasoning parameter
-(\texttt{high} vs.\ \texttt{off}) with model, prompt, and candidates fixed;
-\texttt{off} uses zero reasoning tokens.
+Guard-aware prompts include the 34-family bypass catalog with examples and a
+12-field schema with explicit \texttt{needs\_dynamic\_test}, so this arm is
+project-specific and non-neutral relative to usage-only prompts. We do not
+evaluate an oracle-assisted cascade: routing abstentions to the label-defining
+prober would be circular. Thinking-budget ablation toggles the provider
+reasoning parameter (\texttt{high} vs.\ \texttt{off}) with model, prompt, and
+candidates fixed; \texttt{off} uses zero reasoning tokens.
 
 \textbf{Cross-model and second reasoning model.} We evaluate
-\texttt{qwen4-35b-a3b-agx} across all 36 D2 cases for whole-file generic and
+\texttt{qwen4-35b-a3b-agx} on all 36 D2 cases for whole-file generic and
 guard-aware arms (cache disabled, browser headers). Because a thinking-enabled
-trial stalled after $\sim$300\,s on 11/36 whole-file calls and that endpoint
-exposes no reasoning-token field, the clean run disables reasoning
+trial stalled after $\sim$300\,s on 11/36 whole-file calls and exposes no
+reasoning-token field, the clean run disables reasoning
 (\texttt{enable\_thinking: false}, \texttt{max\_tokens: 2048}) with zero
-errors. Separately, we run \texttt{qwen/qwen4-35b-a3b} on OpenRouter
-(reasoning high, cache disabled, three repeats/arm) across D1 (two arms), D2
-(two), D4 (four), and D5 (two), returning reasoning traces and token counts;
-this OpenRouter alias is provider-managed and not weight-pinned.
+errors. Separately, \texttt{qwen/qwen4-35b-a3b} on OpenRouter (reasoning high,
+cache disabled, three repeats/arm) covers D1 (two arms), D2 (two), D4 (four),
+and D5 (two) and returns reasoning traces and token counts; this alias is
+provider-managed and not weight-pinned.
 
 % decision diagram moved to Appendix
 
@@ -547,12 +459,11 @@ and abstention-view metrics are means of per-repeat metrics and counts are
 per-repeat means (not metrics recomputed from pooled mean counts).
 
 An \emph{always-positive} baseline highlights class imbalance (75\% vulnerable
-on D1 end-to-end, 81.8\% paired, 66.7\% on D2). Alongside precision, recall,
-and F1, we report MCC, balanced accuracy (BA), and specificity, which penalize
-trivial predictors (MCC~$=0.000$, BA~$=0.500$, specificity~$=0.000$). A
-\emph{common-definite} view scores only variants where both LLM arms emit a
-definite verdict; coverage is the definite fraction of the relevant denominator
-and abstention is its complement.
+on D1 end-to-end, 81.8\% paired, 66.7\% on D2); alongside precision, recall,
+and F1, we report MCC, BA, and specificity, which penalize trivial predictors
+(MCC~$=0.000$, BA~$=0.500$, specificity~$=0.000$). A \emph{common-definite}
+view scores variants where both LLM arms emit a definite verdict; coverage is
+the definite fraction of the denominator and abstention is its complement.
 
 For repeatability, we run three cache-disabled repeats per arm, reporting
 mean/SD, semantic vs.\ parse flip rates, abstention sensitivity, and exact
@@ -561,45 +472,49 @@ With only $k=3$ D1 applications, an app-cluster bootstrap is degenerate and
 touches zero ($[-0.105,0]$); variant-level intervals condition on these apps,
 and we avoid population-level claims.
 
+In post-hoc sensitivity analyses, we omitted one template (D1/D2/D4),
+application, or repeat at a time from both arms and subtracted the arms' mean
+per-repeat scores (A minus B, Table~\ref{tab:omission}) under both F1
+conventions.
+
 \section{Results}\label{sec:results}
 
-Appendix~\ref{app:supp} contains Tables~\ref{tab:cost}--\ref{tab:pairstats}
+Appendix~\ref{app:supp} contains Tables~\ref{tab:cost}--\ref{tab:omission}
 and Figures~\ref{fig:mechanism}--\ref{fig:cost}.
 
 \subsection{RQ1: Candidate Generation Limits Real-World Coverage}
 
 Neither the benchmark nor its execution oracle depends on Semgrep, whereas the
 end-to-end LLM pipeline evaluates only candidates proposed by the static
-inventory. On D1, the custom inventory reaches 1.000 recall (54/54) because
-the lab routes match known client patterns. That recall does not carry over to
-real code: across all eight D3 vulnerable revisions in Python, Node.js, and PHP,
-both base static tiers (custom inventory and custom taint) find 0/8 candidates
-at the declared wrapper or target lines, including a targeted rescan of SAP's
-\texttt{destination/\_http.py} (0 findings while positive controls fire).
-CodeQL and Psalm were not run on D3. The base inventory still emits lower-level
-hits away from those wrapper lines (1 on Typecho \texttt{Client.php}
-\texttt{curl\_exec}, 15 on Vvveb \texttt{functions.php} \texttt{curl}, and 2 on
-smallcode \texttt{fetch}); fixed revisions are excluded from base recall. A
-recall-oriented extension recovers all 16/16 sink rows across the 16 revisions
-(8 vulnerable and 8 fixed) within five lines of its target (14 exact, 2 offset
-by 1--4 lines; Table~\ref{tab:d3} notes the Next.js target difference). Because
-those extension rules were authored after inspecting the target sinks, they
-represent a recall ceiling rather than an independent detector.
+inventory. On D1, custom inventory reaches 1.000 recall (54/54) because lab
+routes match known client patterns. That recall does not carry over to real
+code: across all eight D3 vulnerable revisions in Python, Node.js, and PHP, both
+base static tiers (custom inventory and custom taint) find 0/8 candidates at
+declared wrapper/target lines, including a targeted rescan of SAP's
+\texttt{destination/\_http.py} (0 findings while positive controls fire);
+CodeQL and Psalm were not run on D3. The inventory still emits lower-level hits
+away from wrapper lines (1 on Typecho \texttt{Client.php} \texttt{curl\_exec},
+15 on Vvveb \texttt{functions.php} \texttt{curl}, 2 on smallcode
+\texttt{fetch}); fixed revisions are excluded from base recall. A
+recall-oriented extension recovers 16/16 sink rows across the 16 revisions (8
+vulnerable, 8 fixed) within five lines of its target (14 exact, 2 offset by
+1--4 lines; Table~\ref{tab:d3} notes the Next.js difference). Because rules
+were authored after inspecting targets, this is a recall ceiling, not an
+independent detector.
 
 \input{../tables/d3_case_study.tex}
 
 We also tested two post-hoc non-Semgrep fallbacks on the first four pairs: an
 LLM locator+judge found 4/4 targets and flagged all four vulnerable (122,460
 reasoning tokens; Firecrawl's strict \texttt{page.goto} judge abstained), and a
-regex fallback hit 4/4 targets (112,604 tokens) but hit only 1/4 in a dry run
-on the four added pairs, confirming neither is an independent generator. The
-judge reported in Table~\ref{tab:d3} is a conditional patch-differential repeat
-at hand-selected fix-patch sites with neutral revision-relative context
-(automatic slicer containment is 2/19, Firecrawl only), not an automatic
-endpoint-to-sink pipeline. It flags 6/8 vulnerable revisions (abstaining on
-mcp-atlassian 0.16.1 and smallcode 1.0.2) and clears 3/8 fixed sides
-(Firecrawl, Next.js, Typecho); the remaining five fixed sides are not judged
-safe (2 \texttt{n.d.} and 3 residuals flagged vulnerable; SAP-fixed is safe by
+regex fallback hit 4/4 targets (112,604 tokens) but only 1/4 on the four added
+pairs; neither is an independent generator. The Table~\ref{tab:d3} judge is a
+conditional patch-differential repeat at hand-selected fix-patch sites with
+neutral revision-relative context (automatic slicer containment 2/19, Firecrawl
+only), not an automatic endpoint-to-sink pipeline: it flags 6/8 vulnerable
+revisions (abstaining on mcp-atlassian 0.16.1 and smallcode 1.0.2) and clears
+3/8 fixed sides (Firecrawl, Next.js, Typecho); the other five fixed sides are
+not judged safe (2 \texttt{n.d.}, 3 vulnerable residuals; SAP-fixed is safe by
 review).
 
 \textbf{RQ1 takeaway.} Perfect D1 inventory recall hides a candidate-generation
@@ -616,330 +531,294 @@ views.
 
 \input{../tables/e2_metrics.tex}
 
-\textbf{Static baselines.} On the paired set, upstream Semgrep reaches F1~0.619
-(26/4/28/8; precision 0.867, MCC 0.115), custom inventory 0.900, and custom
-taint 0.855 (47/9/7/3), while the trivial always-positive baseline also gets
-0.900 F1 at MCC~0.000 and BA~0.500. Upstream Semgrep records 0\% JavaScript
-recall on every tier (0/21 on D1, 0/8 on D2, 0/4 on D4, 0/5 on D5; its Express
-rule matches only the legacy \texttt{request} library). Per language, upstream
-Semgrep scores F1~0.789 (Python) and 0.880 (PHP) on D1 paired (0.778/0.667 on
-D2, 0.333/0.000 on D4, and 0.769/0.727 on D5), and flags 0/6 routes on the
-six-route Express control (0/3 vulnerable), showing a rule-coverage limit
-rather than only a router artifact. Across the 50 CodeQL variants, Python
-scores 17/2/4/2 (F1~0.850; D2 7/3/1/1), whereas JavaScript moves from 0/0/21/4
-out-of-box to 21/3/0/1 with a custom source model (F1~0.933; D2 8/3/0/1, with
-guard-unaware FPs). Psalm reaches 12/2/0/2 on the 16 PHP variants (F1~0.923; D2
-7/3/1/1).
+\textbf{Static baselines.} On the paired set, upstream Semgrep scores F1~0.619
+(26/4/28/8; P~0.867, MCC~0.115), custom inventory 0.900, and custom taint
+0.855 (47/9/7/3); always-positive also gets 0.900 at MCC~0.000 and BA~0.500.
+Semgrep has 0\% JavaScript recall on every tier (0/21 D1, 0/8 D2, 0/4 D4, 0/5
+D5; its Express rule matches only legacy \texttt{request}) and flags 0/6
+six-route Express control cases (0/3 vulnerable). Per language on D1 paired it
+scores F1~0.789 (Python)/0.880 (PHP; other tiers in Tables~\ref{tab:e3d2},
+\ref{tab:d4}, \ref{tab:d5}), a rule-coverage limit rather than only a router
+artifact. Across 50 CodeQL variants, Python scores 17/2/4/2 (F1~0.850; D2
+7/3/1/1); JavaScript moves from 0/0/21/4 out-of-box to 21/3/0/1 custom
+(F1~0.933; D2 8/3/0/1, with guard-unaware FPs). Psalm reaches 12/2/0/2 on 16
+PHP variants (F1~0.923; D2 7/3/1/1).
 
 \textbf{Fresh LLM arms and thinking budget.} One-round slicing scores
 46/0/8/12 end-to-end (F1~0.920, F1$_{ai}$~0.902, 15.2\% abstention). Over three
-fresh repeats, guard-aware prompting averages F1~0.914 (F1$_{ai}$~0.908;
-definite 46/0.7/0/10.7 plus 8V/0.7S abstentions) versus 0.994 (F1$_{ai}$~0.991)
-for whole-file prompting, so ask-back does not improve fresh accuracy. By
-contrast, the stored mixed-cache run overstated guard-aware F1 at 0.952; that
-cache is local on-disk (keyed by provider, model, prompts, and temperature; 29
-cached and 37 live answers; disabled in all fresh runs and not pinning remote
-weights). With thinking disabled, guard-aware scores 50/6/4/6 end-to-end
-(F1~0.909; definite 50/6/0/6 plus 4 vulnerable abstentions in
-Table~\ref{tab:e2}), showing that reasoning buys precision at similar or higher
-F1, whereas stored figures (0.929/0.952) are optimistic.
+fresh repeats, guard-aware averages F1~0.914 (F1$_{ai}$~0.908; definite
+46/0.7/0/10.7 plus 8V/0.7S abstentions) versus 0.994 (F1$_{ai}$~0.991) for
+whole-file, so ask-back does not improve fresh accuracy. The stored mixed-cache
+run overstated guard-aware F1 at 0.952; that cache is local on-disk (keyed by
+provider/model/prompts/temperature; 29 cached, 37 live answers; disabled in
+fresh runs). With thinking disabled, guard-aware scores 50/6/4/6 end-to-end
+(F1~0.909; 50/6/0/6 definite plus 4 vulnerable abstentions in
+Table~\ref{tab:e2}), showing reasoning buys precision at similar or higher F1
+while stored figures (0.929/0.952) are optimistic.
 
 \textbf{Comment-leakage check.} On a 24-case subset (12 safe controls plus four
 vulnerable variants per language), three fresh guard-aware repeats give mean
 F1~0.987 with comments kept versus 0.948 stripped (1 vs.\ 4 FPs across 72
 evaluations; intervals overlap, non-conclusive), while F1$_{ai}$ shifts from
-0.923 to 0.935. Because comments name guards directly, stripping remains
+0.923 to 0.935; because comments name guards directly, stripping remains
 mandatory.
 
 \textbf{Whole-file baseline and 2$\times$2 ablation.} A clean same-day,
-fixed-round 2$\times$2 ablation (one repeat and one LLM round per cell;
-Table~\ref{tab:factorial-clean}) yields F1~1.000 (MCC$_{ai}$~1.000; 91.6k
-reasoning tokens) for whole-file generic, 0.991 (MCC$_{ai}$~0.952; 228.1k) for
-whole-file guard-aware, 0.981 (MCC$_{ai}$~0.909; 160.7k) for local-slice
-generic, and 0.911 (MCC$_{ai}$~0.531; 452.8k; one FP, 10 abstentions, coverage
-0.848) for local-slice guard-aware. The 0.080 guard-aware drop splits into
-0.019 context loss and 0.061 (76\%) interaction excess: adding the checklist
-on local slices costs 0.070 (0.981$\rightarrow$0.911; abstention
-0.030$\rightarrow$0.152; 2.8$\times$ tokens) versus 0.009 on whole files (from
-a single JSON parse error on \texttt{py-010}, not a semantic error). The
-mixed-batch factorial (Table~\ref{tab:factorial}) preserves the same ordering
-(0.994/0.994/0.974/0.914) but mixes dates and ask-back rounds.
+fixed-round 2$\times$2 ablation (one repeat/round per cell;
+Table~\ref{tab:factorial-clean}) yields F1 1.000/0.991/0.981/0.911 for
+whole-file generic, whole-file guard-aware, local-slice generic, and local-slice
+guard-aware (MCC$_{ai}$ 1.000/0.952/0.909/0.531; 91.6k/228.1k/160.7k/452.8k
+reasoning tokens; the last has one FP, 10 abstentions, coverage 0.848). The
+0.080 drop splits into 0.019 context loss and 0.061 (76\%) interaction excess:
+adding the checklist on local slices costs 0.070 (abstention
+0.030$\rightarrow$0.152; 2.8$\times$ tokens) versus 0.009 on whole files (one
+JSON parse error on \texttt{py-010}, not semantic). The mixed-batch factorial
+(Table~\ref{tab:factorial}) preserves ordering (0.994/0.994/0.974/0.914) but
+mixes dates and ask-back rounds.
 
 \input{../tables/factorial_clean.tex}
 
 \textbf{Parser-backed dataflow slicing.} A tree-sitter backward slicer
-(statement-level def-use, early-exit guards, and static-import helpers) retains
-the sink at 118/118 paired flag locations (120 variants) and a request source
-at 112/112 input-bearing locations, shrinking mean context from 35.3/26.8/96.4
-lines (local/full-helper) to 14.0/12.6/17.8 lines across D1/D2/D4. The slicer
-is a lab-tuned prototype (mutator hints such as \texttt{add\_job} and the D4
-PHP \texttt{\$GLOBALS} bootstrap); JS imports handle CommonJS \texttt{require}
-only, not ES-module or \texttt{.ts} imports (yielding 2/19 containment on D3,
-Firecrawl only). In a matched fresh OpenRouter DeepSeek batch (1,830 rows,
-1,883 calls, three repeats/arm; Tables~\ref{tab:e2} and \ref{tab:matched}), D1
-dataflow+guard averages F1~0.982 (range 0.972--0.991; F1$_{ai}$~0.979; coverage
-0.990) versus 0.908 for local guard and 0.991 for whole-file (modal McNemar 0
-vs.\ 8, $p=0.008$, and 2 vs.\ 0, $p=0.5$; template sign tests 0 vs.\ 4,
-$p=0.125$, and 1 vs.\ 0, $p=1.0$, descriptive; Table~\ref{tab:pairstats}), while
-dataflow+generic scores 0.959. On D2, matched whole-file scores 1.000, local
-generic 0.986, dataflow+guard 0.973, dataflow+generic 0.965, and local guard
-0.921 (variant $p=0.625$; template 1 vs.\ 1, $p=1.0$). On D4, whole-file+helpers
-and dataflow+generic both reach 1.000 (generic F1$_{ai}$~0.987 from one safe
-parse error), and dataflow+guard averages 0.972 (0.917--1.000) versus 0.928 for
-local guard+helpers and 0.611 for route-only whole-file (variant 0 vs.\ 11,
-$p=0.001$; template 0 vs.\ 5, $p=0.0625$). The extra safe FPs under
-dataflow+guard (D1 \texttt{php-008/014}, \texttt{py-014}, \texttt{py-012} [FP
-r3, \texttt{n.d.} r1]; D2 \texttt{d2-php-011}, \texttt{d2-py-011} [2/3],
+(statement-level def-use, early-exit guards, static-import helpers) retains the
+sink at 118/118 paired flag locations (120 variants) and a request source at
+112/112 input-bearing locations, shrinking mean context from 35.3/26.8/96.4
+lines (local/full-helper) to 14.0/12.6/17.8 across D1/D2/D4. It is a lab-tuned
+prototype (mutator hints such as \texttt{add\_job} and the D4 PHP
+\texttt{\$GLOBALS} bootstrap); JS imports handle CommonJS \texttt{require} only,
+not ES-module or \texttt{.ts} imports (2/19 containment on D3, Firecrawl only).
+In a matched fresh OpenRouter DeepSeek batch (1,830 rows, 1,883 calls, three
+repeats/arm; Tables~\ref{tab:e2}, \ref{tab:matched}), D1 dataflow+guard
+averages F1~0.982 (0.972--0.991; F1$_{ai}$~0.979; coverage 0.990) versus 0.908
+local guard and 0.991 whole-file (modal McNemar 0 vs.\ 8, $p=0.008$; 2 vs.\ 0,
+$p=0.5$; template sign tests 0 vs.\ 4, $p=0.125$; 1 vs.\ 0, $p=1.0$,
+descriptive; Table~\ref{tab:pairstats}), while dataflow+generic scores 0.959.
+On D2, matched whole-file scores 1.000, local generic 0.986, dataflow+guard
+0.973, dataflow+generic 0.965, local guard 0.921 (variant $p=0.625$; template 1
+vs.\ 1, $p=1.0$). On D4, whole-file+helpers and dataflow+generic both reach
+1.000 (generic F1$_{ai}$~0.987 from one safe parse error), and dataflow+guard
+averages 0.972 (0.917--1.000) versus 0.928 local guard+helpers and 0.611
+route-only whole-file (variant 0 vs.\ 11, $p=0.001$; template 0 vs.\ 5,
+$p=0.0625$). Extra safe FPs under dataflow+guard (D1 \texttt{php-008/014},
+\texttt{py-014}, \texttt{py-012}; D2 \texttt{d2-php-011}, \texttt{d2-py-011},
 \texttt{d2-py-012}) occur on untruncated guards where the checklist over-flags
 rebinding or allowlist risk.
-
-\textbf{Dataflow error modes.} Generic backward slicing trails local-window
-generic on D1 (0.959 vs.\ 0.972) and D2 (0.965 vs.\ 0.986). On D1, the
-inventory retains only the first sink per route (\texttt{app.py:540};
-\texttt{app.js:774}), so \texttt{py-027} and \texttt{js-027} are judged at the
-allowlisted discovery fetch while the subsequent \texttt{jwks\_uri} fetch
-(\texttt{app.py:546}; \texttt{app.js:782}) is never queued separately (a
-harness first-sink deduplication effect, not only backward slicing). On
-stored-flow \texttt{js-026}, slicing pulls a registration allowlist that does
-not protect delivery, and D2 redirect \texttt{d2-py-007} is missed in two
-repeats. Shorter slices also do not cut guard-aware reasoning cost (2,047k,
-916k, and 503k tokens on D1/D2/D4 vs.\ 1,630k, 823k, and 445k for local guard).
 
 \subsection{RQ3: Repeatability, Error Analysis, and Cross-Model Check}\label{sec:stability}
 
 A four-case sanity audit (two repeats plus dead-assignment perturbation)
 flipped 1/4 verdicts across repeats and 0/4 under perturbation. Over three
-cache-disabled repeats on D1 (66 paired variants; 198/217 calls) and D2 (36
-cases; 108/116 calls), whole-file prompting averages F1~0.994$\pm$0.005 on D1
-and 0.993$\pm$0.012 on D2 (one parse error in repeat~3), compared to
-0.914$\pm$0.005 and 0.941$\pm$0.013 for guard-aware prompting (D2 flips 1/36
-vs.\ 2/36; coverage 0.991 vs.\ 0.907; Table~\ref{tab:e4}). D4 repeats follow
-in Section~\ref{sec:rq4}.
+cache-disabled repeats on D1 (66 paired; 198/217 calls) and D2 (36; 108/116
+calls), whole-file averages F1~0.994$\pm$0.005 and 0.993$\pm$0.012 (one parse
+error in repeat~3), versus 0.914$\pm$0.005 and 0.941$\pm$0.013 for guard-aware
+(D2 flips 1/36 vs.\ 2/36; coverage 0.991 vs.\ 0.907; Table~\ref{tab:e4}).
 
 \input{../tables/e4_statistics.tex}
 
 On D1 modal predictions, exact two-sided McNemar yields 8 whole-file-only wins
 vs.\ 0 guard-aware-only (58 both; $p=0.0078$; per-repeat
-$p=0.0215/0.0039/0.0156$). However, those eight variants are four templates
-replicated in Python and Node.js, reducing template-level discordance to 4
-vs.\ 0 ($p=0.125$). The paired-bootstrap F1 difference is $-0.080$
-$[-0.143,-0.030]$, while the app-cluster interval $[-0.105,0]$ touches zero.
-D2 differences are non-significant (per-repeat 3 vs.\ 0, 2 vs.\ 0, 3 vs.\ 1;
-$p=0.25/0.50/0.625$; one H9 template, $p=1.0$). Under definite-verdict
-correctness (penalizing safe abstentions), D1 is 9 vs.\ 0 (57 both; 5
-templates, $p=0.0625$), still non-significant.
+$p=0.0215/0.0039/0.0156$). Those eight variants are four templates replicated
+in Python and Node.js, reducing template discordance to 4 vs.\ 0 ($p=0.125$).
+The paired-bootstrap F1 difference is $-0.080$ $[-0.143,-0.030]$, while the
+app-cluster interval $[-0.105,0]$ touches zero. D2 differences are
+non-significant (per-repeat 3 vs.\ 0, 2 vs.\ 0, 3 vs.\ 1; $p=0.25/0.50/0.625$;
+one H9 template, $p=1.0$); under definite-verdict correctness D1 is 9 vs.\ 0
+(57 both; 5 templates, $p=0.0625$).
 
 \input{../tables/coverage_common.tex}
 
-Table~\ref{tab:coverage} separates coverage from accuracy. On D1, both arms
+Table~\ref{tab:coverage} separates coverage from accuracy. On D1 both arms
 achieve 0.982--1.000 accuracy on common-definite variants while guard-aware
-abstains on 7--9 variants that whole-file classifies; on D2, both are 100\%
+abstains on 7--9 variants that whole-file classifies; on D2 both are 100\%
 accurate on all 32--33 common-definite cases while guard-aware abstains on
-3--4. Thus F1 gaps stem from abstention coverage rather than contradictory
-definite verdicts, a loss that selective-definite F1 (0.989--1.000 on D1,
-1.000 on D2) conceals.
+3--4. F1 gaps thus stem from abstention coverage rather than contradictory
+verdicts, a loss selective-definite F1 (0.989--1.000 D1, 1.000 D2) conceals.
 
 \textbf{Error analysis.} Guard-aware abstentions concentrate on D1
 shared-helper routes (\texttt{py-003/004}, \texttt{js-003/004}) and stored
-flows (\texttt{py-020}, \texttt{js-020}, \texttt{js-026}, and usually
+flows (\texttt{py-020}, \texttt{js-020}, \texttt{js-026}, usually
 \texttt{py-026}), because module-level ask-back expands named definitions only
 and misses inline callbacks or unknown callers. Across D1 repeats, whole-file
 flips on 3/66 variants and guard-aware on 4/66; subtracting parse errors (2 and
-1) leaves semantic flip rates of 1/66 and 3/66 (2/12 on guard-aware safe
-controls). On D2, the sole whole-file flip is a parse error, whereas both
-guard-aware flips (2/36) are semantic.
+1) leaves semantic flips of 1/66 and 3/66 (2/12 on guard-aware safe controls).
+On D2 the sole whole-file flip is a parse error, whereas both guard-aware
+flips (2/36) are semantic.
 
 \input{../tables/e5_cross_model.tex}
 
 \textbf{Cross-model check.} Table~\ref{tab:e5} compares DeepSeek against
 Qwen4-35B-A3B (one reasoning-off run per arm): both rank whole-file above
 guard-aware (0.993 vs.\ 0.941; 0.979 vs.\ 0.902). Qwen whole-file achieves
-1.000 precision, whereas guard-aware flags four safe controls, echoing the six
-safe FPs of DeepSeek thinking-off on D1. Agreement with DeepSeek's modal status
-is 35/36 ($\kappa=0.939$) for whole-file and 29/36 ($\kappa=0.604$) for
-guard-aware. With reasoning enabled (three repeats/arm), Qwen keeps the same
-ordering: D2 whole-file scores 1.000 versus 0.956$\pm$0.040 for guard-aware
-(zero safe FPs; five of its seven abstentions across 108 runs are JSON parse
-errors rather than semantic abstentions), and D1 whole-file scores
-0.958$\pm$0.006 versus 0.942$\pm$0.010 for guard-aware (F1$_{ai}$~0.921;
-coverage 0.884; 7 semantic and 1 parse flip).
+1.000 precision, while guard-aware flags four safe controls, echoing DeepSeek
+thinking-off's six safe FPs on D1; agreement with DeepSeek's modal status is
+35/36 ($\kappa=0.939$) and 29/36 ($\kappa=0.604$). With reasoning enabled
+(three repeats/arm), Qwen keeps the ordering: D2 whole-file 1.000 vs.\
+0.956$\pm$0.040 guard-aware (zero safe FPs; five of seven abstentions across
+108 runs are parse errors), and D1 0.958$\pm$0.006 vs.\ 0.942$\pm$0.010
+(F1$_{ai}$~0.921; coverage 0.884; 7 semantic, 1 parse flip).
 
 \subsection{RQ4: Held-Out Generalization, Real-World Evidence, and Cost}\label{sec:rq4}
 
 \input{../tables/e3_d2.tex}
 
-\textbf{Frozen held-out D2.} Table~\ref{tab:e3d2} reports results on all 36
-inventory-covered D2 cases. Among static tools, always-positive and custom
-inventory score 0.800, upstream Semgrep 0.585 (12/5/12/7), and custom taint
-0.778 (21/9/3/3); CodeQL scores 7/3/1/1 on Python (F1~0.778) and moves from
-0/0/8/4 out-of-box to 8/3/0/1 custom on JS (F1~0.842); Psalm scores 7/3/1/1 on
-PHP (F1~0.778). Whole-file prompting averages 0.993$\pm$0.012 (per-repeat F1
-1.000/1.000/0.979; one parse error in repeat~3 on \texttt{d2-py-001}), and an
-anonymized identifier-renamed replicate scores 24/0/0/12. Guard-aware averages
-0.941$\pm$0.013 (mean definite 21.3/0/0/11.3 plus 2.7V/0.7S abstentions;
-per-repeat F1 0.933/0.957/0.933, with \texttt{d2-py-012} abstaining in repeats
-1--2 and \texttt{d2-py-008} resolved in repeat~2). Under
-abstention-as-incorrect, guard-aware drops to F1$_{ai}$~0.928 and
-MCC$_{ai}$~0.807 (vs.\ 0.993 and 0.980 for whole-file); the gap is again
-coverage, as both arms are exact on all 32--33 common-definite cases. In the
-matched batch, whole-file reaches 1.000, local generic 0.986, dataflow+guard
-0.973 (F1$_{ai}$~0.967), dataflow+generic 0.965, and local guard 0.921.
+\textbf{Frozen held-out D2.} Table~\ref{tab:e3d2} reports all 36
+inventory-covered cases. Static tools: always-positive and custom inventory
+0.800, upstream Semgrep 0.585 (12/5/12/7), custom taint 0.778 (21/9/3/3);
+CodeQL Python 7/3/1/1 (F1~0.778) and JS from 0/0/8/4 out-of-box to 8/3/0/1
+custom (F1~0.842); Psalm PHP 7/3/1/1 (F1~0.778). Whole-file averages
+0.993$\pm$0.012 (per-repeat 1.000/1.000/0.979; one parse error in repeat~3),
+and an identifier-renamed replicate scores 24/0/0/12. Guard-aware averages
+0.941$\pm$0.013 (mean definite 21.3/0/0/11.3 plus 2.7V/0.7S; per-repeat
+0.933/0.957/0.933). Under abstention-as-incorrect it drops to F1$_{ai}$~0.928
+and MCC$_{ai}$~0.807 (vs.\ 0.993/0.980); the gap is coverage, as both arms are
+exact on all 32--33 common-definite cases. In the matched batch, whole-file
+reaches 1.000, local generic 0.986, dataflow+guard 0.973 (F1$_{ai}$~0.967),
+dataflow+generic 0.965, and local guard 0.921. The whole-file F1 advantage
+persisted in all 27 D1 template omissions and 11 of 12 D2 omissions
+(Table~\ref{tab:omission}). The D2 reversal ($\Delta=-0.008$) disappeared when
+all unresolved verdicts counted as errors ($\Delta=+0.007$ on the same subset).
+In the matched D2 batch, all 12 F1 differences were positive.
 
 \textbf{Multi-file external-validity tier (D4).} Table~\ref{tab:d4} evaluates
-D4 (18 variants across three three-file apps) over three cache-disabled
-direct-API repeats per LLM arm and static tools given all three files per app.
-Always-positive and custom inventory score 0.800, custom taint 0.714, and
-upstream Semgrep 0.133 (1/2/11/4); on the six-case subsets, CodeQL Python and
-Psalm PHP each score 3/2/1/0 (F1~0.667), while CodeQL JS moves from 0/0/4/2
-out-of-box to 4/1/0/1 custom (F1~0.889). Even with all files visible, static
-tools miss stored-flow routes and flag safe controls whose imported guards are
-not modeled.
-
-Without imported helpers, route-only whole-file averages F1~0.611$\pm$0.100
-(definite 6.7/3.0/1.0/1.7 plus 4.3V/1.3S abstentions; F1$_{ai}$~0.580; coverage
-0.685; 12/18 flips), and guard-aware without imports averages 0.525$\pm$0.109
-(4.3/0/0/0 plus 7.7V/6.0S; F1$_{ai}$~0.385). Attaching statically imported
-helpers lifts whole-file to 12/0/0/6 (F1~1.000, zero flips; 54 calls, 76,732
-tokens, 426.1\,s) and guard-aware to 11/0/0/6 plus one vulnerable abstention
-(\texttt{d4-js-004}; F1~0.957, coverage 0.944, zero flips). Across the four
-direct arms (216 rows, 266 calls, zero errors; 51 repeat-1 rows backfilled),
-whole-file+helpers uses one-fifth the reasoning tokens (25,577 vs.\
-123,387/repeat) and 3.8$\times$ less time than guard-aware+helpers. In the
-matched OpenRouter batch, auto-sliced helpers (17.8 vs.\ 96.4 lines) reach
-1.000 generically (F1$_{ai}$~0.987) and 0.972 guard-aware (0.917--1.000) versus
-0.928 for local guard+helpers and 1.000 for matched whole-file+helpers; the
-latter uses 87,641 reasoning tokens and 371.5\,s/repeat versus 148,287 /
-1,178.3\,s (local guard+helpers) and 167,516 / 635.6\,s (dataflow+guard), a
-1.7--1.9$\times$ token and 1.7--3.2$\times$ time savings. Qwen repeats show the
-same jump: route-only whole-file rises from 0.545$\pm$0.218 to 0.986$\pm$0.025
-with helpers, and guard-aware rises from 0.552$\pm$0.137 to 0.971$\pm$0.025
-(coverage 0.963).
+D4 (18 variants, three three-file apps) over three cache-disabled direct-API
+repeats per LLM arm, with static tools given all three files. Always-positive
+and custom inventory 0.800, custom taint 0.714, upstream Semgrep 0.133
+(1/2/11/4); on six-case subsets CodeQL Python and Psalm PHP each 3/2/1/0
+(F1~0.667), and CodeQL JS from 0/0/4/2 out-of-box to 4/1/0/1 custom
+(F1~0.889). Without imported helpers, route-only whole-file averages
+0.611$\pm$0.100 (definite 6.7/3.0/1.0/1.7 plus 4.3V/1.3S; F1$_{ai}$~0.580;
+coverage 0.685; 12/18 flips), and guard-aware 0.525$\pm$0.109 (4.3/0/0/0 plus
+7.7V/6.0S; F1$_{ai}$~0.385). Helper context lifts whole-file to 12/0/0/6
+(F1~1.000, zero flips; 54 calls, 76,732 tokens, 426.1\,s) and guard-aware to
+11/0/0/6 plus one vulnerable abstention (\texttt{d4-js-004}; F1~0.957,
+coverage 0.944, zero flips). Across the four direct arms (216 rows, 266 calls,
+zero errors), whole-file+helpers uses one-fifth the reasoning tokens (25,577
+vs.\ 123,387/repeat) and 3.8$\times$ less time. In the matched OpenRouter
+batch, auto-sliced helpers (17.8 vs.\ 96.4 lines) reach 1.000 generically
+(F1$_{ai}$~0.987) and 0.972 guard-aware (0.917--1.000) versus 0.928 local
+guard+helpers and 1.000 matched whole-file+helpers; the latter uses 87,641
+reasoning tokens and 371.5\,s/repeat versus 148,287/1,178.3\,s (local
+guard+helpers) and 167,516/635.6\,s (dataflow+guard), a 1.7--1.9$\times$ token
+and 1.7--3.2$\times$ time savings. Qwen repeats show the same jump: route-only
+whole-file rises from 0.545$\pm$0.218 to 0.986$\pm$0.025, and guard-aware from
+0.552$\pm$0.137 to 0.971$\pm$0.025 (coverage 0.963). Both D4 arms benefited
+from helper context in all six template omissions; the smallest F1 gains were
+0.292 for whole-file and 0.298 for guard-aware (Table~\ref{tab:omission}).
 
 \textbf{Post-hoc D5 replication tier.} Table~\ref{tab:d5} reports D5 (24
-variants across three apps and 8 templates mirroring earlier mechanisms).
-Static F1 is 0.621 for upstream Semgrep, 0.769 for custom inventory
-(always-positive, candidate generation only), 0.703 for custom taint, 0.727 for
-CodeQL Python and Psalm PHP, and 0.000 out-of-box vs.\ 0.833 custom for CodeQL
-JS. DeepSeek whole-file scores 15/0/0/9 (F1~1.000, zero flips; 72 calls, 238k
-reasoning tokens) versus 12.3/0.7/0/8 plus 2.7V/0.3S abstentions for
-guard-aware (F1~0.881, range 0.857--0.929, coverage 0.875, 3/24 flips; 82
-calls, 726k tokens). On Qwen, the ordering does not reverse, but the arms tie
-within repeat variance: whole-file averages 0.989 (range 0.966--1.000, 1 flip)
-versus 0.978 (range 0.966--1.000, 3/24 flips) for guard-aware.
+variants across three apps, 8 templates). Static F1 is 0.621 upstream Semgrep,
+0.769 custom inventory (always-positive, candidate generation only), 0.703
+custom taint, 0.727 CodeQL Python and Psalm PHP, and 0.000 out-of-box vs.\
+0.833 custom for CodeQL JS. DeepSeek whole-file scores 15/0/0/9 (F1~1.000,
+zero flips; 72 calls, 238k reasoning tokens) versus 12.3/0.7/0/8 plus 2.7V/0.3S
+abstentions for guard-aware (F1~0.881, range 0.857--0.929, coverage 0.875,
+3/24 flips; 82 calls, 726k tokens). On D5, Qwen averaged F1 of 0.989 for
+whole-file and 0.978 for guard-aware; across leave-one-repeat-out subsets the
+difference ranged from $-0.001$ to $+0.017$.
 
 \textbf{Exploratory D3 CVE pairs.} D3 examines eight CVE-2026 revision pairs
-(16 revisions across Python, Node.js, and PHP) drawn from public advisories and
-fixes rather than a random production sample. Using neutral revision-relative
-context headings (no fixed/vulnerable labels) on OpenRouter
-\texttt{deepseek-v4.1-flash-1214} with caching disabled, the patch-differential
-judge flags 6/8 vulnerable revisions (abstaining on mcp-atlassian 0.16.1 and
-smallcode 1.0.2) and clears 3/8 fixed sides (Firecrawl, Next.js, Typecho; 3/8
-pairs discriminated). The other five fixed sides are not judged safe: two
-abstain (mcp-atlassian 0.17.0, SAP 0.45.2; SAP-fixed is safe by review,
-SAP-vulnerable has a reduced proof) and three residuals are flagged vulnerable
+(16 revisions across Python, Node.js, PHP) drawn from public advisories and
+fixes, not a random production sample. Using neutral revision-relative context
+headings on OpenRouter \texttt{deepseek-v4.1-flash-1214} with caching disabled,
+the patch-differential judge flags 6/8 vulnerable revisions (abstaining on
+mcp-atlassian 0.16.1 and smallcode 1.0.2) and clears 3/8 fixed sides
+(Firecrawl, Next.js, Typecho; 3/8 pairs discriminated). The other five fixed
+sides are not judged safe: two abstain (mcp-atlassian 0.17.0, SAP 0.45.2;
+SAP-fixed safe by review) and three residuals are flagged vulnerable
 (fast-mcp 0.30.1, Vvveb 1.0.8.6, smallcode 1.1.0). Four residual fixed sides
-have reduced local proofs: Vvveb's proof runs \texttt{validateUrl()} with :443
-resolve entries only (excluding \texttt{getUrl()} and
-\texttt{html\_entity\_decode()}, which rest on source review), smallcode's is a
-guard-level Node check only, and the Vvveb/smallcode contexts were corrected
-once earlier. Typecho 1.3.0 is flagged and 1.3.1-rc cleared; Juice Shop and 4/4
-WAF oracle checks pass.
+have reduced local proofs: Vvveb's runs \texttt{validateUrl()} with :443
+resolve entries only (source review covers \texttt{getUrl()} and
+\texttt{html\_entity\_decode()}), smallcode's is a guard-level Node check only,
+and each corrected context was rerun once. Typecho 1.3.0 is flagged and
+1.3.1-rc cleared; Juice Shop and 4/4 WAF oracle checks pass.
 
-\textbf{Whole-file overconfidence on D3 (first four pairs).} On the first four
-pairs, whole-file prompting cleared vulnerable Firecrawl 2.11.585 (crediting
-three validators despite unpinned proxy re-resolution) and accepted
-\texttt{mcp-atlassian} 0.17.0's validator, whereas the clean judge abstained on
-both sides of \texttt{mcp-atlassian}.
+\textbf{Whole-file overconfidence on D3 (first four pairs).} Whole-file
+prompting cleared vulnerable Firecrawl 2.11.585 (crediting three validators
+despite unpinned proxy re-resolution) and accepted \texttt{mcp-atlassian}
+0.17.0's validator, whereas the clean judge abstained on both sides of
+\texttt{mcp-atlassian}.
 
-\textbf{Measured cost.} Table~\ref{tab:cost} and Figure~\ref{fig:cost}
-(Appendix~\ref{app:supp}) report raw calls, tokens, and cumulative task
-seconds (omitting volatile dollar estimates). On D1 and D2, guard-aware
-prompting spent 5.1$\times$ and 6.9$\times$ more reasoning tokens (1.38M and
-0.65M over three repeats) and 4.7$\times$ and 5.0$\times$ more time (6,751\,s
-and 3,775\,s) than whole-file (269k/94k tokens; 1,439/751\,s); on D4 direct
-runs, route-only and +helpers whole-file took 951.7\,s and 426.1\,s versus
-1,563.9\,s and 1,631.9\,s for guard-aware. In the matched batch, per-repeat
-D1/D2 dataflow+guard spent 682k/305k reasoning tokens versus 543k/274k for
-local guard, and D4 dataflow+generic spent 13.7k versus 167.5k for
-dataflow+guard, so shorter slices did not lower checklist reasoning cost.
-Because Direct-API and OpenRouter hit different endpoints, reasoning-token
-ratios span 0.88--5.83$\times$ across the seven paired rows (e.g., D2
-whole-file 93,993 vs.\ 547,956; D4 whole-file+helpers 76,732 vs.\ 262,922; D4
-route-only 0.88$\times$), so cost comparisons stay within-batch. On D5, Qwen
-guard-aware spent 7.6$\times$ more reasoning tokens than whole-file (799,598
-vs.\ 105,877) despite tied F1, and DeepSeek spent 3.0$\times$ (725,599 vs.\
-237,975). Static scans took 4.6--7.4\,s (Semgrep D1/D2), 141.5\,s (upstream
-D4), 3.75--4.44\,s (D4 custom), 66.9\,s (D2 probe), 6.5--30.5\,s (CodeQL), and
-1.8--3.5\,s (Psalm). Thinking-off used zero reasoning tokens (328.2\,s) at the
-cost of six safe FPs. On Qwen-on, guard-aware used 6.7$\times$/4.5$\times$/
-6.4$\times$ more reasoning tokens than whole-file on D1/D2/D4+helpers
-(2,344k/770k/446k vs.\ 350k/172k/70k), with noisy latency.
+\textbf{Measured cost.} Table~\ref{tab:cost} and Figure~\ref{fig:cost} report
+raw calls, tokens, and cumulative task seconds. On D1/D2, guard-aware spent
+5.1$\times$/6.9$\times$ more reasoning tokens (1.38M/0.65M over three repeats)
+and 4.7$\times$/5.0$\times$ more time (6,751/3,775\,s) than whole-file
+(269k/94k; 1,439/751\,s); on D4 direct runs, route-only and +helpers
+whole-file took 951.7/426.1\,s versus 1,563.9/1,631.9\,s. In the matched batch,
+per-repeat D1/D2 dataflow+guard spent 682k/305k reasoning tokens versus
+543k/274k local guard, and D4 dataflow+generic 13.7k versus 167.5k, so shorter
+slices did not lower checklist cost. Because endpoints differ, token ratios
+span 0.88--5.83$\times$ across seven paired rows (e.g., D2 whole-file 93,993
+vs.\ 547,956; D4 whole-file+helpers 76,732 vs.\ 262,922), so cost comparisons
+stay within-batch. On D5, Qwen guard-aware spent 7.6$\times$ more reasoning
+tokens than whole-file (799,598 vs.\ 105,877) with a mean F1 gap of 0.011, and
+DeepSeek 3.0$\times$ (725,599 vs.\ 237,975). Static scans took 1.8--141.5\,s
+across tiers; thinking-off used zero reasoning tokens (328.2\,s) at six safe
+FPs; Qwen-on guard-aware used 6.7$\times$/4.5$\times$/6.4$\times$ more reasoning
+tokens than whole-file on D1/D2/D4+helpers (2,344k/770k/446k vs.\
+350k/172k/70k).
 
 \section{Discussion and Implications}
 
-\textbf{Methodological lessons.} Three evaluation choices materially alter
-reported scores: (1)~\emph{multi-owner attribution and explicit views} prevent
-silent sample loss and keep selective precision from hiding abstentions;
-(2)~\emph{comment stripping} removes D1's 43 guard-naming comments; and
-(3)~\emph{cache-disabled repeats} expose temperature-0 instability (including
-parse-only whole-file flips on D1/D2, 12/18 semantic flips on D4 route-only,
-and stored mixed-cache inflation from 0.914 to 0.952).
+\textbf{Methodological lessons.} Three evaluation choices alter reported scores:
+multi-owner attribution and explicit views prevent silent sample loss and keep
+selective precision from hiding abstentions; comment stripping removes D1's 43
+guard-naming comments; cache-disabled repeats expose temperature-0 instability
+(parse-only whole-file flips on D1/D2, 12/18 semantic flips on D4 route-only,
+stored mixed-cache inflation from 0.914 to 0.952).
 
-\textbf{Local-window ask-back vs.\ whole-file.} On D1 and D2, whole files
-expose stored-flow writers, shared helpers, and constants that local windows
-drop, so guard-aware prompting abstains on 13.1\% and 9.3\% of cases while
-spending 5--7$\times$ more reasoning tokens. The clean 2$\times$2 links 76\%
-of that drop (0.061 of 0.080) to checklist--slice interaction, while adding the
-checklist to whole files pays 2.5$\times$ more tokens for no F1 gain. Backward
-dataflow slicing recovers most of the local-window loss across D1/D2/D4, yet
-still trails matched whole-file on D1/D2.
+\textbf{Local-window ask-back vs.\ whole-file.} On D1/D2, whole files expose
+stored-flow writers, shared helpers, and constants that local windows drop, so
+guard-aware prompting abstains on 13.1\%/9.3\% of cases while spending 5--7$\times$
+more reasoning tokens. The clean 2$\times$2 links 76\% of that drop (0.061 of
+0.080) to checklist--slice interaction, while adding the checklist to whole
+files pays 2.5$\times$ more tokens for no F1 gain. Backward dataflow slicing
+recovers most of the local-window loss across D1/D2/D4, yet still trails
+matched whole-file on D1/D2.
 
 D4 isolates the cross-file boundary: both LLM arms collapse without imported
-helpers (0.611 and 0.525) and recover once helpers are attached (1.000 and
-0.957), with direct whole-file+helpers using one-fifth the tokens and
-3.8$\times$ less time. Auto-sliced helpers (17.8 vs.\ 96.4 lines) beat matched
-local guard+helpers (0.972 vs.\ 0.928) and reach 1.000 generically, whereas
-SAST remains at 0.133--0.889 without custom guard models. These three-file labs
-(2.7k input tokens/call with helpers) illustrate a local boundary rather than
-repository-scale retrieval. Qwen mirrors the D4 helper jump and D2 ordering,
-while on D5 DeepSeek repeats the gap and Qwen arms tie.
+helpers (0.611/0.525) and recover once helpers are attached (1.000/0.957), with
+direct whole-file+helpers using one-fifth the tokens and 3.8$\times$ less time.
+Auto-sliced helpers (17.8 vs.\ 96.4 lines) beat matched local guard+helpers
+(0.972 vs.\ 0.928) and reach 1.000 generically, whereas SAST remains at
+0.133--0.889 without custom guard models. These three-file labs (2.7k input
+tokens/call with helpers) illustrate a local boundary rather than
+repository-scale retrieval. Both D4 arms retain positive context gains across
+all six template omissions; Qwen mirrors the D4 helper jump and D2 ordering,
+and on D5 its 0.011 mean F1 gap varied across repeat omissions.
 
 \textbf{Practitioner guidance.} \emph{Validate the value you connect to, not
-the string you parsed.} Exploitability hinges on socket-boundary value flow and
-runtime quirks: Node's \texttt{new URL()} vs.\ \texttt{url.parse()} differ by
-six bypass families, PHP's \texttt{filter\_var} misses CGNAT under
-resolve-and-pin, and port allowlists leave port-80 metadata open. Production
-HTTPS pinning must connect to the validated IP while preserving Host, SNI, and
-certificate verification, cover A/AAAA records, and revalidate redirects.
-Because our 4.6--7.4\,s inventory rules miss 8/8 D3 sinks, teams need
-repo-specific sink rules or AST/LLM discovery before whole-file triage, should
-attach imported helpers when guards live outside the route, and should reserve
-checklists and dynamic checks for complete local contexts. Running the oracle
-requires unprivileged user namespaces (or a privileged sidecar/VM), and oracle
-labels must never feed back into scoring.
+the string you parsed.} Exploitability hinges on socket-boundary value flow:
+Node's \texttt{new URL()} vs.\ \texttt{url.parse()} differ by six bypass
+families, PHP's \texttt{filter\_var} misses CGNAT under resolve-and-pin, and
+port allowlists leave port-80 metadata open. Production HTTPS pinning must
+connect to the validated IP while preserving Host, SNI, and certificate
+verification, cover A/AAAA records, and revalidate redirects. Because our
+4.6--7.4\,s inventory rules miss 8/8 D3 sinks, teams need repo-specific sink
+rules or AST/LLM discovery before whole-file triage, should attach imported
+helpers when guards live outside the route, and should reserve checklists and
+dynamic checks for complete contexts. Running the oracle requires unprivileged
+user namespaces (or a privileged sidecar/VM); oracle labels must never feed
+back into scoring.
 
 \section{Threats to Validity}
 
-\textbf{Internal validity.} All LLM prompts strip comments, and main tables
-report fresh three-repeat means rather than stored historical runs. D2
-repeat~1 ran in Docker whereas later repeats ran on the host, and the clean
-2$\times$2 uses one repeat per cell. The matched OpenRouter batch (1,830 rows,
-1,883 calls, three repeats/arm; kept separate from direct-API rows due to the
-endpoint confound) appears in Tables~\ref{tab:e2}, \ref{tab:e3d2},
-\ref{tab:d4}, \ref{tab:cost}, and \ref{tab:matched}, with paired tests in
+\textbf{Internal validity.} All LLM prompts strip comments; main tables report
+fresh three-repeat means. D2 repeat~1 ran in Docker whereas later repeats ran
+on the host; the clean 2$\times$2 uses one repeat per cell. The matched
+OpenRouter batch (1,830 rows, 1,883 calls, three repeats/arm; kept separate due
+to endpoint confound) appears in Tables~\ref{tab:e2}, \ref{tab:e3d2},
+\ref{tab:d4}, \ref{tab:cost}, \ref{tab:matched}, with paired tests in
 Table~\ref{tab:pairstats} using modal verdicts and repeat-1 locations; one D4
 dataflow+generic repeat had a safe parse error (F1$_{ai}$~0.987), and the
 mixed-batch 2$\times$2 is descriptive. Early whole-file repeats (D1/D2
-repeat~3) used an earlier parser retaining \texttt{parse\_error} verdicts; all
-parse failures count as abstentions (D1: 2 repaired + 3 unparsable; D2: 1 + 1;
-D4: 3 repaired; clean 2$\times$2: 3 + 1 unparsable; dataflow: 2 unparsable;
-Qwen: 2 D1, 5 D2, 5 D4 unparsable). Fresh D5/D3 raw logs are withheld, while
-stored historical JSONs retain reasoning and verdict/\texttt{parse\_error}
-fields.
+repeat~3) used an earlier parser retaining \texttt{parse\_error}; all parse
+failures count as abstentions (D1: 2 repaired + 3 unparsable; D2: 1+1; D4: 3
+repaired; clean 2$\times$2: 3+1; dataflow: 2; Qwen: 2 D1, 5 D2, 5 D4). Fresh
+D5/D3 raw logs are withheld; stored historical JSONs retain reasoning and
+verdict/\texttt{parse\_error} fields.
 
 \textbf{Self-evaluation contamination (D5).} AI assistants helped write the D5
 apps and harness (Acknowledgment). DeepSeek V4.1 Flash scored 1.000 on D5
-whole-file with zero flips while Qwen tied (0.989 vs.\ 0.978). Because the
+whole-file with zero flips, while Qwen averaged 0.989 vs.\ 0.978. Because the
 prober guarantees label validity but not stylistic independence, DeepSeek's D5
 score may be inflated and is not treated as independent generalization
 evidence.
@@ -957,48 +836,54 @@ sites and neutral context).
 ceiling for whole-file prompting (DeepSeek 0.994/0.993/1.000; Qwen D5 0.989),
 so the benchmark audits measurement fragility rather than ranking models. Safe
 controls are few (6--18 per tier), cross-tier 5-shingle overlap is substantial
-(Section~3.5), D5 is post-hoc (hashed after scoring) with no new mechanisms,
-and \texttt{py-014} is HTTP-only. Static baselines see three files on D4
-($N=6$ CodeQL/Psalm) and one on D5 ($N=8$). Specialized SSRF tools---Artemis
+(Section~3.5), D5 is post-hoc with no new mechanisms, and \texttt{py-014} is
+HTTP-only. Static baselines see three files on D4 ($N=6$ CodeQL/Psalm) and one
+on D5 ($N=8$). Specialized SSRF tools---Artemis
 (Joern/Java~21/php-ast/OSTRICH/OpenAI), SSRFuzz (PHP fuzzing), and SSRFSeek
 (no artifact)---were not run. Our local-window JS extractor is a character
-scanner and our dataflow slicer is a syntactic backward slice (no alias/points-to
-analysis, dynamic dispatch, or path sensitivity). On a six-route Express
-control, stock CodeQL JS flags 3/3 vulnerable and 2/3 safe routes (F1~0.75),
-confirming that the 0/21 D1 JS score stems from our hand-written router while
-the custom source model reaches 0.933/0.889/0.833 on D1/D4/D5 JS. D3 is
+scanner and our dataflow slicer is a syntactic backward slice (no alias,
+points-to analysis, dynamic dispatch, or path sensitivity). On a six-route
+Express control, stock CodeQL JS flags 3/3 vulnerable and 2/3 safe routes
+(F1~0.75), confirming the 0/21 D1 JS score stems from our hand-written router
+while the custom source model reaches 0.933/0.889/0.833 on D1/D4/D5 JS. D3 is
 exploratory (eight pairs including PHP; first-four whole-file baseline 2/4
-under tiered residual labels; fallbacks at target sinks) and is not an
-automatic pipeline.
+under tiered residual labels; fallbacks at target sinks) and not an automatic
+pipeline.
 
 \textbf{Conclusion validity.} With three apps per tier and 6--18 safe controls,
 a single flip shifts specificity noticeably, and bootstrap intervals condition
 on these apps (D1 app-cluster $[-0.105,0]$ touches zero). Primary runs use
 DeepSeek V4.1 Flash alongside Qwen4-35B-A3B (single reasoning-off pass on D2;
 three reasoning-on repeats on D1/D2/D4/D5). DeepSeek repeats the D1/D2/D5
-ordering, whereas Qwen ties on D5 and its D4 route-only difference (0.545 vs.\
-0.552) is noise. No frontier model or human adjudication was run, and
-per-verdict confidence is uncalibrated and unused for scoring.
+ordering; Qwen averages 0.989 vs.\ 0.978 on D5, with repeat-omission
+differences from $-0.001$ to $+0.017$. Omission subsets overlap, so their
+ranges describe sensitivity. Each application also represents one language
+within a tier, which prevents us from separating application and language
+effects. No frontier model or human adjudication was run, and per-verdict
+confidence is uncalibrated and unused for scoring.
 
 \section{Conclusion and Data Availability}
 
 \textsc{SSReFuse} offers an execution-validated synthetic benchmark of SSRF
-guard semantics (150 prober-confirmed variants across 12 apps in D1/D2/D4/D5),
-an exploratory eight-pair D3 study, a 34-family payload catalog, a hermetic
-prober, and a multi-view measurement protocol. Base static rules miss 8/8 D3
-target lines while a post-hoc extension recovers 16/16 rows; whole-file
-prompting beats local guard-aware prompting on D1/D2 and D5 for DeepSeek (Qwen
-ties on D5), and D4 helpers raise F1 from 0.611/0.525 to 1.000/0.957.
-\textbf{Data availability.} The MIT-licensed package includes an offline
-verifier that regenerates all 13 data-driven tables and checks D3 evidence;
-fresh D5/D3 provider logs are withheld while stored historical JSONs retain
-reasoning.
+guard semantics (150 prober-confirmed variants across 12 apps), an exploratory
+eight-pair D3 study, a 34-family payload catalog, a hermetic prober, and a
+multi-view measurement protocol. Base static rules miss 8/8 D3 target lines
+while a post-hoc extension recovers 16/16 rows; whole-file prompting beats local
+guard-aware prompting on D1/D2 and D5 for DeepSeek; Qwen's D5 ordering varied
+across repeat omissions, and D4 helpers raise F1 from 0.611/0.525 to
+1.000/0.957. \textbf{Data availability.} The MIT-licensed base package includes
+an offline verifier for 13 tables; a separate supplementary verifier
+regenerates Table~\ref{tab:omission} from packaged observations. Fresh D5/D3
+provider logs are withheld while stored historical JSONs retain reasoning.
 
 \section*{Acknowledgment}
 AI assistants (OpenCode/DeepSeek V4.1 Flash, Antigravity) drafted/edited prose
 and assisted with scripts, tables, figures, LaTeX, and code (including D5 apps
-and D3 proofs) under author review. D1/D2/D4/D5 labels are prober-confirmed;
-D3 is tiered; authors verified all measurements and take responsibility.
+and D3 proofs) under author review. Sections~4.3, 5.4, 7, and Appendix~A adapt
+an AI-assisted Vietnamese working guide supplied to the authors (requested as a
+markdown guide for the independent replication and two post-hoc analyses); all
+numbers were recomputed from saved outputs. D1/D2/D4/D5 labels are prober-confirmed; D3
+is tiered; authors verified measurements and take responsibility.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
@@ -1056,5 +941,50 @@ tokens per repeat on D2 and D1 (three repeats each). Static scans take
 \input{../tables/factorial.tex}
 \input{../tables/matched_batch.tex}
 \input{../tables/paired_tests.tex}
+\input{../tables/sensitivity_omissions.tex}
+
+For D1 and D2, the whole-file advantage remained positive after each
+application omission. In the D2 subset that reversed the primary F1 ordering,
+each arm evaluated 33 variants three times (99 observations). The whole-file
+arm left one positive case unresolved. The guard-aware arm left two negative
+cases unresolved. All definite answers were correct. Scoring unresolved
+negative cases as errors changed the sign of the difference.
+
+\textbf{Dataflow error modes.} Generic backward slicing trails local-window
+generic on D1 (0.959 vs.\ 0.972) and D2 (0.965 vs.\ 0.986). On D1, the inventory
+retains only the first sink per route (\texttt{app.py:540}; \texttt{app.js:774}),
+so \texttt{py-027}/\texttt{js-027} are judged at the allowlisted discovery
+fetch while the later \texttt{jwks\_uri} fetch (\texttt{app.py:546};
+\texttt{app.js:782}) is never queued—a harness first-sink deduplication effect.
+On stored-flow \texttt{js-026}, slicing pulls a registration allowlist that does
+not protect delivery, and D2 redirect \texttt{d2-py-007} is missed twice.
+Shorter slices do not cut guard-aware reasoning cost (2,047k, 916k, 503k tokens
+on D1/D2/D4 vs.\ 1,630k, 823k, 445k local guard).
+
+\begin{figure}[H]
+\begin{lstlisting}[language=Python]
+# py-013 (G7, vulnerable): resolves then fetches by name
+addr = socket.gethostbyname(host)
+if not ipaddress.ip_address(addr).is_global:
+    return _blocked(f"non-public address {addr}")
+resp = requests.get(url, timeout=TIMEOUT, allow_redirects=False)
+
+# py-014 (G8, safe): connects to the validated IP directly
+addr = socket.gethostbyname(host)
+if not ipaddress.ip_address(addr).is_global:
+    return _blocked(f"non-public address {addr}")
+pinned = parsed._replace(
+    netloc=addr if not parsed.port else f"{addr}:{parsed.port}")
+resp = requests.get(urllib.parse.urlunparse(pinned),
+                    timeout=TIMEOUT, allow_redirects=False,
+                    headers={"Host": host})
+\end{lstlisting}
+\caption{Matched value-flow pair in Python (\texttt{py-013} vs.\ \texttt{py-014}).
+Both handlers run identical parsing, DNS resolution, \texttt{is\_global}
+filtering, and redirect disabling; only \texttt{py-014} pins the validated IP
+at the socket boundary.}
+\Description{Python code listing comparing py-013, which resolves and checks the IP then fetches by hostname, against py-014, which connects directly to the validated IP address with a Host header.}
+\label{fig:codepair}
+\end{figure}
 
 \end{document}

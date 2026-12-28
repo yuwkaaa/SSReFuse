@@ -1,0 +1,28 @@
+\begin{table}[H]
+\caption{Post-hoc omissions. $\Delta$ is the difference in mean scores
+(A minus B). For D1, D2 and D5-Q, A uses the whole file and B a local
+guard-aware slice. D2-M uses the matched OpenRouter batch. D5-Q uses
+Qwen. All other rows use DeepSeek. D4 compares added helper context
+against its omission within whole-file (W) and guard-aware (G) arms.
+Min and max are observed extremes. The last column counts positive
+differences across overlapping subsets.}
+\label{tab:omission}
+\centering
+\small
+\begin{tabular}{@{}llcrrrr@{}}
+\toprule
+Contrast & Omitted unit & Score & Full $\Delta$ & Min & Max & $\Delta>0$ \\
+\midrule
+D1 & Template & F1 & $+0.080$ & $+0.061$ & $+0.100$ & 27/27 \\
+D2 & Template & F1 & $+0.052$ & $-0.008$ & $+0.068$ & 11/12 \\
+D2 & Template & F1$_{ai}$ & $+0.065$ & $+0.007$ & $+0.083$ & 12/12 \\
+D2-M & Template & F1 & $+0.079$ & $+0.023$ & $+0.091$ & 12/12 \\
+D4-W & Template & F1 & $+0.389$ & $+0.292$ & $+0.542$ & 6/6 \\
+D4-G & Template & F1 & $+0.431$ & $+0.298$ & $+0.645$ & 6/6 \\
+\midrule
+D1 & Application & F1 & $+0.080$ & $+0.064$ & $+0.097$ & 3/3 \\
+D2 & Application & F1 & $+0.052$ & $+0.044$ & $+0.067$ & 3/3 \\
+D5-Q & Repeat & F1 & $+0.011$ & $-0.001$ & $+0.017$ & 2/3 \\
+\bottomrule
+\end{tabular}
+\end{table}

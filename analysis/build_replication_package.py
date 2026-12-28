@@ -32,7 +32,8 @@ SKIP_DIR_NAMES = {"__pycache__", ".pytest_cache", ".git", "logs", "_src",
                   "node_modules", "transcripts"}
 SKIP_SUFFIXES = {".pyc", ".pyo", ".log", ".gz", ".zip", ".env"}
 SKIP_NAMES = {".env", ".gitignore", "raw.jsonl", "raw_sample.jsonl",
-              "build_replication_package.py"}
+              "build_replication_package.py", "build_sensitivity_supplement.py",
+              "test_sensitivity.py", "sensitivity_omissions.tex"}
 
 
 def _sanitize(text: str) -> str:
@@ -136,11 +137,14 @@ PACKAGE_README = """# SSReFuse replication package (anonymous)
 
 Artifact for the double-anonymous SecDev 2027 submission. The package contains
 the stored predictions, probe results, fresh-run summaries, cost tables and
-generators. `verify_offline.py` checks the package data and regenerates all
-thirteen data-driven paper tables (E2, E3-D2, E4 repeatability, E5 cross-model, D4,
-D5, three-repeat 2x2 factorial, clean 2x2 factorial, coverage, cost, runtime
-divergence, matched batch, and paired exact tests) byte-for-byte from
-saved CSV/JSON artifacts under `results/`, recomputes the matched dataflow
+generators. `verify_offline.py` checks the package data and regenerates the
+thirteen base data-driven paper tables (E2, E3-D2, E4 repeatability, E5
+cross-model, D4, D5, three-repeat 2x2 factorial, clean 2x2 factorial, coverage,
+cost, runtime divergence, matched batch, and paired exact tests) byte-for-byte
+from saved CSV/JSON artifacts under `results/`; paper Table 18 (post-hoc
+omissions) is generated from the same saved observations by the separate
+`sensitivity-supplement.zip` companion (`verify_sensitivity.py`). The base
+package keeps its 13-table manifest separate from that companion. It recomputes the matched dataflow
 summary metrics and API accounting from the per-location prediction and
 per-variant status rows, and also checks the stored-prediction
 E2/E4/D2 intermediate tables. Only the three definition tables (taxonomy,
@@ -202,8 +206,9 @@ python analysis/verify_offline.py --root .
 `verify_offline.py` checks required files and counts, recomputes the matched
 dataflow summary and the Qwen-on D1 summary from per-location prediction/status
 rows, regenerates the stored
-E2/E4/D2 intermediate tables and summary figures plus all thirteen data-driven
-fresh paper tables from saved CSV/JSON artifacts in a temporary directory,
+E2/E4/D2 intermediate tables and summary figures plus all thirteen base
+data-driven fresh paper tables from saved CSV/JSON artifacts in a temporary
+directory (Table 18 is checked by the separate sensitivity supplement),
 compares them byte-for-byte with `expected/tables/` and
 `expected/tables/paper/`, and scans for identity/path tokens. Do not run
 `generate_tables.py --root .` or `generate_fresh_tables.py --root .` before
@@ -578,9 +583,11 @@ THREATS_DOC = """# Threats to validity
   this arm is project-specific and non-neutral relative to usage-only prompts.
 - **Self-evaluation contamination (D5).** AI assistants helped code the D5 apps
   and harness; DeepSeek is the primary model and also scores D5 whole-file at
-  1.000 with zero flips while Qwen's arms tie. The prober guarantees label
-  validity but not stylistic independence, so D5's DeepSeek result may be
-  inflated and is not treated as independent generalization evidence.
+  1.000 with zero flips while Qwen averaged 0.989 vs. 0.978 (with
+  leave-one-repeat-out differences from -0.001 to +0.017). The prober
+  guarantees label validity but not stylistic independence, so D5's DeepSeek
+  result may be inflated and is not treated as independent generalization
+  evidence.
 - **Anonymized paths and evidence copies.** Absolute runner paths in copied JSON
   artifacts were normalized to repository-relative paths; counts, verdicts and
   labels were not altered. The package's offline check recomputes tables from

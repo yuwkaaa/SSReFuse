@@ -96,10 +96,36 @@ no network and no API key are required.
 5. Record any discrepancy (file, command, observed vs expected), fix the package
    or expected table, rebuild, and repeat this checklist from step 1.
 
-Author-side status: the package was rebuilt on 2026-12-27 after D5, D3 proof,
-anti-fabrication/TS/Express/paper updates (tar sha256 `69ef1e82d3f82a97545a2804545365edacddc9481c6d0798fb4b04582c596e5d`) and passed clean-extraction offline verification
-(`analysis/transcripts/2026-12-27-d5-clean-verify.log`). Networkless Docker
+6. **Sensitivity supplement (separate companion).** Receive
+   `results/sensitivity-supplement.zip` and its `.sha256`; verify the checksum
+   and extract it into a fresh directory (it creates `sensitivity/`). Run from
+   that directory:
+
+   ```sh
+   python3 -I sensitivity/verify_sensitivity.py --package /path/to/replication-package --output recomputed
+   python3 -I sensitivity/verify_sensitivity.py --counts-only --output reduced
+   ```
+
+   The full run must print `rows: counts=900 folds=318 summary=50`, four
+   `MATCH` lines (`counts.csv`, `folds.csv`, `summary.csv`,
+   `sensitivity_omissions.tex`), and `SENSITIVITY PASSED FROM PACKAGE`. The
+   counts-only run must print `COUNTS-ONLY CHECK PASSED`; it checks the
+   arithmetic from aggregate counts only, not sample selection or grouping
+   from individual observations. `recomputed/sensitivity_omissions.tex` must
+   match `tables/sensitivity_omissions.tex` byte-for-byte and contain nine
+   selected summary rows (D1/D2 template, D2 F1_ai, D2-M, D4-W/D4-G, D1/D2
+   application, D5-Q repeat). These two packages are deliberately separate;
+   do not copy supplement files into `replication-package/`.
+
+Author-side status: the base package and sensitivity supplement were rebuilt
+on 2026-12-28 after the post-hoc omission analyses and paper shortening
+(base tar sha256 `39063dcbf8ff3f42bfb6e70bdd48f2435cfb526d836e67c65ee1d1c2db575b57`;
+supplement zip sha256 `8453118225155724f6c8b62c748a071e75f67f809d1d093fc44a936df48ac89e`).
+The base passed clean-extraction offline verification
+(`analysis/transcripts/2026-12-28-clean-verify.log`); the supplement passed
+clean-extraction package-mode and counts-only verification
+(`analysis/transcripts/2026-12-28-sensitivity-verify.log`). Networkless Docker
 verification passed for an earlier build; see prior log
-`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. The independent
-person's signature/date and discrepancy log remain to be filled before
-submission.
+`analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`. A clean handover
+sheet is `docs/Phieu_E8_nguoi_tai_lap.md`. The independent person's
+signature/date and discrepancy log remain to be filled before submission.

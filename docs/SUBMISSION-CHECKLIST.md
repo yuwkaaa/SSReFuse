@@ -13,12 +13,12 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 - Format: ACM two-column proceedings, `acmart` `sigconf,review`, 10 pages
   content excluding references and well-marked appendices; light-weight
   double-blind review; non-anonymous `acmart` modifications forbidden
-- Compiled draft: 18 pages total - content and Acknowledgment end on p.10,
-  references p.11, appendix pp.12-18; 17 tables, 5 figures (eight body
-  tables in first-mention order, including D3 Table 2 and clean 2x2 Table 4;
-  nine appendix tables: cost 9, D4 10, D5 11, taxonomy 12, corpus audit 13,
+- Compiled draft: 17 pages total - content and Acknowledgment end on p.9,
+  references p.10, appendix pp.11-17; 18 tables, 5 figures (eight body tables
+  in first-mention order, including D3 Table 2 and clean 2x2 Table 4; ten
+  appendix tables: cost 9, D4 10, D5 11, taxonomy 12, corpus audit 13,
   attack-family legend 14, three-repeat 2x2 15, matched batch 16, paired exact
-  tests 17)
+  tests 17, post-hoc omissions 18)
 - AI-use disclosure in Acknowledgment names tools, sections, and instruction
   summary (update if further AI writing assistance is used)
 - Artifact: anonymous replication package encouraged (with light-weight
@@ -28,11 +28,12 @@ Key dates and rules from the SecDev 2027 Research Track CFP
 ## Draft and artifact
 
 - [x] `paper/main.tex`, `paper/refs.bib`, compiled `paper/main.pdf`
-      (18 pages total: content and Acknowledgment end on p.10, references
-      p.11, appendix pp.12-18; eight body tables 1-8, appendix cost/D4/D5/
+      (sha256 `b4baccdec66358f283eb23a9284580846a2e59366c1fa70d5d9a8dd7e25c5b6a`;
+      17 pages total: content and Acknowledgment end on p.9, references
+      p.10, appendix pp.11-17; eight body tables 1-8, appendix cost/D4/D5/
       taxonomy/corpus-audit/attack-family/three-repeat-2x2/matched-batch/
-      paired-test tables 9-17; Figure 5 cited; appendix figures marked
-      Appendix A; SecDev template `sigconf,review,anonymous`)
+      paired-test/post-hoc-omissions tables 9-18; five figures with matched
+      code pair in Appendix A; SecDev template `sigconf,review,anonymous`)
 - [x] E1/E2 corrected tables and views in `analysis/`
 - [x] E3 D2 frozen benchmark and results in `corpus/heldout/d2/` and `analysis/heldout/`
 - [x] E3 D4 multi-file external-validity tier (18 variants, three three-file
@@ -127,13 +128,31 @@ Key dates and rules from the SecDev 2027 Research Track CFP
       three times per arm on the same sample (mean F1 0.987 vs 0.948; 1 vs 4
       FPs over 72 evaluations, overlapping ranges, non-conclusive)
 - [x] E8 anonymous package builder, clean-extraction offline verification, and
-      anonymity scan; latest rebuild 2026-12-27 after D5/audit/TS/Express/paper updates
-      (tar sha256
-      `69ef1e82d3f82a97545a2804545365edacddc9481c6d0798fb4b04582c596e5d`; 13 fresh
-      paper tables byte-verified; clean-extraction verification
-      `analysis/transcripts/2026-12-27-d5-clean-verify.log` passed;
-      networkless Docker verification passed for an earlier build (log
-      `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`))
+      anonymity scan; latest rebuild 2026-12-28 after sensitivity analyses and
+      paper shortening (base tar sha256
+      `39063dcbf8ff3f42bfb6e70bdd48f2435cfb526d836e67c65ee1d1c2db575b57`;
+      separate companion `sensitivity-supplement.zip` sha256
+      `8453118225155724f6c8b62c748a071e75f67f809d1d093fc44a936df48ac89e`;
+      13 base fresh tables byte-verified; clean-extraction log
+      `analysis/transcripts/2026-12-28-clean-verify.log`; supplement has
+      900 counts / 318 folds / 50 summary rows and passed package-mode and
+      counts-only checks in `analysis/transcripts/2026-12-28-sensitivity-verify.log`;
+      networkless Docker verification passed for an earlier build, log
+      `analysis/transcripts/2026-12-26-d4-e8-docker-verify.log`)
+- [x] Advisor-feedback integration (2026-12-28): read the Vietnamese E8/two-analysis
+      working guide; produced post-hoc S1 template-omission results (D1 27/27
+      positive, D2 11/12 with Delta=-0.008 reversal, D2 F1_ai 12/12 with
+      +0.007, D2-M 12/12, D4-W min +0.292, D4-G min +0.298) and S2 sensitivity
+      (D1/D2 application ranges +0.064..+0.097 / +0.044..+0.067; Qwen D5 repeat
+      range -0.001..+0.017); added Table 18 and Appendix A explanation; replaced
+      all Qwen D5 "tie" wording with mean gap 0.011 and repeat-omission range;
+      added omission-overlap and application-language confounds; clarified
+      13 base verifier tables + 1 supplementary table; added AI-disclosure
+      sentence for the adapted working guide; shortened body from 10 full pages
+      to end of p.9 (PDF 18 -> 17 pages); built `sensitivity-supplement.zip`
+      and clean handover sheet `docs/Phieu_E8_nguoi_tai_lap.md` (companion zip
+      and sheet were absent from the downloaded guide, so rebuilt and hashes
+      recorded; original guide's SHA `a1cd9a...` could not be matched locally).
 - [x] Round-11 reviewer fixes (2026-12-27): abstract removes orphan 675/278/96 and 14/13/18; D4 dataflow+generic Abst. V/S 0/0.3 (parse error accounted); Sec 5 roadmap lists Tables 9-17 and Figures 3-5; OpenRouter/direct token gap explained and Tables 3/8 matched rows marked (m) with rule; Sec 5.1 names both base static tiers; Table 2 strict-judge value later corrected by the round-13 fresh-JSON/extension metadata fixes; raw-response withholding reason and AI-role Acknowledgment clarified; dataflow error modes paragraph added; `figures/build_fig3_data.py` reads `analysis/costs.csv`; package rebuilt/verified
 - [x] Round-14 structural strengthening (2026-12-27): added post-hoc D5 replication tier (24 variants, 15 vulnerable / 9 safe, 3 new app files, 8 templates S0-S7 mirroring earlier mechanisms; shares D2 scaffolding, hashed after scoring; probe 0 mismatches; static baselines with CodeQL JS custom 0.833; DeepSeek/Qwen three-repeat LLM arms; Qwen D5 arms tied; D5 table 11 in appendix); added reduced local D3 dynamic proofs for fast-mcp-telegram, Vvveb, smallcode (plus existing mcp-atlassian/SAP); added D3 judge fix-patch-location/curated-context precondition, D3 model-alias caveat, D5 overlap in Threats, D5 table 72/144 fix; paper reframed as synthetic guard-semantics benchmark; content + Acknowledgment still end on p.10; package rebuilt/clean-verified (13 fresh tables, tar sha256 `657ed649b49ff4610527fd8184d1d57d34efbc7c216e9c990113081ab09a7901`).
 - [x] Round-13 reviewer fixes (2026-12-27): fixed abstract N (Semgrep 66, CodeQL Python 25, Psalm 16; CodeQL JS 0/0.933), removed variant-level p=0.008 claim and added template-level sign tests (D1 0/4 p=0.125, D4 0/5 p=0.0625; `analysis/template_level_stats.json`, package result); D3 extension metadata now programmatically records declared/matched line and offset (14 exact, 2 offset; Next.js extension target differs from patch-diff target); D3 fresh verdicts packaged (`results/d3_fresh_verdicts.csv`) and verifier recomputes D3 counts (6/8 vulnerable flagged, 4/8 fixed safe = 2 n.d. + 2 reduced-proof residuals, 3/8 discriminated, 16/16 extension); express control wording fixed (stock F1 0.75; 0.889 is D4 JS custom, 0.933 D1 JS custom); Qwen D4 overclaim narrowed; D4 control wording qualified (controls from prior D1/D2 run); D2 stored-report note and heldout README updated; paper page limit kept (content + Acknowledgment end p.10); package rebuilt/verified
