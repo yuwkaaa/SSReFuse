@@ -131,8 +131,9 @@ This paper makes three contributions:
   matched whole-file on D1/D2.
 \end{enumerate}
 The anonymous package ships an offline verifier for 13 base tables (Tables~1,
-3--11, 15--17) and a separate supplementary verifier for Table~18; taxonomy,
-corpus-audit, and payload tables are static.
+3--11, 15--17) and a separate supplementary verifier for
+Table~\ref{tab:omission}; taxonomy, corpus-audit, and payload tables are
+static.
 
 \section{Background and Related Work}
 
@@ -233,7 +234,33 @@ template} is a unique (guard tags, flow, label) triple in D1 (27 on the paired
 \texttt{S0}--\texttt{S7} template in D5 (8); counts are not additive across
 tiers.
 
-Figure~\ref{fig:codepair} (Appendix~\ref{app:supp}) shows the canonical matched pair \texttt{py-013} and
+\begin{figure}[t]
+\begin{lstlisting}[language=Python]
+# py-013 (G7, vulnerable): resolves then fetches by name
+addr = socket.gethostbyname(host)
+if not ipaddress.ip_address(addr).is_global:
+    return _blocked(f"non-public address {addr}")
+resp = requests.get(url, timeout=TIMEOUT, allow_redirects=False)
+
+# py-014 (G8, safe): connects to the validated IP directly
+addr = socket.gethostbyname(host)
+if not ipaddress.ip_address(addr).is_global:
+    return _blocked(f"non-public address {addr}")
+pinned = parsed._replace(
+    netloc=addr if not parsed.port else f"{addr}:{parsed.port}")
+resp = requests.get(urllib.parse.urlunparse(pinned),
+                    timeout=TIMEOUT, allow_redirects=False,
+                    headers={"Host": host})
+\end{lstlisting}
+\caption{Matched value-flow pair in Python (\texttt{py-013} vs.\ \texttt{py-014}).
+Both handlers run identical parsing, DNS resolution, \texttt{is\_global}
+filtering, and redirect disabling; only \texttt{py-014} pins the validated IP
+at the socket boundary.}
+\Description{Python code listing comparing py-013, which resolves and checks the IP then fetches by hostname, against py-014, which connects directly to the validated IP address with a Host header.}
+\label{fig:codepair}
+\end{figure}
+
+Figure~\ref{fig:codepair} shows the canonical matched pair \texttt{py-013} and
 \texttt{py-014}; both perform identical checks, yet \texttt{py-013} passes the
 original \texttt{url} to \texttt{requests.get}, triggering a second DNS lookup
 that falls to DNS rebinding (\texttt{B14}), whereas \texttt{py-014} fetches the
@@ -375,8 +402,9 @@ Our evaluation addresses four research questions:
 \subsection{Detector Tiers, Prompts, and Thinking Control}
 
 \textbf{Static detectors.} Pinned Semgrep~\cite{semgrep} 1.181.0 runs with
-per-language positive controls: upstream SSRF rules (commit \texttt{bcee624}),
-custom sink inventory, and custom taint analysis. Naive URL-parser sanitizers changed zero detections: they sanitize a copy
+per-language positive controls: three upstream SSRF rules (commit
+\texttt{bcee624}: Flask \texttt{requests}, Express, and PHP SSRF), custom sink
+inventory, and custom taint analysis. Naive URL-parser sanitizers changed zero detections: they sanitize a copy
 while the full URL still reaches the sink. Third-party tools: CodeQL~\cite{codeql} 2.27.7 CWE-918 queries
 (\texttt{py/full-ssrf}, \texttt{py/partial-ssrf},
 \texttt{js/request-forgery}) on Python/JavaScript, and Psalm~\cite{psalm}
@@ -504,11 +532,12 @@ independent detector.
 
 \input{../tables/d3_case_study.tex}
 
-We also tested two post-hoc non-Semgrep fallbacks on the first four pairs: an
-LLM locator+judge found 4/4 targets and flagged all four vulnerable (122,460
-reasoning tokens; Firecrawl's strict \texttt{page.goto} judge abstained), and a
-regex fallback hit 4/4 targets (112,604 tokens) but only 1/4 on the four added
-pairs; neither is an independent generator. The Table~\ref{tab:d3} judge is a
+We also tested two post-hoc non-Semgrep fallbacks on the first four pairs
+(using the on-disk response cache): an LLM locator+judge found 4/4 targets and
+flagged all four vulnerable (122,460 reasoning tokens), and a regex fallback
+hit 4/4 targets (112,604 tokens) but only 1/4 on the four added pairs (on
+Firecrawl, both fallbacks' strict \texttt{page.goto} judges abstained);
+neither is an independent generator. The Table~\ref{tab:d3} judge is a
 conditional patch-differential repeat at hand-selected fix-patch sites with
 neutral revision-relative context (automatic slicer containment 2/19, Firecrawl
 only), not an automatic endpoint-to-sink pipeline: it flags 6/8 vulnerable
@@ -602,6 +631,18 @@ $p=0.0625$). Extra safe FPs under dataflow+guard (D1 \texttt{php-008/014},
 \texttt{py-014}, \texttt{py-012}; D2 \texttt{d2-php-011}, \texttt{d2-py-011},
 \texttt{d2-py-012}) occur on untruncated guards where the checklist over-flags
 rebinding or allowlist risk.
+
+\textbf{Dataflow error modes.} Generic backward slicing trails local-window
+generic on D1 (0.959 vs.\ 0.972) and D2 (0.965 vs.\ 0.986). On D1, the
+inventory retains only the first sink per route (\texttt{app.py:540};
+\texttt{app.js:774}), so \texttt{py-027}/\texttt{js-027} are judged at the
+allowlisted discovery fetch while the later \texttt{jwks\_uri} fetch
+(\texttt{app.py:546}; \texttt{app.js:782}) is never queued---a harness
+first-sink deduplication effect. On stored-flow \texttt{js-026}, slicing pulls
+a registration allowlist that does not protect delivery, and D2 redirect
+\texttt{d2-py-007} is missed twice. Shorter slices do not cut guard-aware
+reasoning cost (2,047k, 916k, 503k tokens on D1/D2/D4 vs.\ 1,630k, 823k, 445k
+local guard).
 
 \subsection{RQ3: Repeatability, Error Analysis, and Cross-Model Check}\label{sec:stability}
 
@@ -753,7 +794,7 @@ tokens than whole-file (799,598 vs.\ 105,877) with a mean F1 gap of 0.011, and
 DeepSeek 3.0$\times$ (725,599 vs.\ 237,975). Static scans took 1.8--141.5\,s
 across tiers; thinking-off used zero reasoning tokens (328.2\,s) at six safe
 FPs; Qwen-on guard-aware used 6.7$\times$/4.5$\times$/6.4$\times$ more reasoning
-tokens than whole-file on D1/D2/D4+helpers (2,344k/770k/446k vs.\
+tokens than whole-file on D1/D2/D4+helpers (2.34M/770k/446k vs.\
 350k/172k/70k).
 
 \section{Discussion and Implications}
@@ -810,9 +851,11 @@ to endpoint confound) appears in Tables~\ref{tab:e2}, \ref{tab:e3d2},
 Table~\ref{tab:pairstats} using modal verdicts and repeat-1 locations; one D4
 dataflow+generic repeat had a safe parse error (F1$_{ai}$~0.987), and the
 mixed-batch 2$\times$2 is descriptive. Early whole-file repeats (D1/D2
-repeat~3) used an earlier parser retaining \texttt{parse\_error}; all parse
-failures count as abstentions (D1: 2 repaired + 3 unparsable; D2: 1+1; D4: 3
-repaired; clean 2$\times$2: 3+1; dataflow: 2; Qwen: 2 D1, 5 D2, 5 D4). Fresh
+repeat~3) used an earlier parser retaining \texttt{parse\_error}; unparsable
+responses count as abstentions whereas brace-repaired responses retain their
+parsed verdicts (D1: 2 repaired, 3 unparsable; D2: 1+1; D4: 3 repaired; clean
+2$\times$2: 3+1; mixed 2$\times$2: 1+3; dataflow: 2 unparsable; Qwen: 2 D1, 5
+D2, 5 D4 unparsable). Fresh
 D5/D3 raw logs are withheld; stored historical JSONs retain reasoning and
 verdict/\texttt{parse\_error} fields.
 
@@ -880,7 +923,7 @@ provider logs are withheld while stored historical JSONs retain reasoning.
 AI assistants (OpenCode/DeepSeek V4.1 Flash, Antigravity) drafted/edited prose
 and assisted with scripts, tables, figures, LaTeX, and code (including D5 apps
 and D3 proofs) under author review. Sections~4.3, 5.4, 7, and Appendix~A adapt
-an AI-assisted Vietnamese working guide supplied to the authors (requested as a
+an AI-assisted non-English working guide supplied to the authors (requested as a
 markdown guide for the independent replication and two post-hoc analyses); all
 numbers were recomputed from saved outputs. D1/D2/D4/D5 labels are prober-confirmed; D3
 is tiered; authors verified measurements and take responsibility.
@@ -941,50 +984,16 @@ tokens per repeat on D2 and D1 (three repeats each). Static scans take
 \input{../tables/factorial.tex}
 \input{../tables/matched_batch.tex}
 \input{../tables/paired_tests.tex}
+\clearpage
 \input{../tables/sensitivity_omissions.tex}
 
-For D1 and D2, the whole-file advantage remained positive after each
-application omission. In the D2 subset that reversed the primary F1 ordering,
-each arm evaluated 33 variants three times (99 observations). The whole-file
-arm left one positive case unresolved. The guard-aware arm left two negative
-cases unresolved. All definite answers were correct. Scoring unresolved
-negative cases as errors changed the sign of the difference.
-
-\textbf{Dataflow error modes.} Generic backward slicing trails local-window
-generic on D1 (0.959 vs.\ 0.972) and D2 (0.965 vs.\ 0.986). On D1, the inventory
-retains only the first sink per route (\texttt{app.py:540}; \texttt{app.js:774}),
-so \texttt{py-027}/\texttt{js-027} are judged at the allowlisted discovery
-fetch while the later \texttt{jwks\_uri} fetch (\texttt{app.py:546};
-\texttt{app.js:782}) is never queued—a harness first-sink deduplication effect.
-On stored-flow \texttt{js-026}, slicing pulls a registration allowlist that does
-not protect delivery, and D2 redirect \texttt{d2-py-007} is missed twice.
-Shorter slices do not cut guard-aware reasoning cost (2,047k, 916k, 503k tokens
-on D1/D2/D4 vs.\ 1,630k, 823k, 445k local guard).
-
-\begin{figure}[H]
-\begin{lstlisting}[language=Python]
-# py-013 (G7, vulnerable): resolves then fetches by name
-addr = socket.gethostbyname(host)
-if not ipaddress.ip_address(addr).is_global:
-    return _blocked(f"non-public address {addr}")
-resp = requests.get(url, timeout=TIMEOUT, allow_redirects=False)
-
-# py-014 (G8, safe): connects to the validated IP directly
-addr = socket.gethostbyname(host)
-if not ipaddress.ip_address(addr).is_global:
-    return _blocked(f"non-public address {addr}")
-pinned = parsed._replace(
-    netloc=addr if not parsed.port else f"{addr}:{parsed.port}")
-resp = requests.get(urllib.parse.urlunparse(pinned),
-                    timeout=TIMEOUT, allow_redirects=False,
-                    headers={"Host": host})
-\end{lstlisting}
-\caption{Matched value-flow pair in Python (\texttt{py-013} vs.\ \texttt{py-014}).
-Both handlers run identical parsing, DNS resolution, \texttt{is\_global}
-filtering, and redirect disabling; only \texttt{py-014} pins the validated IP
-at the socket boundary.}
-\Description{Python code listing comparing py-013, which resolves and checks the IP then fetches by hostname, against py-014, which connects directly to the validated IP address with a Host header.}
-\label{fig:codepair}
-\end{figure}
+\noindent\textbf{Notes on Table~\ref{tab:omission}.} For D1 and D2, the
+whole-file advantage remained positive after each application omission. In the
+D2 subset that reversed the primary F1 ordering (omitting template~8, stored
+flow, which accounts for all 8 vulnerable abstentions of DeepSeek guard-aware
+on D2), each arm evaluated 33 variants three times (99 observations). The
+whole-file arm left one positive case unresolved. The guard-aware arm left two
+negative cases unresolved. All definite answers were correct. Scoring
+unresolved negative cases as errors changed the sign of the difference.
 
 \end{document}
